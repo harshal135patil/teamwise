@@ -1,0 +1,306 @@
+import { Status } from './common'
+import { ChatItem } from './components'
+
+export type ResponseParserWrapper<T> = {
+  data: T
+  status: number
+}
+
+export interface Message {
+  code: string
+  message: string
+  values: string[]
+}
+
+export type DefaultErrorResponse = ResponseParserWrapper<Message[]>
+
+export type FormErrorResponse = ResponseParserWrapper<Record<string, { code: string; values: string[] }[]>>
+
+export type CombinedErrorResponse = DefaultErrorResponse | FormErrorResponse
+
+export interface Params {
+  [key: string]: unknown
+}
+
+export interface Team {
+  id: number
+  name: string
+  role: string
+  status: string
+  memberCount: number
+}
+
+export interface CustomField {
+  id: number
+  team_id: number
+  field_name: string
+  description: string
+  value: string
+  user_ids: number[] | null
+  parent_field_condition: string | null
+  is_user_editable: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface TeamListResponse {
+  teams: Team[]
+}
+
+export interface FindTeamResponse {
+  teams: Team[]
+}
+
+export interface AccountResponse {
+  user: {
+    name: string
+    avatar: string
+    phone: string | null
+    country: string | null
+    country_code: null
+    email: string | null
+    role: string | null
+  }
+}
+
+export interface AccountPayload {
+  name?: string
+  avatar?: string
+  phone?: string
+  country?: string
+  country_code?: string
+  email?: string
+}
+
+export interface UpdatePasswordPayload {
+  password: string
+  old_password: string
+}
+
+export interface SettingsResponse {
+  settings: {
+    logo_url: string
+    app_name: string
+    smtp_host: string | null
+    support_email: string
+    smtp_port: number | string | null
+    smtp_user: string | null
+    mail_from_name: string | null
+    mail_from_email: string | null
+    smtp_pass: string | null
+  }
+}
+
+export interface TeamUser {
+  id: number
+  name: string
+  email: string
+}
+
+export interface SingleTeam {
+  id: number
+  name: string
+  email: string
+  created_at: string // ISO string format
+  created_by: TeamUser
+  total_members: number
+  team_role: string
+  status: string
+  display_name: string
+  admins: TeamUser[]
+  latest_message_at?: string | null
+  avatar?: string | null
+}
+
+export interface TeamCount {
+  admins: number
+  pending: number
+  total: number
+  deactivated: number
+}
+
+export interface TeamsResponse {
+  total: number
+  page: number
+  limit: number
+  counts: TeamCount
+  members: SingleTeam[]
+}
+
+export interface TeamResponse {
+  id: string
+  name: string
+  created_by: string
+  domain: string
+  created_at: string
+  updated_at: string
+  [key: string]: any // Additional properties if any
+}
+
+export interface TeamCreateResponse {
+  teamMember?: {
+    role: string
+  }
+  team?: TeamResponse
+  [key: string]: any // Allow for additional properties if present
+}
+
+export interface SetupProfileResponse {
+  token: string
+}
+
+export interface CustomField {
+  id: number
+  team_id: number
+  field_name: string
+  description: string
+}
+
+export interface SingleCustomField {
+  id: number
+  name: string
+  field_name: string
+  description: string
+  created_at: string // ISO string format
+  created_by: CustomField
+  team_role: string
+  status: string
+  fields: CustomField[]
+}
+
+export interface CustomFieldListResponse {
+  total: number
+  page: number
+  limit: number
+  fields: CustomField[]
+}
+
+export interface TeamSettingField {
+  approved_domains: string
+  block_all_other_domains: boolean
+  channel_creation_limit_per_user: number
+  direct_join_enabled: boolean
+  email_notifications_enabled: boolean
+  file_sharing_access: string
+  file_sharing_type_scope: string
+  allowed_file_upload_types: string
+  invite_only: boolean
+  invitation_permission: string
+  member_file_upload_limit_mb: number
+  members_can_create_channels: boolean
+  message_retention_days: number
+  notifications_default: string
+  private_channel_creation_permission: string
+  public_channel_creation_permission: string
+  require_approval_to_join: boolean
+  team_file_upload_limit_mb: number
+  display_full_names: boolean
+  timezone: string
+  visibility: string
+  allowed_public_channel_creator_ids: any
+  allowed_file_upload_member_ids: any
+  allowed_private_channel_creator_ids: any
+}
+
+// export interface SingleTeamSettingField extends TeamSettingField {
+//   approved_domains: string
+//   block_all_other_domains: boolean
+//   channel_creation_limit_per_user: number
+//   direct_join_enabled: boolean
+//   email_notifications_enabled: boolean
+//   file_sharing_access: string
+//   file_sharing_type_scope: string
+//   allowed_file_upload_types: string
+//   invite_only: boolean
+//   invitation_permission: string
+//   member_file_upload_limit_mb: number
+//   members_can_create_channels: boolean
+//   message_retention_days: number
+//   notifications_default: string
+//   private_channel_creation_permission: string
+//   public_channel_creation_permission: string
+//   require_approval_to_join: boolean
+//   team_file_upload_limit_mb: number
+//   display_full_names: boolean
+//   timezone: string
+//   visibility: string
+//   message: string
+//   teamSetting: TeamSettingField
+// }
+export interface SingleTeamSettingField {
+  approved_domains: string
+  block_all_other_domains: boolean
+  channel_creation_limit_per_user: number
+  direct_join_enabled: boolean
+  email_notifications_enabled: boolean
+  file_sharing_access: string
+  file_sharing_type_scope: string
+  allowed_file_upload_types: string
+  invite_only: boolean
+  invitation_permission: string
+  member_file_upload_limit_mb: number
+  members_can_create_channels: boolean
+  message_retention_days: number
+  notifications_default: string
+  private_channel_creation_permission: string
+  public_channel_creation_permission: string
+  require_approval_to_join: boolean
+  team_file_upload_limit_mb: number
+  display_full_names: boolean
+  timezone: string
+  visibility: string
+  message: string
+  allowed_public_channel_creator_ids: any
+  allowed_file_upload_member_ids: any
+  allowed_private_channel_creator_ids: any
+  teamSetting: TeamSettingField
+}
+
+export interface TeamSettingResponse {
+  teamSetting: TeamSettingField
+}
+
+export interface MessagePayload {
+  channel_id: number | null
+  recipient_id: number | null
+  content: string
+  message_type: 'text' | 'image' | 'video' | 'file' | string // extend as needed
+  file_url: string | null
+  file_type: string | null
+  metadata: Record<string, any> | null
+  parent_id: number | null
+  sender_id?: string | number | null
+  statuses?: Status[]
+}
+
+export interface PinConversationPayload {
+  type: 'dm' | 'channel' | string
+  target_id: number | string
+  pin: boolean
+}
+
+export interface ChannelMember {
+  user_id: number | string
+  role: string
+  User: ChatItem
+}
+export interface AddToChannelPayload {
+  channel_id: number | string
+  members: ChannelMember[]
+}
+
+export interface RemoveChannelMemberPayload {
+  channel_id: number | string
+  user_id: number | string
+  new_role?: string
+}
+
+export interface Channel {
+  id: string | number
+  name: string
+  members: ChannelMember[] // array of members
+}
+
+export interface ChannelState {
+  currentChannel: Channel | null
+}

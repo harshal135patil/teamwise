@@ -1,0 +1,98 @@
+import { useField } from 'formik'
+import { useTranslation } from 'react-i18next'
+import { Input } from 'reactstrap'
+import { TextInputProps } from '../../types'
+import { SvgIcon } from '../icons'
+import FormFieldWrapper from './widgets/FormFieldWrapper'
+
+const TextInput = ({
+  label,
+  iconProps,
+  formGroupClass,
+  labelClass,
+  containerClass = 'login-input',
+  children,
+  autoComplete = 'off',
+  onlyAlphabets = false,
+  helperText = '',
+  layout = 'horizontal',
+  ...props
+}: TextInputProps) => {
+  const [field, meta] = useField(props)
+  const { t } = useTranslation()
+  const inputId = props.id || props.name
+  const hasError = meta.touched && !!meta.error
+  const isNumberType = props.type === 'number'
+
+  // Adjusted type to prevent unwanted number field behavior
+  const inputType = isNumberType ? 'text' : props.type
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (onlyAlphabets) {
+      const regex = /^[a-zA-Z\b]+$/
+      if (!regex.test(e.key) && e.key.length === 1) {
+        e.preventDefault()
+      }
+    }
+
+    if (isNumberType) {
+      const allowedKeys = ['Backspace', 'ArrowLeft', 'ArrowRight', 'Tab', 'Delete', 'Home', 'End']
+      if (!/[0-9]/.test(e.key) && !allowedKeys.includes(e.key)) {
+        e.preventDefault()
+      }
+    }
+  }
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    if (isNumberType) {
+      const paste = e.clipboardData.getData('text')
+      if (!/^\d+$/.test(paste)) {
+        e.preventDefault()
+      }
+    }
+  }
+
+  const inputElement = (
+    <Input
+      {...field}
+      {...props}
+      id={inputId}
+      type={inputType}
+      value={field.value ?? ''}
+      onKeyDown={handleKeyDown}
+      onPaste={handlePaste}
+      autoComplete={autoComplete}
+      invalid={hasError}
+      placeholder={t(props?.placeholder || '')}
+    />
+  )
+
+  const content = (
+    <FormFieldWrapper
+      label={label}
+      id={inputId}
+      name={props.name}
+      error={meta.error}
+      touched={meta.touched}
+      helperText={helperText}
+      layout={layout}
+      labelClass={labelClass}
+      formGroupClass={formGroupClass}
+    >
+      {inputElement}
+      {children}
+    </FormFieldWrapper>
+  )
+
+  const hasIcon = iconProps?.iconId !== undefined
+  return hasIcon ? (
+    <div className={containerClass}>
+      <SvgIcon {...iconProps} />
+      {content}
+    </div>
+  ) : (
+    content
+  )
+}
+
+export default TextInput

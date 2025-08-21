@@ -1,0 +1,174 @@
+import React, { FC, useCallback, useEffect, useRef } from 'react'
+import { Modal, ModalBody, ModalFooter, ModalHeader, Spinner } from 'reactstrap'
+import { ModalAction, SimpleModalProps } from '../../types'
+import { SolidButton } from '../button' // Import your custom button
+
+const SimpleModal: FC<SimpleModalProps> = ({
+  isOpen,
+  onClose,
+  title,
+  children,
+  actions = [],
+  size = 'md',
+  centered = true,
+  scrollable = false,
+  fullscreen = false,
+  closable = true,
+  closeOnBackdrop = true,
+  closeOnEscape = true,
+  autoFocus = true,
+  returnFocusAfterClose = true,
+  loading = false,
+  className = '',
+  headerClassName = '',
+  bodyClassName = '',
+  footerClassName = '',
+  onOpened,
+  onClosed,
+  ariaLabel,
+  ariaDescribedBy,
+  footerJustify = 'end',
+  fade = true,
+  backdropTransition,
+  modalTransition,
+}) => {
+  const [actionLoadingStates, setActionLoadingStates] = React.useState<Record<number, boolean>>({})
+  const modalRef = useRef<HTMLDivElement>(null)
+
+  // Handle escape key
+  const handleKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && closeOnEscape && closable && isOpen) {
+        onClose()
+      }
+    },
+    [closeOnEscape, closable, isOpen, onClose],
+  )
+
+  useEffect(() => {
+    if (isOpen) {
+      document.addEventListener('keydown', handleKeyDown)
+      onOpened?.()
+    } else {
+      onClosed?.()
+    }
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isOpen, handleKeyDown, onOpened, onClosed])
+
+  // Enhanced action handler with loading state and confirmation
+  const handleActionClick = async (action: ModalAction, index: number) => {
+    // Handle confirmation if required
+    if (action.confirmRequired) {
+      const confirmText = action.confirmText || `Are you sure you want to continue ?`
+      if (!window.confirm(confirmText)) {
+        return
+      }
+    }
+
+    try {
+      // Set loading state for this specific action
+      setActionLoadingStates((prev) => ({ ...prev, [index]: true }))
+
+      // Execute action (might be async)
+      await action.onClick()
+
+      // Auto close if specified
+      if (action.autoClose !== false) {
+        // Default to true
+        onClose()
+      }
+    } catch (error) {
+      console.error('Modal action error:', error)
+      // You could add error handling here (toast notification, etc.)
+    } finally {
+      setActionLoadingStates((prev) => ({ ...prev, [index]: false }))
+    }
+  }
+
+  // Handle backdrop click
+  // const handleBackdropClick = () => {
+  //   if (closeOnBackdrop && closable) {
+  //     onClose()
+  //   }
+  // }
+
+  const justifyClassMap = {
+    start: 'justify-content-start',
+    center: 'justify-content-center',
+    end: 'justify-content-end',
+    between: 'justify-content-between',
+    around: 'justify-content-around',
+  }
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      toggle={closable ? onClose : undefined}
+      centered={centered}
+      size={size}
+      className={className}
+      scrollable={scrollable}
+      fullscreen={fullscreen}
+      fade={fade}
+      autoFocus={autoFocus}
+      returnFocusAfterClose={returnFocusAfterClose}
+      backdropTransition={backdropTransition}
+      modalTransition={modalTransition}
+      onOpened={onOpened}
+      onClosed={onClosed}
+      aria-label={ariaLabel}
+      aria-describedby={ariaDescribedBy}
+      backdrop={closeOnBackdrop ? true : 'static'}
+      keyboard={closeOnEscape}
+      innerRef={modalRef}
+    >
+      {title && (
+        <ModalHeader toggle={closable ? onClose : undefined} className={headerClassName}>
+          <h4> {title}</h4>
+        </ModalHeader>
+      )}
+
+      <ModalBody className={bodyClassName}>
+        {loading ? (
+          <div className="d-flex justify-content-center align-items-center p-5">
+            <Spinner color="primary" className="me-2" />
+          </div>
+        ) : (
+          children
+        )}
+      </ModalBody>
+
+      {actions.length > 0 && !loading && (
+        <ModalFooter className={`${footerClassName} ${justifyClassMap[footerJustify]}`}>
+          <div className="common-flex w-100 gap-2">
+            {actions.map((action, index) => {
+              const isActionLoading = actionLoadingStates[index] || action.loading
+
+              return (
+                <SolidButton
+                  key={index}
+                  color={action.color || 'primary'}
+                  type={action.type}
+                  onClick={() => handleActionClick(action, index)}
+                  disabled={action.disabled || isActionLoading}
+                  loading={isActionLoading}
+                  className={action.className}
+                  title={action.title}
+                  icon={action.icon}
+                  iconClass={action.iconClass}
+                >
+                  {action.text}
+                </SolidButton>
+              )
+            })}
+          </div>
+        </ModalFooter>
+      )}
+    </Modal>
+  )
+}
+
+export default SimpleModal

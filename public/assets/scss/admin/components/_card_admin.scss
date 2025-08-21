@@ -1,0 +1,54 @@
+/**=====================
+  5.1 Card CSS Start
+==========================**/
+
+@use "../../base/variables.scss";
+
+.card {
+  border: none;
+  border-radius: variables.$card-border-radius;
+  margin-bottom: 24px;
+  .card-header {
+    padding: variables.$card-padding;
+    background-color: variables.$white;
+    border-bottom: none;
+    position: relative;
+    &.card-no-border {
+      &::before {
+        display: none;
+      }
+    }
+    &::before {
+      content: "";
+      background-color: variables.$light-gray;
+      width: calc(100% - 33px);
+      height: 1px;
+      position: absolute;
+      left: 17px;
+      bottom: 0px;
+    }
+    &.page-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h4 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    span {
+      font-size: 16px;
+      font-weight: 400;
+      color: variables.$text-color;
+    }
+  }
+  .card-body {
+    padding: 20px 25px; 
+  }
+  
+}
+
+/**=====================
+    5.1 Card CSS End 
+==========================**/

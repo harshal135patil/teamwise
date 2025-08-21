@@ -1,0 +1,730 @@
+// File 4
+
+import { FormikErrors, FormikHelpers } from 'formik'
+import {
+  ButtonHTMLAttributes,
+  HTMLAttributes,
+  ImgHTMLAttributes,
+  MouseEventHandler,
+  ReactElement,
+  ReactNode,
+} from 'react'
+import { InputActionMeta } from 'react-select'
+import { Card, CardBody, CardFooter, CardHeader, InputProps } from 'reactstrap'
+
+// ************ Buttons ***********
+export interface SolidButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  className?: string
+  color?: string
+  icon?: string
+  loading?: boolean
+  disabled?: boolean
+  type?: 'button' | 'submit' | 'reset'
+  onClick?: MouseEventHandler<HTMLButtonElement>
+  iconClass?: string
+}
+
+// ************ Cards ***********
+export interface CardHeaderProps extends HTMLAttributes<HTMLDivElement> {
+  title: string
+  subtitle?: string
+  children?: ReactNode
+}
+
+export interface CardWrapperProps {
+  heading?: {
+    title?: string
+    subtitle?: string
+    headerChildren?: React.ReactNode
+    customHeader?: React.ReactNode
+  }
+  footer?: {
+    content: React.ReactNode
+  }
+  className?: string
+  children?: React.ReactNode
+  cardProps?: React.ComponentProps<typeof Card>
+  headerProps?: React.ComponentProps<typeof CardHeader>
+  bodyProps?: React.ComponentProps<typeof CardBody>
+  footerProps?: React.ComponentProps<typeof CardFooter>
+  headerActions?: HeaderActionsConfig
+  showAddNew?: AddNewConfig
+}
+export interface HeaderActionsConfig {
+  showImport?: boolean
+  showExport?: boolean
+  onImport?: () => void
+  onExport?: () => void
+  importText?: string
+  exportText?: string
+  importUrl?: string
+  exportUrl?: string
+  exportFileName?: string
+  exportParams?: Record<string, any>
+}
+
+export interface AddNewConfig {
+  onClick?: () => void
+  redirectUrl?: string
+  text?: string
+}
+
+// ************ Form/Input Fields ***********
+
+export interface TextInputProps extends InputProps {
+  label?: string
+  name: string
+  iconProps?: SvgProps
+  children?: ReactNode
+  containerClass?: string
+  labelClass?: string
+  formGroupClass?: string
+  onlyAlphabets?: boolean
+  layout?: 'horizontal' | 'vertical'
+  helperText?: string
+}
+export type PhoneInputGroupProps = {
+  label?: string
+  name: string
+  codeName: string
+  formGroupClass?: string
+}
+
+export interface OptionType {
+  label: string
+  value?: string | number
+}
+
+export interface SearchableSelectProps {
+  name?: string
+  label?: string
+  id?: string
+  value?: OptionType | OptionType[] | null
+  onOptionChange?: (value: OptionType | OptionType[] | null) => void
+  options?: OptionType[]
+  placeholder?: string
+  isClearable?: boolean
+  isSearchable?: boolean
+  isMulti?: boolean
+  error?: string
+  touched?: boolean
+  formGroupClass?: string
+  className?: string
+  helperText?: string
+  layout?: 'vertical' | 'horizontal'
+  onInputChange?: (inputValue: string, actionMeta: InputActionMeta) => void
+}
+
+export interface SwitchInputProps {
+  layout?: 'vertical' | 'horizontal'
+  helperText?: string
+  name: string
+  id?: string
+  label?: string
+  containerClass?: string
+  labelClass?: string
+  iconProps?: {
+    iconId: string
+    className?: string
+  }
+  formGroupClass?: string
+  onToggle?: (checked: boolean) => void
+  disabled?: boolean
+  checked?: boolean
+}
+
+export interface MediaInputProps {
+  name: string
+  label: string
+  type?: 'image' | 'video'
+  description?: string
+  className?: string
+  accept?: string
+}
+
+export interface OtpInputProps {
+  val: string[]
+  setVal: (val: string[]) => void
+  submitForm?: (values: { otp: string }, formikHelpers: FormikHelpers<{ otp: string }>) => void
+}
+
+export type ToggleSwitchProps = {
+  label: string
+  name: string
+  id?: string
+}
+
+export interface RadioButtonProps {
+  name: string
+  label?: string
+  options: { label: string; value: string | number }[]
+  iconProps?: {
+    iconId: string
+    className?: string
+  }
+  formGroupClass?: string
+  containerClass?: string
+  inline?: boolean
+}
+
+export interface CheckboxProps {
+  name: string
+  label: string
+  iconProps?: {
+    iconId: string
+    className?: string
+  }
+  formGroupClass?: string
+  containerClass?: string
+  customClass?: boolean
+  labelClass?: string
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void
+}
+
+// ************ Images ***********
+export interface AvatarProps {
+  data?: {
+    avatar?: string | null
+  }
+  placeHolder?: string
+  name?: {
+    first_name?: string
+    name?: string
+  }
+  customClass?: string
+  height?: number
+  width?: number
+  noPrevClass?: boolean
+  nameWithRound?: boolean
+}
+
+export type ImageProps = ImgHTMLAttributes<HTMLImageElement> & {
+  src: string | any
+  baseUrl?: string
+  fallbackSrc?: string
+}
+
+// ************ Svg's ***********
+
+export interface SvgProps {
+  id?: string
+  iconId: string | undefined
+  className?: string
+  style?: {
+    height?: number
+    width?: number
+    fill?: string
+    marginRight?: number
+  }
+  onClick?: () => void
+}
+
+// ************ Tabs ***********
+
+interface TabItem {
+  id: string
+  label: string
+  icon?: string
+  count?: number
+}
+
+export interface TabHeaderProps {
+  tabs: TabItem[]
+  activeId: string
+  setActiveId: (id: string) => void
+  vertical?: boolean
+}
+
+type ObjectValues<T> = T[keyof T]
+
+export const COLUMN_TYPE = {
+  Text: 'text',
+  Number: 'number',
+  Amount: 'amount',
+  Date: 'date',
+  DateTime: 'datetime',
+  Boolean: 'boolean',
+  Percentage: 'percentage',
+  TextProfile: 'text_profile',
+  Link: 'link',
+  Status: 'status',
+  StatusSwitch: 'status_switch',
+  Custom: 'custom',
+}
+
+// ************ Table ***********
+
+export interface ImportModalProps {
+  open: boolean
+  onClose: () => void
+  title: string
+  children: ReactNode
+}
+export interface ImportExportProps {
+  importExport: {
+    importUrl?: string
+    exportUrl?: string
+    paramsProps?: Record<string, any>
+  }
+  refetch?: () => void
+  moduleName: string
+  exportButton?: boolean
+}
+export type ColumnDataType = ObjectValues<typeof COLUMN_TYPE> | ''
+export interface ColumnDataField<T> {
+  field: keyof T
+  params?: any
+  class?: string
+  type?: ColumnDataType
+  formatOptions?: FieldFormatOptions
+
+  renderer?: (data: any) => ReactNode
+}
+
+export type Column<T> = {
+  title: string
+  sortField?: keyof T
+  dataField: ColumnDataField<T>[]
+  class?: string
+  sortable?: boolean
+  sortDirection?: 'asc' | 'desc'
+  hidden?: boolean
+}
+
+export interface Action<T = any> {
+  label: string
+  actionToPerform?: string
+  icon?: string
+  conditional?: Conditional<T>
+  getNavigateUrl?: (data: T) => string
+  className?: string
+  renderer?: (row: any) => ReactNode
+}
+
+export interface Conditional<T> {
+  field: keyof T
+  condition: '!=' | '?' | 'include' | 'notInclude' | '==='
+  conditionValue?: string[]
+  actionLabel?: string
+}
+
+export interface ITableConfig<T = any> {
+  columns: Column<T>[]
+  actionsDropDown: (Action<T> | string)[]
+  data: T[] | undefined
+  total: number | undefined
+  isColumnChooser?: boolean
+}
+export type TableConfig<T> = ITableConfig & {
+  columns: Column<T>[]
+  data: T[] | []
+}
+// types.ts (update your TableWrapperProps interface)
+export interface TablePaginationProps {
+  page: number
+  size: number
+  total: number
+  onPageChange: (page: number) => void
+  onSizeChange: (size: number) => void
+}
+
+export interface TableSearchProps {
+  term: string
+  onSearch: (term: string) => void
+  placeholder?: string
+  debounceTime?: number
+}
+
+export interface ImportExportConfig {
+  importUrl?: string
+  exportUrl?: string
+  paramsProps?: Record<string, any>
+  moduleName?: string
+  exportButton?: boolean
+}
+
+export interface TableWrapperProps {
+  children: React.ReactNode
+  // Table State Management
+  pagination: TablePaginationProps
+  search?: TableSearchProps
+  // Import/Export
+  importExportConfig?: ImportExportConfig
+  refetch?: () => void
+  // Actions
+  handleBulkActions?: (action: string, data: any[]) => void
+  showDelete?: boolean
+  // Customization
+  customTopControls?: React.ReactNode
+  customBottomControls?: React.ReactNode
+  // Selection
+  onSelectionChange?: (selectedRows: any[]) => void
+}
+
+export interface CommonPaginationProps {
+  currentPage: number
+  itemsPerPage: number
+  totalItems: number
+  goToPage: (page: number) => void
+  handleSetPageSize?: (size: number) => void
+}
+
+export interface TableClickedAction<T> {
+  actionToPerform: string
+  data: T | T[]
+}
+
+export interface FieldFormatOptions {
+  // Common
+  nullValue?: string
+
+  timeZone?: string
+
+  // Date/DateTime options
+  dateStyle?: 'full' | 'long' | 'medium' | 'short'
+  hour12?: boolean
+  showSeconds?: boolean
+  timeStyle?: Intl.DateTimeFormatOptions['timeStyle']
+  timeFormatOptions?: {
+    hour?: 'numeric' | '2-digit'
+    minute?: 'numeric' | '2-digit'
+    second?: 'numeric' | '2-digit'
+    hourCycle?: 'h11' | 'h12' | 'h23' | 'h24'
+  }
+  separator?: string
+
+  // Date
+  dateFormat?: string
+  timeFormat?: string
+
+  // Number
+  decimalPlaces?: number
+  thousandSeparator?: boolean
+
+  // Currency
+  currency?: string
+  locale?: string
+
+  // Boolean
+  trueText?: string
+  falseText?: string
+
+  // Link
+  baseUrl?: string
+  newTab?: boolean
+  linkText?: string
+
+  // Status
+  statusMap?: Record<string, string>
+  statusSwitch?: {
+    /** The value that represents the active/on state (default: 'active') */
+    activeValue?: string | boolean | number
+    /** The value that represents the inactive/off state (default: 'inactive') */
+    inactiveValue?: string | boolean | number
+    /** Label to display when in active state */
+    activeLabel?: string
+    /** Label to display when in inactive state */
+    inactiveLabel?: string
+    /** Custom onChange handler - if not provided, will trigger default onActionPerform */
+    onChange?: (row: any, newStatus: boolean) => void
+    /** Additional CSS class for the switch container */
+    className?: string
+    /** Size variant of the switch */
+    size?: 'sm' | 'md' | 'lg'
+    /** Color when active (default: primary) */
+    activeColor?: string
+    /** Color when inactive (default: secondary) */
+    inactiveColor?: string
+    /** Disables the switch if true */
+    disabled?: boolean
+
+    actionMap?: {
+      deactivate: string
+      activate: string
+    }
+  }
+  // TextProfile
+  length?: number
+}
+
+export interface CommonTableProps<T> {
+  tableConfiguration: TableConfig<T>
+  isRefetching?: boolean
+  pagingDisabled?: boolean
+  goToPage?: (val: number) => void
+  handleSetPageSize?: (val: number) => void
+  sort?: {
+    toggleSort?: (col: { sortDirection: 'asc' | 'desc' }) => void
+    onSort?: (field: keyof T) => void
+  }
+  onActionPerform?: any
+  onSelectionChange?: (selectedRows: T[]) => void
+  isLoading?: boolean
+  searchText?: string
+  setSearchText?: any
+  handleSetSearch?: any
+  customDataList?: string
+}
+
+export interface PerPageProps {
+  itemsPerPage: number
+  perPageValues?: number[]
+  onChange: (value: number) => void
+}
+export interface ToolbarWithTabsAndSearchProps {
+  // Tab Controls
+  showTabs?: boolean
+  tabItems?: TabItem[]
+  activeTab?: string
+  setActiveTab?: (id: string) => void
+
+  // Search Controls
+  showSearch?: boolean
+  searchText?: string
+  setSearchText?: (text: string) => void
+  handleSetSearch?: (value: string) => void
+
+  // Action Button Controls
+  showActionButton?: boolean
+  onActionClick?: () => void
+  actionButtonLabel?: string
+  actionButtonIconId?: string
+}
+
+//Accordion
+export interface AccordionSectionProps {
+  accordionId: string
+  open: string | string[]
+  toggle: (id: string) => void
+  title: string
+  subtitle: string
+  children: React.ReactNode
+}
+
+// Modal
+
+export interface ConfirmModalProps {
+  isOpen: boolean
+  onClose: () => void
+  onConfirm: () => void | Promise<void>
+  isLoading?: boolean
+
+  // Content
+  title?: string
+  subtitle?: string
+  confirmText?: string
+  cancelText?: string
+
+  // Style variants
+  variant?: 'default' | 'danger' | 'warning' | 'success' | 'info'
+
+  // Optional customizations
+  iconId?: string
+  showIcon?: boolean
+  showCancelButton?: boolean
+  loadingText?: string
+}
+
+export interface ModalAction {
+  text?: string
+  title?: string // For translation key
+  onClick: () => void | Promise<void>
+  color?: string // Using 'color' to match SolidButton
+  disabled?: boolean
+  loading?: boolean
+  className?: string
+  autoClose?: boolean // Auto close modal after action
+  confirmRequired?: boolean // Require confirmation before executing
+  confirmText?: string
+  icon?: string // Icon support from SolidButton
+  iconClass?: string
+  type?: 'button' | 'submit' | 'reset'
+}
+
+export interface SimpleModalProps {
+  isOpen: boolean
+  onClose: () => void
+
+  // Content
+  title?: string | React.ReactNode
+  children: React.ReactNode
+
+  // Actions
+  actions?: ModalAction[]
+
+  // Appearance
+  size?: 'sm' | 'md' | 'lg' | 'xl'
+  centered?: boolean
+  scrollable?: boolean
+  fullscreen?: boolean
+
+  // Behavior
+  closable?: boolean
+  closeOnBackdrop?: boolean
+  closeOnEscape?: boolean
+  autoFocus?: boolean
+  returnFocusAfterClose?: boolean
+
+  // Loading state
+  loading?: boolean
+  loadingText?: string
+
+  // Styling
+  className?: string
+  headerClassName?: string
+  bodyClassName?: string
+  footerClassName?: string
+
+  // Events
+  onOpened?: () => void
+  onClosed?: () => void
+
+  // Accessibility
+  ariaLabel?: string
+  ariaDescribedBy?: string
+
+  // Footer layout
+  footerJustify?: 'start' | 'center' | 'end' | 'between' | 'around'
+
+  // Animation
+  fade?: boolean
+  backdropTransition?: object
+  modalTransition?: object
+}
+export interface CommonModalProps {
+  isOpen: boolean
+  toggle: () => void
+  title?: string | ReactNode
+  subtitle?: string | ReactNode
+  iconId?: string
+  iconClassName?: string
+  children?: ReactNode
+  confirmButton?: {
+    text: string
+    color: string
+    onClick: () => void
+    isLoading?: boolean
+    disabled?: boolean
+  }
+  cancelButton?: {
+    text: string
+    color: string
+    onClick?: () => void
+    disabled?: boolean
+  }
+  loaderClassName?: string
+  footerContent?: ReactNode
+  centered?: boolean
+  className?: string
+  modalBodyClassName?: string
+  showHeader?: boolean
+  showFooter?: boolean
+  size?: 'sm' | 'md' | 'lg' | 'xl'
+}
+
+// Popover
+export interface DynamicPopoverProps {
+  trigger?: ReactNode
+  children: React.ReactNode | ((opts: { closePopover: () => void }) => React.ReactNode)
+  title?: string
+  placement?: 'top' | 'bottom' | 'left' | 'right'
+  className?: string
+  popoverClassName?: string
+  hideArrow?: boolean
+  delay?: { show: number; hide: number }
+  triggerType?: 'click' | 'hover'
+  isOpen?: boolean
+  toggle?: () => void
+  onToggle?: (isOpen: boolean) => void
+  [key: string]: any
+}
+
+// Tooltip
+export interface HintProps {
+  label: string
+  children: ReactElement<HTMLAttributes<HTMLElement>>
+  placement?: 'top' | 'bottom' | 'right' | 'left'
+  forceOpen?: boolean
+}
+
+// Form field wrapper
+export interface FormFieldWrapperProps {
+  label?: string
+  id?: string
+  name?: string
+  error?: string
+  touched?: boolean
+  helperText?: string
+  layout?: 'horizontal' | 'vertical'
+  children: ReactNode
+  formGroupClass?: string
+  labelClass?: string
+  fieldColSize?: number
+  labelColSize?: number
+}
+
+// Csv File Upload
+export interface CsvFileUploadProps {
+  name: string
+  values: {
+    [key: string]: File[] | string
+  }
+  setFieldValue: (field: string, value: any) => void
+  errors?: FormikErrors<{
+    [key: string]: any
+  }>
+}
+
+// Radio input
+interface RadioOption {
+  label: string
+  value: string
+}
+
+export interface RadioInputProps {
+  name: string
+  label?: string
+  options: RadioOption[]
+  formGroupClass?: string
+  labelClass?: string
+  wrapperClass?: string
+}
+
+// Radio with tag input
+export interface RadioInputOption {
+  value: string
+  label: string
+  showTagInput?: boolean
+  checkboxAbove?: {
+    name?: string
+    label?: string
+    show?: boolean
+  }
+  checkboxBelow?: {
+    name?: string
+    label?: string
+    show?: boolean
+  }
+}
+export interface RadioWithTagInputProps {
+  name: string
+  label: string
+  radioOptions: RadioInputOption[]
+  placeholder?: string
+  onChange?: (val: string | string[]) => void
+  layout?: 'vertical' | 'horizontal'
+  helperText?: string
+  formGroupClass?: string
+}
+
+// Tag input
+export interface TagInputProps {
+  name: string
+  placeholder?: string
+  className?: string
+  label?: string
+  layout?: 'horizontal' | 'vertical'
+  helperText?: string
+  formGroupClass?: string
+  labelClass?: string
+}

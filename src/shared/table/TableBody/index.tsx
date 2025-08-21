@@ -1,0 +1,71 @@
+import { Action, Column } from '../../../types'
+import { ActionRenderer } from './ActionRender'
+import { TableCellContent } from './TableCellContent'
+
+export const TableBody = <T extends Record<string, any>>({
+  data,
+  columns,
+  visibleColumns,
+  processedActions,
+  onActionPerform,
+  selectedRows,
+  toggleRowSelection,
+}: {
+  data: T[]
+  columns: Column<T>[]
+  visibleColumns: Record<string, boolean>
+  processedActions: Action<T>[]
+  onActionPerform?: (action: { actionToPerform: string; data: T }) => void
+  selectedRows: Set<number>
+  toggleRowSelection: (rowIndex: number) => void
+}) => {
+  if (data.length === 0) {
+    return (
+      <tbody>
+        <tr>
+          <td colSpan={columns.length + 2} className="text-center py-4 no-data-found">
+            No Data Found
+          </td>
+        </tr>
+      </tbody>
+    )
+  }
+
+  return (
+    <tbody>
+      {data.map((row, rowIndex) => (
+        <tr key={rowIndex}>
+          <td className="form-check-input checkbox-secondary">
+            <label className="custom-checkbox-wrapper">
+              <input
+                type="checkbox"
+                checked={selectedRows.has(rowIndex)}
+                onChange={() => toggleRowSelection(rowIndex)}
+              />
+              <span className="custom-checkbox"></span>
+            </label>
+          </td>
+          {columns.map(
+            (col, colIndex) =>
+              visibleColumns[col.title] && (
+                <td key={colIndex}>
+                  {col.dataField?.map((field, fieldIndex) => (
+                    <TableCellContent key={fieldIndex} field={field} row={row} onActionPerform={onActionPerform} />
+                  ))}
+                </td>
+              ),
+          )}
+          {processedActions.length > 0 && (
+            <td>
+              <div className="user-action">
+                {processedActions.map((action, actionIndex) => (
+                  <ActionRenderer key={actionIndex} action={action} row={row} onActionPerform={onActionPerform} />
+                ))}
+              </div>
+            </td>
+          )}
+        </tr>
+      ))}
+    </tbody>
+  )
+}

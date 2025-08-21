@@ -1,0 +1,73 @@
+export const BASE_URL = import.meta.env.VITE_API_BASE_URL
+
+const URL = {
+  Auth: {
+    CheckEmail: 'auth/check-email',
+    Login: 'auth/login',
+    ForgotPassword: 'auth/forgot-password',
+    VerifyOtp: 'auth/verify-otp',
+    ResendOtp: 'auth/resend-otp',
+    ResetPassword: 'auth/reset-password',
+  },
+
+  Profile: {
+    UpdateDetails: 'account/updateProfile',
+    Details: 'account/getUserDetails',
+    UpdatePassword: 'account/updatePassword',
+  },
+  Settings: {
+    GetSettings: 'setting',
+  },
+  Team: {
+    CreateTeam: 'team/create',
+    AddTeam: 'team/add',
+    SetupProfile: 'team/setup/profile',
+    TextList: 'team',
+    FindTeam: 'team/find',
+    JoinTeam: 'team/join',
+    InviteTeamMembers: 'team/invite/member',
+    CreateChannel: 'channel/create',
+    AddToChannel: 'channel/members/add',
+    GetAllTeams: 'team/all',
+    GetAllTeamsMemberList: 'team/members',
+    GetAllTeamSetting: 'team-setting',
+    TeamUpdateStatus: 'team/update/status',
+    GetAllCustomFieldList: 'custom-field/all',
+    CreateCustomField: 'custom-field/create',
+    DeleteCustomField: 'custom-field/delete',
+    DeleteTeamMember: 'team/users',
+    UpdateCustomField: 'custom-field/update',
+    UpdateTeamSetting: 'team-setting/update',
+  },
+  Chat: {
+    GetConversations: 'message/conversations',
+    GetMessages: 'message',
+    SendMessage: 'message/start',
+    MessageReaction: 'message/reaction',
+    DeleteMessage: 'message/delete',
+    PinMessage: 'message/pin',
+    UnpinMessage: 'message/unpin',
+    FavoriteMessage: 'message/favorite',
+    UnfavoriteMessage: 'message/unfavorite',
+    EditMessage: 'message/update',
+    PinConversation: 'message/conversation/pin',
+    GetTeamChannels: 'channel/team',
+  },
+  Channel: {
+    GetChannel: 'channel/:id',
+    RemoveChannelMember: 'channel/members/remove',
+    UpdateChannelMemberRole: 'channel/members/update/role',
+  },
+} as const
+
+// Construct the URL object
+export const URL_KEYS: {
+  [K in keyof typeof URL]: { [P in keyof (typeof URL)[K]]: string }
+} = Object.fromEntries(
+  Object.entries(URL).map(([key, subKeys]) => [
+    key,
+    Object.fromEntries(Object.entries(subKeys).map(([subKey, path]) => [subKey, `${BASE_URL}${path}`])),
+  ]),
+) as {
+  [K in keyof typeof URL]: { [P in keyof (typeof URL)[K]]: string }
+}

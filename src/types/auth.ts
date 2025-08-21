@@ -1,0 +1,81 @@
+import { ReactNode } from 'react'
+
+export interface AuthWrapperProps {
+  children: ReactNode
+}
+
+export interface OnboardingWrapperProps {
+  children: ReactNode
+  showBackButton?: boolean
+  onBackClick?: () => void
+  wrapperClass?: string
+}
+
+export interface LoginPayload {
+  email: string
+  password: string
+}
+
+export interface LoginResponse {
+  token: string
+  showTeamsScreen: boolean
+  teamId: number | null
+  teamMemberRole: string | null
+  user?: {
+    id: number
+    name: string
+    email: string
+    role: string
+  }
+}
+
+export interface EmailPayload {
+  email: string
+}
+
+export interface OtpPayload {
+  otp: string
+  email?: string | null
+}
+
+export interface ResetPasswordFormValues {
+  otp?: string
+  email?: string
+  password: string
+}
+
+export interface CreateChannelFormValues {
+  name: string
+  description: string
+  type: 'public' | 'private',
+  members?: number[]
+}
+
+export interface AuthWrapperProps {
+  children: ReactNode
+}
+
+// Define form values interface
+export interface EmailFormValues {
+  email: string
+}
+
+// Define API response type
+export interface EmailCheckResponse {
+  userExists: boolean
+  emailVerified: boolean
+  isProfileUpdated: boolean
+}
+
+export interface ResetPasswordPayload {
+  otp?: string
+  email?: string
+  password: string
+}
+
+export interface CreateTeamResponse {
+  teamMember?: {
+    role: string
+  }
+  token: string
+}

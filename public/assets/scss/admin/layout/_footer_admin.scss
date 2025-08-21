@@ -1,0 +1,30 @@
+/**=====================
+  7.1 Footer Scss Start
+==========================**/
+
+@use "../../base/variables.scss"; 
+
+.footer {
+  background-color: variables.$footer_bg_color;
+  padding: 15px;
+  bottom: 0;
+  left: 0;
+  margin-left: variables.$sidebar-compact-width;
+  transition: 0.5s;
+
+  p {
+    .footer-icon {
+      height: 18px;
+      vertical-align: middle; 
+      width: 22px;
+    }
+  }
+}
+.footer-fix {
+  width: calc(100% - variables.$sidebar-compact-width);
+  position: fixed;
+} 
+
+/**=====================
+    Footer Scss Ends
+==========================**/

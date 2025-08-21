@@ -1,0 +1,150 @@
+import { Form, Formik, FormikHelpers } from 'formik'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { mutations } from '../../../../api'
+import { STORAGE_KEYS } from '../../../../constants'
+import { SolidButton } from '../../../../shared/button'
+import { OtpInput } from '../../../../shared/form-fields'
+import { useAppDispatch } from '../../../../store/hooks'
+import { setScreen } from '../../../../store/slices/screenSlice'
+import { OtpPayload } from '../../../../types'
+import { getStorage } from '../../../../utils'
+import { toaster } from '../../../../utils/custom-functions'
+import { otpSchema } from '../../../../utils/validation-schemas'
+
+const VerifyOtpForm = () => {
+  const coolDownSeconds = 60
+  const [otpValues, setOtpValues] = useState<string[]>(Array(6).fill(''))
+  const [resendDisabled, setResendDisabled] = useState(false)
+  const [coolDown, setCoolDown] = useState(0)
+  const dispatch = useAppDispatch()
+  const storage = getStorage()
+  const forgotPasswordEmail = storage.getItem(STORAGE_KEYS.FORGOT_PASSWORD_EMAIL) || null
+  const checkEmail = storage.getItem(STORAGE_KEYS.CHECK_EMAIL) || storage.getItem(STORAGE_KEYS.FORGOT_PASSWORD_EMAIL)
+  const { mutate: verifyOtp, isPending } = mutations.useVerifyOtp()
+  const { mutate: resendOtp, isPending: resendOtpLoading } = mutations.useResendOtp()
+  const { t } = useTranslation()
+
+  const handleSubmit = async (values: OtpPayload, _formikHelpers: FormikHelpers<OtpPayload>) => {
+    if (!checkEmail) {
+      toaster('error', 'email_not_found_please_try_again')
+      return
+    }
+
+    verifyOtp(
+      {
+        email: checkEmail,
+        otp: values.otp,
+      },
+      {
+        onSuccess: (response) => {
+          const isFromForgotPassword = !!forgotPasswordEmail
+          storage.setItem(STORAGE_KEYS.OTP, values.otp)
+          if (!isFromForgotPassword && checkEmail) {
+            storage.setItem(STORAGE_KEYS.SHOW_PROFILE_SCREEN, response.showProfileScreen)
+          }
+
+          if (isFromForgotPassword) {
+            dispatch(setScreen('resetPassword'))
+          } else if (response.showProfileScreen) {
+            dispatch(setScreen('setupProfile'))
+          } else {
+            dispatch(setScreen('createTeam'))
+          }
+        },
+      },
+    )
+  }
+
+  const handleResendOtp = () => {
+    if (!checkEmail) {
+      toaster('error', 'email_not_found_please_restart_the_process.')
+      return
+    }
+    setResendDisabled(true)
+    resendOtp(
+      { email: forgotPasswordEmail || checkEmail },
+      {
+        onSuccess: () => {
+          const now = Date.now()
+          storage.setItem(STORAGE_KEYS.RESEND_COUNTDOWN_KEY, now.toString())
+          setCoolDown(coolDownSeconds)
+
+          const interval = setInterval(() => {
+            setCoolDown((prev) => {
+              if (prev <= 1) {
+                clearInterval(interval)
+                setResendDisabled(false)
+                return 0
+              }
+              return prev - 1
+            })
+          }, 1000)
+        },
+        onError: () => {
+          setResendDisabled(false)
+        },
+      },
+    )
+  }
+
+  useEffect(() => {
+    const lastSent = storage.getItem(STORAGE_KEYS.RESEND_COUNTDOWN_KEY)
+    if (lastSent) {
+      const elapsed = Math.floor((Date.now() - parseInt(lastSent, 10)) / 1000)
+      if (elapsed < coolDownSeconds) {
+        const remaining = coolDownSeconds - elapsed
+        setCoolDown(remaining)
+        setResendDisabled(true)
+
+        const interval = setInterval(() => {
+          setCoolDown((prev) => {
+            if (prev <= 1) {
+              clearInterval(interval)
+              setResendDisabled(false)
+              return 0
+            }
+            return prev - 1
+          })
+        }, 1000)
+
+        return () => clearInterval(interval)
+      }
+    }
+  }, [])
+
+  return (
+    <Formik<OtpPayload> initialValues={{ otp: '' }} validationSchema={otpSchema} onSubmit={handleSubmit}>
+      {({ setFieldValue }) => (
+        <Form className="otp-form">
+          <div className="otp-input-wrapper">
+            <OtpInput
+              submitForm={(values, helpers) => handleSubmit(values, helpers)}
+              val={otpValues}
+              setVal={(val: string[]) => {
+                setOtpValues(val)
+                setFieldValue('otp', val.join(''))
+              }}
+            />
+          </div>
+
+       
+          <p className="margin-b-30">
+            {t('didnt_receive_the_pin')}{' '}
+            <a
+              role="button"
+              className={`resend link-text ${resendDisabled ? 'disabled' : ''}`}
+              onClick={!resendDisabled ? handleResendOtp : undefined}
+            >
+              {resendDisabled && !resendOtpLoading ? `Resend in ${coolDown}s` : 'Resend PIN'}
+            </a>
+          </p>
+
+          <SolidButton loading={isPending} title="verify" type="submit" color="primary" className="w-100 Login-btn" />
+        </Form>
+      )}
+    </Formik>
+  )
+}
+
+export default VerifyOtpForm

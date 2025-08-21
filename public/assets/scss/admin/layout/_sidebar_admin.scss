@@ -1,0 +1,419 @@
+/**=====================
+   4.1 Sidebar Scss Start
+==========================**/
+
+@use "../../base/variables.scss";
+
+.page-wrapper.compact-wrapper {
+   .page-header {
+      background-color: variables.$white;
+      position: fixed;
+      top: 0px;
+      transition: .5s;
+      margin-left: 253px;
+      width: calc(100% - 253px);
+      transition: 0.5s;
+      z-index: 8; 
+      box-shadow: variables.$box-shadow;
+
+      &.close_icon {
+         margin-left: 85px; 
+         width: calc(100% - 85px);
+         transition: 0.5s; 
+      }
+
+      .header-wrapper {
+         padding: 8px 25px; 
+         .nav-right {
+            .nav-menus {
+               padding: 0px;
+               margin: 0px;
+               display: flex;
+               align-items: center;
+               justify-content: flex-end;
+               gap: 14px;
+
+               li {
+                  &.on-hover-dropdown {
+                     .on-hover-show-div {
+                        opacity: 0;
+                        visibility: hidden;
+                        transform: translateY(30px);
+                        cursor: pointer;
+                     }
+
+                     &:hover {
+                        .on-hover-show-div {
+                           opacity: 1;
+                           -webkit-transform: translateY(0px);
+                           transform: translateY(0px);
+                           visibility: visible;
+                           border-radius: 5px;
+                           overflow: hidden;
+                        }
+                     }
+                  }
+
+                  &.notification-down {
+                     .notification-box { 
+                        .common-svg-hw {
+                           cursor: pointer;
+                           animation: swing 1.5s ease infinite;
+                           stroke: none; 
+                        }
+
+                        .badge {
+                           position: absolute;
+                           right: -5px;
+                           top: -3px;
+                           padding: 4px 5px;
+                           font-size: 10px; 
+                           font-weight: 800;
+                           display: flex;
+                           align-items: center;
+                           color: variables.$white;
+                           width: 16px;
+                           height: 16px;
+                        }
+                     }
+
+                     .notification-dropdown {
+                        width: 400px;
+                        position: absolute;
+                        right: 11px;
+                        top: 59px;
+                        background-color: variables.$white;
+                        -webkit-transition: all linear 0.3s;
+                        transition: all linear 0.3s;
+                        border-radius: 10px;
+                        box-shadow: variables.$dropdown-shadow;
+
+                        .card {
+                           .card-header {
+                              &::after {
+                                 position: absolute;
+                                 top: 70px !important;
+                              }
+                           }
+                        }
+                     }
+                  }
+
+                  &.profile-nav {
+                     list-style: none;
+                     .profile-dropdown {
+                        width: 175px;
+                        top: 67px;
+                        right: 20px;
+                        position: absolute;
+                        padding: 0 10px;
+                        z-index: 8;
+                        background-color: variables.$white;
+                        -webkit-transition: all linear 0.3s;
+                        transition: all linear 0.3s;
+                        border-radius: 10px;
+                        box-shadow: variables.$dropdown-shadow;
+
+                        li {
+                           display: flex;
+                           align-items: center;
+                           gap: 10px;
+                           padding: 10px;
+                           border-bottom: 1px solid variables.$input-border;
+
+                           &:nth-last-of-type(1) {
+                              border-bottom: none;
+                           }
+
+                           .common-svg-md {
+                              stroke: variables.$text-color;
+                           }
+
+                           &:hover {
+                              a {
+                                 color: variables.$secondary-color;
+                              }
+
+                              .common-svg-md {
+                                 stroke: variables.$secondary-color;
+                              }
+                           }
+
+                           .profile-icon {
+                              display: flex;
+                              align-items: center;
+                              justify-content: center;
+                           }
+
+                           a {
+                              color: variables.$title-color;
+                              text-decoration: none;
+                           }
+
+                        }
+                     }
+
+                     .profile-media {
+                        gap: 8px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: end;
+                        cursor: pointer;
+
+                        .user-img {
+                           height: 40px;
+                           width: 40px;
+                           object-fit: cover;
+                           border-radius: 100%;
+                           text-align: center;
+
+                           &.user-info {
+                              padding: 8px;
+                           }
+                        }
+
+                        .user-data {
+                           display: flex;
+                           flex-direction: column;
+                           line-height: 1;
+
+                           &:hover {
+                              span {
+                                 color: variables.$secondary-color;
+                              }
+                           }
+
+                           span {
+                              font-weight: 600;
+                              font-size: 16px;
+                              margin-bottom: 2px;
+                           }
+
+                           a {
+                              font-weight: 500;
+                              font-size: 16px;
+                              color: variables.$text-color;
+                           }
+                        }
+                     }
+                  }
+               }
+            }
+         }
+      }
+   }
+
+   .page-body-wrapper {
+      background-color: variables.$page-body-color;
+
+      div.sidebar-wrapper {
+         background-color: variables.$primary-color;
+         width: 252px;
+         height: 100%;
+         line-height: inherit;
+         position: fixed;
+         z-index: 9;
+         text-align: left;
+         top: 0;
+         transition: 0.5s;
+
+         &.close_icon {
+            .sidebar-main-title {
+               display: none;
+               // h6 {
+               //    display: none;
+               // }
+            }
+         }
+
+         &:hover {
+            &.close_icon {
+               width: 252px;
+               transition: 0.5s;
+               z-index: 9;
+
+               .sidebar-main-title {
+                  display: block;
+               }
+
+               &~.page-body {
+                  transition: 0.5s;
+                  margin-left: 253px;
+               }
+
+               &~.footer {
+                  transition: 0.5s;
+                  margin-left: 253px;
+               }
+
+               .sidebar-main {
+                  .sidebar-links {
+                     .simplebar-wrapper {
+                        .simplebar-mask {
+                           .simplebar-offset {
+                              .simplebar-content-wrapper {
+                                 .simplebar-content {
+                                    .sidebar-list {
+                                       .sidebar-title {
+                                          transition: 0.5s;
+
+                                          .sidebar-icon {
+                                             transition: 0.5s;
+                                          }
+
+                                          span {
+                                             display: block;
+                                             width: calc(100% - 22px - 8px);
+                                             transition: 0.5s;
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                     }
+                  }
+               }
+            }
+         }
+
+         &.close_icon {
+            width: 85px;
+            transition: 0.5s;
+
+            &~.page-body {
+               margin-left: 90px;
+            }
+
+            &~.footer {
+               margin-left: 80px;
+            }
+
+            .sidebar-main {
+               .sidebar-links {
+                  .simplebar-wrapper {
+                     .simplebar-mask {
+                        .simplebar-offset {
+                           .simplebar-content-wrapper {
+                              .simplebar-content {
+                                 .sidebar-list {
+                                    .sidebar-link {
+                                       span {
+                                          display: none;
+                                          transition: 0.5s;
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                     }
+                  }
+               }
+            }
+         }
+
+         .logo-wrapper {
+            padding: 15px 91px 15px 20px;
+            border-bottom: 2px solid rgba(variables.$white, 0.12);
+
+            .toggle-sidebar {
+               .sidebar-toggle {
+                  background-color: rgba(variables.$white, 0.12);
+                  padding: 7px;
+                  top: 15px;
+                  right: 25px;
+                  cursor: pointer;
+                  line-height: .7;
+                  position: absolute;
+                  border-radius: 5px;
+
+                  svg {
+                     height: 20px;
+                     width: 20px;
+                     transform: rotate(0deg);
+                     transition: all .9s ease-in-out;
+
+                     &:hover {
+                        transform: rotate(270deg);
+                        transition: all .9s ease-in-out;
+                     }
+                  }
+               }
+            }
+         }
+
+         .sidebar-main {
+            .sidebar-links {
+               height: calc(100vh - 66px);
+               overflow: auto;
+               padding: 0px;
+               margin-top: 15px;
+
+               li {
+                  &.sidebar-main-title {
+                     list-style: none;
+                     padding: 15px 0 16px 20px;
+
+                     h6 {
+                        font-weight: 800;
+                        font-size: 16px;
+                        color: variables.$white;
+                     }
+                  }
+
+                  &.sidebar-list {
+                     margin: 0;
+                     position: relative;
+                     width: 100%;
+                     padding: 0 18px;
+
+                     .sidebar-title {
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        padding: 11px 13px;
+                        margin-bottom: 5px;
+                        white-space: nowrap;
+
+                        &.active,
+                        &:hover {
+                           border-radius: 4px;
+                           color: variables.$white;
+                           background-color: variables.$secondary-color;
+                        }
+
+                        .sidebar-icon {
+                           height: 22px;
+                           width: 22px;
+                        }
+                     }
+
+                     a {
+                        color: variables.$white;
+                        text-decoration: none;
+                        font-weight: 400;
+                        font-size: 16px;
+                     }
+
+                  }
+               }
+
+            }
+         }
+      }
+   }
+
+   .page-body {
+      margin-left: 253px;
+      padding: 89px 6px;
+      min-height: calc(100vh - 55px);
+   }
+
+}
+
+
+/**=====================
+   Sidebar Scss End
+==========================**/

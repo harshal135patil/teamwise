@@ -1,0 +1,49 @@
+import { Form, Formik, FormikHelpers } from 'formik'
+import { mutations } from '../../../../api'
+import { SolidButton } from '../../../../shared/button'
+import { TextInput } from '../../../../shared/form-fields'
+import { useAppDispatch } from '../../../../store/hooks'
+import { setForgotPasswordEmail } from '../../../../store/slices/authSlice'
+import { setScreen } from '../../../../store/slices/screenSlice'
+import { EmailPayload } from '../../../../types'
+// import { toaster } from '../../../../utils/custom-functions'
+import { emailSchema } from '../../../../utils/validation-schemas'
+
+const ForgotPasswordForm = () => {
+  const dispatch = useAppDispatch()
+  const { mutate: requestPin, isPending } = mutations.useRequestForgotPassword()
+
+  const handleSubmit = async (values: EmailPayload, { resetForm }: FormikHelpers<EmailPayload>) => {
+    requestPin(
+      { email: values.email },
+      {
+        onSuccess: () => {
+          dispatch(setForgotPasswordEmail(values.email))
+          dispatch(setScreen('otp'))
+          resetForm()
+        },
+      },
+    )
+  }
+
+  return (
+    <Formik initialValues={{ email: '' }} validationSchema={emailSchema} onSubmit={handleSubmit}>
+      {() => (
+        <Form className="login-form">
+          <TextInput
+            layout="vertical"
+            label="email_address"
+            containerClass="login-input margin-b-30"
+            iconProps={{ iconId: 'massages', className: 'form-icon form-mark' }}
+            name="email"
+            type="email"
+            placeholder="Enter your email"
+          />
+          <SolidButton loading={isPending} title="send" type="submit" color="primary" className="w-100 Login-btn" />
+        </Form>
+      )}
+    </Formik>
+  )
+}
+
+export default ForgotPasswordForm

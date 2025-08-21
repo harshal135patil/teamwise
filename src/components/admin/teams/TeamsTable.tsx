@@ -1,0 +1,404 @@
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { mutations, queries } from '../../../api'
+import { SolidButton } from '../../../shared/button'
+import { Avatar } from '../../../shared/image'
+import { ConfirmModal } from '../../../shared/modal'
+import TabHeader from '../../../shared/tab/TabHeader'
+import CommonTable from '../../../shared/table'
+import { Action, Column, COLUMN_TYPE, SingleTeam, TableConfig } from '../../../types'
+import { toaster } from '../../../utils/custom-functions'
+import TableWrapper from '../../../utils/hoc/TableWrapper'
+import { useTableManager } from '../../../utils/hooks/useTablemanager'
+import InviteTeamMemberForm from './InviteTeamMemberForm'
+
+const TeamsTable = () => {
+  const { pagination, search, params, sort } = useTableManager()
+  const [tabFilters, setTabFilters] = useState({
+    role: '',
+    status: '',
+  })
+  const [tabCounts, setTabCounts] = useState({
+    total: 0,
+    admins: 0,
+    pending: 0,
+    deactivated: 0,
+  })
+
+  const [activeTab, setActiveTab] = useState('1')
+  const [loadingStates, setLoadingStates] = useState<Record<string, boolean>>({})
+  const [isInviteModalOpen, setInviteModalOpen] = useState(false)
+  const { t } = useTranslation()
+
+  const { data, refetch, isRefetching } = queries.useGetTeamMembersList({ ...params, ...tabFilters })
+  const { mutateAsync: updateStatus } = mutations.useTeamStatusUpdate()
+  const { mutate: deleteTeamMember } = mutations.useDeleteTeamMember()
+
+  // Simplified confirmation state
+  const [confirmModal, setConfirmModal] = useState({
+    isOpen: false,
+    isLoading: false,
+    onConfirm: () => {},
+    title: '',
+    subtitle: '',
+    confirmText: 'confirm',
+    variant: 'default' as 'default' | 'danger' | 'warning' | 'success' | 'info',
+    iconId: '',
+  })
+
+  const showConfirmModal = (config: Partial<typeof confirmModal>) => {
+    setConfirmModal((prev) => ({
+      ...prev,
+      isOpen: true,
+      ...config,
+    }))
+  }
+
+  const hideConfirmModal = () => {
+    setConfirmModal((prev) => ({
+      ...prev,
+      isOpen: false,
+      isLoading: false,
+    }))
+  }
+
+  const tabItems = [
+    { id: '1', label: 'all_team', count: tabCounts?.total ?? 0 },
+    { id: '2', label: 'admins', count: tabCounts?.admins ?? 0 },
+    { id: '3', label: 'pending_requests', count: tabCounts?.pending ?? 0 },
+    { id: '4', label: 'deactivated', count: tabCounts?.deactivated ?? 0 },
+  ]
+
+  const columns: Column<SingleTeam>[] = [
+    {
+      title: t('name'),
+      sortable: true,
+      sortField: 'name',
+      dataField: [
+        {
+          field: 'name',
+          renderer: (data) => (
+            <div className="team-des">
+              <Avatar data={data} name={data} customClass="user-img img-50" />
+              <div className="user-data">
+                <div className="common-flex flex-between-start gap-1">
+                  <h5>{data?.name}</h5>
+                  {data.team_role === 'admin' && <button className="badge-outline-sm-primary">{t('admin')}</button>}
+                </div>
+                <div className="users">
+                  <ul>
+                    <li>
+                      <span>{data?.email}</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ),
+        },
+      ],
+    },
+    {
+      title: t('display_name'),
+      dataField: [
+        {
+          field: 'display_name',
+        },
+      ],
+    },
+    {
+      title: t('created_at'),
+      dataField: [
+        {
+          field: 'created_at',
+          type: COLUMN_TYPE.Date,
+        },
+      ],
+    },
+    {
+      title: t('status'),
+      dataField: [
+        {
+          field: 'status',
+          type: COLUMN_TYPE.StatusSwitch,
+          formatOptions: {
+            statusSwitch: {
+              actionMap: {
+                deactivate: 'deactivate',
+                activate: 'reactivate',
+              },
+              activeValue: 'active',
+              inactiveValue: 'deactivated',
+            },
+          },
+        },
+      ],
+    },
+  ]
+
+  const actionsDropDown: (Action<SingleTeam> | string)[] =
+    activeTab === '3'
+      ? [
+          {
+            label: 'approve',
+            renderer: (row) => {
+              return (
+                <SolidButton
+                  title="approve"
+                  className="btn-outline-success"
+                  onClick={() =>
+                    handleActionPerform?.({
+                      actionToPerform: 'request',
+                      data: { id: row?.id, action: 'approve' },
+                    })
+                  }
+                  loading={loadingStates[`request-${row.id}-approve`]}
+                  disabled={loadingStates[`request-${row.id}-approve`]}
+                />
+              )
+            },
+          },
+          {
+            label: 'reject',
+            renderer: (row) => (
+              <SolidButton
+                title="reject"
+                className="btn-outline-danger"
+                onClick={() =>
+                  handleActionPerform?.({
+                    actionToPerform: 'status',
+                    data: { user_id: row.id, action: 'reject' },
+                  })
+                }
+                loading={loadingStates[`request-${row.id}-reject`]}
+                disabled={loadingStates[`request-${row.id}-reject`]}
+              />
+            ),
+          },
+        ]
+      : ['make_admin', 'delete']
+
+  const handleActionPerform = async ({
+    actionToPerform,
+    data,
+  }: {
+    actionToPerform: string
+    data: (SingleTeam & { action: string; user_id?: string }) | { action: string; user_id?: string }
+  }) => {
+    const rowId = (data as SingleTeam)?.id
+    const loadingKey = `${actionToPerform}-${rowId}-${data.action}`
+
+    try {
+      setLoadingStates((prev) => ({ ...prev, [loadingKey]: true }))
+
+      if (actionToPerform === 'delete') {
+        const member = data as SingleTeam
+        showConfirmModal({
+          variant: 'danger',
+          iconId: 'table-delete',
+          title: t('delete_member_title'),
+          subtitle: `${t('delete_member_description')} - ${member.name}`,
+          confirmText: t('delete'),
+          onConfirm: async () => {
+            setConfirmModal((prev) => ({ ...prev, isLoading: true }))
+            deleteTeamMember(
+              { id: member.id },
+              {
+                onSuccess: () => {
+                  toaster('success', t('member_deleted_successfully'))
+                  hideConfirmModal()
+                  refetch()
+                },
+                onError: () => {
+                  setConfirmModal((prev) => ({ ...prev, isLoading: false }))
+                },
+              },
+            )
+          },
+        })
+        return
+      }
+
+      if (actionToPerform === 'disable_rights') {
+        const member = data as SingleTeam
+        if (member.team_role !== 'admin') {
+          toaster('error', t('not_an_admin'))
+          return
+        }
+        showConfirmModal({
+          variant: 'danger',
+          title: t('remove_admin_rights_title'),
+          iconId: 'remove-admin',
+          subtitle: `${t('remove_admin_rights_description')} ${member.name}?`,
+          confirmText: t('remove'),
+          onConfirm: async () => {
+            setConfirmModal((prev) => ({ ...prev, isLoading: true }))
+            await updateStatus(
+              { user_id: member.id, action: 'remove_admin' },
+              {
+                onSuccess: () => {
+                  toaster('success', t('admin_rights_removed_successfully'))
+                  hideConfirmModal()
+                  refetch()
+                },
+                onError: () => {
+                  setConfirmModal((prev) => ({ ...prev, isLoading: false }))
+                },
+              },
+            )
+          },
+        })
+        return
+      }
+
+      if (actionToPerform === 'make_admin') {
+        const member = data as SingleTeam
+        if (member.team_role === 'admin') {
+          toaster('error', t('already_an_admin'))
+          return
+        }
+        showConfirmModal({
+          variant: 'info',
+          iconId: 'admin',
+          confirmText: 'confirm',
+          title: t('promote_to_admin_title'),
+          subtitle: `${t('promote_to_admin_description')} ${member.name}`,
+          onConfirm: async () => {
+            setConfirmModal((prev) => ({ ...prev, isLoading: true }))
+            await updateStatus(
+              { user_id: member.id, action: 'make_admin' },
+              {
+                onSuccess: () => {
+                  toaster('success', t('admin_promoted_successfully'))
+                  hideConfirmModal()
+                  refetch()
+                },
+                onError: () => {
+                  setConfirmModal((prev) => ({ ...prev, isLoading: false }))
+                },
+              },
+            )
+          },
+        })
+        return
+      }
+
+      if (actionToPerform === 'status') {
+        const { id, action } = data as SingleTeam & { action: string }
+        await updateStatus(
+          { user_id: id, action },
+          {
+            onSuccess: () => {
+              setTabCounts((prev) => {
+                const updated = { ...prev }
+                if (action === 'deactivate') {
+                  updated.deactivated += 1
+                }
+                if (action === 'reactivate') {
+                  updated.deactivated -= 1
+                }
+                return updated
+              })
+              toaster('success', 'User status updated successfully')
+            },
+          },
+        )
+      }
+
+      if (actionToPerform === 'request') {
+        const { id, action } = data as SingleTeam & { action: string }
+        await updateStatus(
+          { user_id: id, action },
+          {
+            onSuccess: () => {
+              setTabCounts((prev) => {
+                const updated = { ...prev }
+                if (action === 'approve') {
+                  updated.pending -= 1
+                  updated.total += 1
+                }
+                if (action === 'reject') {
+                  updated.pending -= 1
+                }
+                return updated
+              })
+              toaster('success', 'User status updated successfully')
+            },
+          },
+        )
+      }
+    } finally {
+      setLoadingStates((prev) => ({ ...prev, [loadingKey]: false }))
+    }
+  }
+
+  const handleBulkActions = (action: string, data: any) => {
+    console.log('Bulk delete triggered', action, data)
+  }
+
+  useEffect(() => {
+    switch (activeTab) {
+      case '2':
+        setTabFilters({ status: '', role: 'admin' })
+        break
+      case '1':
+        setTabFilters({ status: '', role: '' })
+        break
+      case '4':
+        setTabFilters({ role: '', status: 'deactivated' })
+        break
+      case '3':
+        setTabFilters({ role: '', status: 'pending' })
+        break
+      default:
+        setTabFilters({ role: '', status: '' })
+        break
+    }
+  }, [activeTab])
+
+  const config: TableConfig<SingleTeam> = {
+    columns,
+    data: data?.members || [],
+    actionsDropDown,
+    total: data?.total,
+  }
+
+  useEffect(() => {
+    if (data?.counts) {
+      setTabCounts(data.counts)
+    }
+  }, [data?.counts])
+
+  pagination.total = data?.total || 0
+
+  return (
+    <>
+      <TabHeader vertical={false} activeId={activeTab} setActiveId={setActiveTab} tabs={tabItems} />
+      <TableWrapper pagination={pagination} search={search} handleBulkActions={handleBulkActions} showDelete={true}>
+        <CommonTable
+          isRefetching={isRefetching}
+          tableConfiguration={config}
+          onActionPerform={handleActionPerform}
+          sort={sort}
+        />
+      </TableWrapper>
+
+      <ConfirmModal
+        isOpen={confirmModal.isOpen}
+        onClose={hideConfirmModal}
+        onConfirm={confirmModal.onConfirm}
+        isLoading={confirmModal.isLoading}
+        variant={confirmModal.variant}
+        title={confirmModal.title}
+        subtitle={confirmModal.subtitle}
+        confirmText={confirmModal.confirmText}
+        loadingText={t('processing')}
+        iconId={confirmModal.iconId}
+      />
+
+      <InviteTeamMemberForm isOpen={isInviteModalOpen} toggle={() => setInviteModalOpen(false)} />
+    </>
+  )
+}
+
+export default TeamsTable

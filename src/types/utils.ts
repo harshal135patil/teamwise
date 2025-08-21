@@ -1,0 +1,65 @@
+// File 6
+
+import { RefObject } from 'react'
+
+export type ToastType = 'success' | 'error' | 'warn' | 'info' | 'default'
+export interface TableWrapperConfig {
+  page: number
+  perPage: number
+  total: number
+  searchText: string
+  onPageChange: (page: number) => void
+  onPerPageChange: (perPage: number) => void
+  onSearchChange: (text: string) => void
+  onDelete?: () => void
+  handleSetPageSize?: any
+
+  moduleName: string
+  refetch?: () => void
+  importExportConfig?: {
+    importUrl?: string
+    exportUrl?: string
+    paramsProps?: any
+  }
+
+  showImport?: boolean
+}
+
+// Hooks
+
+export interface ScrollChat {
+  id: string | number
+  type: 'channel' | 'dm'
+  name?: string
+}
+
+interface ScrollMessage {
+  id: string | number
+  sender_id: string | number
+  content: string
+  created_at: string
+  [key: string]: any
+}
+
+export interface ScrollMessageSection {
+  label: string
+  messages: ScrollMessage[]
+}
+
+export interface ScrollTypingUser {
+  userId: string
+  name: string
+}
+
+export interface UseScrollManagerReturn {
+  containerRef: RefObject<HTMLUListElement | null>
+  isUserScrolledUp: boolean
+  shouldAutoScroll: boolean
+  handleScroll: () => void
+  scrollToBottom: () => void
+  forceScrollToBottom: () => void
+  saveScrollPosition: () => void
+  restoreScrollPosition: () => void
+  scrollToMessage: (messageId: string) => void
+  prepareForOlderMessages?: any
+}

@@ -1,0 +1,100 @@
+import { useInfiniteQuery } from '@tanstack/react-query'
+import { Channel, KEYS, URL_KEYS } from '../constants'
+import {
+  AccountResponse,
+  CustomFieldListResponse,
+  FindTeamResponse,
+  Params,
+  SettingsResponse,
+  TeamListResponse,
+  TeamSettingResponse,
+  TeamsResponse,
+} from '../types'
+import get from './get'
+import { useApiGet } from './hooks'
+
+const queries = {
+  useGetTeamList: () =>
+    useApiGet<TeamListResponse>([KEYS.GET_TEAM], () => get(URL_KEYS.Team.TextList), { enabled: false }),
+  useGetFindTeam: (params?: Params, options?: any) =>
+    useApiGet<FindTeamResponse, Params>([KEYS.FIND_KEY, params], () => get(URL_KEYS.Team.FindTeam, params), {
+      ...options,
+    }),
+
+  useGetSettings: () => useApiGet<SettingsResponse>([KEYS.SETTINGS], () => get(URL_KEYS.Settings.GetSettings)),
+
+  // useGetTeamList: () => useApiGet<TeamListResponse>([KEYS.GET_TEAM], () => get(URL_KEYS.Team.TextList)),
+
+  useGetTeamMembersList: (params?: Params, options?: any) =>
+    useApiGet<TeamsResponse>([KEYS.ALL_USERS, params], () => get(URL_KEYS.Team.GetAllTeamsMemberList, params), {
+      ...options,
+    }),
+
+  useGetUserDetails: () => useApiGet<AccountResponse>([KEYS.USER], () => get(URL_KEYS.Profile.Details)),
+
+  useGetCustomFieldList: (params?: Params) =>
+    useApiGet<CustomFieldListResponse>([KEYS.GET_CUSTOM_FIELD, params], () =>
+      get(URL_KEYS.Team.GetAllCustomFieldList, params),
+    ),
+  useGetTeamSetting: () =>
+    useApiGet<TeamSettingResponse>([KEYS.TEAM_SETTING], () => get(URL_KEYS.Team.GetAllTeamSetting)),
+
+  // Chat
+  useGetConversations: () => useApiGet<any>([KEYS.GET_CONVERSATIONS], () => get(URL_KEYS.Chat.GetConversations)),
+
+  useGetChannelsByTeam: (params?: Params, options?: any) =>
+    useApiGet<FindTeamResponse, Params>(
+      [KEYS.GET_TEAM_CHANNELS, params],
+      () => get(URL_KEYS.Chat.GetTeamChannels, params),
+      {
+        ...options,
+      },
+    ),
+  useGetChannelById: (params?: Params, options?: any) =>
+    useApiGet<FindTeamResponse, Params>(
+      [KEYS.GET_TEAM_CHANNELS, params],
+      () => get((URL_KEYS.Channel.GetChannel as string).replace(':id', String(params?.id ?? '')), params),
+      { ...options },
+    ),
+
+  useGetMessages: (params: Params | any, options: any) =>
+    useApiGet<any>(
+      [KEYS.GET_MESSAGES, params],
+      () =>
+        get(URL_KEYS.Chat.GetMessages, {
+          recipient_id: params?.type != Channel ? params?.id : null,
+          channel_id: params?.type == Channel ? params?.id : null,
+        }),
+      { ...options },
+    ),
+  useGetMessagesInfinite: (chatParams: any) => {
+    return useInfiniteQuery({
+      queryKey: ['messages', chatParams?.id, chatParams?.type],
+      queryFn: async ({ pageParam = 0 }) => {
+        const response:any = await get(URL_KEYS.Chat.GetMessages, {
+          recipient_id: chatParams?.type !== 'channel' ? chatParams?.id : null,
+          channel_id: chatParams?.type === 'channel' ? chatParams?.id : null,
+          limit: 50,
+          offset: pageParam,
+        })
+
+        return {
+          messages: response?.messages || [],
+          nextOffset: response.nextOffset,
+          hasMore: response.hasMore,
+          isFirstPage: pageParam === 0,
+          offset: pageParam,
+        }
+      },
+      initialPageParam: 0,
+      getNextPageParam: (lastPage) => {
+        // Return the next offset if there are more messages
+        return lastPage.hasMore ? lastPage.nextOffset : undefined
+      },
+      enabled: !!chatParams?.id,
+      staleTime: 30000, // 30 seconds
+    })
+  },
+}
+
+export default queries
