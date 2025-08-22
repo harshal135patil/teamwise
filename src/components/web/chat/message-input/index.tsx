@@ -183,17 +183,17 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
       }
       setIsTyping(false)
     }
-  }, [selectedChat?.id])
+  }, [])
   const { typingUsers } = useTypingIndicator()
 
   return (
     <>
       {/* Reply indicator bar */}
-      {typingUsers?.length ? (
+      {/* {typingUsers?.length ? ( */}
         <div className="custom-typing-indicator">
           <TypingIndicator />
         </div>
-      ) : null}
+      {/* ) : null} */}
       <div className="message-editor-chat-bg">
         <div className="message-editor-chat">
           {replyingTo && (

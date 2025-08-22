@@ -49,7 +49,7 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: Exten
           console.log('Loading more messages...')
           onLoadMore()
         }
-      },
+      }, 
       {
         root: containerRef.current,
         rootMargin: '20px',
@@ -136,7 +136,7 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: Exten
     const idAsString = String(messageId) // Normalize to string for comparison
     for (const section of selectedChatMessages || []) {
       const found = section.messages.find((msg: Message) => String(msg.id) === idAsString)
-      if (found) return found
+      if (found) return found 
     }
     return null
   }
@@ -176,7 +176,7 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: Exten
         })
         markMessagesAsSeen()
       },
-      {
+      { 
         root: containerRef.current,
         threshold: 0.5,
       },
@@ -213,16 +213,14 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: Exten
       <div className="contact-talk-section custom-scrollbar">
         <div className="contact-chat-sub">
           <ul className="chat-list custom-scrollbar" ref={containerRef} onScroll={handleScroll}>
-            {/* Load More Trigger - placed at the top */}
-
             {!hasMore && (
-              <li className="chat-date-divider">
+              <li className="chat-date-description">
                 <p>
-                  {isMyChat
+                  {isMyChat 
                     ? 'Store quick notes, files, and links for later and keep your personal tasks right at your fingertips'
                     : `This marks the start of your conversation ${selectedChat?.type === Channel ? 'in ' : 'with '} ${selectedChat?.name}`}
                 </p>
-              </li>
+              </li> 
             )}
 
             {hasMore && (
@@ -232,7 +230,7 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: Exten
                 ) : (
                   <div className="load-more-trigger">{/* This div acts as intersection trigger */}</div>
                 )}
-              </li>
+              </li> 
             )}
 
             {selectedChatMessages?.map((section, index) => (
@@ -353,11 +351,10 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: Exten
               </Fragment>
             ))}
           </ul>
-
           {isUserScrolledUp && (
             <div className={`tap-bottom ${isUserScrolledUp ? 'show' : ''}`} onClick={forceScrollToBottom}>
               <SvgIcon iconId="tap-bottom-arrow" className="common-svg-md" />
-            </div>
+            </div> 
           )}
         </div>
       </div>

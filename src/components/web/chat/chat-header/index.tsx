@@ -124,7 +124,7 @@ const ChatHeader = () => {
   // const { data: allTeamMembers } = queries.useGetTeamMembersList({ search: debouncedSearchTerm })
   // const { mutate: addMembersToChannel, isPending } = mutations.useAddMemberToChannel()
   const [detailModal, setDetailModal] = useState(false)
-  const isMyChat = selectedChat.id == user.id
+  const isMyChat = selectedChat.id == user.id && selectedChat.type != Channel
   const isInCall = webrtcService.isInCall()
 
   // const memberOptions =
@@ -192,6 +192,7 @@ const ChatHeader = () => {
     )
   }
 
+
   return (
     <div className="user-profile-header">
       <div className="user-info avatar-container">
@@ -200,17 +201,17 @@ const ChatHeader = () => {
           name={selectedChat?.type === Channel ? { name: '#' } : selectedChat}
           customClass="avatar"
         />
-        {selectedChat?.type !== Channel && <span className={`status-dot ${status}`} />}
+        {!isMyChat  && selectedChat?.type!='channel'&&  <span className={`status-dot ${status}`} />}
 
         <div className="text-group" onClick={() => setDetailModal(true)}>
           <div className="name">
-            {selectedChat?.name}
+            {`${selectedChat?.name} ${isMyChat?'(ME)':''}`} 
             <SvgIcon iconId="dropdown-arrow" className="dropdown-icon" />
           </div>
           <div className="status">
             {selectedChat?.type === Channel ? 'Channel' :
-              status === 'online' ? 'Online' :
-                status === 'away' ? 'Away' : 'Offline'}
+              !isMyChat? status === 'online' ? 'Online' :
+                status === 'away' ? 'Away' : 'Offline':null}
           </div>
         </div>
       </div>

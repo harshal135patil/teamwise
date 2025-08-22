@@ -77,6 +77,7 @@ const ChatListItem = memo(
     const { userStatus } = useAppSelector((state) => state.chat)
     const status = userStatus[chat.id] || 'offline'
     const { typingUsers, getTypingText } = useTypingIndicator()
+    console.log("🚀 ~ typingUsers:", typingUsers)
     const getMessagePreview = () => {
       if (!chat.last_message) return 'No messages yet'
 
@@ -119,7 +120,7 @@ const ChatListItem = memo(
               </span>
             )} */}
           </div>
-          <div className="chat-message">{typingUsers?.length ? getTypingText() : getMessagePreview()}</div>
+          <div className="chat-message">{ typingUsers?.length ? getTypingText() : getMessagePreview()}</div>
         </div>
         <div className="chat-meta">
           {/* Unread message badge */}

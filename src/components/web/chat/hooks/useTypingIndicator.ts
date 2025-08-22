@@ -10,6 +10,11 @@ const useTypingIndicator = () => {
   const { user } = useAppSelector((store) => store.auth)
 
   const currentUserId = user?.id
+
+  useEffect(() => {
+    setTypingUsers([])
+  }, [selectedChat?.id])
+
   useEffect(() => {
     const handleTyping = (data: any) => {
       const currentState = Store.getState().chat
@@ -44,7 +49,7 @@ const useTypingIndicator = () => {
     return () => {
       socket.off(SOCKET.Emitters.Typing, handleTyping)
     }
-  }, [selectedChat, currentUserId])
+  }, [currentUserId])
 
   const getTypingText = () => {
     if (typingUsers.length === 0) return null

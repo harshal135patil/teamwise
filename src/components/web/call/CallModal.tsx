@@ -1,4 +1,3 @@
-// components/web/chat/call/CallModal.tsx
 import React, { useEffect, useRef, useState } from 'react'
 import { Modal, ModalBody, Button, Badge } from 'reactstrap'
 import { useAppSelector } from '../../../store/hooks'
@@ -114,7 +113,7 @@ useEffect(() => {
     if (callState.callStatus === 'ringing' && !callState.isInitiator) {
       const timer = setTimeout(() => {
         handleDeclineCall()
-      }, 20000) // 30 seconds
+      }, 20000)
 
       return () => clearTimeout(timer)
     }
@@ -202,7 +201,7 @@ useEffect(() => {
           {/* Call Header */}
           <div className="call-header">
             <div className="call-info">
-         <h5 className="mb-1">{getCallerName()}</h5>
+              <h5 className="mb-1">{getCallerName()}</h5>
               <div className="call-status">
                 {callState.callStatus === 'connected' && (
                   <Badge color="success" className="me-2">
@@ -341,15 +340,16 @@ useEffect(() => {
                   </Button>
                 )}
 
-                <Button
-                  color="secondary"
-                  onClick={callState.isScreenSharing ? handleStopScreenShare : handleStartScreenShare}
-                  className="control-btn"
-                  title={callState.isScreenSharing ? 'Stop sharing' : 'Share screen'}
-                >
-                  <SvgIcon iconId={callState.isScreenSharing ? 'monitor-off' : 'monitor'} />
-                </Button>
-
+                {callState.callStatus === 'connected' && callState.callType === 'video' && (
+                  <Button
+                    color="secondary"
+                    onClick={callState.isScreenSharing ? handleStopScreenShare : handleStartScreenShare}
+                    className="control-btn"
+                    title={callState.isScreenSharing ? 'Stop sharing' : 'Share screen'}
+                  >
+                    <SvgIcon iconId={callState.isScreenSharing ? 'monitor-off' : 'monitor'} />
+                  </Button>
+                )}
                 <Button color="danger" onClick={handleEndCall} className="control-btn end-call-btn" title="End call">
                   <SvgIcon iconId="phone-off" />
                 </Button>
