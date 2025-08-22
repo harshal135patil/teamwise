@@ -184,7 +184,6 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
       setIsTyping(false)
     }
   }, [])
-  const { typingUsers } = useTypingIndicator()
 
   return (
     <>
