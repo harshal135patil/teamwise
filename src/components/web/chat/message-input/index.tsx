@@ -5,11 +5,10 @@ import { socket } from '../../../../services/socket-setup'
 import { SvgIcon } from '../../../../shared/icons'
 import { useAppSelector } from '../../../../store/hooks'
 import { EditorRef } from '../../../../types'
-import { getPlainText } from '../../../../utils'
-import TextEditor from '../widgets/TextEditor'
-import TypingIndicator from '../chat-area/TypingIndicator'
-import { useTypingIndicator } from '../hooks'
 import { ReplyMessage } from '../../../../types/common'
+import { getPlainText } from '../../../../utils'
+import TypingIndicator from '../chat-area/TypingIndicator'
+import TextEditor from '../widgets/TextEditor'
 
 // Add props interface
 interface MessageInputProps {
