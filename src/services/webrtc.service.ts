@@ -1,5 +1,6 @@
 import { toast } from 'react-toastify'
 import { socket } from './socket-setup'
+import { toaster } from '../utils/custom-functions'
 
 export interface CallParticipant {
   userId: string
@@ -49,6 +50,9 @@ class WebRTCService {
   private callState: CallState = { ...initialCallState }
   private peerConnections: Map<string, RTCPeerConnection> = new Map()
   private localStream: MediaStream | null = null
+
+  // Queue for ICE candidates received before remote description is set
+  private pendingIceCandidates: Map<string, RTCIceCandidate[]> = new Map()
 
   private stateChangeCallbacks: Set<(state: CallState) => void> = new Set()
   private participantUpdateCallbacks: Set<(participants: Map<string, CallParticipant>) => void> = new Set()
@@ -146,8 +150,8 @@ class WebRTCService {
           userId: currentUser.id,
           name: currentUser.name,
           avatar: currentUser.avatar,
-          isAudioEnabled: this.callState.isAudioEnabled, // Add current audio state
-          isVideoEnabled: this.callState.isVideoEnabled, // Add current video state
+          isAudioEnabled: this.callState.isAudioEnabled,
+          isVideoEnabled: this.callState.isVideoEnabled,
         },
       })
 
@@ -202,8 +206,8 @@ class WebRTCService {
           userId: currentUser.id,
           name: currentUser.name,
           avatar: currentUser.avatar,
-          isAudioEnabled: this.callState.isAudioEnabled, // Add current audio state
-          isVideoEnabled: this.callState.isVideoEnabled, // Add current video state
+          isAudioEnabled: this.callState.isAudioEnabled,
+          isVideoEnabled: this.callState.isVideoEnabled,
         },
       })
 
@@ -230,6 +234,9 @@ class WebRTCService {
     // Clean up peer connections
     this.peerConnections.forEach((pc) => pc.close())
     this.peerConnections.clear()
+
+    // Clear pending ICE candidates
+    this.pendingIceCandidates.clear()
 
     // Reset to initial state
     this.callState = { ...initialCallState }
@@ -393,7 +400,7 @@ class WebRTCService {
     } catch (error: any) {
       console.log('error:::', error)
       console.error('Error getting user media:', error)
-      toast.error(error.message)
+      toaster('error',error.message)
 
       // Try with lower constraints
       try {
@@ -467,7 +474,29 @@ class WebRTCService {
     this.syncCurrentStateWithNewParticipant(userId)
     return pc
   }
-  // Add this new method to your WebRTCService class
+
+  // Helper method to process pending ICE candidates after remote description is set
+  private async processPendingIceCandidates(userId: string): Promise<void> {
+    const pendingCandidates = this.pendingIceCandidates.get(userId)
+    if (pendingCandidates && pendingCandidates.length > 0) {
+      const pc = this.peerConnections.get(userId)
+      if (pc && pc.remoteDescription) {
+        console.log(`Processing ${pendingCandidates.length} pending ICE candidates for ${userId}`)
+        
+        for (const candidate of pendingCandidates) {
+          try {
+            await pc.addIceCandidate(candidate)
+          } catch (error) {
+            console.error(`Error adding pending ICE candidate for ${userId}:`, error)
+          }
+        }
+        
+        // Clear the processed candidates
+        this.pendingIceCandidates.delete(userId)
+      }
+    }
+  }
+
   private syncCurrentStateWithNewParticipant(userId: string) {
     // Send current audio/video state to the new participant
     socket.emit('sync-participant-state', {
@@ -486,6 +515,10 @@ class WebRTCService {
       pc.close()
       this.peerConnections.delete(userId)
     }
+    
+    // Clean up pending ICE candidates for this user
+    this.pendingIceCandidates.delete(userId)
+    
     this.notifyParticipantUpdate()
     this.notifyStateChange()
   }
@@ -529,7 +562,6 @@ class WebRTCService {
       this.notifyParticipantUpdate()
     })
 
-    // *** KEY FIX: Enhanced call-participants-sync to handle all participants ***
     socket.on('call-participants-sync', (data) => {
       const { callId, participants } = data
 
@@ -543,8 +575,8 @@ class WebRTCService {
             socketId: participant.socketId,
             name: participant.name,
             avatar: participant.avatar,
-            isVideoEnabled: participant.isVideoEnabled || false, // Use server state
-            isAudioEnabled: participant.isAudioEnabled !== undefined ? participant.isAudioEnabled : true, // Use server state
+            isVideoEnabled: participant.isVideoEnabled || false,
+            isAudioEnabled: participant.isAudioEnabled !== undefined ? participant.isAudioEnabled : true,
             stream: this.callState.participants.get(participant.userId)?.stream,
           })
         })
@@ -555,10 +587,9 @@ class WebRTCService {
       }
     })
 
-    // *** KEY FIX: Enhanced call-accepted handler ***
     socket.on('call-accepted', async (data) => {
       const { userId, user } = data
-      const currentUserId = socket.id // Assuming you have access to current user's socket ID
+      const currentUserId = socket.id
 
       this.callState.callStatus = 'connected'
 
@@ -574,13 +605,12 @@ class WebRTCService {
         })
       }
 
-      // *** KEY FIX: All existing participants should create peer connections with new user ***
       if (this.callState.isInCall && userId !== currentUserId) {
         console.log(`Creating peer connection with newly joined user: ${userId}`)
 
         await this.createPeerConnection(userId)
 
-        // Create and send offer to the new user (mesh network approach)
+        // Create and send offer to the new user
         const pc = this.peerConnections.get(userId)
         if (pc) {
           try {
@@ -605,7 +635,6 @@ class WebRTCService {
       this.notifyStateChange()
     })
 
-    // *** NEW: Add handler for existing participants to connect with new joiners ***
     socket.on('connect-with-participant', async (data) => {
       const { userId, user } = data
       // Add participant to state if not already present
@@ -678,6 +707,9 @@ class WebRTCService {
           this.peerConnections.delete(userId)
         }
 
+        // Clean up pending ICE candidates for this user
+        this.pendingIceCandidates.delete(userId)
+
         console.log(`Participant ${userId} left call ${callId}. Remaining: ${remainingParticipants?.length || 0}`)
 
         this.notifyParticipantUpdate()
@@ -696,6 +728,9 @@ class WebRTCService {
         }
 
         await pc.setRemoteDescription(offer)
+
+        // Process any pending ICE candidates now that remote description is set
+        await this.processPendingIceCandidates(fromUserId)
 
         const answer = await pc.createAnswer()
         await pc.setLocalDescription(answer)
@@ -716,6 +751,9 @@ class WebRTCService {
       if (pc) {
         try {
           await pc.setRemoteDescription(answer)
+          
+          // Process any pending ICE candidates now that remote description is set
+          await this.processPendingIceCandidates(fromUserId)
         } catch (error) {
           console.error('Error setting remote description:', error)
         }
@@ -725,11 +763,24 @@ class WebRTCService {
     socket.on('ice-candidate', async (data) => {
       const { candidate, fromUserId } = data
       const pc = this.peerConnections.get(fromUserId)
+      
       if (pc) {
-        try {
-          await pc.addIceCandidate(candidate)
-        } catch (error) {
-          console.error('Error adding ICE candidate:', error)
+        // Check if remote description is set
+        if (pc.remoteDescription) {
+          try {
+            await pc.addIceCandidate(candidate)
+          } catch (error) {
+            console.error('Error adding ICE candidate:', error)
+          }
+        } else {
+          // Queue the candidate for later processing
+          console.log(`Queuing ICE candidate for ${fromUserId} (remote description not yet set)`)
+          
+          if (!this.pendingIceCandidates.has(fromUserId)) {
+            this.pendingIceCandidates.set(fromUserId, [])
+          }
+          
+          this.pendingIceCandidates.get(fromUserId)!.push(candidate)
         }
       }
     })
@@ -754,7 +805,6 @@ class WebRTCService {
       }
     })
 
-    // Add this to setupSocketListeners method:
     socket.on('sync-participant-state', (data) => {
       const { fromUserId, audioState, videoState } = data
       const participant = this.callState.participants.get(fromUserId)
