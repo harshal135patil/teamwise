@@ -1,6 +1,5 @@
-import { toast } from 'react-toastify'
-import { socket } from './socket-setup'
 import { toaster } from '../utils/custom-functions'
+import { socket } from './socket-setup'
 
 export interface CallParticipant {
   userId: string
