@@ -50,6 +50,9 @@ const SearchableSelectInput: FC<
     hideDropdown?: boolean
     onAddClick?: (option: OptionType) => void
     noWrapper?: boolean
+    formatOptionLabel: any
+    filterOption: any
+    isLoading: boolean
   }
 > = ({
   label,
@@ -102,7 +105,7 @@ const SearchableSelectInput: FC<
   }
 
   return noWrapper ? (
-    <Select  {...selectProps} />
+    <Select {...selectProps} />
   ) : (
     <FormFieldWrapper
       label={label}
@@ -115,7 +118,7 @@ const SearchableSelectInput: FC<
       error={error}
       touched={touched}
     >
-      <Select {...selectProps}  />
+      <Select {...selectProps} />
       {/* {hasError && <FormFeedback className="d-block">{error}</FormFeedback>} */}
     </FormFieldWrapper>
   )

@@ -2,15 +2,22 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Popover, PopoverBody, Tooltip } from 'reactstrap'
 import { EmojiWrapperProps } from '../../../../types'
 
-const EmojiWrapper: React.FC<EmojiWrapperProps & {
-  onPickerStateChange?: (isOpen: boolean) => void
-}> = ({ children, hint, onEmojiSelect, id, reactionPicker, onPickerStateChange }) => {
+interface EmojiMartPicker {
+  el: HTMLElement
+  [key: string]: any
+}
+
+const EmojiWrapper: React.FC<
+  EmojiWrapperProps & {
+    onPickerStateChange?: (isOpen: boolean) => void
+  }
+> = ({ children, hint, onEmojiSelect, id, reactionPicker, onPickerStateChange }) => {
   const [popoverOpen, setPopoverOpen] = useState(false)
   const [tooltipOpen, setTooltipOpen] = useState(false)
   const [isLoaded, setIsLoaded] = useState(false)
   const [pickerReady, setPickerReady] = useState(false)
   const pickerContainerRef = useRef<HTMLDivElement>(null)
-  const pickerInstanceRef = useRef<any>(null)
+  const pickerInstanceRef = useRef<EmojiMartPicker | null>(null)
   const cleanupRef = useRef<(() => void) | null>(null)
 
   const togglePopover = () => {
@@ -35,7 +42,7 @@ const EmojiWrapper: React.FC<EmojiWrapperProps & {
       unified: emoji.unified,
       names: emoji.names || [emoji.name],
       originalUnified: emoji.unified,
-      ...emoji
+      ...emoji,
     }
 
     onEmojiSelect(emojiData)
@@ -72,17 +79,15 @@ const EmojiWrapper: React.FC<EmojiWrapperProps & {
             navPosition: 'bottom',
             perLine: 9,
             maxFrequentRows: 2,
-            set: 'native'
-          })
+            set: 'native',
+          }) as unknown as EmojiMartPicker
 
           // Append picker to wrapper
-          if (picker && typeof picker.appendChild === 'function') {
-            wrapperDiv.appendChild(picker)
-          } else if (picker && picker.el) {
+          if (picker.el) {
             wrapperDiv.appendChild(picker.el)
           } else {
-            // If picker is already a DOM element
-            wrapperDiv.appendChild(picker)
+            // If picker is already a DOM element (fallback)
+            wrapperDiv.appendChild(picker as unknown as Node)
           }
 
           // Mount wrapper to container
@@ -137,7 +142,8 @@ const EmojiWrapper: React.FC<EmojiWrapperProps & {
 
       const target = event.target as Node
       const buttonElement = document.getElementById(id)
-      const popoverElement = document.querySelector(`[aria-describedby*="${id}"], [id*="popover-${id}"]`) ||
+      const popoverElement =
+        document.querySelector(`[aria-describedby*="${id}"], [id*="popover-${id}"]`) ||
         document.querySelector('.popover') ||
         pickerContainerRef.current?.closest('.popover')
 
@@ -220,7 +226,7 @@ const EmojiWrapper: React.FC<EmojiWrapperProps & {
               width: '352px',
               height: '435px',
               minHeight: '200px',
-              position: 'relative'
+              position: 'relative',
             }}
           >
             {popoverOpen && !pickerReady && (
@@ -237,7 +243,7 @@ const EmojiWrapper: React.FC<EmojiWrapperProps & {
                   fontSize: '14px',
                   color: '#666',
                   backgroundColor: 'white',
-                  zIndex: 1
+                  zIndex: 1,
                 }}
               >
                 Loading emojis...

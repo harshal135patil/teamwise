@@ -9,7 +9,7 @@ import { TableHeader } from './TableHeader'
 export const CommonTable = <T extends Record<string, any>>({
   tableConfiguration,
   onActionPerform,
-  isRefetching = false,
+  // isRefetching = false,
   sort,
   setSelectedRowsCount,
 }: CommonTableProps<T> & { setSelectedRowsCount?: (count: number) => void }) => {
@@ -87,7 +87,6 @@ export const CommonTable = <T extends Record<string, any>>({
           toggleAll={toggleAll}
           isAllSelected={isAllSelected}
           hasActions={tableConfiguration?.actionsDropDown?.length > 0}
-          isRefetching={isRefetching}
         />
         <TableBody
           data={tableConfiguration?.data || []}

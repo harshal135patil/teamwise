@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, RefObject } from "react"
 
-export const useScrollActive =<T extends HTMLElement>(
-  containerRef: RefObject<T>,
+export const useScrollActive =(
+  containerRef: RefObject<HTMLUListElement | null>,
   deps: any[] = [] // extra dependencies like messages etc.
 )=> {
   const [isScrollActive, setIsScrollActive] = useState(false)

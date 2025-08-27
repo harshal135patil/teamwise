@@ -1041,7 +1041,7 @@ $page-colors: (
 .custom-scrollbar {
   &::-webkit-scrollbar-track {
     -webkit-box-shadow: inset 0 0 6px variables.$light-gray;
-  }
+  } 
 
   &::-webkit-scrollbar {
     width: 1px;
@@ -1500,7 +1500,7 @@ li {
   display: flex;
   align-items: start;
   justify-content: center;
-  height: calc(100vh - 67px);
+  height: calc(100vh - 66px - 63px);
   min-height: calc(100vh - 242px);
   overflow: auto;
   overflow-x: hidden;
@@ -1601,20 +1601,20 @@ li {
   }
 }
 
-.react-select__menu {
-  .react-select__menu-list {
-    border: 1px solid rgba(var(--secondary-color), 1);
-    background-color: rgba(var(--primary-color), 1);
-    border-radius: 3px;
-    color: rgba(var(--white), 1);
+// .react-select__menu {
+//   .react-select__menu-list {
+//     border: 1px solid rgba(var(--secondary-color), 1);
+//     background-color: rgba(var(--primary-color), 1);
+//     border-radius: 3px;
+//     color: rgba(var(--white), 1);
 
-    .react-select__option {
-      &:hover {
-        background-color: rgba(var(--secondary-color), 1);
-      }
-    }
-  }
-}
+//     .react-select__option {
+//       &:hover { 
+//         background-color: rgba(var(--secondary-color), 1);
+//       }
+//     }
+//   }
+// }
 
 .form-section {
   margin-bottom: 24px;

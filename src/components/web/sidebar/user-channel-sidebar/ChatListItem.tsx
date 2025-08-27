@@ -114,7 +114,7 @@ const ChatListItem = memo(
         <div className="chat-text">
           <div className="chat-name">{`${chat.name} ${isMe ? '(ME)' : ''}`}</div>
           <div className="chat-message">
-            {typingUsers?.length ? getTypingText() : getMessagePreview(chat.last_message)}
+            {typingUsers?.length ? getTypingText() : getMessagePreview(chat?.last_message)}
           </div>
         </div>
         <div className="chat-meta">

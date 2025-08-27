@@ -1,12 +1,12 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { STORAGE_KEYS } from '../../../../constants'
 import { SolidButton } from '../../../../shared/button'
 import { SvgIcon } from '../../../../shared/icons'
 import { Image } from '../../../../shared/image'
-import { clearStorageExcept, getStorage } from '../../../../utils'
+import { clearStorageExcept } from '../../../../utils'
 import AuthWrapper from '../../widgets/AuthWrapper'
 import EmailForm from './EmailForm'
-import { STORAGE_KEYS } from '../../../../constants'
 
 const EmailCheck = () => {
   const { t } = useTranslation()

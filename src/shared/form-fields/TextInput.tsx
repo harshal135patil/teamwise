@@ -1,10 +1,10 @@
-import { FormikContext, useField, useFormikContext } from 'formik'
+import { FormikContext, useField } from 'formik'
+import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Input } from 'reactstrap'
 import { TextInputProps } from '../../types'
 import { SvgIcon } from '../icons'
 import FormFieldWrapper from './widgets/FormFieldWrapper'
-import { useContext } from 'react'
 
 const TextInput = ({
   label,
@@ -17,9 +17,10 @@ const TextInput = ({
   onlyAlphabets = false,
   helperText = '',
   layout = 'horizontal',
+  noWrapper,
   ...props
 }: TextInputProps) => {
-const formik = useContext(FormikContext)
+  const formik = useContext(FormikContext)
   const [field, meta] = formik ? useField(props) : [{}, {} as any]
 
   const { t } = useTranslation()

@@ -44,7 +44,7 @@ const DateLabel = ({
       <JumpToDateModal
         isOpen={showDateModal}
         onClose={() => setShowDateModal(false)}
-        chatContainerRef={containerRef}  // Use passed containerRef
+        // chatContainerRef={containerRef}  // Use passed containerRef
         forceScrollToBottom={forceScrollToBottom}  // Use passed function
       />
     </>

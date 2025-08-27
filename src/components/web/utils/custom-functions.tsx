@@ -207,7 +207,7 @@ const formatFileSize = (bytes: number = 0): string => {
 }
 
 // Enhanced message preview function
-export const getMessagePreview = (message: Message | null): string => {
+export const getMessagePreview = (message: any): string => {
   if (!message) return 'No messages yet'
 
   try {
@@ -294,7 +294,7 @@ export const getMessagePreview = (message: Message | null): string => {
 }
 
 // Enhanced message rendering function
-export const renderMessageContent = (message: Message,user:any): React.ReactNode => {
+export const renderMessageContent = (message: Message): React.ReactNode => {
   if (!message) {
     return <span className="error-message">Invalid message</span>
   }

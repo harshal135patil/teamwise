@@ -1,22 +1,18 @@
 import { useState } from 'react'
 import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from 'reactstrap'
 import { mutations, queries } from '../../../../../api'
-import { Channel } from '../../../../../constants'
 import { SvgIcon } from '../../../../../shared/icons'
 import { Hint } from '../../../../../shared/tooltip'
 import { useAppSelector } from '../../../../../store/hooks'
 import { MessageActionsProps } from '../../../../../types'
-import { MessagePayload } from '../../../../../types/api'
-import { Message } from '../../../../../types/common'
-import UserSelectionModal from '../../modals/UserSelectionModal'
 import ConfirmModal from '../../widgets/ConfirmationModal'
 import EmojiWrapper from '../../widgets/EmojiWrapper'
 import MessageInfoModal from '../ReadMessageModal'
 
 const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
-  const [forwardModalOpen, setForwardModalOpen] = useState(false)
+  // const [forwardModalOpen, setForwardModalOpen] = useState(false)
   const [infoModalOpen, setInfoModalOpen] = useState(false)
-  const [selectedMessage, setSelectedMessage] = useState<Message | null>(null)
+  // const [selectedMessage, setSelectedMessage] = useState<Message | null>(null)
   const { user } = useAppSelector((store) => store.auth)
   const { mutate: deleteMutate, isPending } = mutations.useDeleteMessage()
   const { mutate: pinMessage } = mutations.usePinMessage()
@@ -25,7 +21,7 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
   const { mutate: unfavoriteMessage } = mutations.useUnfavoriteMessage()
   const { mutate: addReaction } = mutations.useAddReaction()
   const { mutate: removeReaction } = mutations.useRemoveReaction()
-  const { mutate } = mutations.useStartConversation() // Use the same mutation as regular messages
+  // const { mutate } = mutations.useStartConversation() // Use the same mutation as regular messages
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const isMe = user.id == message?.sender_id
   const { selectedChat } = useAppSelector((store) => store.chat)
@@ -74,50 +70,50 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
     }
   }
 
-  const forwardMessage = async (selectedUsers: string[]) => {
-    if (!selectedMessage || !user?.id || !selectedChat) return
+  // const forwardMessage = async (selectedUsers: string[]) => {
+  //   if (!selectedMessage || !user?.id || !selectedChat) return
 
-    try {
-      // Forward the message to each selected user/channel
-      await Promise.all(
-        selectedUsers.map(async (recipientId) => {
-          const payload: MessagePayload = {
-            channel_id: selectedChat.type === Channel ? Number(recipientId) : null,
-            recipient_id: selectedChat.type !== Channel ? Number(recipientId) : null,
-            content: selectedMessage.content,
-            message_type: selectedMessage.message_type || 'text',
-            file_url: selectedMessage.file_url || null,
-            file_type: selectedMessage.file_type || null,
-            metadata: {
-              ...selectedMessage.metadata,
-              forwarded: true,
-              original_sender: selectedMessage.sender,
-              original_message_id: selectedMessage.id,
-            },
-            parent_id: null,
-            // sender: data?.user,
-            sender_id: user.id,
-            statuses: [],
-          }
+  //   try {
+  //     // Forward the message to each selected user/channel
+  //     await Promise.all(
+  //       selectedUsers.map(async (recipientId) => {
+  //         const payload: MessagePayload = {
+  //           channel_id: selectedChat.type === Channel ? Number(recipientId) : null,
+  //           recipient_id: selectedChat.type !== Channel ? Number(recipientId) : null,
+  //           content: selectedMessage.content,
+  //           message_type: selectedMessage.message_type || 'text',
+  //           file_url: selectedMessage.file_url || null,
+  //           file_type: selectedMessage.file_type || null,
+  //           metadata: {
+  //             ...selectedMessage.metadata,
+  //             forwarded: true,
+  //             original_sender: selectedMessage.sender,
+  //             original_message_id: selectedMessage.id,
+  //           },
+  //           parent_id: null,
+  //           // sender: data?.user,
+  //           sender_id: user.id,
+  //           statuses: [],
+  //         }
 
-          mutate(payload, {
-            onSuccess: () => {
-              console.log('Message forwarded successfully to', recipientId)
-            },
-            onError: (error) => {
-              console.error('Failed to forward message to', recipientId, error)
-            },
-          })
-        }),
-      )
+  //         mutate(payload, {
+  //           onSuccess: () => {
+  //             console.log('Message forwarded successfully to', recipientId)
+  //           },
+  //           onError: (error) => {
+  //             console.error('Failed to forward message to', recipientId, error)
+  //           },
+  //         })
+  //       }),
+  //     )
 
-      // Close the modal after forwarding
-      setForwardModalOpen(false)
-      setSelectedMessage(null)
-    } catch (error) {
-      console.error('Error during forwarding:', error)
-    }
-  }
+  //     // Close the modal after forwarding
+  //     setForwardModalOpen(false)
+  //     setSelectedMessage(null)
+  //   } catch (error) {
+  //     console.error('Error during forwarding:', error)
+  //   }
+  // }
 
   const confirmDelete = () => {
     if (!message?.id) return
@@ -201,7 +197,7 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
         {selectedChat?.type === 'channel' && isMe && (
           <Hint label="Message Info">
             <li onClick={handleShowInfo}>
-              <SvgIcon className="common-svg-hw-btn" iconId="read-by-close" /> 
+              <SvgIcon className="common-svg-hw-btn" iconId="read-by-close" />
             </li>
           </Hint>
         )}
@@ -231,7 +227,7 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
 
             {/* <li onClick={handleFavoriteMessage}> */}
             <DropdownItem onClick={handleFavoriteMessage}>
-              <SvgIcon className="common-svg-hw-btn star-svg" iconId="star" />{' '}
+              <SvgIcon className={`common-svg-hw-btn ${message.isFavorite ? 'star-svg' : ''}`} iconId="star" />{' '}
               {`${message.isFavorite ? 'Remove from' : 'Add to'} favorites`}
             </DropdownItem>
             {/* </li> */}
@@ -251,7 +247,7 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
         variant="danger"
         showIcon={false} // no icon
       />
-      <UserSelectionModal
+      {/* <UserSelectionModal
         isOpen={forwardModalOpen}
         onClose={() => setForwardModalOpen(false)}
         title="Forward to..."
@@ -259,7 +255,7 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
         onSubmit={forwardMessage}
         isMulti={true}
         // excludeUsers={[currentUserId]} // Exclude current user
-      />
+      /> */}
       <MessageInfoModal
         isOpen={infoModalOpen}
         onClose={() => setInfoModalOpen(false)}

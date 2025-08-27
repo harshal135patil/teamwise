@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Badge, Button, Modal, ModalBody } from 'reactstrap'
+import { Button, Modal, ModalBody } from 'reactstrap'
 import { CHAT_CONSTANTS } from '../../../../constants'
 import { CallParticipant, CallState, webrtcService } from '../../../../services/webrtc.service'
 import { SvgIcon } from '../../../../shared/icons'

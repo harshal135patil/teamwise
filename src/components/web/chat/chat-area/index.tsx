@@ -195,7 +195,7 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: Exten
   useEffect(() => {
     seenMessagesRef.current.clear()
     setSeenMessagesCount(0)
-    setIsScrolling(false) 
+    setIsScrolling(false)
   }, [selectedChat?.id])
 
   // Cleanup timeout on component unmount
@@ -251,7 +251,6 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: Exten
     [scrollToMessage],
   )
 
-
   const sentMessagesCount = useMemo(() => {
     if (!user?.id || !selectedChatMessages) return 0
     return selectedChatMessages.reduce(
@@ -265,7 +264,7 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: Exten
         ).length,
       0,
     )
-  }, [selectedChatMessages, user?.id, seenMessagesCount]) 
+  }, [selectedChatMessages, user?.id, seenMessagesCount])
 
   const isMyChat = user.id == selectedChat.id && selectedChat?.type != Channel
   const isScrollActive = useScrollActive(containerRef, [selectedChatMessages])
@@ -297,14 +296,11 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: Exten
                   className={`chat-date-divider chat-menu position-sticky z-100 ${isScrolling ? '' : ''}`}
                   data-section-id={section?.label}
                 >
-                  <DateLabel
-                    section={section}
-                    containerRef={containerRef} 
-                    forceScrollToBottom={forceScrollToBottom} 
-                  />
+                  <DateLabel section={section} containerRef={containerRef} forceScrollToBottom={forceScrollToBottom} />
                 </li>
 
                 {section?.messages?.map((message: Message, msgIndex: number) => {
+                  console.log("🚀 ~ message:", message)
                   const prevMessage = section.messages[msgIndex - 1]
                   const groupWithPrevious = shouldGroupWithPrevious(prevMessage, message)
                   const parentMessage = message.parent_id ? findParentMessage(message.parent_id) : null
@@ -347,7 +343,7 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: Exten
                               />
                             ) : (
                               <>
-                                {renderMessageContent(message, user)}
+                                {renderMessageContent(message)}
                                 {message.edited && <span className="edited-indicator">(edited)</span>}
                               </>
                             )}

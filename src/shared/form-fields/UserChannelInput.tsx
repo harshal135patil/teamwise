@@ -2,8 +2,8 @@ import { debounce } from 'lodash'
 import { FC, useCallback, useEffect, useMemo, useState } from 'react'
 import { queries } from '../../api'
 import { useAppSelector } from '../../store/hooks'
-import { OptionType } from '../../types'
 import SearchableSelectInput from './SearchableSelectInput'
+import { ID } from '../../types/common'
 
 export interface UserChannelSelectorProps {
   label?: string
@@ -16,25 +16,35 @@ export interface UserChannelSelectorProps {
   includeChannels?: boolean
   showAddButton?: boolean
   maxInitialItems?: number
-  onSelectionChange?: (selected: OptionType | OptionType[] | null) => void
-  onAddClick?: (option: OptionType) => void
+  onSelectionChange?: (selected: any | any[] | null) => void
+  onAddClick?: (option: any) => void
   error?: string
   touched?: boolean
   helperText?: string
   formGroupClass?: string
   layout?: 'horizontal' | 'vertical'
-  value?: OptionType | OptionType[] | null
+  value?: any | any[] | null
   excludeIds?: Array<string | number>
   noWrapper?: boolean,
   menuIsOpen?:boolean
 }
 
+interface UserChannelOptionType {
+  data:{
+    id:ID,
+    type:string,
+    avatar:string,
+    email:string
+  }
+  label:string,
+  value:any
+}
+
 const isChannelType = (value: any) => {
-  // Expecting 'channel' | 'user' in data shape derived below
   return value === 'channel'
 }
 
-const normalizeId = (id: string | number) => String(id)
+const normalizeId = (id: ID) => String(id)
 
 const UserChannelSelector: FC<UserChannelSelectorProps> = ({
   label = 'Select Users/Channels',
@@ -94,7 +104,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
   }, [searchedUsersRaw])
 
   // Transform data to options
-  const transformToOption = useCallback((item: any): OptionType => {
+  const transformToOption = useCallback((item: any): UserChannelOptionType => {
     const rawType = item.type ?? (item.email ? 'user' : 'channel')
     const isChannel = isChannelType(rawType)
     const idStr = normalizeId(item.id)
@@ -113,7 +123,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
   }, [])
 
   const options = useMemo(() => {
-    const allOptions: OptionType[] = []
+    const allOptions: UserChannelOptionType[] = []
     const seenIds = new Set<string>()
     const excluded = new Set<string>(excludeIds.map(normalizeId))
 
@@ -144,7 +154,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
       if (searchTerm) {
         teamMembers
           .filter(
-            (m) =>
+            (m:any) =>
               m.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
               m.email?.toLowerCase().includes(searchTerm.toLowerCase()),
           )
@@ -179,8 +189,8 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
     }
 
     return allOptions.sort((a, b) => {
-      const aIsChannel = a.data?.type === 'channel'
-      const bIsChannel = b.data?.type === 'channel'
+      const aIsChannel = a?.data?.type === 'channel'
+      const bIsChannel = b?.data?.type === 'channel'
       if (aIsChannel && !bIsChannel) return -1
       if (!aIsChannel && bIsChannel) return 1
       return a.label.localeCompare(b.label)
@@ -206,13 +216,13 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
   }, [])
 
   const handleSelectionChange = useCallback(
-    (selected: OptionType | OptionType[] | null) => {
+    (selected: any | any[] | null) => {
       onSelectionChange?.(selected)
     },
     [onSelectionChange],
   )
 
-  const formatOptionLabel = useCallback((option: OptionType) => {
+  const formatOptionLabel = useCallback((option: any) => {
     const isChannel = option.data?.type === 'channel'
     return (
       <div className="d-flex align-items-center">
@@ -264,9 +274,9 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
       onInputChange={handleInputChange}
       isLoading={isSearchingUsers}
       noWrapper={noWrapper}
-      noOptionsMessage={({ inputValue }) =>
-        inputValue ? `No results found for "${inputValue}"` : 'Start typing to search...'
-      }
+      // noOptionsMessage={({ inputValue }) =>
+      //   inputValue ? `No results found for "${inputValue}"` : 'Start typing to search...'
+      // }
       {...rest}
     />
   )

@@ -750,7 +750,7 @@ class WebRTCService {
     })
 
     socket.on('call-declined', (data) => {
-      const { callId, userId } = data
+      const { callId, } = data
       if (this.callState.callId === callId) {
         if (this.callState.chatType === 'dm') {
           this.endCall()
@@ -774,7 +774,7 @@ class WebRTCService {
     })
 
     socket.on('participant-left', (data) => {
-      const { userId, callId, remainingParticipants } = data
+      const { userId, callId } = data
 
       if (this.callState.callId === callId) {
         this.callState.participants.delete(userId)

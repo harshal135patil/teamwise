@@ -1,5 +1,7 @@
 import { TextInput } from '../../../../shared/form-fields'
+import { SvgIcon } from '../../../../shared/icons'
 import { SearchInputProps } from '../../../../types/common'
+import SearchBox from '../user-channel-sidebar/search/SearchBox'
 
 const SearchInput = ({ value, onChange, placeholder, onReset }: SearchInputProps) => {
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -10,16 +12,13 @@ const SearchInput = ({ value, onChange, placeholder, onReset }: SearchInputProps
     }
 
     return (
-        <div className="search-bar">
-            <TextInput
-                name="search"
-                id="search"
-                placeholder={placeholder}
-                value={value}
-                onChange={handleChange}
-                containerClass="search-input-container"
-            />
+
+        <div className='search-box'>
+        <input type="text" placeholder={placeholder} value={value} onChange={handleChange} />
+        <div className="search-icon">
+          <SvgIcon iconId="search-bar" />
         </div>
+      </div>
     )
 }
 

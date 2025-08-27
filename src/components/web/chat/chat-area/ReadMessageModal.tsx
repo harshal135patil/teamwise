@@ -45,7 +45,7 @@ const MessageInfoModal: FC<MessageInfoModalProps> = ({
   const yetToReadUsers = members.filter((m) => getStatusForUser(m.id) !== 'seen')
 
   return (
-    <SimpleModal isOpen={isOpen} onClose={onClose} title="Read By" showIcon={true}>
+    <SimpleModal isOpen={isOpen} onClose={onClose} title="Read By">
       {selectedChat?.type === 'channel' && (
         <p className="read-message-title">
           Message read by {seenUsers.length} of {members.length} members

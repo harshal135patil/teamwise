@@ -26,7 +26,6 @@ const PhoneInput = ({ label, name, codeName, formGroupClass = '' }: PhoneInputGr
       <Row className="g-2">
         <Col xs="3">
           <Select
-          menuIsOpen
             className="phone-input"
             options={countryCodeOptions}
             value={selectedCode}

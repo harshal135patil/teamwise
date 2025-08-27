@@ -5,9 +5,7 @@ import UserItem from '../widgets/UserItem'
 const ReactionInfoModal: React.FC<MessageInfoModalProps> = ({
   isOpen,
   onClose,
-  message,
   selectedChat,
-  user,
   channelMembers,
 }) => {
   if (!isOpen) return null
@@ -16,7 +14,7 @@ const ReactionInfoModal: React.FC<MessageInfoModalProps> = ({
   const reactedUsers = channelMembers || []
 
   return (
-    <SimpleModal isOpen={isOpen} onClose={onClose} title="Reacted By" showIcon={true}>
+    <SimpleModal isOpen={isOpen} onClose={onClose} title="Reacted By" >
       {selectedChat?.type === 'channel' && (
         <p>
           Message reacted by {reactedUsers.length} {reactedUsers.length > 1 ? 'users' : 'user'}

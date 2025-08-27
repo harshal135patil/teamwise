@@ -474,6 +474,111 @@
           }
         }
       }
+
+      .custom-channel-details {
+        margin: 0 10px;
+        .tab-section {
+          margin: 20px 0;
+          .tabs-wrapper {
+            display: block;
+            .nav-tabs {
+              display: flex;
+              justify-content: space-around;
+              border-bottom: 1px solid rgba(var(--gray-medium), 0.5);
+              padding-bottom: 8px;
+              .nav-item {
+                &::before {
+                  display: none;
+                }
+                .nav-link {
+                  color: rgba(var(--white), 1);
+                  position: relative;
+                  transition: all 0.4s ease-in-out;
+
+                  &.active {
+                    color: var(--toastify-color-info);
+                    transition: all 0.4s ease-in-out;
+                  }
+                }
+              }
+            }
+          }
+        }
+        .tab-content {
+          .recent-chats {
+            .recent-dms-section,
+            .recent-channels-section {
+              .section-title {
+                color: rgba(var(--white), 1);
+                margin-bottom: 10px;
+              }
+              .chat-list {
+                padding: 0 10px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                gap: 10px;
+                cursor: pointer;
+                margin-block: 20px;
+                .chat-item {
+                  .chat-text {
+                    color: rgba(var(--white), 1);
+                  }
+                }
+              }
+            }
+          }
+          .team-members,
+          .channels {
+              .search-box {
+                input {
+                  width: 100%;
+                  padding: 9px 13px 9px 43px;
+                  border: none;
+                  border-radius: 8px;
+                  background-color: rgba(var(--dark-primary-color), 1);
+                  &::-webkit-input-placeholder{
+                    color: rgba(var(--white), 1);
+                  }
+                }
+                .search-icon{
+                  position: relative;
+                  svg{
+                    height: 24px;
+                    width: 24px;
+                    position: absolute;
+                    top: -33px;
+                    left: 10px;
+                    stroke: rgba(var(--input-border), 1);
+                    fill: transparent;
+                  }
+                }
+            }
+            .chat-list {
+              padding: 0 10px;
+              display: flex;
+              flex-direction: column;
+              justify-content: center;
+              gap: 10px;
+              cursor: pointer;
+              margin-block: 20px;
+              .chat-item {
+                .chat-text {
+                  color: rgba(var(--white), 1);
+                }
+              }
+            }
+            .view-more-container {
+              button {
+                color: rgba(var(--white), 1);
+              }
+            }
+          }
+        }
+      }
+      .default-common-header{
+        background-color: rgba(var(--dark-primary-color), 1);
+      }
     }
 
     .messenger-right-header {
@@ -1725,12 +1830,12 @@
         background: rgba(var(--border-color-tab), 1);
       }
 
-      // &.fixed{
-      //   position: fixed;
-      //   top: 68px;
-      //   left: 50px;
-      //   width: calc(100% - 200px);
-      // }
+      &.fixed {
+        position: fixed;
+        top: 100px;
+        width: calc(100% - 80px - 322px);
+      }
+
       &.chat-date-divider-none {
         &::before {
           content: unset;

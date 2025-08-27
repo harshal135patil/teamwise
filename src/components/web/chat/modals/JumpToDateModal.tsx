@@ -2,21 +2,14 @@ import { format, isSameDay, isToday, isYesterday, parseISO, subDays } from 'date
 import DatePicker from 'react-datepicker'
 import { SimpleModal } from '../../../../shared/modal'
 import { useAppSelector } from '../../../../store/hooks'
-import { RefObject } from 'react'
 
 interface DateJumpModalProps {
   isOpen: boolean
   onClose: () => void
-  chatContainerRef: RefObject<HTMLUListElement | null>
   forceScrollToBottom: () => void
 }
 
-const JumpToDateModal = ({
-  isOpen,
-  onClose,
-  chatContainerRef,
-  forceScrollToBottom
-}: DateJumpModalProps) => {
+const JumpToDateModal = ({ isOpen, onClose, forceScrollToBottom }: DateJumpModalProps) => {
   const { selectedChatMessages } = useAppSelector((store) => store.chat)
   const jumpToDate = (date: Date) => {
     const targetSection = selectedChatMessages?.find((section) => {
@@ -69,7 +62,7 @@ const JumpToDateModal = ({
             if (date) jumpToDate(date)
           }}
           minDate={new Date(2000, 0, 1)}
-          maxDate={new Date()} 
+          maxDate={new Date()}
           calendarClassName="custom-calendar"
         />
       </div>

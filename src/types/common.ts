@@ -26,9 +26,9 @@ export interface Message {
   parent_id?: string
   statuses?: Status[]
   edited?: boolean 
-  reactions?: Reaction[]
+  reactions: Reaction[]
   [key: string]: any 
-  
+  // last_message:Message
 }
 
 export interface ReplyMessage {
@@ -57,10 +57,10 @@ export interface ExtendedChatAreaProps extends ChatAreaProps {
 export interface MessageInfoModalProps {
   isOpen: boolean
   onClose: () => void
-  message: Message
   selectedChat: any
-  user: any
-  channelMembers?: any[]
+  channelMembers?: any[],
+  message:Message,
+  user:any
 }
 
 export interface SearchInputProps {

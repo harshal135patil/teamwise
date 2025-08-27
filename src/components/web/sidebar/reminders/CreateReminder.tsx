@@ -1,3 +1,4 @@
+import { addDays, addHours, addMinutes, format, isToday, isTomorrow, isValid, parse } from 'date-fns'
 import { FC, useEffect, useState } from 'react'
 import DatePicker from 'react-datepicker'
 import { toast } from 'react-toastify'
@@ -8,15 +9,24 @@ import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput
 import { SvgIcon } from '../../../../shared/icons'
 import { OptionType } from '../../../../types'
 import { toaster } from '../../../../utils/custom-functions'
-import UserItem from '../../chat/widgets/UserItem'
+
+interface ReminderForData {
+  type: string
+  id: string
+  [key: string]: any
+}
+
+interface OptionTypeWithData extends OptionType {
+  data: ReminderForData
+}
 
 const CreateReminder: FC<{ onBack: () => void }> = ({ onBack }) => {
-  const [reminderFor, setReminderFor] = useState<OptionType[]>([])
+  const [reminderFor, setReminderFor] = useState<OptionTypeWithData | null>(null)
   const [reminderAbout, setReminderAbout] = useState('')
   const [selectedTime, setSelectedTime] = useState('1')
   const [selectedTimeUnit, setSelectedTimeUnit] = useState('minutes')
   const [showCustomTime, setShowCustomTime] = useState(false)
-  const [customDate, setCustomDate] = useState(null)
+  const [customDate, setCustomDate] = useState<Date | null>(null)
   const [customTime, setCustomTime] = useState('')
   const [repeatOption, setRepeatOption] = useState('Do not repeat')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -25,16 +35,10 @@ const CreateReminder: FC<{ onBack: () => void }> = ({ onBack }) => {
 
   useEffect(() => {
     const now = new Date()
-    const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000)
+    const tomorrow = addDays(now, 1)
 
-    const formatTime = (date) => {
-      return date
-        .toLocaleTimeString('en-US', {
-          hour: 'numeric',
-          minute: '2-digit',
-          hour12: true,
-        })
-        .replace(' ', '')
+    const formatTime = (date: Date) => {
+      return format(date, 'h:mmaaa').toLowerCase()
     }
 
     setCustomDate(tomorrow)
@@ -47,38 +51,46 @@ const CreateReminder: FC<{ onBack: () => void }> = ({ onBack }) => {
     { value: '1', label: '1', unit: 'hour' },
   ]
 
-  const calculateReminderTime = () => {
+  const calculateReminderTime = (): Date => {
     const now = new Date()
 
-    if (showCustomTime && customDate) {
-      // Parse custom date and time
-      const [time, period] = customTime.match(/(\d{1,2}:\d{2})(AM|PM)/).slice(1)
-      const [hours, minutes] = time.split(':').map(Number)
+    if (showCustomTime && customDate && customTime) {
+      try {
+        // Parse the custom time string (e.g., "2:30pm")
+        const parsedTime = parse(customTime, 'h:mmaaa', now)
 
-      let actualHours = hours
-      if (period === 'PM' && hours !== 12) actualHours += 12
-      if (period === 'AM' && hours === 12) actualHours = 0
+        if (!isValid(parsedTime)) {
+          throw new Error('Invalid time format')
+        }
 
-      const reminderDate = new Date(customDate)
-      reminderDate.setHours(actualHours, parseInt(minutes), 0, 0)
+        // Combine date and time
+        const reminderDate = new Date(customDate)
+        reminderDate.setHours(parsedTime.getHours())
+        reminderDate.setMinutes(parsedTime.getMinutes())
+        reminderDate.setSeconds(0)
+        reminderDate.setMilliseconds(0)
 
-      return reminderDate
+        return reminderDate
+      } catch (error) {
+        console.error('Error parsing custom time:', error)
+        // Fallback to default time calculation
+      }
     }
 
     // Default time calculation
-    const reminderDate = new Date(now)
     const timeValue = parseInt(selectedTime)
 
     if (selectedTimeUnit === 'minutes') {
-      reminderDate.setMinutes(reminderDate.getMinutes() + timeValue)
+      return addMinutes(now, timeValue)
     } else if (selectedTimeUnit === 'hour') {
-      reminderDate.setHours(reminderDate.getHours() + timeValue)
+      return addHours(now, timeValue)
     }
 
-    return reminderDate
+    // Fallback to now if no valid selection
+    return now
   }
 
-  const handleTimeSelection = (value, unit) => {
+  const handleTimeSelection = (value: string, unit: string) => {
     setSelectedTime(value)
     setSelectedTimeUnit(unit)
     setShowCustomTime(false)
@@ -90,8 +102,7 @@ const CreateReminder: FC<{ onBack: () => void }> = ({ onBack }) => {
       setSelectedTime('')
       setSelectedTimeUnit('')
       // Reset to default date when opening custom time
-      const tomorrow = new Date()
-      tomorrow.setDate(tomorrow.getDate() + 1)
+      const tomorrow = addDays(new Date(), 1)
       setCustomDate(tomorrow)
     }
   }
@@ -111,8 +122,7 @@ const CreateReminder: FC<{ onBack: () => void }> = ({ onBack }) => {
 
     try {
       const remindAt = calculateReminderTime()
-      const {type ,id} = reminderFor.data
-      // const [type, id] = reminderFor.value.split('_')
+      const { type, id } = reminderFor.data
 
       const payload = {
         remind_at: remindAt.toISOString(),
@@ -123,7 +133,7 @@ const CreateReminder: FC<{ onBack: () => void }> = ({ onBack }) => {
       await setReminder(payload)
       toaster('success', 'Reminder set successfully!')
       onBack()
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to set reminder:', error)
       toast.error(error?.data?.message || 'Failed to set reminder. Please try again.')
     } finally {
@@ -131,66 +141,36 @@ const CreateReminder: FC<{ onBack: () => void }> = ({ onBack }) => {
     }
   }
 
-  const customFormatOptionLabel = ({ data, label, type }) => {
-    if (type === 'user' && data && label !== 'Me') {
-      return (
-        <div className="d-flex align-items-center">
-          <UserItem chat={data} />
-        </div>
-      )
-    }
-    return label
-  }
+  const getPreviewTime = (): string => {
+    if (showCustomTime && customDate && customTime) {
+      try {
+        const reminderTime = calculateReminderTime()
 
-  const customSingleValue = ({ data }) => {
-    if (data.type === 'user' && data.data && data.label !== 'Me') {
-      return (
-        <div className="d-flex align-items-center">
-          <UserItem chat={data.data} />
-        </div>
-      )
-    }
-    return data.label
-  }
+        let dayLabel = ''
 
-  const getPreviewTime = () => {
-    if (showCustomTime && customDate) {
-      const reminderTime = calculateReminderTime()
-      const now = new Date()
-      const isToday = reminderTime.toDateString() === now.toDateString()
-      const isTomorrow = reminderTime.toDateString() === new Date(now.getTime() + 24 * 60 * 60 * 1000).toDateString()
+        if (isToday(reminderTime)) {
+          dayLabel = 'Today'
+        } else if (isTomorrow(reminderTime)) {
+          dayLabel = 'Tomorrow'
+        } else {
+          dayLabel = format(reminderTime, 'EEEE, MMM d')
+        }
 
-      let dayLabel = reminderTime.toLocaleDateString('en-US', {
-        weekday: 'long',
-        month: 'short',
-        day: 'numeric',
-      })
-
-      if (isToday) dayLabel = 'Today'
-      else if (isTomorrow) dayLabel = 'Tomorrow'
-
-      return `${dayLabel}, ${reminderTime.toLocaleTimeString('en-US', {
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true,
-      })}`
+        return `${dayLabel}, ${format(reminderTime, 'h:mm a')}`
+      } catch (error) {
+        console.error('Error generating preview time:', error)
+      }
     }
     return ''
   }
 
   return (
     <div className="create-reminder-container">
-      <div className="create-reminder-header">
-        <div className="common-flex gap-2">
-          <button className="back-button" onClick={onBack}>
-            <SvgIcon iconId="remider" className="common-svg-hw" />
-          </button>
-          <h3>Set a Reminder</h3>
-        </div>
+        {/* <div className="create-reminder-header">
         <button className="close-button" onClick={onBack}>
           <SvgIcon iconId="close-icon" className="common-svg-hw" />
         </button>
-      </div>
+      </div> */}
 
       <div className="create-reminder-content">
         {/* Reminder For Section */}
@@ -204,7 +184,7 @@ const CreateReminder: FC<{ onBack: () => void }> = ({ onBack }) => {
             includeChannels={true}
             maxInitialItems={6}
             value={reminderFor}
-            onSelectionChange={(selected) => setReminderFor(selected as OptionType[])}
+            onSelectionChange={(selected) => setReminderFor(selected as OptionTypeWithData)}
             helperText="Select at least 2 members to create a group"
           />
         </div>
@@ -277,20 +257,14 @@ const CreateReminder: FC<{ onBack: () => void }> = ({ onBack }) => {
                         const time24 = `${hour.toString().padStart(2, '0')}:${minute}`
                         const date = new Date()
                         date.setHours(hour, parseInt(minute))
-                        const time12 = date
-                          .toLocaleTimeString('en-US', {
-                            hour: 'numeric',
-                            minute: '2-digit',
-                            hour12: true,
-                          })
-                          .replace(' ', '')
+                        const time12 = format(date, 'h:mmaaa').toLowerCase()
 
                         return (
                           <option key={time24} value={time12}>
                             {time12}
                           </option>
                         )
-                      }) 
+                      })
                     })}
                   </select>
                   <select

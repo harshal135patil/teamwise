@@ -9,7 +9,6 @@ export const TableHeader = <T extends Record<string, any>>({
   toggleAll,
   isAllSelected,
   hasActions,
-  isRefetching,
 }: {
   columns: Column<T>[]
   visibleColumns: Record<string, boolean>
@@ -17,7 +16,6 @@ export const TableHeader = <T extends Record<string, any>>({
   toggleAll: () => void
   isAllSelected: boolean
   hasActions: boolean
-  isRefetching: boolean
 }) => {
   const { t } = useTranslation()
 
