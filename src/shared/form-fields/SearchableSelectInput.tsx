@@ -50,9 +50,9 @@ const SearchableSelectInput: FC<
     hideDropdown?: boolean
     onAddClick?: (option: OptionType) => void
     noWrapper?: boolean
-    formatOptionLabel: any
-    filterOption: any
-    isLoading: boolean
+    formatOptionLabel?: any
+    filterOption?: any
+    isLoading?: boolean
   }
 > = ({
   label,
