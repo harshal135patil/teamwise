@@ -18,10 +18,10 @@ const CreateCustomFieldNew = () => {
             value: '',
           }}
         >
-          {({ values}) => (
+          {({ values }) => (
             <Form>
               <Row>
-                <Col md="6" style={{borderRight:'1px dotted '}}>
+                <Col md="6" style={{ borderRight: '1px dotted ' }}>
                   <TextInput
                     layout="vertical"
                     className="custom-input"

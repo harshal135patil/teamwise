@@ -3,6 +3,7 @@ import { Channel, KEYS, URL_KEYS } from '../constants'
 import {
   AccountResponse,
   CustomFieldListResponse,
+  FindChannelResponse,
   FindTeamResponse,
   Params,
   SettingsResponse,
@@ -15,7 +16,7 @@ import { useApiGet } from './hooks'
 
 const queries = {
   useGetTeamList: () =>
-    useApiGet<TeamListResponse>([KEYS.GET_TEAM], () => get(URL_KEYS.Team.TextList), { enabled: false }),
+    useApiGet<TeamListResponse>([KEYS.GET_TEAM], () => get(URL_KEYS.Team.TeamList), { enabled: false }),
   useGetFindTeam: (params?: Params, options?: any) =>
     useApiGet<FindTeamResponse, Params>([KEYS.FIND_KEY, params], () => get(URL_KEYS.Team.FindTeam, params), {
       ...options,
@@ -51,7 +52,7 @@ const queries = {
       },
     ),
   useGetChannelById: (params?: Params, options?: any) =>
-    useApiGet<FindTeamResponse, Params>(
+    useApiGet<FindChannelResponse, Params>(
       [KEYS.GET_TEAM_CHANNELS, params],
       () => get((URL_KEYS.Channel.GetChannel as string).replace(':id', String(params?.id ?? '')), params),
       { ...options },
@@ -71,7 +72,7 @@ const queries = {
     return useInfiniteQuery({
       queryKey: ['messages', chatParams?.id, chatParams?.type],
       queryFn: async ({ pageParam = 0 }) => {
-        const response:any = await get(URL_KEYS.Chat.GetMessages, {
+        const response: any = await get(URL_KEYS.Chat.GetMessages, {
           recipient_id: chatParams?.type !== 'channel' ? chatParams?.id : null,
           channel_id: chatParams?.type === 'channel' ? chatParams?.id : null,
           limit: 50,

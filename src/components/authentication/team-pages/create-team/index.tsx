@@ -5,7 +5,7 @@ import CreateTeamForm from './CreateTeamForm'
 const CreateTeam = () => {
   const { t } = useTranslation()
   return (
-    <AuthWrapper>
+    <AuthWrapper bg='create-team'>
       <div className="content-title">
         <h1>{t('create_your_team')}</h1>
       </div>

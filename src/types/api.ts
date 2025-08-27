@@ -1,4 +1,4 @@
-import { Status } from './common'
+import { ID, Status } from './common'
 import { ChatItem } from './components'
 
 export type ResponseParserWrapper<T> = {
@@ -303,4 +303,29 @@ export interface Channel {
 
 export interface ChannelState {
   currentChannel: Channel | null
+}
+export interface SetReminderPayload {
+  channel_id?: ID
+  recipient_id?: ID
+  message_id?: ID
+  remind_at: string
+  note: string
+}
+
+export interface CancelReminderPayload {
+  reminder_id: ID
+}
+
+export interface FindChannelResponse {
+  channel: {
+    id: number
+    name: string
+    type: string
+    members: ChannelMember[]
+  }
+}
+
+export interface ChannelMember {
+  user_id: string | number
+  User: ChatItem
 }

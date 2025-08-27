@@ -52,59 +52,214 @@ html, body, #root {
     padding: 0;
 }
 
-.message-reactions {
-  display: flex;
-  gap: 8px;
-  margin-top: 4px; /* Space between text and reactions */
-  align-items: center;
-}
 
-.reaction-item {
-  display: flex;
-  align-items: center;
-  background: #f0f0f0; /* Light background for reaction item */
-  color: #333;
-  border-radius: 12px;
-  padding: 2px 8px;
-  font-size: 15px;
-  cursor: pointer;
-  border: 1px solid #ddd; /* Subtle border */
-}
-
-.reaction-item .emoji {
-  font-size: 18px;
-  margin-right: 4px;
-}
-
-.reaction-item .count {
-  font-weight: 600;
-  margin-right: 4px;
-  color: #333;
-}
-
-.reaction-item .reactor-badge {
-  background: #28a745; /* Green badge like in the image */
-  color: #fff;
-  border-radius: 10px;
-  padding: 2px 6px;
-  font-size: 12px;
-  margin-left: 4px;
-}
-
-.reaction-item .other-count {
-  color: #666;
-  font-size: 12px;
-  margin-left: 4px;
-}
-
-.my-reaction {
-  border: 2px solid #ff5a36;
-  background: #363853;
-  color: #fff;
-}
-
-.my-reaction .count,
-.my-reaction .reactor-badge,
-.my-reaction .other-count {
-  color: #fff;
-}
+/* Message deletion animations */
+.message-deleting {
+    animation: messageSlideOut 0.3s ease-in-out forwards;
+    transform-origin: left center;
+  }
+  
+  .deleting-animation {
+    animation: messageFadeSlide 0.3s ease-in-out forwards;
+  }
+  
+  /* Slide out animation with fade */
+  @keyframes messageSlideOut {
+    0% {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      max-height: auto;
+      margin-bottom: 8px;
+      padding: 8px;
+    }
+    50% {
+      opacity: 0.5;
+      transform: translateX(-20px) scale(0.95);
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(-50px) scale(0.9);
+      max-height: 0;
+      margin-bottom: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+  }
+  
+  /* Alternative fade and slide animation */
+  @keyframes messageFadeSlide {
+    0% {
+      opacity: 1;
+      transform: translateX(0);
+      filter: blur(0px);
+    }
+    50% {
+      opacity: 0.6;
+      transform: translateX(-15px);
+      filter: blur(1px);
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(-30px);
+      filter: blur(2px);
+    }
+  }
+  
+  /* Smooth height collapse animation */
+  .message-deleting .chat-content {
+    animation: contentCollapse 0.3s ease-in-out forwards;
+  }
+  
+  @keyframes contentCollapse {
+    0% {
+      max-height: 200px; /* Adjust based on your typical message height */
+      opacity: 1;
+    }
+    70% {
+      max-height: 50px;
+      opacity: 0.3;
+    }
+    100% {
+      max-height: 0;
+      opacity: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+  }
+  
+  /* Subtle shake animation for delete confirmation */
+  .message-delete-shake {
+    animation: deleteShake 0.2s ease-in-out;
+  }
+  
+  @keyframes deleteShake {
+    0%, 100% {
+      transform: translateX(0);
+    }
+    25% {
+      transform: translateX(-2px);
+    }
+    75% {
+      transform: translateX(2px);
+    }
+  }
+  
+  /* Loading state for messages being deleted */
+  .message-deleting::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.3) 50%,
+      transparent 100%
+    );
+    animation: deletingShimmer 0.3s ease-in-out;
+    pointer-events: none;
+    z-index: 1;
+  }
+  
+  @keyframes deletingShimmer {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+  
+  /* Disable interactions during deletion */
+  .message-deleting * {
+    pointer-events: none;
+  }
+  
+  /* Alternative smooth scale-out animation */
+  .message-scale-out {
+    animation: scaleOutAnimation 0.25s ease-in forwards;
+  }
+  
+  @keyframes scaleOutAnimation {
+    0% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.7;
+      transform: scale(0.98);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0.95);
+      height: 0;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+  }
+  
+  /* Smooth blur-out effect */
+  .message-blur-out {
+    animation: blurOutAnimation 0.3s ease-out forwards;
+  }
+  
+  @keyframes blurOutAnimation {
+    0% {
+      opacity: 1;
+      filter: blur(0px) brightness(1);
+      transform: translateY(0);
+    }
+    50% {
+      opacity: 0.6;
+      filter: blur(1px) brightness(0.9);
+      transform: translateY(-2px);
+    }
+    100% {
+      opacity: 0;
+      filter: blur(3px) brightness(0.7);
+      transform: translateY(-5px);
+      max-height: 0;
+      margin: 0;
+      padding: 0;
+    }
+  }
+  
+  /* For dark theme */
+  .dark .message-deleting::before {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(0, 0, 0, 0.3) 50%,
+      transparent 100%
+    );
+  }
+  
+  /* Responsive animations */
+  @media (max-width: 768px) {
+    .message-deleting {
+      animation-duration: 0.25s;
+    }
+    
+    .deleting-animation {
+      animation-duration: 0.25s;
+    }
+  }
+  
+  /* Reduce motion for accessibility */
+  @media (prefers-reduced-motion: reduce) {
+    .message-deleting,
+    .deleting-animation,
+    .message-delete-shake,
+    .message-scale-out,
+    .message-blur-out {
+      animation: none;
+      opacity: 0.5;
+    }
+    
+    .message-deleting::before {
+      display: none;
+    }
+  }

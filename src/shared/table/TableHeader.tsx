@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import TableLoader from './TableLoader'
 import { Column } from '../../types'
 import { SvgIcon } from '../icons'
 
@@ -51,7 +50,13 @@ export const TableHeader = <T extends Record<string, any>>({
           </th>
         )}
       </tr>
-      {isRefetching && <TableLoader />}
+      {/* {isRefetching && (
+        <tr>
+          <th colSpan={columns.filter((col) => visibleColumns[col.title]).length + (hasActions ? 2 : 1)}>
+            <TableLoader />
+          </th>
+        </tr>
+      )} */}
     </thead>
   )
 }

@@ -103,3 +103,35 @@ export interface MessageActionsProps {
   onReply: (message: Message) => void
   onEdit: (message: Message) => void
 }
+
+export interface ChannelsTabProps {
+  filteredChannels: ChatItem[]
+  allChannels: ChatItem[]
+  searchTerm: string
+  viewMore: boolean
+  channelsLimit: number
+  onSearchChange: (value: string) => void
+  onToggleViewMore: () => void
+  onChannelSelect: (channel: ChatItem) => void
+  onResetPagination: () => void
+}
+
+export interface ViewMoreButtonProps {
+  viewMore: boolean
+  onToggle: () => void
+  totalItems: number
+  limit: number
+}
+
+export interface MembersTabProps {
+  filteredMembers: ChatItem[]
+  allMembers: ChatItem[]
+  searchTerm: string
+  viewMore: boolean
+  isLoading: boolean
+  membersLimit: number
+  onSearchChange: (value: string) => void
+  onToggleViewMore: () => void
+  onMemberSelect: (member: ChatItem) => void
+  onResetPagination: () => void
+}

@@ -47,4 +47,7 @@ export const KEYS = {
   GET_CHANNEL: 'channel/:id',
   REMOVE_CHANNEL_MEMBER: 'channel/members/remove',
   UPDATE_CHANNEL_ROLE: 'channel/members/role',
+  // Reminders
+  SET_REMINDER:'reminder/set',
+  CANCEL_REMINDER:'reminder/cancel'
 } as const

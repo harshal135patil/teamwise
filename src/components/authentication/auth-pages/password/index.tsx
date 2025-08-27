@@ -11,15 +11,19 @@ const Password = () => {
   const storage = getStorage()
   const checkEmail = storage.getItem(STORAGE_KEYS.CHECK_EMAIL) || null
   const { t } = useTranslation()
-  
+  const handleEditMail = () => {
+    storage.setItem(STORAGE_KEYS.CHECK_EMAIL, checkEmail)
+    dispatch(setScreen('email'))
+  }
+
   return (
-    <AuthWrapper>
+    <AuthWrapper bg='new-password'>
       <div className="content-title">
         <h1>{t('enter_your_password')}</h1>
       </div>
       <p>
         {checkEmail}{' '}
-        <span className="team-link-text recover-ease" onClick={() => dispatch(setScreen('email'))}>
+        <span className="team-link-text recover-ease" onClick={handleEditMail}>
           {t('edit')}
         </span>
       </p>

@@ -5,6 +5,8 @@ import { queries } from '../../../../api'
 import { SearchableSelectInput } from '../../../../shared/form-fields'
 import { SolidButton } from '../../../../shared/button'
 import UserItem from '../widgets/UserItem'
+import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
+import { OptionType } from '../../../../types'
 
 interface UserSelectionModalProps {
   isOpen: boolean
@@ -27,6 +29,7 @@ const UserSelectionModal: FC<UserSelectionModalProps> = ({
   isMulti = true,
   excludeUsers = [],
 }) => {
+    const [reminderFor, setReminderFor] = useState<OptionType[]>([])
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedUsers, setSelectedUsers] = useState<string[]>(initialSelectedUsers)
   const debouncedSearchTerm = useDebounce(searchTerm, 300)
@@ -54,11 +57,24 @@ const UserSelectionModal: FC<UserSelectionModalProps> = ({
       <div className="user-selection-modal">
         {/* Search Input */}
         <div className="margin-b-20">
-          <SearchableSelectInput onInputChange={setSearchTerm} placeholder="Search team members..." hideDropdown />
+              <UserChannelSelector 
+              menuIsOpen={true}
+            
+                      name="groupMembers"
+                      placeholder="Select chats to remind..."
+                      isMulti={true}
+                      includeUsers={true}
+                      includeChannels={true}
+                      maxInitialItems={6}
+                      value={reminderFor}
+                      onSelectionChange={(selected) => setReminderFor(selected as OptionType[])}
+                      helperText="Select at least 2 members to create a group"
+                    />
+          {/* <SearchableSelectInput onInputChange={setSearchTerm} placeholder="Search team members..." hideDropdown /> */}
         </div>
 
         {/* Users List */}
-        <div className="user-list custom-scrollbar">
+        {/* <div className="user-list custom-scrollbar">
           {filteredMembers.map((member) => (
             <UserItem
               key={member.id}
@@ -75,15 +91,15 @@ const UserSelectionModal: FC<UserSelectionModalProps> = ({
               isActive={selectedUsers.includes(member.id as unknown as string)}
             />
           ))}
-        </div>
+        </div> */}
 
         {/* Submit Button */}
-        <div className="margin-t-20">
+        <div className="margin-t-20 forward-btn">
           <SolidButton
             title={submitButtonText}
-            onClick={handleSubmit}
+            onClick={handleSubmit} 
             color="primary"
-            className="w-100"
+            className="w-100" 
             disabled={selectedUsers.length === 0}
           />
         </div>

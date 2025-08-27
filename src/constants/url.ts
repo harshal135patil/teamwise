@@ -22,7 +22,7 @@ const URL = {
     CreateTeam: 'team/create',
     AddTeam: 'team/add',
     SetupProfile: 'team/setup/profile',
-    TextList: 'team',
+    TeamList: 'team',
     FindTeam: 'team/find',
     JoinTeam: 'team/join',
     InviteTeamMembers: 'team/invite/member',
@@ -52,6 +52,10 @@ const URL = {
     EditMessage: 'message/update',
     PinConversation: 'message/conversation/pin',
     GetTeamChannels: 'channel/team',
+  },
+  Reminders: {
+    SetReminder: 'reminder/set',
+    CancelReminder: 'reminder/cancel',
   },
   Channel: {
     GetChannel: 'channel/:id',

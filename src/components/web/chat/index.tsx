@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { queries } from '../../../api'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
-import { setAllChats, setSelectedChatMessages } from '../../../store/slices/chatSlice'
+import { setAllChats, setAllTeamMembers, setSelectedChatMessages } from '../../../store/slices/chatSlice'
 import { Message, ReplyMessage } from '../../../types/common'
 import { mergeAndGroupMessages, mergeMessagesFromPages } from '../utils/custom-functions'
 import ChatArea from './chat-area'
@@ -14,6 +14,7 @@ const ChatSection = () => {
   const { selectedChat } = useAppSelector((store) => store.chat)
   const [editingMessage, setEditingMessage] = useState<any>(null)
   const [replyingTo, setReplyingTo] = useState<ReplyMessage | null>(null)
+  const { data:teamMembers } = queries.useGetTeamMembersList()
 
   const {
     data: messagesData,
@@ -63,7 +64,10 @@ const ChatSection = () => {
     if (conversationsData) {
       dispatch(setAllChats(conversationsData))
     }
-  }, [conversationsData, dispatch])
+    if(teamMembers){
+      dispatch(setAllTeamMembers(teamMembers))
+    }
+  }, [conversationsData, dispatch,teamMembers])
 
   useEffect(() => {
     handleCancelReply()

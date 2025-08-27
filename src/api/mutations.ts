@@ -2,9 +2,11 @@ import { KEYS, URL_KEYS } from '../constants'
 import {
   AccountPayload,
   AddToChannelPayload,
+  CancelReminderPayload,
   MessagePayload,
   PinConversationPayload,
   RemoveChannelMemberPayload,
+  SetReminderPayload,
   SetupProfileResponse,
   TeamCreateResponse,
   TeamSettingResponse,
@@ -157,6 +159,14 @@ const mutations = {
   useUpdateChannelMemberRole: () =>
     useApiPost<RemoveChannelMemberPayload, void>([KEYS.UPDATE_CHANNEL_ROLE], (input) =>
       post(URL_KEYS.Channel.UpdateChannelMemberRole, input),
+    ),
+
+  // Reminders
+  useSetReminder: () =>
+    useApiPost<SetReminderPayload, void>([KEYS.SET_REMINDER], (input) => post(URL_KEYS.Reminders.SetReminder, input)),
+  useCancelReminder: () =>
+    useApiPost<CancelReminderPayload, void>([KEYS.CANCEL_REMINDER], (input) =>
+      post(URL_KEYS.Reminders.CancelReminder, input),
     ),
 }
 

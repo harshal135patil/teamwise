@@ -6,8 +6,9 @@ import { Message, Reaction } from '../../types/common'
 
 const storage = getStorage()
 const initialState: ChatSliceType = {
-  selectedChat: storage.getItem(STORAGE_KEYS.Selected_Chat) || null,
+  selectedChat: storage.getItem(STORAGE_KEYS.SELECTED_CHAT) || null,
   allChats: [],
+  allTeamMembers:[],
   selectedChatMessages: [],
   userStatus: {},
   unreadCounts: {},
@@ -28,12 +29,15 @@ const chatSlice = createSlice({
         return chat
       })
     },
+        setAllTeamMembers: (state, action: PayloadAction<any>) => {
+      state.allTeamMembers = action.payload
+    },
     selectChat: (state, action: PayloadAction<ExtendedChatItem>) => {
       state.selectedChat = action.payload
       if (action.payload) {
-        storage.setItem(STORAGE_KEYS.Selected_Chat, action.payload)
+        storage.setItem(STORAGE_KEYS.SELECTED_CHAT, action.payload)
       } else {
-        storage.removeItem(STORAGE_KEYS.Selected_Chat)
+        storage.removeItem(STORAGE_KEYS.SELECTED_CHAT)
       }
     },
     setSelectedChatMessages: (state, action: PayloadAction<any[]>) => {
@@ -68,22 +72,17 @@ const chatSlice = createSlice({
       if (!isFromCurrentUser) {
         const chatKey = isChannel ? `channel_${newMessage.channel_id}` : `dm_${newMessage.sender_id}`
 
-        // Only increment if the chat isn't currently selected
-        const isSelectedChat =
-          state.selectedChat?.id === (isChannel ? newMessage.channel_id : newMessage.sender_id) &&
-          state.selectedChat?.type === (isChannel ? Channel : DM)
+        // Increment unread count regardless of whether the chat is selected
+        state.unreadCounts[chatKey] = (state.unreadCounts[chatKey] || 0) + 1
 
-        if (!isSelectedChat) {
-          state.unreadCounts[chatKey] = (state.unreadCounts[chatKey] || 0) + 1
-          // Update the unread_count in the chat object if it exists
-          const chatIndex = state.allChats.findIndex(
-            (chat) =>
-              chat.id === (isChannel ? newMessage.channel_id : newMessage.sender_id) &&
-              chat.type === (isChannel ? Channel : DM),
-          )
-          if (chatIndex !== -1) {
-            state.allChats[chatIndex].unread_count = state.unreadCounts[chatKey]
-          }
+        // Update the unread_count in the chat object
+        const chatIndex = state.allChats.findIndex(
+          (chat) =>
+            chat.id === (isChannel ? newMessage.channel_id : newMessage.sender_id) &&
+            chat.type === (isChannel ? Channel : DM),
+        )
+        if (chatIndex !== -1) {
+          state.allChats[chatIndex].unread_count = state.unreadCounts[chatKey]
         }
       }
       // Determine the chat ID based on message type and current user
@@ -128,6 +127,7 @@ const chatSlice = createSlice({
             pinned: false,
             last_message: newMessage,
             members: newMessage.channel?.members || [],
+            unread_count: 1, // Initialize with 1 for new channel
           }
           state.allChats.unshift(newChannelChat)
           const chatKey = `channel_${newMessage.channel_id}`
@@ -171,7 +171,7 @@ const chatSlice = createSlice({
 
       if (state.selectedChat?.id === id && state.selectedChat?.type === type) {
         state.selectedChat.pinned = pinned
-        storage.setItem(STORAGE_KEYS.Selected_Chat, state.selectedChat)
+        storage.setItem(STORAGE_KEYS.SELECTED_CHAT, state.selectedChat)
       }
     },
     updateUserStatus: (
@@ -205,7 +205,7 @@ const chatSlice = createSlice({
 
       if (state.selectedChat?.id === channelId) {
         state.selectedChat = null
-        storage.removeItem(STORAGE_KEYS.Selected_Chat)
+        storage.removeItem(STORAGE_KEYS.SELECTED_CHAT)
       }
     },
     updateMessageStatus: (
@@ -222,9 +222,10 @@ const chatSlice = createSlice({
 
       // Helper function to update status in a message
       const updateStatusInMessage = (message: any) => {
-        if (message.id !== messageId) return message
+        if (String(message.id) !== String(messageId)) return message
 
-        const existingStatusIndex = message.statuses?.findIndex((s: any) => s.user_id === userId) ?? -1
+        const existingStatuses = message.statuses || []
+        const existingStatusIndex = existingStatuses.findIndex((s: any) => String(s.user_id) === String(userId))
 
         const newStatus = {
           user_id: userId,
@@ -232,24 +233,23 @@ const chatSlice = createSlice({
           updated_at: updated_at || now,
         }
 
+        let newStatuses
         if (existingStatusIndex >= 0) {
           // Update existing status
-          const newStatuses = [...message.statuses]
+          newStatuses = [...existingStatuses]
           newStatuses[existingStatusIndex] = newStatus
-          return {
-            ...message,
-            statuses: newStatuses,
-          }
         } else {
           // Add new status
-          return {
-            ...message,
-            statuses: [...(message.statuses || []), newStatus],
-          }
+          newStatuses = [...existingStatuses, newStatus]
+        }
+
+        return {
+          ...message,
+          statuses: newStatuses,
         }
       }
 
-      // Update status in selected chat messages (which is an array of sections)
+      // Update status in selected chat messages
       state.selectedChatMessages = state.selectedChatMessages.map((section) => ({
         ...section,
         messages: section.messages.map(updateStatusInMessage),
@@ -257,7 +257,7 @@ const chatSlice = createSlice({
 
       // Update status in last_message of all chats if needed
       state.allChats = state.allChats.map((chat) => {
-        if (chat.last_message?.id === messageId) {
+        if (chat.last_message && String(chat.last_message.id) === String(messageId)) {
           return {
             ...chat,
             last_message: updateStatusInMessage(chat.last_message),
@@ -266,7 +266,53 @@ const chatSlice = createSlice({
         return chat
       })
     },
+    markAllAsSeenBy: (state, action: PayloadAction<{ readerId: string | number; channelId?: string | number }>) => {
+      const { readerId, channelId } = action.payload
+      const now = new Date().toISOString()
 
+      // Helper to update status for a message
+      const updateMessageStatus = (message: any) => {
+        if (message.sender_id === readerId) return message // Don't mark own messages as seen by self
+
+        const existingStatusIndex = message.statuses?.findIndex((s: any) => s.user_id === readerId) ?? -1
+
+        const newStatus = {
+          user_id: readerId,
+          status: 'seen',
+          updated_at: now,
+        }
+
+        let newStatuses
+        if (existingStatusIndex >= 0) {
+          newStatuses = [...message.statuses]
+          newStatuses[existingStatusIndex] = newStatus
+        } else {
+          newStatuses = [...(message.statuses || []), newStatus]
+        }
+
+        return {
+          ...message,
+          statuses: newStatuses,
+        }
+      }
+
+      // Update selectedChatMessages if applicable
+      state.selectedChatMessages = state.selectedChatMessages.map((section) => ({
+        ...section,
+        messages: section.messages.map(updateMessageStatus),
+      }))
+
+      // Update last_message in allChats if it matches
+      state.allChats = state.allChats.map((chat) => {
+        if (chat.last_message && (!channelId || chat.id === channelId)) {
+          return {
+            ...chat,
+            last_message: updateMessageStatus(chat.last_message),
+          }
+        }
+        return chat
+      })
+    },
     markChatAsRead: (state, action: PayloadAction<{ chatId: string | number; type: string }>) => {
       const { chatId, type } = action.payload
       const chatKey = `${type}_${chatId}`
@@ -289,7 +335,9 @@ const chatSlice = createSlice({
       // 1. Update in selectedChatMessages
       state.selectedChatMessages = state.selectedChatMessages.map((section) => ({
         ...section,
-        messages: section.messages.map((msg: Message) => (msg.id === updatedMessage.id ? { ...msg, ...updatedMessage } : msg)),
+        messages: section.messages.map((msg: Message) =>
+          msg.id === updatedMessage.id ? { ...msg, ...updatedMessage } : msg,
+        ),
       }))
 
       // 2. Update last_message in allChats if needed
@@ -358,7 +406,9 @@ const chatSlice = createSlice({
       const { messageId, isFavorite } = action.payload
       state.selectedChatMessages = state.selectedChatMessages.map((section) => ({
         ...section,
-        messages: section.messages.map((msg: Message) => (msg.id === messageId ? { ...msg, isFavorite: isFavorite } : msg)),
+        messages: section.messages.map((msg: Message) =>
+          msg.id === messageId ? { ...msg, isFavorite: isFavorite } : msg,
+        ),
       }))
 
       state.allChats = state.allChats.map((chat) =>
@@ -367,7 +417,7 @@ const chatSlice = createSlice({
           : chat,
       )
     },
-    updateMessageReactions: (state, action: PayloadAction<{messageId: string, reactions: Reaction[]}>) => {
+    updateMessageReactions: (state, action: PayloadAction<{ messageId: string; reactions: Reaction[] }>) => {
       const { messageId, reactions } = action.payload
       state.selectedChatMessages = state.selectedChatMessages.map((section) => ({
         ...section,
@@ -382,6 +432,7 @@ const chatSlice = createSlice({
 export const {
   selectChat,
   setAllChats,
+  setAllTeamMembers,
   setSelectedChatMessages,
   addNewChat,
   updateChatOnNewMessage,
@@ -391,6 +442,7 @@ export const {
   updateChannelMembers,
   removeChannelFromChats,
   updateMessageStatus,
+  markAllAsSeenBy,
   markChatAsRead,
   deleteMessage,
   editMessage,

@@ -1,9 +1,10 @@
-import { useField } from 'formik'
+import { FormikContext, useField, useFormikContext } from 'formik'
 import { useTranslation } from 'react-i18next'
 import { Input } from 'reactstrap'
 import { TextInputProps } from '../../types'
 import { SvgIcon } from '../icons'
 import FormFieldWrapper from './widgets/FormFieldWrapper'
+import { useContext } from 'react'
 
 const TextInput = ({
   label,
@@ -18,7 +19,9 @@ const TextInput = ({
   layout = 'horizontal',
   ...props
 }: TextInputProps) => {
-  const [field, meta] = useField(props)
+const formik = useContext(FormikContext)
+  const [field, meta] = formik ? useField(props) : [{}, {} as any]
+
   const { t } = useTranslation()
   const inputId = props.id || props.name
   const hasError = meta.touched && !!meta.error
@@ -58,12 +61,14 @@ const TextInput = ({
       {...props}
       id={inputId}
       type={inputType}
-      value={field.value ?? ''}
       onKeyDown={handleKeyDown}
       onPaste={handlePaste}
       autoComplete={autoComplete}
-      invalid={hasError}
       placeholder={t(props?.placeholder || '')}
+      value={formik ? (field.value ?? '') : (props.value ?? '')}
+      onChange={formik ? field.onChange : props.onChange}
+      onBlur={formik ? field.onBlur : props.onBlur}
+      invalid={!!hasError}
     />
   )
 

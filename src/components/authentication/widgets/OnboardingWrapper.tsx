@@ -7,7 +7,7 @@ const OnboardingWrapper = ({ children, showBackButton = false, onBackClick = () 
   return (
     <Container fluid className={`login-wrapper auth-background welcome-card  ${wrapperClass}`}>
       <Row className="g-0 min-vh-100">
-        <Col className="common-flex">
+        <Col className="common-flex card-flex">
           <div className="login-card text-center p-4">
              {showBackButton && (
               <div className="back-btn" onClick={onBackClick} role="button">

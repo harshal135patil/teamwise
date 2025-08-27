@@ -11,13 +11,25 @@ export const ImagePath: string = '/assets/images'
 export const ImageBaseUrl = import.meta.env.VITE_STORAGE_URL
 export const Channel = 'channel'
 export const DM = 'dm'
-export const MessageType = {
-  Video: 'video',
-  Image: 'image',
-  Text: 'text',
-  System: 'system',
-  Poll: 'poll',
-  File:'file',
-  Form:'form'
+
+export enum MessageType {
+  Text = 'text',
+  Image = 'image',
+  File = 'file',
+  Video = 'video',
+  Audio = 'audio',
+  Poll = 'poll',
+  Form = 'form',
+  System = 'system',
+  Call = 'call',
+  Location = 'location',
+  Contact = 'contact',
+  Sticker = 'sticker',
+  Gif = 'gif',
+  Voice = 'voice',
+  Document = 'document',
+  Link = 'link',
+  Reminder = 'reminder'
 }
+
 export { HTTP_STATUS, URL_KEYS, STORAGE_KEYS, ROUTES, KEYS, CHAT_CONSTANTS, SOCKET }

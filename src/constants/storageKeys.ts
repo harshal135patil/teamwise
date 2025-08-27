@@ -9,6 +9,7 @@ export const STORAGE_KEYS = {
   TOKEN: 'token',
   USER: 'user',
   Team_Member_Role: 'teamMemberRole',
-  Selected_Chat: 'selected_chat',
+  SELECTED_CHAT: 'selected_chat',
   ADDING_TEAM: 'adding_team',
+  KEEP_MAIL:'keep_mail'
 } as const

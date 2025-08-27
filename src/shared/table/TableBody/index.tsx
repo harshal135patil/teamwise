@@ -1,4 +1,5 @@
 import { Action, Column } from '../../../types'
+import TableLoader from '../TableLoader'
 import { ActionRenderer } from './ActionRender'
 import { TableCellContent } from './TableCellContent'
 
@@ -10,6 +11,7 @@ export const TableBody = <T extends Record<string, any>>({
   onActionPerform,
   selectedRows,
   toggleRowSelection,
+  isRefetching = false,
 }: {
   data: T[]
   columns: Column<T>[]
@@ -18,8 +20,9 @@ export const TableBody = <T extends Record<string, any>>({
   onActionPerform?: (action: { actionToPerform: string; data: T }) => void
   selectedRows: Set<number>
   toggleRowSelection: (rowIndex: number) => void
+  isRefetching?: boolean
 }) => {
-  if (data.length === 0) {
+  if (data.length === 0 && !isRefetching) {
     return (
       <tbody>
         <tr>
@@ -33,6 +36,13 @@ export const TableBody = <T extends Record<string, any>>({
 
   return (
     <tbody>
+      {isRefetching && (
+        <tr>
+          <td colSpan={columns.length + 2} className="text-center py-4">
+            <TableLoader />
+          </td>
+        </tr>
+      )}
       {data.map((row, rowIndex) => (
         <tr key={rowIndex}>
           <td className="form-check-input checkbox-secondary">

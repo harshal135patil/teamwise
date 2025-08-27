@@ -140,7 +140,6 @@ const Editor = forwardRef<EditorRef, EditorProps>(
     }
 
     const onEmojiSelect = (emojiData: any) => {
-      console.log('🚀 ~ onEmojiSelect ~ emojiData:', emojiData)
       const quill = quillRef.current
       if (quill) {
         // Get current selection or cursor position
@@ -361,13 +360,13 @@ const Editor = forwardRef<EditorRef, EditorProps>(
                 </Button>
               </Hint>
             </EmojiWrapper>
-            {variant != 'update' && (
+            {/* {variant != 'update' && (
               <Hint label="Record Video">
                 <Button disabled={disabled} size="iconSm">
                   <SvgIcon className="editor-svg-hw" iconId="team-screen" />
                 </Button>
               </Hint>
-            )}
+            )} */}
             {variant != 'update' && (
               <Hint label="Record Audio">
                 <Button disabled={disabled} size="iconSm" onClick={() => { }} title="Attach file">

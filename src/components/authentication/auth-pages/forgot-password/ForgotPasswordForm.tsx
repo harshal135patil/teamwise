@@ -8,10 +8,14 @@ import { setScreen } from '../../../../store/slices/screenSlice'
 import { EmailPayload } from '../../../../types'
 // import { toaster } from '../../../../utils/custom-functions'
 import { emailSchema } from '../../../../utils/validation-schemas'
+import { getStorage } from '../../../../utils'
+import { STORAGE_KEYS } from '../../../../constants'
 
 const ForgotPasswordForm = () => {
   const dispatch = useAppDispatch()
   const { mutate: requestPin, isPending } = mutations.useRequestForgotPassword()
+  const storage = getStorage()
+  const checkEmail = storage.getItem(STORAGE_KEYS.CHECK_EMAIL)
 
   const handleSubmit = async (values: EmailPayload, { resetForm }: FormikHelpers<EmailPayload>) => {
     requestPin(
@@ -27,7 +31,7 @@ const ForgotPasswordForm = () => {
   }
 
   return (
-    <Formik initialValues={{ email: '' }} validationSchema={emailSchema} onSubmit={handleSubmit}>
+    <Formik initialValues={{ email: checkEmail || '' }} validationSchema={emailSchema} onSubmit={handleSubmit}>
       {() => (
         <Form className="login-form">
           <TextInput

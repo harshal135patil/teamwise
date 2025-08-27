@@ -1,10 +1,9 @@
-// File 4
-
 import { FormikErrors, FormikHelpers } from 'formik'
 import {
   ButtonHTMLAttributes,
   HTMLAttributes,
   ImgHTMLAttributes,
+  JSX,
   MouseEventHandler,
   ReactElement,
   ReactNode,
@@ -590,6 +589,8 @@ export interface SimpleModalProps {
   fade?: boolean
   backdropTransition?: object
   modalTransition?: object
+  showIcon?: boolean
+  titleTag?: keyof JSX.IntrinsicElements
 }
 export interface CommonModalProps {
   isOpen: boolean

@@ -21,7 +21,7 @@ const DiscoverTeamForm = () => {
   const [findTeamData, setFindTeamData] = useState<FindTeamResponse | null>(null)
   const [loadingTeamId, setLoadingTeamId] = useState<number | null>(null)
 
-  const showProfileScreen = storage.getItem(STORAGE_KEYS.ADDING_TEAM) == 'true'
+  const showProfileScreen = storage.getItem(STORAGE_KEYS.ADDING_TEAM)
 
   // Team data
   const { mutate: joinTeam } = mutations.useJoinTeam()

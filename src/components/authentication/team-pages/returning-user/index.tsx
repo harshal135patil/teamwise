@@ -9,7 +9,7 @@ const ReturningUser = () => {
   const checkEmail = storage.getItem(STORAGE_KEYS.CHECK_EMAIL) || null
   const { t } = useTranslation()
   return (
-    <AuthWrapper>
+    <AuthWrapper bg='reload-screen'>
       <div className="content-title">
         <h1>{t('looks_like_youve_been_here_before')}</h1>
       </div>

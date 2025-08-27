@@ -126,6 +126,7 @@ const ChatHeader = () => {
   const [detailModal, setDetailModal] = useState(false)
   const isMyChat = selectedChat.id == user.id && selectedChat.type != Channel
   const isInCall = webrtcService.isInCall()
+  const [isOpen, setIsOpen] = useState(false)
 
   // const memberOptions =
   //   allTeamMembers?.members?.map((member) => ({
@@ -170,28 +171,15 @@ const ChatHeader = () => {
     if (!selectedChat || !user || isInCall) return
 
     const chatType = selectedChat.type === Channel ? 'channel' : 'dm'
-    await webrtcService.initiateCall(
-      selectedChat.id,
-      selectedChat.name,
-      chatType,
-      'video',
-      user
-    )
+    await webrtcService.initiateCall(selectedChat.id, selectedChat.name, chatType, 'video', user)
   }
 
   const handleStartAudioCall = async () => {
     if (!selectedChat || !user || isInCall) return
 
     const chatType = selectedChat.type === Channel ? 'channel' : 'dm'
-    await webrtcService.initiateCall(
-      selectedChat.id,
-      selectedChat.name,
-      chatType,
-      'audio',
-      user
-    )
+    await webrtcService.initiateCall(selectedChat.id, selectedChat.name, chatType, 'audio', user)
   }
-
 
   return (
     <div className="user-profile-header">
@@ -201,39 +189,86 @@ const ChatHeader = () => {
           name={selectedChat?.type === Channel ? { name: '#' } : selectedChat}
           customClass="avatar"
         />
-        {!isMyChat  && selectedChat?.type!='channel'&&  <span className={`status-dot ${status}`} />}
+        {!isMyChat && selectedChat?.type != 'channel' && <span className={`status-dot ${status}`} />}
 
         <div className="text-group" onClick={() => setDetailModal(true)}>
           <div className="name">
-            {`${selectedChat?.name} ${isMyChat?'(ME)':''}`} 
+            {`${selectedChat?.name} ${isMyChat ? '(ME)' : ''}`}
             <SvgIcon iconId="dropdown-arrow" className="dropdown-icon" />
           </div>
           <div className="status">
-            {selectedChat?.type === Channel ? 'Channel' :
-              !isMyChat? status === 'online' ? 'Online' :
-                status === 'away' ? 'Away' : 'Offline':null}
+            {selectedChat?.type === Channel
+              ? 'Channel'
+              : !isMyChat
+                ? status === 'online'
+                  ? 'Online'
+                  : status === 'away'
+                    ? 'Away'
+                    : 'Offline'
+                : null}
           </div>
         </div>
       </div>
 
-      {!isMyChat && <div className="common-flex gap-2">
+      <div className="common-flex header-utilities">
         {/* <button className='' >
           <SvgIcon iconId={'video-call'}  />
         </button> */}
-        <button
-          className={`settings ${isInCall ? 'disabled' : ''}`}
-          onClick={handleStartVideoCall}
-          disabled={isInCall}
-          title="Start video call" >
-          <SvgIcon iconId={'video-call'} />
-        </button>
-        <button className={`settings ${isInCall ? 'disabled' : ''}`}
-          onClick={handleStartAudioCall}
-          disabled={isInCall}
-          title="Start audio call">
-          <SvgIcon iconId={'call'} />
-        </button>
-      </div>}
+
+        {/* <button className="search-bar">
+          <SvgIcon  iconId={'search'} />
+        </button> */}
+
+        <div className="header-right-wrapper ">
+          {/* Search Form */}
+          <form className={`search-full ${isOpen ? 'active' : ''}`} action="#" method="get">
+            <div className="form-group w-100">
+              <div className="Typeahead">
+                <div className="u-posRelative">
+                  <input
+                    className="search-input form-control-plaintext w-100"
+                    type="text"
+                    placeholder="Search anything .."
+                    name="q"
+                    autoFocus={isOpen}
+                  />
+                  {/* Close Btn */}
+                  {isOpen && (
+                    <button type="button" className="close-search" onClick={() => setIsOpen(false)}>
+                      ✕
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </form>
+
+          {/* Search Icon */}
+          <span className="header-search" onClick={() => setIsOpen(true)}>
+            <SvgIcon iconId="search" className="search-bar " />
+          </span>
+        </div>
+        {!isMyChat && (
+          <button
+            className={`settings ${isInCall ? 'disabled' : ''}`}
+            onClick={handleStartVideoCall}
+            disabled={isInCall}
+            title="Start video call"
+          >
+            <SvgIcon iconId={'video-call'} />
+          </button>
+        )}
+        {!isMyChat && (
+          <button
+            className={`settings ${isInCall ? 'disabled' : ''}`}
+            onClick={handleStartAudioCall}
+            disabled={isInCall}
+            title="Start audio call"
+          >
+            <SvgIcon iconId={'call'} />
+          </button>
+        )}
+      </div>
 
       <SimpleModal
         className="custom-channel"

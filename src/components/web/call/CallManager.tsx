@@ -1,33 +1,35 @@
 // components/web/chat/call/CallManager.tsx - FIXED VERSION
-import React, { useEffect, useState } from 'react'
-import CallModal from './CallModal'
-import CallNotification from './CallNotification'
+import { FC, useEffect, useState } from 'react'
 import { webrtcService } from '../../../services/webrtc.service'
 import { useAppSelector } from '../../../store/hooks'
+import CallModal from './call-modal'
+import CallNotification from './CallNotification'
 
-const CallManager: React.FC = () => {
+const CallManager: FC = () => {
   const [showCallModal, setShowCallModal] = useState(false)
   const [showNotification, setShowNotification] = useState(false)
+  const [isCallMinimized, setIsCallMinimized] = useState(false)
   const { user } = useAppSelector((store) => store.auth)
 
   useEffect(() => {
     const unsubscribe = webrtcService.onStateChange((callState) => {
-      console.log('CallManager - Call state changed:', callState.callStatus, callState.isInitiator)
-
-      // Show call modal when in call or calling
       if (callState.isInCall || callState.callStatus === 'calling') {
         setShowCallModal(true)
-        setShowNotification(false)
+
+        if (callState.waitingIncoming) {
+          setShowNotification(true)
+        } else {
+          setShowNotification(false)
+        }
       }
-      // Show notification for incoming calls
       else if (callState.callStatus === 'ringing' && !callState.isInitiator) {
         setShowNotification(true)
         setShowCallModal(false)
       }
-      // Hide both when call ends or is declined
       else {
         setShowCallModal(false)
         setShowNotification(false)
+        setIsCallMinimized(false) // Reset minimize state when call ends
       }
     })
 
@@ -37,6 +39,19 @@ const CallManager: React.FC = () => {
       }
     }
   }, [])
+
+  const handleMinimize = () => {
+    setIsCallMinimized(true)
+  }
+
+  const handleMaximize = () => {
+    setIsCallMinimized(false)
+  }
+
+  // const handleCloseModal = () => {
+  //   setShowCallModal(false)
+  //   setIsCallMinimized(false)
+  // }
 
   const handleAcceptCall = async () => {
     if (user) {
@@ -51,8 +66,26 @@ const CallManager: React.FC = () => {
 
   const handleDeclineCall = async () => {
     const callState = webrtcService.getCallState()
-    await webrtcService.declineCall(callState.callId!)
+
+    // If there's a waiting incoming call, decline it
+    if (callState.waitingIncoming) {
+      webrtcService.declineWaitingCall()
+    } else {
+      // Otherwise decline the current ringing call
+      await webrtcService.declineCall(callState.callId!)
+    }
+
     setShowNotification(false)
+  }
+
+  const handleEndAndAcceptCall = async () => {
+    if (user) {
+      const success = await webrtcService.acceptWaitingCall(user)
+      if (success) {
+        setShowNotification(false)
+        // Call modal should already be shown since user is now in the new call
+      }
+    }
   }
 
   const handleCloseModal = () => {
@@ -61,8 +94,19 @@ const CallManager: React.FC = () => {
 
   return (
     <>
-      <CallNotification isVisible={showNotification} onAccept={handleAcceptCall} onDecline={handleDeclineCall} />
-      <CallModal isOpen={showCallModal} onClose={handleCloseModal} />
+      <CallNotification
+        isVisible={showNotification}
+        onAccept={handleAcceptCall}
+        onDecline={handleDeclineCall}
+        onEndAndAccept={handleEndAndAcceptCall}
+      />
+      <CallModal
+        isOpen={showCallModal}
+        onClose={handleCloseModal}
+        isMinimized={isCallMinimized}
+        onMinimize={handleMinimize}
+        onMaximize={handleMaximize}
+      />
     </>
   )
 }

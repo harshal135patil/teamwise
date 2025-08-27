@@ -41,9 +41,8 @@ const WelcomeTeamForm = () => {
               </div>
               <div className="user-data">
                 <h5>{team.name}</h5>
-              </div>
+              </div> 
             </div>
-
             <div className="team-link-text btn-outline-primary gap-2 flex-between" onClick={() => handleOpenTeam(team)}>
               {t('open')}
               <SvgIcon className="base-svg-hw" iconId="left-arrow" />

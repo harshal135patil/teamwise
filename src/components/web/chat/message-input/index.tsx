@@ -9,6 +9,7 @@ import { ReplyMessage } from '../../../../types/common'
 import { getPlainText } from '../../../../utils'
 import TypingIndicator from '../chat-area/TypingIndicator'
 import TextEditor from '../widgets/TextEditor'
+import { useChatScroll, useTypingIndicator } from '../hooks'
 
 // Add props interface
 interface MessageInputProps {
@@ -21,14 +22,15 @@ interface MessageInputProps {
 const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
   const { user } = useAppSelector((store) => store.auth)
   const { mutate } = mutations.useStartConversation()
-  const { selectedChat } = useAppSelector((store) => store.chat)
+  const { selectedChat, selectedChatMessages } = useAppSelector((store) => store.chat)
   const editorRef = useRef<EditorRef>(null)
   const { data } = queries.useGetUserDetails()
   const [isTyping, setIsTyping] = useState(false)
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const plainText = getPlainText(replyingTo?.content || '')
   const isMyMessage = user.id == replyingTo?.sender.id
-
+  const { typingUsers } = useTypingIndicator()
+  const { forceScrollToBottom } = useChatScroll(selectedChat, selectedChatMessages, typingUsers)
   // Create a unique draft key based on the selected chat
   const draftKey = useMemo(() => {
     if (selectedChat?.id) {
@@ -97,6 +99,7 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
         if (replyingTo && onCancelReply) {
           onCancelReply()
         }
+        forceScrollToBottom()
       },
       onError: (error) => {
         console.error('Message sending failed:', error)
@@ -188,9 +191,9 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
     <>
       {/* Reply indicator bar */}
       {/* {typingUsers?.length ? ( */}
-        <div className="custom-typing-indicator">
-          <TypingIndicator />
-        </div>
+      <div className="custom-typing-indicator">
+        <TypingIndicator />
+      </div>
       {/* ) : null} */}
       <div className="message-editor-chat-bg">
         <div className="message-editor-chat">

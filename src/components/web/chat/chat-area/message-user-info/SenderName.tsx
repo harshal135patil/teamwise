@@ -38,14 +38,14 @@ const SenderName = ({ message }: SenderNameProps) => {
       dispatch(selectChat(newChat))
     }
   }
-  return (
+  return ( 
     <>
       <span className="message-title" onClick={() => redirectToChat(message)}>
         {message?.sender_id === user?.id ? 'Me' : message?.sender?.name}
       </span>
       <Hint label={format(new Date(message.created_at), "d MMMM 'at' hh.mm.ss a")}>
         <span className="visible-chat-time">{format(new Date(message.created_at), 'HH:mm')}</span>
-      </Hint>
+      </Hint> 
     </>
   )
 }

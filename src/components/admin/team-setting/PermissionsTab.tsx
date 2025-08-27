@@ -165,17 +165,6 @@ const PermissionsTab = () => {
         labelClass="mb-0"
       />
 
-      <SwitchInput
-        formGroupClass="margin-b-20"
-        // labelClass="mb-0"
-        helperText="member_can_create_channel_helper"
-        name="members_can_create_channels"
-        label={t('allow_members_to_create_channels')}
-        onToggle={(checked) => setFieldValue('members_can_create_channels', checked)}
-        checked={values?.members_can_create_channels}
-        // disabled={isSubmitting}
-      />
-
       <SearchableSelectInput
         helperText="public_channel_creation_helper"
         formGroupClass="margin-b-20"

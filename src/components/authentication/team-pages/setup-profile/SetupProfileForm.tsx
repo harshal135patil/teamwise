@@ -41,7 +41,7 @@ const SetupProfileForm = () => {
   const handleSetupProfile = async (values: {
     firstName: string
     lastName: string
-    password: string
+    password: string 
     phoneNumber: string
     countryCode: string
   }) => {
@@ -144,14 +144,13 @@ const SetupProfileForm = () => {
               </Col>
             </Row>
           </div>
-
           <TextInput
             layout="vertical"
-            className="custom-input"
+            className="custom-input margin-b-19"
             placeholder=""
             label="email_address"
             name="email"
-            type="text"
+            type="text" 
             readOnly
           />
           <PhoneInput label="phone" name="phoneNumber" codeName="countryCode" />

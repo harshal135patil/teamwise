@@ -44,6 +44,7 @@ const NewPasswordForm = () => {
         onSuccess: () => {
           dispatch(clearForgotPasswordEmail())
           dispatch(setScreen('email'))
+          storage.setItem(STORAGE_KEYS.CHECK_EMAIL, email)
         },
       },
     )

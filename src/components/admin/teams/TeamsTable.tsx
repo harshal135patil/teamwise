@@ -63,7 +63,7 @@ const TeamsTable = () => {
   }
 
   const tabItems = [
-    { id: '1', label: 'all_team', count: tabCounts?.total ?? 0 },
+    { id: '1', label: 'all_team', count: Math.max(tabCounts?.total - tabCounts?.pending, 0) ?? 0 },
     { id: '2', label: 'admins', count: tabCounts?.admins ?? 0 },
     { id: '3', label: 'pending_requests', count: tabCounts?.pending ?? 0 },
     { id: '4', label: 'deactivated', count: tabCounts?.deactivated ?? 0 },
@@ -323,6 +323,7 @@ const TeamsTable = () => {
                 return updated
               })
               toaster('success', 'User status updated successfully')
+              refetch();
             },
           },
         )
@@ -342,7 +343,7 @@ const TeamsTable = () => {
         setTabFilters({ status: '', role: 'admin' })
         break
       case '1':
-        setTabFilters({ status: '', role: '' })
+        setTabFilters({ status: 'active', role: '' })
         break
       case '4':
         setTabFilters({ role: '', status: 'deactivated' })
@@ -365,7 +366,13 @@ const TeamsTable = () => {
 
   useEffect(() => {
     if (data?.counts) {
-      setTabCounts(data.counts)
+      setTabCounts((prev) => ({
+        ...prev,
+        admins: data.counts.admins ?? prev.admins,
+        pending: data.counts.pending ?? prev.pending,
+        deactivated: data.counts.deactivated ?? prev.deactivated,
+        total: data.counts.total ?? prev.total,
+      }));
     }
   }, [data?.counts])
 

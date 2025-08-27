@@ -47,8 +47,9 @@ const SearchableSelectInput: FC<
   SearchableSelectProps & {
     isMulti?: boolean
     showAddButton?: boolean
-    hideDropdown? : boolean
+    hideDropdown?: boolean
     onAddClick?: (option: OptionType) => void
+    noWrapper?: boolean
   }
 > = ({
   label,
@@ -67,6 +68,7 @@ const SearchableSelectInput: FC<
   formGroupClass = '',
   helperText,
   layout = 'horizontal',
+  noWrapper = false,
   ...rest
 }) => {
   const hasError = touched && !!error
@@ -99,7 +101,9 @@ const SearchableSelectInput: FC<
     ...rest,
   }
 
-  return (
+  return noWrapper ? (
+    <Select  {...selectProps} />
+  ) : (
     <FormFieldWrapper
       label={label}
       name={name}
@@ -111,7 +115,7 @@ const SearchableSelectInput: FC<
       error={error}
       touched={touched}
     >
-      <Select {...selectProps} />
+      <Select {...selectProps}  />
       {/* {hasError && <FormFeedback className="d-block">{error}</FormFeedback>} */}
     </FormFieldWrapper>
   )

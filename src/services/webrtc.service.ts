@@ -1,3 +1,4 @@
+import { toast } from 'react-toastify'
 import { toaster } from '../utils/custom-functions'
 import { socket } from './socket-setup'
 
@@ -26,6 +27,19 @@ export interface CallState {
   isScreenSharing: boolean
   callStartTime: Date | null
   callStatus: 'idle' | 'calling' | 'ringing' | 'connected' | 'ended'
+  targetBusy: boolean
+  waitingIncoming: {
+    callId: string
+    chatId: string
+    chatType: 'dm' | 'channel'
+    callType: 'audio' | 'video'
+    chatName: string
+    initiator: {
+      userId: string
+      name: string
+      avatar?: string
+    }
+  } | null
 }
 
 const initialCallState: CallState = {
@@ -43,6 +57,8 @@ const initialCallState: CallState = {
   isScreenSharing: false,
   callStartTime: null,
   callStatus: 'idle',
+  targetBusy: false,
+  waitingIncoming: null,
 }
 
 class WebRTCService {
@@ -95,8 +111,10 @@ class WebRTCService {
     callType: 'audio' | 'video',
     currentUser: any,
   ): Promise<boolean> {
-    if (this.callState.isInCall) {
-      console.warn('Already in a call')
+    // ✅ More comprehensive busy check
+    if (this.callState.isInCall || this.callState.callStatus !== 'idle') {
+      console.warn('Already in a call or call in progress')
+      toast.warn('You are already in a call')
       return false
     }
 
@@ -119,12 +137,13 @@ class WebRTCService {
         chatType,
         chatId,
         chatName,
-        localStream: stream, // Keep in sync with this.localStream
+        localStream: stream,
         isVideoEnabled: callType === 'video',
         isAudioEnabled: true,
         callStartTime: new Date(),
         callStatus: 'calling',
         participants: new Map(),
+        targetBusy: false,
       }
 
       // Add self as participant
@@ -216,6 +235,55 @@ class WebRTCService {
       console.error('Error accepting call:', error)
       await this.declineCall(callId)
       return false
+    }
+  }
+
+  async acceptWaitingCall(currentUser: any): Promise<boolean> {
+    if (!this.callState.waitingIncoming) return false
+
+    const incoming = this.callState.waitingIncoming
+    this.callState.waitingIncoming = null
+    this.notifyStateChange()
+
+    // End current call
+    await this.endCall()
+
+    // Set new call state for the waiting call
+    this.callState = {
+      ...initialCallState,
+      callId: incoming.callId,
+      chatId: incoming.chatId,
+      chatType: incoming.chatType,
+      callType: incoming.callType,
+      chatName: incoming.chatName,
+      callStatus: 'ringing',
+      isVideoEnabled: incoming.callType === 'video',
+      participants: new Map(),
+      targetBusy: false,
+      waitingIncoming: null,
+    }
+
+    // Add initiator as participant
+    this.callState.participants.set(incoming.initiator.userId, {
+      userId: incoming.initiator.userId,
+      socketId: '',
+      name: incoming.initiator.name,
+      avatar: incoming.initiator.avatar,
+      isVideoEnabled: incoming.callType === 'video',
+      isAudioEnabled: true,
+    })
+
+    this.notifyParticipantUpdate()
+
+    // Now accept the call
+    return await this.acceptCall(incoming.callId, currentUser)
+  }
+
+  declineWaitingCall() {
+    if (this.callState.waitingIncoming) {
+      socket.emit('decline-call', { callId: this.callState.waitingIncoming.callId })
+      this.callState.waitingIncoming = null
+      this.notifyStateChange()
     }
   }
 
@@ -397,7 +465,6 @@ class WebRTCService {
       const stream = await navigator.mediaDevices.getUserMedia(constraints)
       return stream
     } catch (error: any) {
-      console.log('error:::', error)
       console.error('Error getting user media:', error)
       toaster('error',error.message)
 
@@ -426,7 +493,6 @@ class WebRTCService {
     if (this.localStream) {
       this.localStream.getTracks().forEach((track) => {
         if (this.localStream) {
-          console.log(`Adding ${track.kind} track to peer connection for ${userId}`)
           pc.addTrack(track, this.localStream)
         }
       })
@@ -437,8 +503,6 @@ class WebRTCService {
     // Handle remote stream
     pc.ontrack = (event) => {
       const [remoteStream] = event.streams
-      console.log(`Received ${event.track.kind} track from ${userId}`)
-
       const participant = this.callState.participants.get(userId)
       if (participant) {
         participant.stream = remoteStream
@@ -461,7 +525,6 @@ class WebRTCService {
 
     // Handle connection state changes
     pc.onconnectionstatechange = () => {
-      console.log(`Connection state with ${userId}:`, pc.connectionState)
       if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
         this.handleParticipantDisconnected(userId)
       } else if (pc.connectionState === 'connected') {
@@ -480,8 +543,6 @@ class WebRTCService {
     if (pendingCandidates && pendingCandidates.length > 0) {
       const pc = this.peerConnections.get(userId)
       if (pc && pc.remoteDescription) {
-        console.log(`Processing ${pendingCandidates.length} pending ICE candidates for ${userId}`)
-        
         for (const candidate of pendingCandidates) {
           try {
             await pc.addIceCandidate(candidate)
@@ -507,7 +568,6 @@ class WebRTCService {
   }
 
   private async handleParticipantDisconnected(userId: string) {
-    console.log(`Handling participant ${userId} disconnection`)
     this.callState.participants.delete(userId)
     const pc = this.peerConnections.get(userId)
     if (pc) {
@@ -534,7 +594,24 @@ class WebRTCService {
     socket.on('incoming-call', async (data) => {
       const { callId, chatId, chatType, callType, chatName, initiator } = data
 
-      // Use initial as base for clean state
+      this.callState.waitingIncoming = null
+
+      if (this.callState.isInCall) {
+        this.callState.waitingIncoming = {
+          callId,
+          chatId,
+          chatType,
+          callType,
+          chatName,
+          initiator: {
+            userId: initiator.userId,
+            name: initiator.name,
+            avatar: initiator.avatar,
+          },
+        }
+
+        this.notifyStateChange()
+      } else {
       this.callState = {
         ...initialCallState,
         callId,
@@ -545,6 +622,8 @@ class WebRTCService {
         callStatus: 'ringing',
         isVideoEnabled: callType === 'video',
         participants: new Map(),
+        targetBusy: false,
+        waitingIncoming: null,
       }
 
       // Add initiator as participant
@@ -559,15 +638,13 @@ class WebRTCService {
 
       this.notifyStateChange()
       this.notifyParticipantUpdate()
+     }
     })
 
     socket.on('call-participants-sync', (data) => {
       const { callId, participants } = data
 
       if (this.callState.callId === callId) {
-        console.log('Received participant sync:', participants)
-
-        // Update participants map with actual states from server
         participants.forEach((participant: any) => {
           this.callState.participants.set(participant.userId, {
             userId: participant.userId,
@@ -579,8 +656,6 @@ class WebRTCService {
             stream: this.callState.participants.get(participant.userId)?.stream,
           })
         })
-
-        console.log('Updated participants map:', this.callState.participants)
         this.notifyParticipantUpdate()
         this.notifyStateChange()
       }
@@ -605,7 +680,6 @@ class WebRTCService {
       }
 
       if (this.callState.isInCall && userId !== currentUserId) {
-        console.log(`Creating peer connection with newly joined user: ${userId}`)
 
         await this.createPeerConnection(userId)
 
@@ -619,7 +693,6 @@ class WebRTCService {
             })
             await pc.setLocalDescription(offer)
 
-            console.log(`Sending offer to newly joined user: ${userId}`)
             socket.emit('webrtc-offer', {
               callId: this.callState.callId,
               targetUserId: userId,
@@ -682,7 +755,6 @@ class WebRTCService {
         if (this.callState.chatType === 'dm') {
           this.endCall()
         } else if (this.callState.isInitiator) {
-          console.log(`User ${userId} declined the call ${callId}`)
           this.notifyStateChange()
         } else {
           this.endCall()
@@ -690,8 +762,15 @@ class WebRTCService {
       }
     })
 
-    socket.on('call-ended', () => {
-      this.endCall()
+    socket.on('call-ended', (data) => {
+      const { callId } = data
+      if (this.callState.callId === callId) {
+        this.endCall()
+      } else if (this.callState.waitingIncoming?.callId === callId) {
+        toaster('info', `Missed call from ${this.callState.waitingIncoming?.initiator.name}`)
+        this.callState.waitingIncoming = null
+        this.notifyStateChange()
+      }
     })
 
     socket.on('participant-left', (data) => {
@@ -708,9 +787,6 @@ class WebRTCService {
 
         // Clean up pending ICE candidates for this user
         this.pendingIceCandidates.delete(userId)
-
-        console.log(`Participant ${userId} left call ${callId}. Remaining: ${remainingParticipants?.length || 0}`)
-
         this.notifyParticipantUpdate()
         this.notifyStateChange()
       }
@@ -773,8 +849,6 @@ class WebRTCService {
           }
         } else {
           // Queue the candidate for later processing
-          console.log(`Queuing ICE candidate for ${fromUserId} (remote description not yet set)`)
-          
           if (!this.pendingIceCandidates.has(fromUserId)) {
             this.pendingIceCandidates.set(fromUserId, [])
           }
@@ -812,6 +886,15 @@ class WebRTCService {
         participant.isVideoEnabled = videoState
         this.callState.participants.set(fromUserId, participant)
         this.notifyParticipantUpdate()
+      }
+    })
+
+    socket.on('call-busy', (data) => {
+      const { targetUser, callId } = data
+      if (this.callState.callId === callId) {
+        toaster('info', `${targetUser.name} is currently on another call`)
+        this.callState.targetBusy = true
+        this.notifyStateChange()
       }
     })
   }

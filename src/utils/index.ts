@@ -46,26 +46,6 @@ export const getStorage = () => ({
   clear: () => localStorage.clear(),
 })
 
-// export const getStorage = () => ({
-//   getItem: (key: string) => {
-//     const value = localStorage.getItem(key);
-//     try {
-//       return JSON.parse(value ?? "null");
-//     } catch {
-//       return value;
-//     }
-//   },
-//   setItem: (key: string, value: any) => {
-//     if (typeof value === "object") {
-//       localStorage.setItem(key, JSON.stringify(value));
-//     } else {
-//       localStorage.setItem(key, String(value));
-//     }
-//   },
-//   removeItem: (key: string) => localStorage.removeItem(key),
-//   clear: () => localStorage.clear(),
-// });
-
 //get token
 export const getToken = () => {
   const storage = getStorage()
@@ -331,5 +311,16 @@ export const getPlainText = (content: string) => {
     return content
   } catch {
     return content
+  }
+}
+
+const storage = getStorage()
+
+export const clearStorageExcept = (keysToKeep: string[]) => {
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const key = localStorage.key(i)
+    if (key && !keysToKeep.includes(key)) {
+      storage.removeItem(key)
+    }
   }
 }

@@ -13,7 +13,7 @@ const ChannelBanner = () => {
   return (
     <Container fluid className="login-wrapper channels  auth-background">
       <Row className="g-0 min-vh-100">
-        <Col className="common-flex">
+        <Col className="common-flex card-flex">
           <div className="login-card text-center p-4">
             <div className="back-btn" onClick={() => dispatch(setScreen('inviteTeam'))}>
               <SvgIcon iconId="left-arrow-from" className="common-svg-hw left-arrow-form" />

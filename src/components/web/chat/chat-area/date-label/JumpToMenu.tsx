@@ -1,7 +1,7 @@
-// JumpToMenu.tsx
 import { subDays } from 'date-fns'
 import { useAppSelector } from '../../../../../store/hooks'
 import { JumpToMenuProps } from '../../../../../types'
+import { DropdownItem, DropdownMenu } from 'reactstrap'
 
 export const JumpToMenu = ({
   sectionLabel,
@@ -43,34 +43,36 @@ export const JumpToMenu = ({
   }
 
   return (
-    <div className="jump-to-popover-menu">
-      <ul className="jump-to-list">
-        <li>
-          <button className="jump-to-option" onClick={jumpToBeginning}>
+    // <div className="jump-to-popover-menu">
+    <DropdownMenu >
+
+      {/* <ul className="jump-to-list"> */}
+        <DropdownItem onClick={jumpToBeginning}>
+          {/* <button  onClick={jumpToBeginning}> */}
             Very beginning
-          </button>
-        </li>
-        <li>
-          <button className="jump-to-option" onClick={jumpToLastWeek}>
+          {/* </button> */}
+        </DropdownItem>
+        <DropdownItem onClick={jumpToLastWeek}>
+          {/* <button  onClick={jumpToLastWeek}> */}
             Last week
-          </button>
-        </li>
-        <li>
-          <button className="jump-to-option" onClick={jumpToToday}>
+          {/* </button> */}
+        </DropdownItem>
+        <DropdownItem onClick={jumpToToday}>
+          {/* <button  onClick={jumpToToday}> */}
             Today
-          </button>
-        </li>
-        <li>
-          <button className="jump-to-option" onClick={() => jumpToSection(sectionLabel)}>
-            This period ({sectionLabel})
-          </button>
-        </li>
-        <li className="calendar-section">
-          <button className="jump-to-option" onClick={onOpenDateModal}>
+          {/* </button> */}
+        </DropdownItem>
+        <DropdownItem onClick={() => jumpToSection(sectionLabel)}>
+          {/* <button  onClick={() => jumpToSection(sectionLabel)}> */}
+            This period
+          {/* </button> */}
+        </DropdownItem>
+        <DropdownItem onClick={onOpenDateModal} className="calendar-section">
+          {/* <button  onClick={onOpenDateModal}> */}
             Specific date...
-          </button>
-        </li>
-      </ul>
-    </div>
+          {/* </button> */}
+        </DropdownItem>
+      {/* </ul> */}
+    </DropdownMenu>
   )
 }

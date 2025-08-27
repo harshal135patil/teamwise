@@ -60,6 +60,7 @@ import { Hint } from '../../../../shared/tooltip'
 import { useAppSelector } from '../../../../store/hooks'
 import { ChatItem } from '../../../../types'
 import { useTypingIndicator } from '../../chat/hooks'
+import { getMessagePreview } from '../../utils/custom-functions'
 
 const ChatListItem = memo(
   ({
@@ -77,28 +78,27 @@ const ChatListItem = memo(
     const { userStatus } = useAppSelector((state) => state.chat)
     const status = userStatus[chat.id] || 'offline'
     const { typingUsers, getTypingText } = useTypingIndicator()
-    console.log("🚀 ~ typingUsers:", typingUsers)
-    const getMessagePreview = () => {
-      if (!chat.last_message) return 'No messages yet'
+    // const getMessagePreview = () => {
+    //   if (!chat.last_message) return 'No messages yet'
 
-      try {
-        // Handle different message types (text, file, etc.)
-        // if (chat.last_message.message_type === 'file') {
-        //   return `📄 ${chat.last_message.file_type || 'File'}`
-        // }
+    //   try {
+    //     // Handle different message types (text, file, etc.)
+    //     // if (chat.last_message.message_type === 'file') {
+    //     //   return `📄 ${chat.last_message.file_type || 'File'}`
+    //     // }
 
-        // Try to parse rich text content
-        const content = JSON.parse(chat.last_message.content)
-        if (content?.ops?.[0]?.insert) {
-          return content.ops[0].insert.trim() || 'Media message'
-        }
-        return chat.last_message.content.substring(0, 30) + (chat.last_message.content.length > 30 ? '...' : '')
-      } catch {
-        return chat.last_message.content.substring(0, 30) + (chat.last_message.content.length > 30 ? '...' : '')
-      }
-    }
+    //     // Try to parse rich text content
+    //     const content = JSON.parse(chat.last_message.content)
+    //     if (content?.ops?.[0]?.insert) {
+    //       return content.ops[0].insert.trim() || 'Media message'
+    //     }
+    //     return chat.last_message.content.substring(0, 30) + (chat.last_message.content.length > 30 ? '...' : '')
+    //   } catch {
+    //     return chat.last_message.content.substring(0, 30) + (chat.last_message.content.length > 30 ? '...' : '')
+    //   }
+    // }
 
-    const isMe = user.id == chat.id && chat.type!='channel'
+    const isMe = user.id == chat.id && chat.type != 'channel'
 
     return (
       <li className={`chat-item ${isActive ? 'active' : ''}`} onClick={onSelect}>
@@ -112,31 +112,15 @@ const ChatListItem = memo(
           {chat.type !== Channel && !isMe && <span className={`status-dot ${status || 'offline'}`} />}
         </div>
         <div className="chat-text">
-          <div className="chat-name">
-            {`${chat.name} ${isMe ? '(ME)' : ''}`}
-            {/* {chat.last_message && (
-              <span className="chat-time">
-                {format(new Date(chat.last_message.created_at), 'h:mm a')}
-              </span>
-            )} */}
+          <div className="chat-name">{`${chat.name} ${isMe ? '(ME)' : ''}`}</div>
+          <div className="chat-message">
+            {typingUsers?.length ? getTypingText() : getMessagePreview(chat.last_message)}
           </div>
-          <div className="chat-message">{ typingUsers?.length ? getTypingText() : getMessagePreview()}</div>
         </div>
         <div className="chat-meta">
-          {/* Unread message badge */}
-          {/* {chat.unreadCount > 0 && (
-            <div className="unread-badge">
-              <span className="unread-badge-text" aria-label={`${chat.unreadCount} unread messages`}>
-                {chat.unreadCount > 9 ? '9+' : chat.unreadCount}
-              </span>
-            </div>
-          )} */}
           {(chat.unreadCount ?? 0) > 0 && (
             <div className="unread-badge">
-              <span
-                className="unread-badge-text"
-                aria-label={`${chat.unreadCount ?? 0} unread messages`}
-              >
+              <span className="unread-badge-text" aria-label={`${chat.unreadCount ?? 0} unread messages`}>
                 {(chat.unreadCount ?? 0) > 9 ? '9+' : chat.unreadCount}
               </span>
             </div>

@@ -17,30 +17,24 @@ import { Channel, ChannelMember, ChatItem, ExtendedChatItem } from '../../../../
 const ChannelDetailsModal = () => {
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { currentChannel } = useAppSelector((store) => store.channel)
-  console.log("🚀 ~ ChannelDetailsModal ~ currentChannel:", currentChannel)
   const [activeTab, setActiveTab] = useState('1')
   const { user: userData } = useAppSelector((store) => store.auth)
   const { data: channelData } = queries.useGetChannelById({ id: selectedChat?.id }, { enabled: !!selectedChat?.id })
-  console.log("🚀 ~ ChannelDetailsModal ~ channelData:", channelData)
   const { mutate: removeMemberMutate } = mutations.useRemoveMemberFromChannel()
   const { mutate: updateRoleMutate } = mutations.useUpdateChannelMemberRole()
   const { mutate } = mutations.useStartConversation()
   const dispatch = useAppDispatch()
 
   useEffect(() => {
-    if (channelData) {
-      const matchedTeam = channelData.teams.find(t => t.id === selectedChat?.id)
-      if (matchedTeam) {
-        const mappedChannel: Channel = {
-          id: matchedTeam.id,
-          name: matchedTeam.name,
-          members: [] // you can later populate with actual channel members
-        }
-        dispatch(setCurrentChannel(mappedChannel))
+    if (channelData?.channel) {
+      const mappedChannel: Channel = {
+        id: channelData.channel.id,
+        name: channelData.channel.name,
+        members: channelData.channel.members
       }
+      dispatch(setCurrentChannel(mappedChannel))
     }
   }, [channelData, selectedChat, dispatch])
-
 
   const tabItems = [
     { id: '1', label: 'About' },

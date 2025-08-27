@@ -6,64 +6,56 @@ const Renderer = ({ value }: RendererProps) => {
   const [isEmpty, setIsEmpty] = useState(false)
   const rendererRef = useRef<HTMLDivElement>(null)
 
-  // useEffect(() => {
-  //   if (!rendererRef.current) return
-
-  //   const container = rendererRef.current
-  //   const quill = new Quill(document.createElement('div'), {
-  //     theme: 'snow',
-  //   })
-
-  //   quill.enable(false)
-  //   const contents = JSON.parse(value)
-  //   quill.setContents(contents)
-
-  //   const isEmptyText = quill.getText().trim().length === 0
-  //   setIsEmpty(isEmptyText)
-
-  //   container.innerHTML = quill.root.innerHTML
-
-  //   return () => { 
-  //     if (container) {
-  //       container.innerHTML = ''
-  //     }
-  //   }
-  // }, [value])
-
   useEffect(() => {
-  if (!rendererRef.current) return
+    if (!rendererRef.current || !value) {
+      setIsEmpty(true)
+      return
+    }
 
-  const container = rendererRef.current
-  const quill = new Quill(document.createElement('div'), { theme: 'snow' })
+    const container = rendererRef.current
 
-  quill.enable(false)
-  const contents = JSON.parse(value)
-  quill.setContents(contents)
+    // Check if it looks like Quill Delta JSON
+    if (value.includes('"ops"') || (value.startsWith('{') && value.includes('"insert"'))) {
+      try {
+        const quill = new Quill(document.createElement('div'), {
+          theme: 'snow',
+          modules: { toolbar: false }
+        })
 
-  const isEmptyText = quill.getText().trim().length === 0
-  setIsEmpty(isEmptyText)
+        quill.enable(false)
+        const contents = JSON.parse(value)
 
-  let html = quill.root.innerHTML 
+        quill.setContents(contents)
 
-  // Wrap emojis in span
-  html = html.replace(
-    /([\p{Emoji_Presentation}\p{Emoji}\u200d]+)/gu,
-    '<span class="emoji-name">$1</span>'
-  )
+        const textContent = quill.getText().trim()
 
-  container.innerHTML = html
+        setIsEmpty(textContent.length === 0)
 
-  return () => {
-    container.innerHTML = ''
-  }
-}, [value])
+        if (textContent.length > 0) {
+          const html = quill.root.innerHTML
+          container.innerHTML = html
+        }
+      } catch (error) {
+        console.error('Error parsing Quill content:', error)
+        setIsEmpty(true)
+      }
+    } else {
+      setIsEmpty(value.trim().length === 0)
+      if (value.trim().length > 0) {
+        container.innerHTML = value
+      }
+    }
 
+    return () => {
+      if (container) {
+        container.innerHTML = ''
+      }
+    }
+  }, [value])
 
   if (isEmpty) return null
 
-  return <p className="message-sub-title" ref={rendererRef}></p>
-  
- 
+  return <div className="message-sub-title" ref={rendererRef}></div>
 }
 
 export default Renderer

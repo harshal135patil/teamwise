@@ -3,25 +3,34 @@ import { Href, STORAGE_KEYS } from '../../../../constants'
 import { getStorage } from '../../../../utils'
 import AuthWrapper from '../../widgets/AuthWrapper'
 import VerifyOtpForm from './OtpVerificationForm'
+import { setScreen } from '../../../../store/slices/screenSlice'
+import { useAppDispatch } from '../../../../store/hooks'
+import { SvgIcon } from '../../../../shared/icons'
 
 const OtpVerification = () => {
   const storage = getStorage()
+  const dispatch = useAppDispatch()
   const forgotPasswordEmail = storage.getItem(STORAGE_KEYS.FORGOT_PASSWORD_EMAIL) || null
   const checkEmail = storage.getItem(STORAGE_KEYS.CHECK_EMAIL) || null
   const email = forgotPasswordEmail || checkEmail
   const { t } = useTranslation()
+  const handleRedirectToMail = () => {
+    storage.setItem(STORAGE_KEYS.KEEP_MAIL,true)
+    dispatch(setScreen('email'))
+  }
+
   return (
-    <AuthWrapper>
+    <AuthWrapper bg='otp-screen'>
       <div className="content-title">
+        <SvgIcon className="back-btn-icon" iconId="arrow-back" onClick={handleRedirectToMail}/>
+        {/* <span className='back-btn' >Back</span> */}
         <h1>{t('enter_your_otp_to_proceed')}</h1>
-     
-      </div>
+      </div> 
       <p className="margin-b-38 w-100">
         {t('a_code_has_been_sent_to')}{' '}
         <a className="link-text" href={Href}>
           {email}
         </a>
-          
       </p>
       <VerifyOtpForm />
     </AuthWrapper>

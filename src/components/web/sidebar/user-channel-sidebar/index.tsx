@@ -139,7 +139,7 @@ const UserChannelSidebar = () => {
   const handleSelectChat = useCallback(
     (chat: ExtendedChatItem) => {
       dispatch(selectChat(chat))
-      storage.setItem(STORAGE_KEYS.Selected_Chat, chat)
+      storage.setItem(STORAGE_KEYS.SELECTED_CHAT, chat)
     },
     [dispatch, storage],
   )
@@ -178,7 +178,7 @@ const UserChannelSidebar = () => {
     // Only run when allChats changes from empty to having data
     if (!allChats || allChats.length === 0) return
 
-    const savedChat = storage.getItem(STORAGE_KEYS.Selected_Chat)
+    const savedChat = storage.getItem(STORAGE_KEYS.SELECTED_CHAT)
 
     // If no saved chat, or if current selectedChat is valid, don't interfere
     if (!savedChat) {
@@ -186,7 +186,7 @@ const UserChannelSidebar = () => {
       if (!selectedChat && allChats.length > 0) {
         const firstChat = allChats.find((chat) => chat.pinned) || allChats[0]
         dispatch(selectChat(firstChat))
-        storage.setItem(STORAGE_KEYS.Selected_Chat, firstChat)
+        storage.setItem(STORAGE_KEYS.SELECTED_CHAT, firstChat)
       }
       return
     }
@@ -196,22 +196,22 @@ const UserChannelSidebar = () => {
       const existingSavedChat = allChats.find((chat) => chat.id === savedChat.id && chat.type === savedChat.type)
 
       if (existingSavedChat) {
-        // Only dispatch if it's different from current selected chat
+      // Only dispatch if it's different from current selected chat
         if (!selectedChat || selectedChat.id !== existingSavedChat.id || selectedChat.type !== existingSavedChat.type) {
           dispatch(selectChat(existingSavedChat))
         }
       } else {
         // Saved chat no longer exists, clear it and select first available
-        storage.removeItem(STORAGE_KEYS.Selected_Chat)
+        storage.removeItem(STORAGE_KEYS.SELECTED_CHAT)
         if (allChats.length > 0) {
           const firstChat = allChats.find((chat) => chat.pinned) || allChats[0]
           dispatch(selectChat(firstChat))
-          storage.setItem(STORAGE_KEYS.Selected_Chat, firstChat)
+          storage.setItem(STORAGE_KEYS.SELECTED_CHAT, firstChat)
         }
       }
     } catch (e) {
       console.error('Failed to parse saved chat', e)
-      storage.removeItem(STORAGE_KEYS.Selected_Chat)
+      storage.removeItem(STORAGE_KEYS.SELECTED_CHAT)
     }
   }, [allChats, dispatch, storage]) // Removed selectedChat from dependencies
 
@@ -227,7 +227,7 @@ const UserChannelSidebar = () => {
       const newSelectedChat = allChats.find((chat) => chat.pinned) || allChats[0]
 
       dispatch(selectChat(newSelectedChat))
-      storage.setItem(STORAGE_KEYS.Selected_Chat, newSelectedChat)
+      storage.setItem(STORAGE_KEYS.SELECTED_CHAT, newSelectedChat)
     }
   }, [allChats, selectedChat, dispatch, storage])
 
@@ -276,6 +276,13 @@ const UserChannelSidebar = () => {
             )}
           </div>
         ) : (
+          <>     
+          {/* <div className='search-not-found-icon'>
+            <SvgIcon iconId='search-not-found' className='not-found-icon'/>
+            <span className='search-not-found-text'>
+              No Search Data
+            </span> 
+          </div> */}
           <div className="custom-scrollbar chat-sidebar-menu">
             {/* Pinned Chats Section */}
             {pinnedChats.length > 0 && (
@@ -319,6 +326,7 @@ const UserChannelSidebar = () => {
               ))}
             </ul>
           </div>
+          </>
         )}
       </div>
     </div>

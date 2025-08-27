@@ -4,7 +4,7 @@ import ChatSection from '../../components/web/chat'
 import ChatSidebar from '../../components/web/sidebar'
 import { getSectionLabel } from '../../components/web/utils/custom-functions'
 import { useAwayDetector } from '../../components/web/chat/hooks'
-import { Channel, DM, SOCKET } from '../../constants'
+import { Channel, DM, SOCKET, STORAGE_KEYS } from '../../constants'
 import { NotificationService } from '../../services/notification.service'
 import { socket } from '../../services/socket-setup'
 import { useAppDispatch, useAppSelector } from '../../store/hooks'
@@ -12,6 +12,7 @@ import {
   addNewChat,
   deleteMessage,
   editMessage,
+  markChatAsRead,
   setSelectedChatMessages,
   updateChannelMembers,
   updateChatOnNewMessage,
@@ -26,6 +27,7 @@ import Store from '../../store/store'
 import { useDocumentVisibility } from '../../utils/hooks/useDocumentVisibility'
 import { Reaction } from '../../types/common'
 import CallManager from '../../components/web/call/CallManager'
+import { getStorage } from '../../utils'
 
 interface DeletedMessagePayload {
   id: string | number
@@ -58,7 +60,7 @@ const WebLayout = () => {
   }
 
   const isWindowVisible = useDocumentVisibility()
-
+  const storage = getStorage()
   useEffect(() => {
     if (user && token) {
       if (!socket.connected) {
@@ -78,11 +80,13 @@ const WebLayout = () => {
         socket.off('connect', handleConnect)
       }
     }
+    storage.removeItem(STORAGE_KEYS.ADDING_TEAM)
   }, [user, token])
 
   useEffect(() => {
     if (user) {
       const handleReceiveMessage = (newMessage: any) => {
+        console.log('🚀 ~ handleReceiveMessage ~ newMessage:', newMessage)
         const currentState = Store.getState().chat
         const currentSections = currentState?.selectedChatMessages || []
         const currentSelectedChat = currentState?.selectedChat
@@ -99,59 +103,62 @@ const WebLayout = () => {
             messageId: newMessage.id,
             senderId: newMessage.sender_id,
           })
+        } else if (newMessage.channel_id && newMessage.sender_id !== currentUserId) {
+          socket.emit(SOCKET.Emitters.Message_Delivered, {
+            messageId: newMessage.id,
+            senderId: newMessage.sender_id,
+          })
         }
 
+        // Determine if this message is for current chat
         if (newMessage.channel_id && currentSelectedChat?.type === Channel) {
           isMessageForCurrentChat = newMessage.channel_id === currentSelectedChat.id
           isMessageForUser = true // receiver is part of the channel
-          // if (newMessage?.metadata.type == 'channel_removal') {
-          //   console.log('channel removal')
-          //   dispatch(removeChannelMember(newMessage?.metadata?.id))
-          // }
-        } else if (!newMessage.channel_id || newMessage?.type == DM) {
+        } else if (!newMessage.channel_id || newMessage?.type === DM) {
           isMessageForCurrentChat =
             currentSelectedChat?.type === DM &&
             ((newMessage.sender_id === currentSelectedChat.id && newMessage.recipient_id === currentUserId) ||
               (newMessage.sender_id === currentUserId && newMessage.recipient_id === currentSelectedChat.id))
-
           isMessageForUser = newMessage.recipient_id === currentUserId
         }
-        // if (newMessage?.metadata.type == 'channel_removal') {
-        //   dispatch(removeChannelMember(newMessage?.metadata?.id))
-        // }
 
         shouldNotify = isMessageForUser && newMessage.sender_id !== currentUserId
 
         // If it's for the selected chat, update the messages
         if (isMessageForCurrentChat) {
-          const messageDate = new Date(newMessage.created_at)
+          const messageWithCompleteData = {
+            ...newMessage,
+            statuses: newMessage.statuses || [],
+            reactions: newMessage.reactions || [],
+            isPinned: newMessage.isPinned || false,
+            isFavorite: newMessage.isFavorite || false,
+          }
+
+          const messageDate = new Date(messageWithCompleteData.created_at)
           const lastSection = currentSections[currentSections.length - 1]
           const lastMessageDate = lastSection?.messages?.length
             ? new Date(lastSection.messages[lastSection.messages.length - 1].created_at)
             : null
 
-          // Check if we need a new date section
           const shouldCreateNewSection = !lastMessageDate || !isSameDay(messageDate, lastMessageDate)
 
           let updatedSections = [...currentSections]
 
           if (shouldCreateNewSection) {
-            // Create new section with today's date
             const sectionLabel = getSectionLabel(messageDate)
             updatedSections = [
               ...currentSections,
               {
                 label: sectionLabel,
-                messages: [newMessage],
+                messages: [messageWithCompleteData],
               },
             ]
           } else {
-            // Add to last section
             updatedSections = updatedSections.map((section, index) => {
               if (index === updatedSections.length - 1) {
                 return {
                   ...section,
-                  messages: [...section.messages, newMessage],
+                  messages: [...section.messages, messageWithCompleteData],
                 }
               }
               return section
@@ -159,38 +166,29 @@ const WebLayout = () => {
           }
 
           dispatch(setSelectedChatMessages(updatedSections))
-          // if (newMessage.sender_id === currentUserId) {
-          //   requestAnimationFrame(() => {
-          //     // forceScrollToBottom()
-          //   })
-          // }
         }
 
+        // Handle notifications
         if (shouldNotify) {
-          const isViewingRelevantChat = isMessageForCurrentChat
-
-          if (!isViewingRelevantChat || !isWindowVisible) {
+          // Notify even if in the same chat, since unread count is incremented
+          if (!isWindowVisible) {
             NotificationService.playSound()
+            const senderName = newMessage.sender?.name || 'Someone'
+            const messagePreview =
+              newMessage.content.length > 30 ? newMessage.content.substring(0, 30) + '...' : newMessage.content
 
-            // Show browser notification if window is hidden
-            if (!isWindowVisible) {
-              const senderName = newMessage.sender?.name || 'Someone'
-              const messagePreview =
-                newMessage.content.length > 30 ? newMessage.content.substring(0, 30) + '...' : newMessage.content
+            const notificationTitle = newMessage.channel_id
+              ? `New message in ${currentSelectedChat?.name || 'Channel'}`
+              : `${senderName} sent a message`
 
-              const notificationTitle = newMessage.isChannelMessage
-                ? `New message in ${currentSelectedChat?.name || Channel}`
-                : `${senderName} sent a message`
-
-              NotificationService.showBrowserNotification(notificationTitle, {
-                body: messagePreview,
-                icon: '/assets/images/layout/1.png',
-              })
-            }
+            NotificationService.showBrowserNotification(notificationTitle, {
+              body: messagePreview,
+              icon: '/assets/images/layout/1.png',
+            })
           }
         }
 
-        // Always dispatch this to update the chat list in sidebar
+        // Always dispatch to update the chat list and unread count in sidebar
         dispatch(
           updateChatOnNewMessage({
             ...newMessage,
@@ -227,14 +225,50 @@ const WebLayout = () => {
         dispatch(updateMultipleUserStatus(users))
       }
 
-      const handleUpdateMessageUpdate = ({ messageId, status }: { messageId: string; status: string }) => {
+      const handleUpdateMessageUpdate = ({
+        messageId,
+        status,
+        userId,
+      }: {
+        messageId: string
+        status: string
+        userId: string
+      }) => {
         dispatch(
           updateMessageStatus({
             messageId: messageId,
-            userId: user?.id,
+            userId: userId, // This should be the user who read the message
             status: status,
           }),
         )
+
+        // If the message is being marked as seen, update unread counts
+        if (status === 'seen') {
+          const currentState = Store.getState().chat
+
+          // Find which chat this message belongs to
+          const messageChat = currentState.allChats.find((chat) => {
+            if (chat.last_message?.id?.toString() === messageId) {
+              return true
+            }
+            return false
+          })
+
+          if (messageChat) {
+            const chatKey = `${messageChat.type}_${messageChat.id}`
+            const currentUnreadCount = currentState.unreadCounts[chatKey] || 0
+
+            // Only decrease if the message reader is the current user and count > 0
+            if (userId === user?.id && currentUnreadCount > 0) {
+              dispatch(
+                markChatAsRead({
+                  chatId: messageChat.id,
+                  type: messageChat.type,
+                }),
+              )
+            }
+          }
+        }
       }
 
       const handleMessageDeleted = (deletedMessage: DeletedMessagePayload) => {
@@ -250,16 +284,17 @@ const WebLayout = () => {
       }
 
       const handleMessageFavoriteState = (favoriteMessage: FavoriteMessagePayload) => {
-        dispatch(updateMessageFavoriteState({
-          messageId: favoriteMessage.message_id,
-          isFavorite: favoriteMessage.isFavorite
-        }))
+        dispatch(
+          updateMessageFavoriteState({
+            messageId: favoriteMessage.message_id,
+            isFavorite: favoriteMessage.isFavorite,
+          }),
+        )
       }
 
       const handleMessageReactionUpdated = (data: { message_id: string; reactions: Reaction[] }) => {
-        dispatch(updateMessageReactions({ messageId: data.message_id, reactions: data.reactions }));
-      };
-
+        dispatch(updateMessageReactions({ messageId: data.message_id, reactions: data.reactions }))
+      }
 
       // user online offline status update
       socket.on(SOCKET.Listeners.Message_Status_Updated, handleUpdateMessageUpdate)
@@ -275,7 +310,7 @@ const WebLayout = () => {
       socket.on(SOCKET.Listeners.Channel_Added, handleChannelAdded)
       socket.on(SOCKET.Listeners.New_Channel, handleChannelAdded)
       socket.on(SOCKET.Listeners.Members_Added, handleMembersAdded)
-      socket.on(SOCKET.Listeners.Message_Reaction_Updated, handleMessageReactionUpdated);
+      socket.on(SOCKET.Listeners.Message_Reaction_Updated, handleMessageReactionUpdated)
       return () => {
         socket.off('message-favorite', handleMessageFavoriteState)
         socket.off(SOCKET.Listeners.Receive_Message, handleReceiveMessage)
@@ -288,7 +323,7 @@ const WebLayout = () => {
         socket.off(SOCKET.Listeners.Message_Deleted, handleMessageDeleted)
         socket.off(SOCKET.Listeners.Message_Updated, handleMessageUpdated)
         socket.off(SOCKET.Listeners.Message_Pin, handleMessagePinState)
-        socket.off(SOCKET.Listeners.Message_Reaction_Updated, handleMessageReactionUpdated);
+        socket.off(SOCKET.Listeners.Message_Reaction_Updated, handleMessageReactionUpdated)
       }
     }
   }, [socket, dispatch, user, isWindowVisible])

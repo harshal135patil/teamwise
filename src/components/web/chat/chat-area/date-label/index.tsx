@@ -1,44 +1,52 @@
 import { useState } from 'react'
 import { SvgIcon } from '../../../../../shared/icons'
-import DynamicPopover from '../../../../../shared/popover'
-import { useAppSelector } from '../../../../../store/hooks'
-import { useChatScroll, useTypingIndicator } from '../../hooks'
 import JumpToDateModal from '../../modals/JumpToDateModal'
 import { JumpToMenu } from './JumpToMenu'
 import { Section } from '../../../../../types/common'
+import { Dropdown, DropdownToggle } from 'reactstrap'
 
-const DateLabel = ({ section }: { section: Section }) => {
-  const { selectedChatMessages, selectedChat } = useAppSelector((store) => store.chat)
-  const { typingUsers } = useTypingIndicator()
+interface DateLabelProps {
+  section: Section;
+  containerRef: React.RefObject<HTMLUListElement | null>;
+  forceScrollToBottom: () => void;
+}
+
+const DateLabel = ({
+  section,
+  containerRef,
+  forceScrollToBottom
+}: DateLabelProps) => {
   const [showDateModal, setShowDateModal] = useState(false)
-  const { containerRef, forceScrollToBottom } = useChatScroll(selectedChat, selectedChatMessages, typingUsers)
+  const [dropdownOpen, setDropdownOpen] = useState(false)
+  const toggleDropdown = () => setDropdownOpen((prev) => !prev)
+
   return (
     <>
-      <DynamicPopover
-        placement="bottom"
-        hideArrow
-        trigger={
-          <div className="date-badge">
-            <span>{section?.label}</span>
-            <SvgIcon iconId="drop-down-menu" className="common-svg-hw-btn" />
-          </div>
-        }
-        onToggle={(isOpen) => !isOpen}
-      >
-        {({ closePopover }) => (
+      <Dropdown  isOpen={dropdownOpen} toggle={toggleDropdown} direction="down">
+        <DropdownToggle tag="div" className="date-badge" caret={false}>
+          <span>{section?.label}</span>
+          <SvgIcon iconId="drop-down-menu" className="common-svg-hw-btn" />
+        </DropdownToggle>
+
           <JumpToMenu
             onOpenDateModal={() => {
               setShowDateModal(true)
-              closePopover()
+              setDropdownOpen(false)
             }}
-            onClose={closePopover}
+            onClose={() => setDropdownOpen(false)}
             sectionLabel={section.label}
-            chatContainerRef={containerRef}
-            scrollToBottom={forceScrollToBottom}
+            chatContainerRef={containerRef}  // Use passed containerRef
+            scrollToBottom={forceScrollToBottom}  // Use passed function
           />
-        )}
-      </DynamicPopover>
-      <JumpToDateModal isOpen={showDateModal} onClose={() => setShowDateModal(false)} />
+        {/* </DropdownMenu> */}
+      </Dropdown>
+
+      <JumpToDateModal
+        isOpen={showDateModal}
+        onClose={() => setShowDateModal(false)}
+        chatContainerRef={containerRef}  // Use passed containerRef
+        forceScrollToBottom={forceScrollToBottom}  // Use passed function
+      />
     </>
   )
 }

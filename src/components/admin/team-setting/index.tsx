@@ -40,15 +40,14 @@ const TeamSetting = () => {
         direct_join_enabled: data?.teamSetting?.direct_join_enabled || false,
         // permissions tab
         invitation_permission: data?.teamSetting?.invitation_permission || 'admin',
-        members_can_create_channels: data?.teamSetting?.members_can_create_channels || '',
-        require_approval_to_join: data?.teamSetting?.require_approval_to_join || '',
+        require_approval_to_join: data?.teamSetting?.require_approval_to_join || false,
         public_channel_creation_permission: data?.teamSetting?.public_channel_creation_permission || 'all',
         private_channel_creation_permission: data?.teamSetting?.private_channel_creation_permission || 'admin',
         allowed_public_channel_creator_ids: data?.teamSetting?.allowed_public_channel_creator_ids || [],
         allowed_private_channel_creator_ids: data?.teamSetting?.allowed_private_channel_creator_ids || [],
-        invite_only: data?.teamSetting?.invite_only || '',
+        invite_only: data?.teamSetting?.invite_only || true,
         approved_domains: data?.teamSetting?.approved_domains || [],
-        block_all_other_domains: data?.teamSetting?.block_all_other_domains || '',
+        block_all_other_domains: data?.teamSetting?.block_all_other_domains || false,
         channel_creation_limit_per_user: data?.teamSetting?.channel_creation_limit_per_user || 20,
         // Messages tab
         email_notifications_enabled: data?.teamSetting?.email_notifications_enabled || true,

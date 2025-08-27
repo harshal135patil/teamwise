@@ -50,7 +50,7 @@ i18n
             'You may initiate video chats, share files, manage to-do lists, and more within a channel!',
           create_custom_field: 'Create Custom Field',
           create_new_team: 'Create New Team',
-          create_team_subtitle: "Teams make it happen. They's the core of everthing your organization achieves",
+          create_team_subtitle: "Teams make it happen. They are the core of everything your organization achieves",
           create_your_team: 'Create your team',
           data_not_found: 'Data not found',
           dark_logo: 'Dark Logo',

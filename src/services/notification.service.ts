@@ -215,7 +215,6 @@ export class NotificationService {
       const notificationId = ++this.notificationCounter
 
       notification.onclick = (event) => {
-        console.log('🖱️ Notification clicked')
         event.preventDefault()
         window.focus()
         const handler = this.notificationClickHandlers.get(notificationId)
@@ -242,7 +241,6 @@ export class NotificationService {
         }
       }, 5000)
 
-      console.log('✅ Browser notification created successfully')
       return notification
     } catch (error) {
       console.error('Notification creation failed:', error)
@@ -256,8 +254,6 @@ export class NotificationService {
 
   static toggleSound(enabled: boolean) {
     this.isSoundEnabled = enabled
-    console.log(`🔊 Sound ${enabled ? 'enabled' : 'disabled'}`)
-
     // Save preference to localStorage
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem('notificationSoundEnabled', String(enabled))
@@ -272,8 +268,6 @@ export class NotificationService {
     } else {
       this.isBrowserNotificationEnabled = enabled && Notification.permission === 'granted'
     }
-
-    console.log(`📱 Browser notifications ${this.isBrowserNotificationEnabled ? 'enabled' : 'disabled'}`)
 
     // Save preference to localStorage
     if (typeof localStorage !== 'undefined') {

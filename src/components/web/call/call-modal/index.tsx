@@ -1,25 +1,34 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Modal, ModalBody, Button, Badge } from 'reactstrap'
-import { useAppSelector } from '../../../store/hooks'
-import { CallParticipant, CallState, webrtcService } from '../../../services/webrtc.service'
-import { SvgIcon } from '../../../shared/icons'
+import { Badge, Button, Modal, ModalBody } from 'reactstrap'
+import { CHAT_CONSTANTS } from '../../../../constants'
+import { CallParticipant, CallState, webrtcService } from '../../../../services/webrtc.service'
+import { SvgIcon } from '../../../../shared/icons'
+import { useAppSelector } from '../../../../store/hooks'
+import CallControls from './CallControls'
 
 interface CallModalProps {
   isOpen: boolean
   onClose: () => void
+  isMinimized: boolean
+  onMinimize: () => void
+  onMaximize: () => void
 }
 
-const CallModal: React.FC<CallModalProps> = ({ isOpen, onClose }) => {
+const CallModal: React.FC<CallModalProps> = ({
+  isOpen,
+  onClose,
+  isMinimized,
+  onMinimize,
+  onMaximize
+}) => {
   const [callState, setCallState] = useState<CallState>(webrtcService.getCallState())
   const [participants, setParticipants] = useState<Map<string, CallParticipant>>(new Map())
   const [callDuration, setCallDuration] = useState<string>('00:00')
+  const [isMaximized, setIsMaximized] = useState<boolean>(false)
   const { user } = useAppSelector((store) => store.auth)
 
   const localVideoRef = useRef<HTMLVideoElement>(null)
-  console.log("🚀 ~ CallModal ~ localVideoRef:", localVideoRef)
   const remoteVideosRef = useRef<Map<string, HTMLVideoElement>>(new Map())
-  console.log("🚀 ~ CallModal ~ remoteVideosRef:", remoteVideosRef)
-
   const remoteAudiosRef = useRef<Map<string, HTMLAudioElement>>(new Map())
 
   // New useEffect for audio streams (in audio mode)
@@ -38,6 +47,7 @@ const CallModal: React.FC<CallModalProps> = ({ isOpen, onClose }) => {
       })
     }
   }, [participants, user?.id, callState.callType])
+
   useEffect(() => {
     const unsubscribeState = webrtcService.onStateChange(setCallState)
     const unsubscribeParticipants = webrtcService.onParticipantUpdate(setParticipants)
@@ -57,13 +67,9 @@ const CallModal: React.FC<CallModalProps> = ({ isOpen, onClose }) => {
 
       interval = setInterval(() => {
         const now = new Date()
-
         const diff = now.getTime() - startTime.getTime()
-
         const minutes = Math.floor(diff / 60000)
-
         const seconds = Math.floor((diff % 60000) / 1000)
-
         setCallDuration(`${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`)
       }, 1000)
     } else {
@@ -74,25 +80,25 @@ const CallModal: React.FC<CallModalProps> = ({ isOpen, onClose }) => {
   }, [callState.callStatus])
 
   // Handle local video
-useEffect(() => {
-  let timer: NodeJS.Timeout
+  useEffect(() => {
+    let timer: NodeJS.Timeout
 
-  const attachStream = () => {
-    const video = localVideoRef.current
-    if (video && callState.localStream) {
-      video.srcObject = callState.localStream
-      video.onloadedmetadata = () => {
-        video.play().catch((error) => console.warn('Local video play error:', error))
+    const attachStream = () => {
+      const video = localVideoRef.current
+      if (video && callState.localStream) {
+        video.srcObject = callState.localStream
+        video.onloadedmetadata = () => {
+          video.play().catch((error) => console.warn('Local video play error:', error))
+        }
+      } else {
+        timer = setTimeout(attachStream, 100) // retry until video is mounted
       }
-    } else {
-      timer = setTimeout(attachStream, 100) // retry until video is mounted
     }
-  }
 
-  attachStream()
+    attachStream()
 
-  return () => clearTimeout(timer)
-}, [callState.localStream])
+    return () => clearTimeout(timer)
+  }, [callState.localStream])
 
   // Handle remote videos
   useEffect(() => {
@@ -113,7 +119,7 @@ useEffect(() => {
     if (callState.callStatus === 'ringing' && !callState.isInitiator) {
       const timer = setTimeout(() => {
         handleDeclineCall()
-      }, 20000)
+      }, CHAT_CONSTANTS.AUTO_DECLINE_CALL)
 
       return () => clearTimeout(timer)
     }
@@ -123,7 +129,7 @@ useEffect(() => {
     if (callState.callStatus === 'calling' && callState.isInitiator) {
       const timer = setTimeout(() => {
         handleEndCall() // or show a "no answer" notice to the user
-      }, 20000)
+      }, CHAT_CONSTANTS.AUTO_DECLINE_CALL)
       return () => clearTimeout(timer)
     }
   }, [callState.callStatus, callState.isInitiator])
@@ -133,31 +139,17 @@ useEffect(() => {
     onClose()
   }
 
-  const handleAcceptCall = async () => {
-    if (user) {
-      await webrtcService.acceptCall(callState.callId!, user)
-    }
-  }
-
   const handleDeclineCall = async () => {
     await webrtcService.declineCall(callState.callId!)
     onClose()
   }
 
-  const handleToggleVideo = async () => {
-    await webrtcService.toggleVideo()
+  const handleMaximizeScreen = () => {
+    setIsMaximized(true)
   }
 
-  const handleToggleAudio = async () => {
-    await webrtcService.toggleAudio()
-  }
-
-  const handleStartScreenShare = async () => {
-    await webrtcService.startScreenShare()
-  }
-
-  const handleStopScreenShare = async () => {
-    await webrtcService.stopScreenShare()
+  const handleRestoreScreen = () => {
+    setIsMaximized(false)
   }
 
   const getCallStatusText = () => {
@@ -172,13 +164,12 @@ useEffect(() => {
         return ''
     }
   }
+
   const getCallerName = () => {
     if (callState.chatType === 'dm' && !callState.isInitiator && callState.callStatus === 'connected' && user?.id) {
       const caller = Array.from(participants.values()).find((participant) => participant.userId !== user.id)
-
       return caller?.name || 'Caller'
     }
-
     return callState.chatName || 'Unknown'
   }
 
@@ -186,36 +177,130 @@ useEffect(() => {
 
   if (!isOpen || !callState.callId) return null
 
+  // Minimized view
+  if (isMinimized) {
+    return (
+      <div className="call-minimized">
+        <div className="minimized-call-info">
+          <div className="call-avatar">
+            {callState.callType === 'video' && callState.localStream ? (
+              <video
+                ref={localVideoRef}
+                autoPlay
+                muted
+                playsInline
+                className="minimized-video"
+              />
+            ) : (
+              <div className="avatar-placeholder">
+                {user?.name?.charAt(0)}
+              </div>
+            )}
+          </div>
+          <div className="call-details">
+            <span className="caller-name">{getCallerName()}</span>
+            <span className="call-time">{callDuration}</span>
+          </div>
+          <div className="minimized-controls">
+            <Button
+              color="link"
+              size="sm"
+              onClick={onMaximize}
+              className="expand-btn"
+            >
+              <SvgIcon iconId="expand" />
+            </Button>
+            <Button
+              color="danger"
+              size="sm"
+              onClick={handleEndCall}
+              className="end-call-btn"
+            >
+              <SvgIcon iconId="phone-off" />
+            </Button>
+          </div>
+        </div>
+
+        {/* Hidden audio elements for remote participants */}
+        {remoteParticipants.map((participant) => (
+          <audio
+            key={participant.userId}
+            ref={(el) => {
+              if (el) {
+                remoteAudiosRef.current.set(participant.userId, el)
+              }
+            }}
+            autoPlay
+            playsInline
+            style={{ display: 'none' }}
+          />
+        ))}
+      </div>
+    )
+  }
+
+  // Full modal view with maximize functionality
   return (
     <Modal
       isOpen={isOpen}
-      toggle={onClose}
+      toggle={() => { }} // Disable closing on backdrop click
       size="xl"
       centered
       backdrop="static"
       keyboard={false}
-      className="call-modal"
+      className={`call-modal ${isMaximized ? 'maximize-screen' : ''}`}
     >
       <ModalBody className="p-0">
         <div className="call-container">
-          {/* Call Header */}
+          {/* Call Header with minimize and maximize buttons */}
           <div className="call-header">
             <div className="call-info">
-              <h5 className="mb-1">{getCallerName()}</h5>
               <div className="call-status">
                 {callState.callStatus === 'connected' && (
-                  <Badge color="success" className="me-2">
-                    <SvgIcon iconId="phone" className="me-1" />
-                    Connected
-                  </Badge>
+                  <span>
+                    Connected...
+                  </span>
                 )}
-                <span className="call-duration">{getCallStatusText()}</span>
               </div>
             </div>
-            {/* <div className="participants-count">
-              <SvgIcon iconId="users" className="me-1" />
-              {participants.size}
-            </div> */}
+            <div className="name-aligns">
+              <h5>{getCallerName()}</h5>
+              <span className="call-duration">{getCallStatusText()}</span>
+            </div>
+            <div className="call-actions">
+              {isMaximized ? (
+                <Button
+                  color="link"
+                  size="sm"
+                  onClick={handleRestoreScreen}
+                  className="expand-btn"
+                  title="Restore"
+                >
+                  <SvgIcon iconId="minimize" />
+                </Button>
+              ) : (
+                <>
+                  <Button
+                    color="link"
+                    size="sm"
+                    onClick={handleMaximizeScreen}
+                    className="expand-btn"
+                    title="Maximize"
+                  >
+                    <SvgIcon iconId="expand" />
+                  </Button>
+                  <Button
+                    color="link"
+                    size="sm"
+                    onClick={onMinimize}
+                    className="minimize-btn"
+                    title="Minimize"
+                  >
+                    <SvgIcon iconId="minimize" />
+                  </Button>
+                </>
+              )}
+            </div>
           </div>
 
           {/* Video Area */}
@@ -306,56 +391,7 @@ useEffect(() => {
           </div>
 
           {/* Call Controls */}
-          <div className="call-controls">
-            {callState.callStatus === 'ringing' && !callState.isInitiator ? (
-              /* Incoming Call Controls */
-              <div className="incoming-call-controls">
-                <Button color="success" size="lg" onClick={handleAcceptCall} className="control-btn accept-btn">
-                  <SvgIcon iconId="phone" />
-                </Button>
-                <Button color="danger" size="lg" onClick={handleDeclineCall} className="control-btn decline-btn">
-                  <SvgIcon iconId="phone-off" />
-                </Button>
-              </div>
-            ) : (
-              /* Active Call Controls */
-              <div className="active-call-controls">
-                <Button
-                  color={callState.isAudioEnabled ? 'secondary' : 'danger'}
-                  onClick={handleToggleAudio}
-                  className="control-btn"
-                  title={callState.isAudioEnabled ? 'Mute' : 'Unmute'}
-                >
-                  <SvgIcon iconId={callState.isAudioEnabled ? 'mic' : 'mic-off'} />
-                </Button>
-
-                {callState.callType === 'video' && (
-                  <Button
-                    color={callState.isVideoEnabled ? 'secondary' : 'danger'}
-                    onClick={handleToggleVideo}
-                    className="control-btn"
-                    title={callState.isVideoEnabled ? 'Turn off camera' : 'Turn on camera'}
-                  >
-                    <SvgIcon iconId={callState.isVideoEnabled ? 'video' : 'video-off'} />
-                  </Button>
-                )}
-
-                {callState.callStatus === 'connected' && callState.callType === 'video' && (
-                  <Button
-                    color="secondary"
-                    onClick={callState.isScreenSharing ? handleStopScreenShare : handleStartScreenShare}
-                    className="control-btn"
-                    title={callState.isScreenSharing ? 'Stop sharing' : 'Share screen'}
-                  >
-                    <SvgIcon iconId={callState.isScreenSharing ? 'monitor-off' : 'monitor'} />
-                  </Button>
-                )}
-                <Button color="danger" onClick={handleEndCall} className="control-btn end-call-btn" title="End call">
-                  <SvgIcon iconId="phone-off" />
-                </Button>
-              </div>
-            )}
-          </div>
+          <CallControls callState={callState} onClose={onClose} />
         </div>
       </ModalBody>
     </Modal>

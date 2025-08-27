@@ -31,6 +31,7 @@ const SimpleModal: FC<SimpleModalProps> = ({
   fade = true,
   backdropTransition,
   modalTransition,
+  showIcon
 }) => {
   const [actionLoadingStates, setActionLoadingStates] = React.useState<Record<number, boolean>>({})
   const modalRef = useRef<HTMLDivElement>(null)
@@ -126,11 +127,14 @@ const SimpleModal: FC<SimpleModalProps> = ({
       innerRef={modalRef}
     >
       {title && (
-        <ModalHeader toggle={closable ? onClose : undefined} className={headerClassName}>
-          <h4> {title}</h4>
+        <ModalHeader
+          toggle={closable ? onClose : undefined}
+          className={headerClassName}
+          tag="div"  // Override the default h5 tag
+        >
+          <h4>{title}</h4>
         </ModalHeader>
       )}
-
       <ModalBody className={bodyClassName}>
         {loading ? (
           <div className="d-flex justify-content-center align-items-center p-5">

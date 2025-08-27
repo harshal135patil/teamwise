@@ -1,6 +1,6 @@
 import { Form, Formik } from 'formik'
 import { post } from '../../../../api'
-import { URL_KEYS } from '../../../../constants'
+import { STORAGE_KEYS, URL_KEYS } from '../../../../constants'
 import { SolidButton } from '../../../../shared/button'
 import { TextInput } from '../../../../shared/form-fields'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
@@ -8,12 +8,28 @@ import { emailCheckSuccess } from '../../../../store/slices/authSlice'
 import { hideLoader, showLoader } from '../../../../store/slices/loaderSlice'
 import { setScreen } from '../../../../store/slices/screenSlice'
 import { EmailCheckResponse, EmailFormValues } from '../../../../types'
+import { clearStorageExcept, getStorage } from '../../../../utils'
 import { toaster } from '../../../../utils/custom-functions'
 import { emailSchema } from '../../../../utils/validation-schemas'
+import { useEffect } from 'react'
 
 const EmailForm = () => {
   const dispatch = useAppDispatch()
   const { loading } = useAppSelector((store) => store.loader)
+
+  const storage = getStorage()
+  const keepMail = storage.getItem(STORAGE_KEYS.KEEP_MAIL)
+  const checkEmail = storage.getItem(STORAGE_KEYS.CHECK_EMAIL)
+
+  useEffect(() => {
+    if (keepMail) {
+      // keep both if KEEP_MAIL is valid
+      clearStorageExcept([STORAGE_KEYS.CHECK_EMAIL, STORAGE_KEYS.KEEP_MAIL])
+    } else {
+      // remove CHECK_EMAIL if KEEP_MAIL not present
+      storage.clear()
+    }
+  }, [keepMail])
 
   const handleEmailCheck = async (values: EmailFormValues) => {
     try {
@@ -26,6 +42,7 @@ const EmailForm = () => {
       } else {
         dispatch(setScreen('otp'))
       }
+      storage.removeItem(STORAGE_KEYS.KEEP_MAIL)
     } catch (error: any) {
       dispatch(hideLoader())
       toaster('error', error?.message || 'email_check_failed')
@@ -33,7 +50,7 @@ const EmailForm = () => {
   }
 
   return (
-    <Formik initialValues={{ email: '' }} validationSchema={emailSchema} onSubmit={handleEmailCheck}>
+    <Formik initialValues={{ email: checkEmail || '' }} validationSchema={emailSchema} onSubmit={handleEmailCheck}>
       {() => (
         <Form className="login-form" autoComplete="off">
           <div className="login-input">

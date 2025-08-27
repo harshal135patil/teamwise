@@ -1,0 +1,103 @@
+import { FC } from 'react'
+import { SimpleModal } from '../../../../shared/modal'
+import { MessageInfoModalProps, Status } from '../../../../types/common'
+import UserItem from '../widgets/UserItem'
+
+const MessageInfoModal: FC<MessageInfoModalProps> = ({
+  isOpen,
+  onClose,
+  message,
+  selectedChat,
+  user,
+  channelMembers,
+}) => {
+  if (!isOpen) return null
+
+  const getStatusForUser = (userId: string | number): string => {
+    const status = message.statuses?.find((s: Status) => s.user_id === userId)
+    return status ? status.status : 'pending'
+  }
+
+  let members: any[] = []
+  if (selectedChat?.type === 'channel') {
+    const rawMembers = channelMembers || selectedChat.members || []
+    members = rawMembers
+      .filter((m: any) => m.user_id !== user.id)
+      .map((m: any) => ({
+        id: m.user_id,
+        name: m.User.name,
+        avatar: m.User.avatar || '/default-avatar.png',
+        last_active: m.User.last_active,
+      }))
+  } else if (selectedChat?.type === 'dm') {
+    // For DM, assume selectedChat represents the recipient
+    members = [
+      {
+        id: selectedChat.id,
+        name: selectedChat.name,
+        last_active: selectedChat.last_active, // Assume available; adjust if needed
+        avatar: selectedChat.avatar || '/default-avatar.png',
+      },
+    ]
+  }
+
+  const seenUsers = members.filter((m) => getStatusForUser(m.id) === 'seen')
+  const yetToReadUsers = members.filter((m) => getStatusForUser(m.id) !== 'seen')
+
+  return (
+    <SimpleModal isOpen={isOpen} onClose={onClose} title="Read By" showIcon={true}>
+      {selectedChat?.type === 'channel' && (
+        <p className="read-message-title">
+          Message read by {seenUsers.length} of {members.length} members
+        </p>
+      )}
+      <section className="read-by-message">
+        {seenUsers.length === 0 ? (
+          <p>No one has read this message yet.</p>
+        ) : (
+          seenUsers.map((u) => (
+            <UserItem
+              key={u.id}
+              chat={{
+                type: 'dm',
+                id: u.id,
+                name: u.name,
+                avatar: u.avatar,
+                latest_message_at: null, // Add default value
+                pinned: false, // Add default value
+              }}
+              last_active={u.last_active}
+              hideDot={true}
+            />
+          ))
+        )}
+      </section>
+      <section className="read-by-message">
+        {yetToReadUsers.length > 0 && (
+          <p className="read-message-title mt-2">Yet to be read by {yetToReadUsers.length} members</p>
+        )}
+        {yetToReadUsers.length === 0 ? (
+          <p className="read-msg-heading">All members have read this message.</p>
+        ) : (
+          yetToReadUsers.map((u) => (
+            <UserItem
+              key={u.id}
+              chat={{
+                type: 'dm',
+                id: u.id,
+                name: u.name,
+                avatar: u.avatar,
+                latest_message_at: null, // Add default value
+                pinned: false, // Add default value
+              }}
+              last_active={u.last_active}
+              hideDot={true}
+            />
+          ))
+        )}
+      </section>
+    </SimpleModal>
+  )
+}
+
+export default MessageInfoModal

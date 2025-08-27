@@ -1,43 +1,39 @@
 import { useTranslation } from 'react-i18next'
+import { mutations } from '../../../../api'
 import { STORAGE_KEYS } from '../../../../constants'
 import { SolidButton } from '../../../../shared/button'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { hideLoader, showLoader } from '../../../../store/slices/loaderSlice'
 import { setScreen } from '../../../../store/slices/screenSlice'
 import { getStorage } from '../../../../utils'
-import { createTeamSuccess } from '../../../../store/slices/authSlice'
-import { mutations } from '../../../../api'
 
 const TermReviewForm = () => {
   const dispatch = useAppDispatch()
   const { loading } = useAppSelector((store) => store.loader)
   const storage = getStorage()
   const { mutate: addNewTeam, isPending } = mutations.useAddNewTeam()
-  const showProfileScreen = storage.getItem(STORAGE_KEYS.ADDING_TEAM)  || false
+  const isAddingTeam = storage.getItem(STORAGE_KEYS.ADDING_TEAM) || false
   const teamName = storage.getItem(STORAGE_KEYS.TEAM_NAME) || null
   const { t } = useTranslation()
 
   const handleSubmit = () => {
     dispatch(showLoader())
 
-    if (teamName && !showProfileScreen) {
+    if (teamName && !isAddingTeam) {
       dispatch(setScreen('setupProfile'))
     } else {
-      if (teamName && showProfileScreen) {
+      if (teamName && isAddingTeam) {
         addNewTeam(
           {
             team_name: teamName,
           },
           {
             onSuccess: (response) => {
-              console.log("🚀 ~ handleSubmit ~ response:", response)
-              console.log("🚀 ~ handleSubmit ~ response:", response.team)
-              dispatch(createTeamSuccess(response))
-              dispatch(setScreen('inviteTeam'))
+              console.log('🚀 ~ handleSubmit ~ response:', response)
+              storage.setItem(STORAGE_KEYS.Team, response.team)
               storage.removeItem(STORAGE_KEYS.TEAM_NAME)
-              storage.setItem(STORAGE_KEYS.Team,response.team)
-              // storage.setItem(STORAGE_KEYS.Team_Member_Role)
-              
+              storage.removeItem(STORAGE_KEYS.SELECTED_CHAT)
+              dispatch(setScreen('inviteTeam'))
             },
           },
         )

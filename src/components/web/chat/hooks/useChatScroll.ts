@@ -41,7 +41,6 @@ const useChatScroll = (
       // Adjust scroll position to maintain visual position when older messages are loaded
       const newScrollTop = container.scrollTop + heightDifference
       container.scrollTop = newScrollTop
-      console.log(`📍 Maintained scroll position: ${container.scrollTop} (added ${heightDifference}px)`)
     }
 
     previousScrollHeight.current = currentScrollHeight

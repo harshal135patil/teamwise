@@ -113,14 +113,14 @@ const PasswordForm = () => {
               </div>
             }
           />
-          <div className="flex-between forgot-pass">
-            <div className="remember-box">
+          <div className="flex-end forgot-pass">
+            {/* <div className="remember-box">
               <input type="checkbox" id="remember" name="remember" />
               <label className="custom-checkbox" htmlFor="remember"></label>
               <label className="label-line" htmlFor="remember">
                 {t('remember_me')}
               </label>
-            </div>
+            </div> */}
 
             <div className="recover-ease" onClick={() => dispatch(setScreen('forgotPassword'))}>
               {t('forgot_password')}

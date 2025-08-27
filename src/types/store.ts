@@ -14,7 +14,8 @@ interface ChatUserStatus {
 
 export interface ChatSliceType {
   selectedChat: ExtendedChatItem | any
-  allChats: ExtendedChatItem[]
+  allChats: ExtendedChatItem[],
+  allTeamMembers:any
   selectedChatMessages: any[]
   userStatus: ChatUserStatus
   unreadCounts: any

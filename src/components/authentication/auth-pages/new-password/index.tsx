@@ -5,7 +5,7 @@ import NewPasswordForm from './NewPasswordForm'
 const NewPassword = () => {
   const { t } = useTranslation()
   return (
-    <AuthWrapper>
+    <AuthWrapper bg='new-password'>
       <div className="content-title">
         <h1>{t('set_your_new_password')}</h1>
       </div>

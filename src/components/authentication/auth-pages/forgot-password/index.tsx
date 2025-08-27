@@ -6,7 +6,7 @@ const ForgotPassword = () => {
   const { t } = useTranslation()
 
   return (
-    <AuthWrapper>
+    <AuthWrapper bg='forget-password'>
       <div className="content-title">
         <h1>{t('need_a_password_reset')}</h1>
       </div>

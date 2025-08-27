@@ -9,6 +9,7 @@ import { toaster } from '../../../../utils/custom-functions'
 import { nameSchema } from '../../../../utils/validation-schemas'
 import { hideLoader, showLoader } from '../../../../store/slices/loaderSlice'
 import { useTranslation } from 'react-i18next'
+import { useEffect } from 'react'
 
 const CreateTeamForm = () => {
   const dispatch = useAppDispatch()
@@ -28,6 +29,10 @@ const CreateTeamForm = () => {
       toaster('error', error?.message)
     }
   }
+
+  useEffect(() => {
+    storage.removeItem(STORAGE_KEYS.OTP)
+  }, [])
 
   return (
     <Formik initialValues={{ name: '' }} validationSchema={nameSchema} onSubmit={handleCreateTeam}>

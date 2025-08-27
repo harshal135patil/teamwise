@@ -14,20 +14,20 @@ export interface Section {
 export interface Reaction {
   emoji: string
   count: number
-  users: Array<{ id: string; name: string; email?: string; avatar?: string | null }> // Now full objects
+  users: Array<string | number>
+  created_at?: string
 }
-
 
 export interface Message {
   id: string | number
   sender_id: string
   content: string
   created_at: string
-  parent_id?: string // Optional, for reply messages
+  parent_id?: string
   statuses?: Status[]
-  edited?: boolean // Optional, based on usage
+  edited?: boolean 
   reactions?: Reaction[]
-  [key: string]: any // Allow additional properties
+  [key: string]: any 
   
 }
 
@@ -42,8 +42,30 @@ export interface ReplyMessage {
 }
 
 export interface ChatAreaProps {
-  //   message: Message;
   onReply: (message: Message) => void
   onEdit: (message: Message | null) => void
   replyingTo?: ReplyMessage | null
+}
+
+export interface ExtendedChatAreaProps extends ChatAreaProps {
+  onLoadMore: () => void
+  hasMore: boolean
+  isLoadingMore: boolean
+  isLoading: boolean
+}
+
+export interface MessageInfoModalProps {
+  isOpen: boolean
+  onClose: () => void
+  message: Message
+  selectedChat: any
+  user: any
+  channelMembers?: any[]
+}
+
+export interface SearchInputProps {
+  value: string
+  onChange: (value: string) => void
+  placeholder: string
+  onReset?: () => void
 }
