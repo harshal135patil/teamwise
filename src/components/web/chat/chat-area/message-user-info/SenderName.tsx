@@ -9,10 +9,11 @@ import { ExtendedChatItem } from '../../../../../types'
 
 interface SenderNameProps {
   message: Message
-  isLastMessage?: boolean // optional if not always passed
+  isLastMessage?: boolean
+  customSenderName?: string // optional if not always passed
 }
 
-const SenderName = ({ message }: SenderNameProps) => {
+const SenderName = ({ message, customSenderName }: SenderNameProps) => {
   const dispatch = useAppDispatch()
   const { allChats } = useAppSelector((store) => store.chat)
   const { user } = useAppSelector((store) => store.auth)
@@ -38,14 +39,15 @@ const SenderName = ({ message }: SenderNameProps) => {
       dispatch(selectChat(newChat))
     }
   }
-  return ( 
+  const senderName = message?.sender_id === user?.id ? 'Me' : message?.sender?.name
+  return (
     <>
       <span className="message-title" onClick={() => redirectToChat(message)}>
-        {message?.sender_id === user?.id ? 'Me' : message?.sender?.name}
+        {customSenderName || senderName}
       </span>
       <Hint label={format(new Date(message.created_at), "d MMMM 'at' hh.mm.ss a")}>
         <span className="visible-chat-time">{format(new Date(message.created_at), 'HH:mm')}</span>
-      </Hint> 
+      </Hint>
     </>
   )
 }

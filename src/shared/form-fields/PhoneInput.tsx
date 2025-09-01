@@ -24,19 +24,19 @@ const PhoneInput = ({ label, name, codeName, formGroupClass = '' }: PhoneInputGr
     <FormGroup className={`${formGroupClass} text-start margin-b-19 `}>
       {label && <Label>{t(label)}</Label>}
       <Row className="g-2">
-        <Col xs="3">
+        <Col xs="3"> 
           <Select
             className="phone-input"
             options={countryCodeOptions}
-            value={selectedCode}
-            onChange={(option) => {
+            value={selectedCode} 
+            onChange={(option) => { 
               codeHelpers.setValue(option?.value || '')
             }}
             onBlur={() => codeHelpers.setTouched(true)}
             isClearable={false}
-            isSearchable
+            isSearchable 
             classNamePrefix="react-select"
-            placeholder={t('select')}
+            placeholder={t('select')} 
             formatOptionLabel={(option) => (
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 {option.flag.startsWith('http') ? (

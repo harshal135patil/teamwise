@@ -5,8 +5,14 @@ import { SvgIcon } from '../../../../shared/icons'
 import { Hint } from '../../../../shared/tooltip'
 import { EditorProps, EditorRef } from '../../../../types'
 import EmojiWrapper from './EmojiWrapper'
+import { CHAT_CONSTANTS } from '../../../../constants'
+import { useAppSelector } from '../../../../store/hooks'
+import { queries } from '../../../../api'
+import { Mention, MentionBlot } from 'quill-mention'
 
-class DraftManager {
+Quill.register({ 'blots/mention': MentionBlot, 'modules/mention': Mention })
+
+class DraftManager { 
   private static drafts = new Map<string, Delta>()
 
   static saveDraft(key: string, content: Delta): void {
@@ -26,6 +32,16 @@ class DraftManager {
   }
 }
 
+interface MentionUser {
+  id: string
+  value: string
+  name?: string
+  email?: string
+  avatar?: string
+  special?: boolean
+  className?: string
+}
+
 const Editor = forwardRef<EditorRef, EditorProps>(
   (
     {
@@ -37,10 +53,11 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       disabled = false,
       innerRef,
       variant = 'create',
-      maxLength = 1000, 
+      maxLength = CHAT_CONSTANTS.MESSAGE_MAX_LENGTH,
       draftKey,
       enableDraft = true,
-      draftSaveDelay = 1000, 
+      draftSaveDelay = CHAT_CONSTANTS.MESSAGE_MAX_LENGTH,
+      onMaxLengthExceeded,
     },
     ref,
   ) => {
@@ -48,6 +65,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
     const [text, setText] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [, setHasDraft] = useState(false)
+    const [isOverLimit, setIsOverLimit] = useState(false)
     const submitRef = useRef(onSubmit)
     const placeholderRef = useRef(placeholder)
     const quillRef = useRef<Quill | null>(null)
@@ -55,7 +73,40 @@ const Editor = forwardRef<EditorRef, EditorProps>(
     const containerRef = useRef<HTMLDivElement>(null)
     const draftSaveTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
-    // Draft management functions
+    // Get channel data for mentions and current user
+    const { selectedChat } = useAppSelector((store) => store.chat)
+    const { data: channelData } = queries.useGetChannelById(
+      { id: selectedChat?.id },
+      { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
+    )
+    const { user } = useAppSelector((store) => store.auth)
+    const getMentionUsers = useCallback((): MentionUser[] => {
+      if (selectedChat?.type === 'channel' && channelData?.channel?.members) {
+        const members = channelData.channel.members
+          .filter((member: any) => member.user_id !== user?.id)
+          .map((member: any) => ({
+            id: String(member.user_id),
+            value: member.User.name,
+            name: member.User.name,
+            email: member.User.email,
+            avatar: member.User.avatar || null,
+          }))
+
+        // Add special mentions with proper styling
+        return [
+          {
+            id: 'all',
+            value: 'all',
+            name: 'Notify everyone',
+            special: true,
+            className: 'mention-special',
+          },
+          ...members,
+        ]
+      }
+      return []
+    }, [selectedChat, channelData, user?.id])
+
     const saveDraft = useCallback(() => {
       if (!enableDraft || !draftKey || !quillRef.current) return
 
@@ -110,6 +161,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
         if (quillRef.current) {
           quillRef.current.setContents([])
           setText('')
+          setIsOverLimit(false)
           clearDraft()
         }
       },
@@ -121,7 +173,27 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       getTextLength: () => text.trim().length,
       clearDraft,
       saveDraft,
+      // Add method to insert mention programmatically
+      insertMention: () => {
+        if (quillRef.current) {
+          const selection = quillRef.current.getSelection(true)
+          const index = selection ? selection.index : quillRef.current.getLength()
+          quillRef.current.insertText(index, '@', 'user')
+          quillRef.current.setSelection(index + 1)
+        }
+      },
     }))
+
+    // Handle mention click from toolbar
+    const handleMentionClick = () => {
+      if (quillRef.current) {
+        const selection = quillRef.current.getSelection(true)
+        const index = selection ? selection.index : quillRef.current.getLength()
+        quillRef.current.focus()
+        quillRef.current.insertText(index, '@', 'user')
+        quillRef.current.setSelection(index + 1)
+      }
+    }
 
     const toggleEditor = () => {
       setEditorVisible((prev) => {
@@ -142,30 +214,20 @@ const Editor = forwardRef<EditorRef, EditorProps>(
     const onEmojiSelect = (emojiData: any) => {
       const quill = quillRef.current
       if (quill) {
-        // Get current selection or cursor position
         const selection = quill.getSelection(true)
         const index = selection ? selection.index : quill.getLength()
-
-        // Insert the emoji at the cursor position
-        // Use the unified property which contains the actual emoji character
         const emojiChar = emojiData.emoji || emojiData.unified || emojiData.native
 
         if (emojiChar) {
           // Focus the editor first
           quill.focus()
-
-          // Insert emoji without adding extra lines
           quill.insertText(index, emojiChar, 'user')
-
-          // Set cursor position after the emoji
           quill.setSelection(index + emojiChar.length)
 
-          // Trigger change event for draft saving
           if (enableDraft) {
             debouncedSaveDraft()
           }
 
-          // Trigger onChange if provided
           if (onChange) {
             onChange()
           }
@@ -173,29 +235,44 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       }
     }
 
-    // Enhanced submit function with draft clearing
     const submitMessage = async () => {
       if (!quillRef.current || isSubmitting) return
 
+      const deltaContent = quillRef.current.getContents()
       const textContent = quillRef.current.getText().trim()
-      if (!textContent || textContent.length === 0) return
+
+      const hasRealContent = deltaContent.ops?.some((op: any) => {
+        if (typeof op.insert === 'string') {
+          return op.insert.trim().length > 0
+        }
+        if (typeof op.insert === 'object') {
+          return op.insert.mention || op.insert.image || op.insert.video
+        } 
+        return false
+      })
+
+      if (!hasRealContent) {
+        return
+      }
 
       if (maxLength && textContent.length > maxLength) {
-        console.warn(`Message too long. Max length: ${maxLength}`)
+        if (onMaxLengthExceeded) {
+          onMaxLengthExceeded(textContent.length, maxLength)
+        }
         return
       }
 
       setIsSubmitting(true)
       try {
-        const body = JSON.stringify(quillRef.current.getContents())
+        const body = JSON.stringify(deltaContent)
         await submitRef.current({
           image: null,
           body,
         })
 
-        // Clear the editor and draft after successful submit
         quillRef.current.setContents([])
         setText('')
+        setIsOverLimit(false)
         clearDraft()
       } catch (error) {
         console.error('Failed to submit message:', error)
@@ -210,13 +287,11 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       defaultValueRef.current = defaultValue
     }, [onSubmit, placeholder, defaultValue])
 
-    // Load draft when draftKey changes
     useEffect(() => {
       if (draftKey && enableDraft) {
         const hasSavedDraft = DraftManager.hasDraft(draftKey)
         setHasDraft(hasSavedDraft)
 
-        // Load draft after a short delay to ensure Quill is ready
         const timer = setTimeout(() => {
           loadDraft()
         }, 100)
@@ -232,14 +307,43 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       const editorContainer = document.createElement('div')
       container.appendChild(editorContainer)
 
-      // Simplified toolbar for chat
       const customToolbarOptions = [['bold', 'italic', 'underline', { color: [] }, { background: [] }, 'clean']]
+      const mentionUsers = getMentionUsers()
 
       const options: QuillOptions = {
         theme: 'snow',
         placeholder: placeholderRef.current,
         modules: {
           toolbar: customToolbarOptions,
+          mention: {
+            allowedChars: /^[A-Za-z\sÅÄÖåäö]*$/,
+            mentionDenotationChars: ['@'],
+            source: function (
+              searchTerm: string,
+              renderList: (matches: MentionUser[], searchTerm: string) => void,
+            ) {
+              let matches = mentionUsers.filter((user) => user.value.toLowerCase().includes(searchTerm.toLowerCase()))
+              if (!searchTerm) {
+                matches = mentionUsers
+              }
+              renderList(matches, searchTerm)
+            },
+            renderItem: function (item: MentionUser) {
+              return item.special ? item.value : item.name
+            },
+            onSelect: function (item: MentionUser, insertItem: (item: MentionUser) => void) {
+              if (user?.id && item.id === user.id) {
+                return
+              }
+              insertItem(item)
+              if (onChange) {
+                onChange()
+              }
+              if (enableDraft) {
+                debouncedSaveDraft()
+              }
+            },
+          },
           keyboard: {
             bindings: {
               enter: {
@@ -286,15 +390,12 @@ const Editor = forwardRef<EditorRef, EditorProps>(
         const currentText = quill.getText()
         setText(currentText)
 
+        // Check if over limit and update state
+        const isCurrentlyOverLimit = maxLength ? currentText.trim().length > maxLength : false
+        setIsOverLimit(isCurrentlyOverLimit)
+
         if (source === 'user' && onChange) {
           onChange()
-        }
-        // Handle max length
-        if (maxLength && currentText.trim().length > maxLength) {
-          const trimmedContent: any = quill.getText().substring(0, maxLength)
-          const delta = quill.clipboard.convert(trimmedContent)
-          quill.setContents(delta)
-          setText(trimmedContent)
         }
 
         // Save draft on user input (debounced)
@@ -306,10 +407,9 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       // Handle paste events
       quill.on('text-change', (_delta, _oldDelta, source) => {
         if (source === 'user') {
-          const text = quill.getText()
-          if (text.length > maxLength) {
-            quill.deleteText(maxLength, text.length)
-          }
+          const currentText = quill.getText()
+          const isCurrentlyOverLimit = maxLength ? currentText.trim().length > maxLength : false
+          setIsOverLimit(isCurrentlyOverLimit)
         }
       })
 
@@ -321,85 +421,128 @@ const Editor = forwardRef<EditorRef, EditorProps>(
           innerRef.current = null
         }
 
-        // Clear timeout on cleanup
         if (draftSaveTimeoutRef.current) {
           clearTimeout(draftSaveTimeoutRef.current)
         }
       }
-    }, [maxLength, enableDraft, debouncedSaveDraft])
+    }, [maxLength, enableDraft, debouncedSaveDraft, getMentionUsers, user?.id])
 
     const isEmpty = text.replace(/<(.|\n)*?>/g, '').trim().length === 0
-    const isOverLimit = maxLength && text.trim().length > maxLength
 
     return (
       <div className="editor-box">
         <div className="editor-toolbar">
           <div ref={containerRef} className="editor-controls" />
-          <div className="editor-toolbar-box">
-            {variant != 'update' && (
-              <Hint label="Attach"> 
-                <Button disabled={disabled} size="iconSm">
-                  <SvgIcon className="editor-svg-hw" iconId="plus-icon" />
+          <div className='common-flex flex-between editor-toolbar-wrapper'>
+            <div className="editor-toolbar-box">
+              {variant != 'update' && (
+                <Hint label="Attach">
+                  <Button disabled={disabled} size="iconSm">
+                    <SvgIcon className="editor-svg-hw" iconId="plus-icon" />
+                  </Button>
+                </Hint>
+              )} 
+              <Hint label="Toggle Formatting">
+                <Button disabled={disabled} size="iconSm" onClick={toggleEditor}>
+                  <SvgIcon className="editor-svg-hw" iconId="subsup-text" />
                 </Button>
               </Hint>
-            )}
-            <Hint label="Toggle Formatting">
-              <Button disabled={disabled} size="iconSm" onClick={toggleEditor}>
-                <SvgIcon className="editor-svg-hw" iconId="subsup-text" />
-              </Button>
-            </Hint>
-            <Hint label="Mention">
-              <Button disabled={disabled} size="iconSm">
-                <SvgIcon className="editor-svg-hw" iconId="at-the-rate" />
-              </Button>
-            </Hint>
-            <EmojiWrapper reactionPicker={false} hint="Emoji" onEmojiSelect={onEmojiSelect} id="emoji-button">
-              <Hint label="Emoji">
-                <Button disabled={disabled} size="iconSm">
-                  <SvgIcon className="editor-svg-hw" iconId="smile-page" />
+              <Hint label="Mention">
+                <Button disabled={disabled} size="iconSm" onClick={handleMentionClick}>
+                  <SvgIcon className="editor-svg-hw" iconId="at-the-rate" />
                 </Button>
               </Hint>
-            </EmojiWrapper>
-            {/* {variant != 'update' && (
+              <EmojiWrapper reactionPicker={false} hint="Emoji" onEmojiSelect={onEmojiSelect} id="emoji-button">
+                <Hint label="Emoji">
+                  <Button disabled={disabled} size="iconSm">
+                    <SvgIcon className="editor-svg-hw" iconId="smile-page" />
+                  </Button>
+                </Hint>
+              </EmojiWrapper>
+              {/* {variant != 'update' && (
               <Hint label="Record Video">
                 <Button disabled={disabled} size="iconSm">
                   <SvgIcon className="editor-svg-hw" iconId="team-screen" />
                 </Button>
               </Hint>
             )} */}
-            {variant != 'update' && (
-              <Hint label="Record Audio">
-                <Button disabled={disabled} size="iconSm" onClick={() => { }} title="Attach file">
-                  <SvgIcon className="editor-svg-hw" iconId="mic-team" />
-                </Button> 
-              </Hint>
-            )}
+              {variant != 'update' && (
+                <Hint label="Record Audio">
+                  <Button disabled={disabled} size="iconSm" onClick={() => { }} title="Attach file">
+                    <SvgIcon className="editor-svg-hw" iconId="mic-team" />
+                  </Button>
+                </Hint>
+              )}
 
-            {variant === 'update' ? (
+              {/* {variant === 'update' ? (
               <div className="ml-auto flex items-center gap-x-2">
-                <Button outline className='me-2 ms-2' size="sm" onClick={onCancel} disabled={disabled}>
+                <Button outline className="me-2 ms-2" size="sm" onClick={onCancel} disabled={disabled}>
                   Cancel
                 </Button>
-                <Button outline
+                <Button
+                  outline
                   disabled={disabled || isEmpty || isOverLimit || isSubmitting}
                   onClick={submitMessage}
                   size="sm"
-                  className=""> 
+                  className=""
+                >
                   {isSubmitting ? 'Saving...' : 'Save'}
                 </Button>
               </div>
             ) : (
-              ''
-              // <Button
-              //   disabled={disabled || isEmpty || isOverLimit || isSubmitting}
-              //   onClick={submitMessage}
-              //   size="iconSm"
-              //   className="ml-auto"
-              //   title="Send message (Enter)"
-              // >
-              //   {isSubmitting ? <div className="" /> : <SvgIcon className="editor-svg-hw" iconId="text-color" />}
-              // </Button>
-            )}
+              <Button
+                disabled={disabled || isEmpty || isOverLimit || isSubmitting}
+                onClick={submitMessage}
+                size="iconSm"
+                className="ml-auto"
+                title="Send message (Enter)"
+              >
+                {isSubmitting ? (
+                  <div className="spinner" style={{ width: '16px', height: '16px' }} />
+                ) : (
+                  <SvgIcon className="common-svg-hw" iconId="send-icon" />
+                )}
+              </Button>
+            )} */}
+              {/* Character count indicator */}
+              {maxLength && (
+                <div>
+                  <span className='text-red-500'>
+                    {isOverLimit && 'Message too long'}
+                  </span>
+                </div>
+              )}
+            </div>
+            <div className='editor-toolbar-send'>
+              {variant === 'update' ? (
+                <div className="ml-auto flex items-center gap-x-2">
+                  <Button  className='me-2 ms-2 btn-bg-light' size="sm" onClick={onCancel} disabled={disabled}>
+                    Cancel 
+                  </Button> 
+                  <Button
+                  className='btn-bg-secondary'
+                    disabled={disabled || isEmpty || isOverLimit || isSubmitting}
+                    onClick={submitMessage}
+                    size="sm">
+                    {isSubmitting ? 'Saving...' : 'Save'}
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  disabled={disabled || isEmpty || isOverLimit || isSubmitting}
+                  onClick={submitMessage}
+                  size="iconSm"
+                  className="ml-auto"
+                  title="Send message (Enter)"
+                >
+                  {isSubmitting ? (
+                    <div className="spinner" style={{ width: '16px', height: '16px' }} />
+                  ) : (
+                    <SvgIcon className="common-svg-hw" iconId="send-icon" />
+                  )}
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </div>

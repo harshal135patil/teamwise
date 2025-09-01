@@ -34,7 +34,7 @@
       &.bg-1 {
         position: absolute;
         top: 190px;
-        left: 50%; 
+        left: 50%;
         transform: translateX(-50%);
         z-index: 9;
         background-image: url('../public/assets/svg/login-1.svg');
@@ -55,7 +55,7 @@
       &.otp-screen {
         background-image: url('../public/assets/svg/otp-screen.svg');
         // top: 208px;
-        // width: calc(100% - 317px); 
+        // width: calc(100% - 317px);
         width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
         aspect-ratio: 2/3;
       }
@@ -63,7 +63,7 @@
       &.new-password {
         background-image: url('../public/assets/svg/new-pass.svg');
         width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
-        // top: 181px; 
+        // top: 181px;
         // width: calc(300px + (636 - 300) * ((100vw - 320px) / (1920 - 320)));
         // width: calc(100% - 317px);
         // aspect-ratio: 2/3;
@@ -87,7 +87,6 @@
         background-image: url('../public/assets/svg/review-terms.svg');
         // top: 190px;
         width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
-
       }
 
       &.set-your-profile {
@@ -206,7 +205,7 @@
         .date-title {
           font-size: 18px;
           font-weight: 500;
-          color: variables.$title-color;
+          color: rgba(var(--title-color), 1);
         }
       }
     }
@@ -239,68 +238,6 @@
         position: absolute;
         background-repeat: no-repeat;
 
-        &.bg-1 {
-          background-image: url('../public/assets/svg/login-1.svg');
-          top: 108px;
-          left: calc(100% - 44%);
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          z-index: 9;
-          transform: translateX(-47%);
-        }
-
-        &.forget-password {
-          background-image: url('../public/assets/svg/forget-pass.svg');
-          top: 190px;
-        }
-
-        &.otp-screen {
-          background-image: url('../public/assets/svg/otp-screen.svg');
-          top: 190px;
-        }
-
-        &.new-password {
-          background-image: url('../public/assets/svg/new-pass.svg');
-          height: calc(100% - 150px);
-          width: calc(100% - 260px);
-          top: 190px;
-          left: 47%;
-        }
-
-        &.discover-team {
-          background-image: url('../public/assets/svg/discover-team.svg');
-          top: 23%;
-          left: 64%;
-        }
-
-        &.create-team {
-          background-image: url('../public/assets/svg/create-team.svg');
-          top: 190px;
-        }
-
-        &.review-terms {
-          background-image: url('../public/assets/svg/review-terms.svg');
-          top: 190px;
-        }
-
-        &.set-your-profile {
-          background-image: url('../public/assets/svg/set-profile.svg');
-          top: 190px;
-          left: 61%;
-        }
-
-        &.welcome-teamwise {
-          background-image: url('../public/assets/svg/welcome-tw.svg');
-          top: 190px;
-          left: 61%;
-        }
-
-        &.reload-screen {
-          background-image: url('../public/assets/svg/reload-screen.svg');
-          top: 190px;
-        }
-
         &.bg-2 {
           background-image: url('../public/assets/svg/login-2.svg');
           top: 52px;
@@ -313,7 +250,7 @@
 
     .login-card {
       width: calc(300px + (587 - 300) * ((100vw - 320px) / (1920 - 320)));
-      background: variables.$white;
+      background: rgba(var(--white), 1);
       padding: 32px;
       border-radius: 12px;
       box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
@@ -332,7 +269,7 @@
         }
 
         .consent-footer {
-          color: variables.$text-color;
+          color: rgba(var(--text-color), 1);
           line-height: 32.96px;
         }
 
@@ -347,7 +284,7 @@
             font-size: 16px;
             font-weight: 500;
             text-decoration: none;
-            color: variables.$text-color;
+            color: rgba(var(--text-color), 1);
           }
         }
       }
@@ -373,7 +310,7 @@
             height: 15px;
             border: 1px solid variables.$tab-border-color;
             border-radius: 3px;
-            background: variables.$white;
+            background: rgba(var(--white), 1);
             cursor: pointer;
 
             &::after {
@@ -383,8 +320,8 @@
               left: 4px;
               width: 5px;
               height: 9px;
-              border-right: 2px solid variables.$white;
-              border-bottom: 2px solid variables.$white;
+              border-right: 2px solid rgba(var(--white), 1);
+              border-bottom: 2px solid rgba(var(--white), 1);
               transform: rotate(45deg) scale(0);
               opacity: 0;
               transition: all 0.1s ease;
@@ -392,7 +329,7 @@
             }
           }
 
-          input[type='checkbox']:checked+.custom-checkbox {
+          input[type='checkbox']:checked + .custom-checkbox {
             background-color: rgba(var(--primary-color), 1);
             border-color: transparent;
 
@@ -404,7 +341,7 @@
 
           .label-line {
             font-family: variables.$dm-Sans-font;
-            color: variables.$text-color;
+            color: rgba(var(--text-color), 1);
             font-size: 16px;
             line-height: variables.$input-line-height;
             letter-spacing: variables.$common_letter_spacing;
@@ -472,7 +409,7 @@
               left: 48px;
               height: 39px;
               width: 1px;
-              background-color: variables.$input-border !important;
+              background-color: rgba(var(--input-border), 1) !important;
               position: absolute;
             }
 
@@ -487,7 +424,8 @@
           }
 
           input {
-            padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320))) calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
+            padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320)))
+              calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
 
             &.is-invalid {
               background-image: none;
@@ -574,7 +512,7 @@
           content: '';
           height: 1px;
           width: calc(100% - 0px);
-          background: variables.$input-border;
+          background: rgba(var(--input-border), 1);
           position: absolute;
           bottom: 0px;
         }
@@ -607,7 +545,7 @@
             justify-content: center;
 
             span {
-              color: variables.$text-color;
+              color: rgba(var(--text-color), 1);
               font-weight: 600;
             }
           }
@@ -623,7 +561,7 @@
             h5 {
               font-size: 16px;
               font-weight: 500;
-              color: variables.$title-color;
+              color: rgba(var(--title-color), 1);
               text-decoration: none;
               text-align: start;
               text-transform: capitalize;
@@ -632,7 +570,7 @@
             span {
               font-weight: 500;
               font-size: 16px;
-              color: variables.$text-color;
+              color: rgba(var(--text-color), 1);
             }
           }
 
@@ -709,7 +647,7 @@
                 left: 48px;
                 height: 39px;
                 width: 1px;
-                background-color: variables.$input-border !important;
+                background-color: rgba(var(--input-border), 1) !important;
                 position: absolute;
               }
 
@@ -724,7 +662,8 @@
             }
 
             input {
-              padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320))) calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
+              padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320)))
+                calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
 
               &.is-invalid {
                 background-image: none;
@@ -788,7 +727,7 @@
             content: '';
             height: 1px;
             width: calc(100% - 0px);
-            background: variables.$input-border;
+            background: rgba(var(--input-border), 1);
             position: absolute;
             bottom: 0px;
           }
@@ -821,7 +760,7 @@
               justify-content: center;
 
               span {
-                color: variables.$text-color;
+                color: rgba(var(--text-color), 1);
                 font-weight: 600;
               }
             }
@@ -843,9 +782,9 @@
 
         &.team-records {
           padding: 15px 22px;
-          background-color: variables.$input-border-color;
+          background-color: rgba(var(--input-border-color), 1);
           border-radius: 5px;
-          border: 1px solid variables.$search-input-color;
+          border: 1px solid rgba(var(--search-input-color), 1);
 
           @media (max-width: 767px) {
             padding: 10px 8px;
@@ -891,7 +830,7 @@
               margin-bottom: 0;
 
               li {
-                +li {
+                + li {
                   margin-left: -3%;
                 }
 
@@ -921,7 +860,6 @@
             input {
               padding: 0px !important;
             }
-
           }
 
           .otp-input {
@@ -929,9 +867,9 @@
             font-weight: 500;
             font-size: 40px;
             text-align: center;
-            color: variables.$title-color;
+            color: rgba(var(--title-color), 1);
             border: none;
-            border-bottom: 1px solid variables.$input-border;
+            border-bottom: 1px solid rgba(var(--input-border), 1);
             outline: none;
           }
         }
@@ -1005,14 +943,14 @@
       h1 {
         font-size: calc(19px + (30 - 19) * ((100vw - 320px) / (1920 - 320)));
         font-weight: 800;
-        color: variables.$title-color;
+        color: rgba(var(--title-color), 1);
         margin-bottom: calc(0px + (4 - 0) * ((100vw - 320px) / (1920 - 320)));
         text-align: start;
       }
 
       p {
         font-size: calc(13px + (16 - 13) * ((100vw - 320px) / (1920 - 320)));
-        color: variables.$text-color;
+        color: rgba(var(--text-color), 1);
         font-weight: 400;
         margin-bottom: calc(14px + (19 - 14) * ((100vw - 320px) / (1920 - 320)));
         text-align: start;
@@ -1052,7 +990,7 @@
         font-weight: 600;
         border-radius: 8px;
         background-color: rgba(var(--primary-color), 1);
-        color: variables.$white;
+        color: rgba(var(--white), 1);
         border: none;
         transition: all 0.3s ease;
 
@@ -1066,9 +1004,9 @@
       }
 
       .btn-light {
-        background-color: variables.$white;
-        border: 1px solid variables.$input-border;
-        color: variables.$text-color;
+        background-color: rgba(var(--white), 1);
+        border: 1px solid rgba(var(--input-border), 1);
+        color: rgba(var(--text-color), 1);
         font-weight: 500;
         font-size: 14px;
         padding: calc(8px + (11 - 8) * ((100vw - 320px) / (1920 - 320))) 29px;
@@ -1164,17 +1102,17 @@
 
       .react-select__control {
         background-color: variables.$input-bg;
-        border: 1px solid variables.$search-input-color;
+        border: 1px solid rgba(var(--search-input-color), 1);
 
         &:focus,
         &:focus-visible,
         &:hover {
-          border: 1px solid variables.$search-input-color;
+          border: 1px solid rgba(var(--search-input-color), 1);
           box-shadow: none;
         }
 
         &.react-select__control--is-focused {
-          border: 1px solid variables.$search-input-color !important;
+          border: 1px solid rgba(var(--search-input-color), 1) !important;
           box-shadow: unset !important;
         }
 

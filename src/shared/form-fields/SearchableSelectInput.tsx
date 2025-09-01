@@ -118,7 +118,7 @@ const SearchableSelectInput: FC<
       error={error}
       touched={touched}
     >
-      <Select {...selectProps} />
+      <Select {...selectProps}  />
       {/* {hasError && <FormFeedback className="d-block">{error}</FormFeedback>} */}
     </FormFieldWrapper>
   )

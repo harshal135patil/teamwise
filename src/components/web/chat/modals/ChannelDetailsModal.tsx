@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Nav, NavItem, NavLink, TabPane } from 'reactstrap'
 import { mutations, queries } from '../../../../api'
 import { MessageType, SOCKET } from '../../../../constants'
 import { SvgIcon } from '../../../../shared/icons'
+import { Hint } from '../../../../shared/tooltip'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import {
   dismissChannelAdmin,
@@ -10,9 +11,11 @@ import {
   removeChannelMember,
   setCurrentChannel,
 } from '../../../../store/slices/channelSlice'
-import { removeChannelFromChats, selectChat } from '../../../../store/slices/chatSlice'
-import UserItem from '../widgets/UserItem'
+import { removeChannelFromChats, selectChat, togglePinChat } from '../../../../store/slices/chatSlice'
 import { Channel, ChannelMember, ChatItem, ExtendedChatItem } from '../../../../types'
+import UserItem from '../widgets/UserItem'
+import { SimpleModal } from '../../../../shared/modal'
+import AddChannelMember from './AddChannelMember'
 
 const ChannelDetailsModal = () => {
   const { selectedChat } = useAppSelector((store) => store.chat)
@@ -30,7 +33,7 @@ const ChannelDetailsModal = () => {
       const mappedChannel: Channel = {
         id: channelData.channel.id,
         name: channelData.channel.name,
-        members: channelData.channel.members
+        members: channelData.channel.members,
       }
       dispatch(setCurrentChannel(mappedChannel))
     }
@@ -54,18 +57,18 @@ const ChannelDetailsModal = () => {
 
           const systemMessage = {
             content: isSelfRemoval ? `${removerName} left the channel` : `${user?.name} was removed by ${removerName}`,
-            message_type: MessageType.System, // distinguish system messages
+            message_type: MessageType.System,
             channel_id: selectedChat?.id,
             recipient_id: null,
             file_url: null,
             file_type: null,
             metadata: { type: SOCKET.Events.Channel_Updates, event: SOCKET.Type.Removal, id: user?.id },
             parent_id: null,
-            sender_id: user?.id, // or you can use a bot/system ID
+            sender_id: user?.id,
             sender: {
               id: user?.id,
               name: 'System',
-              email: 'system@chat.app', // dummy if needed
+              email: 'system@chat.app',
             },
             status: 'sent',
           }
@@ -74,7 +77,6 @@ const ChannelDetailsModal = () => {
             dispatch(removeChannelFromChats({ channelId: selectedChat?.id }))
             dispatch(selectChat(null as unknown as ExtendedChatItem))
           }
-          // Call API to save the system message
           mutate(systemMessage)
         },
       },
@@ -96,7 +98,44 @@ const ChannelDetailsModal = () => {
       },
     )
   }
+  const { mutate: pinUnpinChat } = mutations.usePinUnpinChat()
 
+  const handlePinUnpinChat = useCallback(
+    (e: MouseEvent, chat: ChatItem) => {
+      e.stopPropagation()
+      const updatedPinStatus = !chat.pinned
+      dispatch(
+        togglePinChat({
+          id: chat.id,
+          type: chat.type,
+          pinned: updatedPinStatus,
+        }),
+      )
+
+      pinUnpinChat(
+        {
+          type: chat.type,
+          target_id: chat.id,
+          pin: updatedPinStatus,
+        },
+        {
+          onError: (error) => {
+            dispatch(
+              togglePinChat({
+                id: chat.id,
+                type: chat.type,
+                pinned: chat.pinned,
+              }),
+            )
+            console.error('Failed to update pin status:', error)
+          },
+        },
+      )
+    },
+    [dispatch, pinUnpinChat],
+  )
+
+  const [addMembersModal, setAddMembersModal] = useState(false)
   return (
     <>
       <div className="login-form custom-channel-details">
@@ -119,33 +158,59 @@ const ChannelDetailsModal = () => {
             </Nav>
           </div>
         </div>
-        <TabPane id="2" tabId={'2'}>
+        <TabPane id="2" tabId={'2'} className="custom-scrollbar">
           {currentChannel?.members?.map((member: ChannelMember) => (
-            <div className="custom-channel-member">
+            <div className="custom-channel-member" key={member.user_id}>
               <UserItem chat={member?.User} />
               <div className="flex-between custom-member-button">
-                {/* <SolidButton color="primary" onClick={() => removeMemberFromChannel(member?.User)} title="remove" />
-              <SolidButton
-                color="primary"
-                onClick={() => updateChannelMemberRole(member)}
-                title={member?.role == 'admin' ? 'Dismiss' : 'Make Admin'}
-              /> */}
-                <span className="txt-primary" onClick={() => updateChannelMemberRole(member)}>
-                  {member?.role == 'admin' ? 'Dismiss admin' : 'Make admin'}
-                </span>
-                <span className="txt-secondary" onClick={() => removeMemberFromChannel(member?.User)}>
-                  Remove
-                </span>
+                {member.user_id != userData.id && (
+                  <span className="txt-primary" onClick={() => updateChannelMemberRole(member)}>
+                    {member?.role == 'admin' ? 'Dismiss admin' : 'Make admin'}
+                  </span>
+                )}
+                {member.user_id != userData.id && (
+                  <span className="txt-secondary" onClick={() => removeMemberFromChannel(member?.User)}>
+                    Remove
+                  </span>
+                )}
+                {member.user_id == userData.id ? (
+                  member?.role == 'admin' ? (
+                    <span className="txt-secondary">Admin</span>
+                  ) : (
+                    <Hint label="Leave channel">
+                      <SvgIcon iconId="log-out" className="common-svg-hw" />
+                    </Hint>
+                  )
+                ) : null}
               </div>
             </div>
           ))}
         </TabPane>
       </div>
       <div className="common-flex toolbar-buttons">
-        <SvgIcon iconId="log-out" className="common-svg-hw" />
-        <SvgIcon iconId="pin" className="common-svg-hw" />
-        <SvgIcon iconId="user-add" className="common-svg-hw" />
+        <Hint label="Leave channel">
+          <SvgIcon iconId="log-out" className="common-svg-hw" />
+        </Hint>
+        <Hint label={selectedChat.pinned ? 'Unpin chat' : 'Pin chat'}>
+          <SvgIcon
+            iconId={selectedChat?.pinned ? 'pinned' : 'pin'}
+            className={`${selectedChat?.pinned ? 'pinned' : ''} common-svg-hw`}
+            onClick={(e) => handlePinUnpinChat(e, selectedChat)}
+          />
+        </Hint>
+        <Hint label="Add members">
+          <SvgIcon iconId="user-add" className="common-svg-hw" onClick={() => setAddMembersModal(true)} />
+        </Hint>
       </div>
+
+      <SimpleModal
+        className="custom-channel profile-setting"
+        isOpen={addMembersModal}
+        onClose={() => setAddMembersModal(false)}
+        title={`Add Members to Channel (${selectedChat.name})`}
+      >
+      <AddChannelMember/>
+      </SimpleModal>
     </>
   )
 }

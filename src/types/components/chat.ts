@@ -9,6 +9,7 @@ export interface LastMessage {
   content: string
   sender_id: number
   created_at: string
+  mentions?: string[]
 }
 
 export interface ChatItem {
@@ -21,16 +22,11 @@ export interface ChatItem {
   pinned: boolean
   last_message?: LastMessage | null
   status?: string // Optional status field if you need it
-  unreadCount?: number
-}
-
-type EditorValue = {
-  image: File | null
-  body: string
+  unread_count?: number
 }
 
 export interface EditorProps {
-  onSubmit: (value: EditorValue) => void
+  onSubmit: ({ body, files }: { body: string; files?: File[]; image: string | null }) => void
   onCancel: () => void
   onChange?: () => void
   placeholder?: string
@@ -43,6 +39,7 @@ export interface EditorProps {
   draftKey?: string // Unique key for this chat/conversation (e.g., userId, channelId)
   enableDraft?: boolean
   draftSaveDelay?: number // Debounce delay in ms
+  onMaxLengthExceeded?: (currentLength: number, maxLength: number) => void
 }
 
 export interface EditorRef {
@@ -51,6 +48,7 @@ export interface EditorRef {
   getTextLength: () => number
   clearDraft: () => void
   saveDraft: () => void
+  insertMention: () => void
 }
 
 export interface JumpToMenuProps {

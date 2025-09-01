@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Button, Modal, ModalBody } from 'reactstrap'
 import { CHAT_CONSTANTS } from '../../../../constants'
 import { CallParticipant, CallState, webrtcService } from '../../../../services/webrtc.service'
@@ -30,6 +30,36 @@ const CallModal: React.FC<CallModalProps> = ({
   const localVideoRef = useRef<HTMLVideoElement>(null)
   const remoteVideosRef = useRef<Map<string, HTMLVideoElement>>(new Map())
   const remoteAudiosRef = useRef<Map<string, HTMLAudioElement>>(new Map())
+
+  // Helper function to attach local video stream
+  const attachLocalVideo = useCallback(() => {
+    const video = localVideoRef.current
+    if (video && callState.localStream && callState.callType === 'video') {
+      if (video.srcObject !== callState.localStream) {
+        video.srcObject = callState.localStream
+        video.onloadedmetadata = () => {
+          video.play().catch((error) => console.warn('Local video play error:', error))
+        }
+      }
+    }
+  }, [callState.localStream, callState.callType])
+
+  // Helper function to attach remote video streams
+  const attachRemoteVideos = useCallback(() => {
+    if (callState.callType === 'video') {
+      participants.forEach((participant, userId) => {
+        if (participant.stream && userId !== user?.id) {
+          const videoElement = remoteVideosRef.current.get(userId)
+          if (videoElement && videoElement.srcObject !== participant.stream) {
+            videoElement.srcObject = participant.stream
+            videoElement.onloadedmetadata = () => {
+              videoElement.play().catch((error) => console.warn('Remote video play error:', error))
+            }
+          }
+        }
+      })
+    }
+  }, [participants, user?.id, callState.callType])
 
   // New useEffect for audio streams (in audio mode)
   useEffect(() => {
@@ -63,7 +93,7 @@ const CallModal: React.FC<CallModalProps> = ({
     let interval: NodeJS.Timeout
 
     if (callState.callStatus === 'connected') {
-      const startTime = new Date() // Use current time as start when connected
+      const startTime = new Date()
 
       interval = setInterval(() => {
         const now = new Date()
@@ -73,47 +103,61 @@ const CallModal: React.FC<CallModalProps> = ({
         setCallDuration(`${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`)
       }, 1000)
     } else {
-      setCallDuration('00:00') // Reset duration if not connected
+      setCallDuration('00:00')
     }
 
     return () => clearInterval(interval)
   }, [callState.callStatus])
 
-  // Handle local video
+  // Handle local video - Updated to reattach when minimized state changes
   useEffect(() => {
     let timer: NodeJS.Timeout
 
     const attachStream = () => {
       const video = localVideoRef.current
-      if (video && callState.localStream) {
+      if (video && callState.localStream && callState.callType === 'video') {
         video.srcObject = callState.localStream
         video.onloadedmetadata = () => {
           video.play().catch((error) => console.warn('Local video play error:', error))
         }
-      } else {
-        timer = setTimeout(attachStream, 100) // retry until video is mounted
+      } else if (callState.localStream) {
+        timer = setTimeout(attachStream, 100)
       }
     }
 
     attachStream()
-
     return () => clearTimeout(timer)
-  }, [callState.localStream])
+  }, [callState.localStream, callState.callType, isMinimized]) // Added isMinimized dependency
 
-  // Handle remote videos
+  // Handle remote videos - Updated to reattach when minimized state changes
   useEffect(() => {
-    participants.forEach((participant, userId) => {
-      if (participant.stream && userId !== user?.id) {
-        const videoElement = remoteVideosRef.current.get(userId)
-        if (videoElement) {
-          videoElement.srcObject = participant.stream
-          videoElement.onloadedmetadata = () => {
-            videoElement.play().catch((error) => console.warn('Remote video play error:', error))
+    if (callState.callType === 'video') {
+      participants.forEach((participant, userId) => {
+        if (participant.stream && userId !== user?.id) {
+          const videoElement = remoteVideosRef.current.get(userId)
+          if (videoElement) {
+            videoElement.srcObject = participant.stream
+            videoElement.onloadedmetadata = () => {
+              videoElement.play().catch((error) => console.warn('Remote video play error:', error))
+            }
           }
         }
-      }
-    })
-  }, [participants, user?.id])
+      })
+    }
+  }, [participants, user?.id, callState.callType, isMinimized]) // Added isMinimized dependency
+
+  // Additional effect to ensure streams are reattached when maximizing
+  useEffect(() => {
+    if (!isMinimized && callState.callType === 'video') {
+      // Small delay to ensure DOM is ready
+      const timer = setTimeout(() => {
+        attachLocalVideo()
+        attachRemoteVideos()
+      }, 100)
+      
+      return () => clearTimeout(timer)
+    }
+  }, [isMinimized, attachLocalVideo, attachRemoteVideos])
 
   useEffect(() => {
     if (callState.callStatus === 'ringing' && !callState.isInitiator) {
@@ -128,7 +172,7 @@ const CallModal: React.FC<CallModalProps> = ({
   useEffect(() => {
     if (callState.callStatus === 'calling' && callState.isInitiator) {
       const timer = setTimeout(() => {
-        handleEndCall() // or show a "no answer" notice to the user
+        handleEndCall()
       }, CHAT_CONSTANTS.AUTO_DECLINE_CALL)
       return () => clearTimeout(timer)
     }
@@ -243,7 +287,7 @@ const CallModal: React.FC<CallModalProps> = ({
   return (
     <Modal
       isOpen={isOpen}
-      toggle={() => { }} // Disable closing on backdrop click
+      toggle={() => { }}
       size="xl"
       centered
       backdrop="static"
@@ -252,14 +296,12 @@ const CallModal: React.FC<CallModalProps> = ({
     >
       <ModalBody className="p-0">
         <div className="call-container">
-          {/* Call Header with minimize and maximize buttons */}
+          {/* Call Header */}
           <div className="call-header">
             <div className="call-info">
               <div className="call-status">
                 {callState.callStatus === 'connected' && (
-                  <span>
-                    Connected...
-                  </span>
+                  <span>Connected...</span>
                 )}
               </div>
             </div>
@@ -306,7 +348,7 @@ const CallModal: React.FC<CallModalProps> = ({
           {/* Video Area */}
           <div className="video-area">
             {callState.callType === 'video' ? (
-              <div className="video-grid">
+              <div className="video-grid custom-scrollbar">
                 {/* Local Video */}
                 <div className="video-container local-video">
                   <video

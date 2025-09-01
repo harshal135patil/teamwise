@@ -20,15 +20,16 @@ const UserItem = memo(
   }) => {
     const { userStatus } = useAppSelector((state) => state.chat)
     const status = userStatus[chat.id] || 'offline'
+    const { user } = useAppSelector((store) => store.auth)
 
     const getActivityStatus = (lastActive: string): string => {
-      if (!lastActive) return '';
-      const lastActiveDate = new Date(lastActive);
-      const now = new Date();
-      const diffHours = Math.floor((now.getTime() - lastActiveDate.getTime()) / (1000 * 60 * 60));
-      if (diffHours < 1) return 'Active now';
-      return `Active ${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
-    };
+      if (!lastActive) return ''
+      const lastActiveDate = new Date(lastActive)
+      const now = new Date()
+      const diffHours = Math.floor((now.getTime() - lastActiveDate.getTime()) / (1000 * 60 * 60))
+      if (diffHours < 1) return 'Active now'
+      return `Active ${diffHours} hour${diffHours > 1 ? 's' : ''} ago`
+    }
 
     return (
       <li className="chat-item" onClick={onSelect}>
@@ -39,7 +40,9 @@ const UserItem = memo(
               name={chat?.type == Channel ? { name: '#' } : chat}
               customClass="avtar-sm"
             />
-            {chat.type !== Channel && !hideDot && <span className={`status-dot ${status || 'offline'}`} />}
+            {chat.type !== Channel && user?.id != chat.id && !hideDot && (
+              <span className={`status-dot ${status || 'offline'}`} />
+            )}
           </div>
           <div className="chat-text">
             <div className="chat-name">{chat.name}</div>

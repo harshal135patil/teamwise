@@ -21,10 +21,11 @@
 //	********************** admin **********************
 @import './admin/layout/footer_admin';
 @import './admin/layout/sidebar_admin';
-@import './admin/layout/header_admin';
 @import './admin/components/card_admin';
 @import './admin/base/reset_admin';
 @import './admin/components/tab_admin';
+@import 'quill-mention/dist/quill.mention.css';
+@import 'quill/dist/quill.snow.css';
 
 // .ck-editor__editable_inline {
 //     min-height: 80px;

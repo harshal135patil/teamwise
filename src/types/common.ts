@@ -69,3 +69,27 @@ export interface SearchInputProps {
   placeholder: string
   onReset?: () => void
 }
+
+export interface EditProfileModalProps {
+  isOpen: boolean
+  toggle: () => void
+}
+
+export interface BaseMessageProps {
+  message: Message
+  sectionLabel: string
+  msgIndex: number
+  messages: Message[]
+  isLastMessage: boolean
+  isEditing: boolean
+  groupWithPrevious: boolean
+  parentMessage?: Message | null
+  onReply: (message: Message) => void
+  onEdit: (message: Message) => void
+  getUserName: (uid: string | number) => string
+  getUserNameForPin: (uid: string | number, pinData?: any) => string
+  findMessageById: (messageId: string | number) => Message | null
+  redirectToParentMes: (parentMessage: Message | null) => void
+  handleEditMessage: (message: Message) => void
+  handleCancelEdit: () => void
+}

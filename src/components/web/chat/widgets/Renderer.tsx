@@ -1,10 +1,12 @@
 import Quill from 'quill'
 import { useEffect, useRef, useState } from 'react'
 import { RendererProps } from '../../../../types'
+import { useAppSelector } from '../../../../store/hooks'
 
-const Renderer = ({ value }: RendererProps) => {
+const Renderer = ({ value, mentions = [] }: RendererProps & { mentions?: string[] }) => {
   const [isEmpty, setIsEmpty] = useState(false)
   const rendererRef = useRef<HTMLDivElement>(null)
+  const { user } = useAppSelector((store) => store.auth)
 
   useEffect(() => {
     if (!rendererRef.current || !value) {
@@ -29,10 +31,16 @@ const Renderer = ({ value }: RendererProps) => {
 
         const textContent = quill.getText().trim()
 
-        setIsEmpty(textContent.length === 0)
+        const hasMentions = contents.ops?.some((op: any) =>
+          op.insert && typeof op.insert === 'object' && op.insert.mention
+        )
+        setIsEmpty(textContent.length === 0 && !hasMentions)
 
-        if (textContent.length > 0) {
-          const html = quill.root.innerHTML
+        if (textContent.length > 0 || hasMentions) {
+          let html = quill.root.innerHTML
+          if (user?.id) {
+            html = highlightCurrentUserMentions(html, user.id, user.name, mentions)
+          }
           container.innerHTML = html
         }
       } catch (error) {
@@ -42,7 +50,12 @@ const Renderer = ({ value }: RendererProps) => {
     } else {
       setIsEmpty(value.trim().length === 0)
       if (value.trim().length > 0) {
-        container.innerHTML = value
+        let html = value
+        if (user?.id) {
+          html = highlightCurrentUserMentions(html, user.id, user.name, mentions)
+        }
+
+        container.innerHTML = html
       }
     }
 
@@ -51,11 +64,96 @@ const Renderer = ({ value }: RendererProps) => {
         container.innerHTML = ''
       }
     }
-  }, [value])
+  }, [value, user?.id, user?.name, mentions])
 
   if (isEmpty) return null
 
-  return <div className="message-sub-title" ref={rendererRef}></div>
+  return <div className="message-sub-title" ref={rendererRef} />
+}
+
+const highlightCurrentUserMentions = (html: string, currentUserId: string, currentUserName: string, mentions: string[] = []): string => {
+  const tempDiv = document.createElement('div')
+  tempDiv.innerHTML = html
+  const allMentionSelectors = [
+    '[data-mention]',
+    '.mention',
+    '[data-id]',
+    'span[data-denotation-char="@"]'
+  ]
+  allMentionSelectors.forEach(selector => {
+    const mentionElements = tempDiv.querySelectorAll(selector)
+    mentionElements.forEach((mention) => {
+      let isCurrentUser = false
+      let isSpecialMention = false
+
+      const mentionData = mention.getAttribute('data-mention')
+      if (mentionData) {
+        try {
+          const parsedMention = JSON.parse(mentionData)
+          if (parsedMention.id === currentUserId || parsedMention.id === String(currentUserId)) {
+            isCurrentUser = true
+          }
+          if (parsedMention.id === 'all') {
+            isSpecialMention = true
+          }
+        } catch (error) {
+          console.warn('Failed to parse mention data:', error)
+        }
+      }
+
+      const dataId = mention.getAttribute('data-id')
+      if (dataId && (dataId === currentUserId || dataId === String(currentUserId))) {
+        isCurrentUser = true
+      }
+      if (dataId && dataId === 'all') {
+        isSpecialMention = true
+      }
+
+      const dataValue = mention.getAttribute('data-value')
+      if (dataValue && dataValue === currentUserName) {
+        isCurrentUser = true
+      }
+      if (dataValue && (dataValue === 'all')) {
+        isSpecialMention = true
+      }
+
+      const mentionText = mention.textContent || ''
+      if (mentionText.includes(`@${currentUserName}`) || mentionText === `@${currentUserName}`) {
+        isCurrentUser = true
+      }
+      if (mentionText === '@all') {
+        isSpecialMention = true
+      }
+
+      if (mentions.includes(currentUserId) || mentions.includes(String(currentUserId))) {
+        isCurrentUser = true
+      }
+
+      if (isCurrentUser) {
+        mention.classList.add('mention-current-user')
+        if (!mention.classList.contains('mention')) {
+          mention.classList.add('mention')
+        }
+      }
+      if (isSpecialMention) {
+        mention.classList.add('text-red-500')
+        if (!mention.classList.contains('mention')) {
+          mention.classList.add('mention')
+        }
+      }
+    })
+  })
+
+  let processedHtml = tempDiv.innerHTML
+
+  const existingMentions = tempDiv.querySelectorAll('.mention, [data-mention]')
+  if (existingMentions.length === 0) {
+    const mentionRegex = new RegExp(`@${currentUserName}\\b`, 'gi')
+    processedHtml = processedHtml.replace(mentionRegex, `<span class="mention mention-current-user">@${currentUserName}</span>`)
+    processedHtml = processedHtml.replace(/@all\b/gi, `<span class="mention text-red-500">@all</span>`)
+  }
+
+  return processedHtml
 }
 
 export default Renderer

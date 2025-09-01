@@ -17,25 +17,25 @@
 /*=========== form bootstrap class ============ */
 
 .form-control {
-  border-color: variables.$search-input-color;
+  border-color: rgba(var(--search-input-color), 1);
   background-color: variables.$page-body-color;
 
   &:focus {
     box-shadow: none;
     outline: none;
-    border-color: variables.$search-input-color;
+    border-color: rgba(var(--search-input-color), 1);
     background-color: variables.$page-body-color;
   }
 }
 
 .form-select {
-  border-color: variables.$search-input-color;
+  border-color: rgba(var(--search-input-color), 1);
   background-color: variables.$page-body-color;
 
   &:focus {
     box-shadow: none;
     outline: none;
-    border-color: variables.$search-input-color;
+    border-color: rgba(var(--search-input-color), 1);
     background-color: variables.$page-body-color;
   }
 }
@@ -47,11 +47,11 @@
 
 .custom-input {
   padding: 8px 12px;
-  color: variables.$title-color;
+  color: rgba(var(--title-color), 1);
   background-color: variables.$input-bg;
 
   &::placeholder {
-    color: variables.$input-text-color;
+    color: rgba(var(--text-color), 1);
   }
 }
 
@@ -93,17 +93,13 @@
 
 /*======= Button-color css ends  ======= */
 @each $btn-name,
-  $btn-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$btn-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .btn-#{$btn-name} {
     border-color: $btn-color;
-    color: variables.$white;
+    color: rgba(var(--white), 1);
     background-color: $btn-color;
 
     &.disabled {
@@ -114,7 +110,7 @@
     &:focus,
     &:active,
     &.active {
-      color: variables.$white;
+      color: rgba(var(--white), 1);
       background-color: $btn-color !important;
       border-color: $btn-color !important;
     }
@@ -122,7 +118,7 @@
     &.btn-loader-disabled {
       background-color: rgba($btn-color, 0.7) !important;
       border-color: rgba($btn-color, 0.07) !important;
-      color: rgba(variables.$white, 1) !important;
+      color: rgba(var(--white), 1) !important;
     }
   }
 }
@@ -132,14 +128,10 @@
 /*=======  outline buttons ======= */
 
 @each $btn-name,
-  $btn-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$btn-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .btn-outline-#{$btn-name} {
     border-color: $btn-color;
     color: $btn-color;
@@ -153,7 +145,7 @@
     &:focus,
     &:active,
     &.active {
-      color: variables.$white;
+      color: rgba(var(--white), 1);
       background-color: $btn-color;
       border-color: $btn-color;
       box-shadow: none;
@@ -164,14 +156,10 @@
 
 /*======= Badge-color css starts  ======= */
 @each $badge-name,
-  $badge-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$badge-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .badge-outline-lg-#{$badge-name} {
     color: $badge-color;
     border: 1px solid $badge-color;
@@ -187,16 +175,12 @@
 
 /*======= Badge-color Sm Scss starts  ======= */
 @each $badge-name,
-  $badge-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$badge-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .badge-outline-sm-#{$badge-name} {
-    color: variables.$white;
+    color: rgba(var(--white), 1);
     border: 1px solid $badge-color;
     background-color: $badge-color;
     padding: 0px 6px;
@@ -215,18 +199,14 @@
 
 /*======= Badge-color Md Scss starts  ======= */
 @each $badge-name,
-  $badge-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$badge-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .btn-outline-md-#{$badge-name} {
     color: $badge-color;
     border: 1px solid $badge-color;
-    background-color: variables.$white;
+    background-color: rgba(var(--white), 1);
     padding: 4px 18px;
     border-radius: 6px;
     font-size: 12px;
@@ -243,14 +223,10 @@
 
 /*======= Badge-color css starts  ======= */
 @each $badge-name,
-  $badge-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$badge-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .badge-#{$badge-name} {
     color: $badge-color;
     background-color: rgba($badge-color, 0.9);
@@ -259,14 +235,10 @@
 
 /*======= Button opacity css ends  ======= */
 @each $btn-name,
-  $btn-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$btn-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .btn-bg-#{$btn-name} {
     color: $btn-color;
     background-color: rgba($btn-color, 0.07);
@@ -286,7 +258,7 @@
 }
 
 .btn-outline-light {
-  border: 1px solid variables.$search-input-color;
+  border: 1px solid rgba(var(--search-input-color), 1);
   background-color: variables.$page-body-color;
 }
 
@@ -302,7 +274,7 @@ $page-colors: (
   .pagination-#{$name} {
     .page-item {
       .page-link {
-        color: variables.$title-color !important;
+        color: rgba(var(--title-color), 1) !important;
         border: none;
         padding: 9px 16px;
         width: 42px;
@@ -310,7 +282,7 @@ $page-colors: (
 
         span {
           svg {
-            fill: variables.$title-color;
+            fill: rgba(var(--title-color), 1);
           }
         }
 
@@ -330,7 +302,7 @@ $page-colors: (
         .page-link {
           span {
             svg {
-              fill: variables.$title-color !important;
+              fill: rgba(var(--title-color), 1) !important;
             }
           }
         }
@@ -346,7 +318,7 @@ $page-colors: (
         .page-link {
           span {
             svg {
-              fill: variables.$text-color !important;
+              fill: rgba(var(--text-color), 1) !important;
             }
           }
         }
@@ -393,13 +365,13 @@ $page-colors: (
     gap: 10px;
 
     .btn-outline-light {
-      color: variables.$text-color;
+      color: rgba(var(--text-color), 1);
 
       &:active,
       &:focus,
       &:hover {
         background-color: variables.$page-body-color !important;
-        border-color: variables.$search-input-color !important;
+        border-color: rgba(var(--search-input-color), 1) !important;
       }
 
       .common-svg-btn {
@@ -420,7 +392,7 @@ $page-colors: (
       .dropdown-item {
         &:hover {
           background-color: rgba(var(--secondary-color), 1);
-          color: variables.$white;
+          color: rgba(var(--white), 1);
         }
       }
     }
@@ -431,15 +403,15 @@ $page-colors: (
       gap: 10px;
       align-items: center;
       background-color: variables.$page-body-color;
-      color: variables.$text-color;
-      border: 1px solid variables.$search-input-color;
+      color: rgba(var(--text-color), 1);
+      border: 1px solid rgba(var(--search-input-color), 1);
       border-radius: 5px;
 
       &:active,
       &:hover {
-        border: 1px solid variables.$search-input-color !important;
+        border: 1px solid rgba(var(--search-input-color), 1) !important;
         background-color: variables.$page-body-color !important;
-        color: variables.$text-color !important;
+        color: rgba(var(--text-color), 1) !important;
       }
 
       &::after {
@@ -456,7 +428,7 @@ $page-colors: (
 
 .no-data-found {
   font-size: 16px;
-  color: variables.$text-color;
+  color: rgba(var(--text-color), 1) r;
   font-weight: 500;
 }
 
@@ -573,12 +545,12 @@ $page-colors: (
               // }
 
               // &::before {
-              //   border-bottom: 6px solid variables.$text-color;
+              //   border-bottom: 6px solid rgba(var(--text-color),1);
               //   top: 20px;
               // }
 
               // &::after {
-              //   border-top: 6px solid variables.$text-color;
+              //   border-top: 6px solid rgba(var(--text-color),1);
               //   bottom: 20px;
               // }
             }
@@ -598,8 +570,8 @@ $page-colors: (
         tr {
           &:hover {
             td {
-              --bs-table-hover-bg: #fafafa;
-              background-color: variables.$input-border-color;
+              --bs-table-hover-bg: var(--bs-table-hover-bg);
+              background-color: rgba(var(--input-border-color), 1);
             }
           }
 
@@ -614,6 +586,7 @@ $page-colors: (
 
             .user-action {
               .btn-outline-danger {
+
                 &:focus,
                 &:focus-visible,
                 &:active {
@@ -624,6 +597,7 @@ $page-colors: (
               }
 
               .btn-bg-secondary {
+
                 &:active,
                 &:focus,
                 &:focus-visible,
@@ -636,7 +610,7 @@ $page-colors: (
 
               .btn-outline-success {
                 &:hover {
-                  background-color: variables.$success-color !important;
+                  background-color: rgba(var(--success-color), 1) !important;
                 }
 
                 &:focus,
@@ -645,14 +619,14 @@ $page-colors: (
                   outline: none !important;
                   box-shadow: none !important;
                   background-color: unset !important;
-                  color: variables.$success-color !important;
+                  color: rgba(var(--success-color), 1) !important;
                 }
               }
 
               .btn-outline-danger {
                 &:focus {
                   background-color: unset;
-                  color: variables.$danger-color;
+                  color: rgba(var(--danger-color), 1);
                 }
               }
 
@@ -685,14 +659,14 @@ $page-colors: (
 
             &:nth-child(3) {
               span {
-                color: variables.$text-color;
+                color: rgba(var(--text-color), 1);
                 line-height: 50.2px;
               }
             }
 
             &:nth-child(4) {
               span {
-                color: variables.$text-color;
+                color: rgba(var(--text-color), 1);
                 line-height: 50.2px;
               }
             }
@@ -706,8 +680,8 @@ $page-colors: (
                 margin-top: 9px;
 
                 .btn-outline-light {
-                  color: variables.$title-color;
-                  border: 1px solid variables.$search-input-color;
+                  color: rgba(var(--title-color), 1);
+                  border: 1px solid rgba(var(--search-input-color), 1);
                 }
               }
 
@@ -761,7 +735,7 @@ $page-colors: (
     height: 0;
 
     &:checked {
-      ~ .slider {
+      ~.slider {
         &::before {
           left: 11px;
         }
@@ -776,7 +750,7 @@ $page-colors: (
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: variables.$input-border;
+    background-color: rgba(var(--input-border), 1);
     border-radius: 34px;
     transition: all 0.4s ease;
 
@@ -787,14 +761,14 @@ $page-colors: (
       width: 14px;
       left: 4px;
       top: 4px;
-      border: 1px solid variables.$white !important;
-      background-color: variables.$white;
+      border: 1px solid rgba(var(--white), 1) !important;
+      background-color: rgba(var(--white), 1);
       border-radius: 50%;
       transition: all 0.4s ease;
     }
   }
 
-  input:checked + .slider {
+  input:checked+.slider {
     background-color: rgba(var(--secondary-color), 1);
     border-color: rgba(var(--secondary-color), 1);
 
@@ -832,7 +806,7 @@ $page-colors: (
 //         height: 15px;
 //         border: 1px solid variables.$tab-border-color;
 //         border-radius: 3px;
-//         background-color: variables.$white;
+//         background-color: rgba(var(--white), 1);
 //         // transition: background 0.2s ease;
 //         pointer-events: none;
 
@@ -843,8 +817,8 @@ $page-colors: (
 //           left: 5px;
 //           width: 5px;
 //           height: 9px;
-//           border-right: 2px solid variables.$white;
-//           border-bottom: 2px solid variables.$white;
+//           border-right: 2px solid rgba(var(--white), 1);
+//           border-bottom: 2px solid rgba(var(--white), 1);
 //           transform: rotate(45deg) scale(0);
 //           opacity: 0;
 //           transition: all 0.3s ease;
@@ -876,7 +850,7 @@ $page-colors: (
   position: relative;
   border-radius: 5px;
   background-color: variables.$page-body-color;
-  border: 1px solid variables.$search-input-color;
+  border: 1px solid rgba(var(--search-input-color), 1);
   cursor: pointer;
 
   svg {
@@ -913,7 +887,7 @@ $page-colors: (
   text-align: center;
 
   span {
-    color: variables.$text-color;
+    color: rgba(var(--text-color), 1);
   }
 }
 
@@ -955,25 +929,27 @@ $page-colors: (
 .letter-box-secondary {
   color: rgba(var(--white), 1);
   border-radius: 3.2px;
-  font-size: 8px;
+  font-size: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 15px;
-  width: 15px;
+  height: 14px;
+  width: 14px;
   background-color: rgba(var(--secondary-color), 1);
+  font-weight: 500;
 }
 
 .letter-box-light {
   color: rgba(var(--title-color), 1);
   border-radius: 3.2px;
-  font-size: 8px;
+  font-size: 10px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  height: 15px;
-  width: 15px;
-  background-color: rgba(var(--white-bg-header), 1);
+  justify-content: space-evenly;
+  height: 14px;
+  width: 14px;
+  background-color: #E3E3E3;
+  font-weight: 500;
 }
 
 .user-img {
@@ -994,7 +970,7 @@ $page-colors: (
     h5 {
       font-size: 16px;
       font-weight: 500;
-      color: variables.$title-color;
+      color: rgba(var(--title-color), 1);
       text-decoration: none;
       text-align: start;
       text-transform: capitalize;
@@ -1003,7 +979,7 @@ $page-colors: (
     span {
       font-weight: 500;
       font-size: 16px;
-      color: variables.$text-color;
+      color: rgba(var(--text-color), 1);
     }
 
     .users {
@@ -1041,7 +1017,7 @@ $page-colors: (
 .custom-scrollbar {
   &::-webkit-scrollbar-track {
     -webkit-box-shadow: inset 0 0 6px variables.$light-gray;
-  } 
+  }
 
   &::-webkit-scrollbar {
     width: 1px;
@@ -1096,7 +1072,7 @@ $page-colors: (
 .table-loader {
   position: absolute;
   z-index: 1;
-  background-color: rgba(variables.$white, 0.6);
+  background-color: rgba(var(--white), 0.6);
   width: 100%;
   height: 100%;
   top: 0;
@@ -1110,7 +1086,7 @@ $page-colors: (
       font-weight: 600;
       font-family: variables.$dm-Sans-font;
       font-size: 16px;
-      color: variables.$text-color;
+      color: rgba(var(--text-color), 1);
       display: flex;
       align-items: center;
       background-color: unset;
@@ -1151,13 +1127,15 @@ li {
       .toolbar-buttons {
         position: absolute;
         top: 0;
-        right: 19px;
+        right: 20px;
         display: flex;
         align-items: center;
-        gap: 5px;
+        gap: 10px;
 
         svg {
           fill: rgba(var(--svg-stroke-color), 1) !important;
+          height: 20px;
+          width: 20px;
         }
       }
 
@@ -1211,7 +1189,7 @@ li {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding: 15px;
+          padding: 10px 15px;
           cursor: pointer;
 
           &:hover {
@@ -1225,6 +1203,39 @@ li {
               cursor: pointer;
             }
           }
+        }
+      }
+    }
+  }
+}
+
+.profile-setting {
+  .modal-content {
+    .modal-body {
+      .custom-channel-details {
+        .tab-section {
+          .tabs-wrapper {
+            ul {
+              li {
+                &::before {
+                  display: none;
+                }
+
+                a {
+                  transition: all 0.4s ease-in-out;
+
+                  &.active {
+                    transition: all 0.4s ease-in-out;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        .tab-pane {
+          max-height: 350px;
+          overflow: auto;
         }
       }
     }
@@ -1255,7 +1266,7 @@ li {
       }
 
       &.away {
-        background-color: variables.$warning-color;
+        background-color: rgba(var(--warning-color), 1);
       }
 
       &.offline {
@@ -1276,13 +1287,12 @@ li {
       width: 1px;
       left: 39px;
       height: 34px;
-      background: variables.$input-border;
+      background: rgba(var(--input-border), 1);
     }
 
     input {
       width: 336px !important;
-      padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320)))
-        calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
+      padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320))) calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
     }
 
     .form-icon {
@@ -1327,18 +1337,18 @@ li {
 
       .custom-users-label {
         font-weight: 600;
-        color: variables.$text-color;
+        color: rgba(var(--text-color), 1);
       }
 
       // .form-check-label {
       //   font-weight: 600;
-      //   color: variables.$text-color;
+      //   color: rgba(var(--text-color),1);
       // }
     }
 
     .form-check-inline {
       font-weight: 500;
-      color: variables.$title-color;
+      color: rgba(var(--title-color), 1);
     }
   }
 }
@@ -1377,9 +1387,15 @@ li {
         top: 45px !important;
       }
 
+      
       &.password-container {
         top: 45px;
         cursor: pointer;
+      }
+    }
+    @media (max-width: 375px) {
+      .password-box {
+        top: 42px !important; 
       }
     }
   }
@@ -1387,23 +1403,23 @@ li {
 
 /*=========== Phone Input with Flag ===========*/
 .phone-input {
-  color: variables.$title-color;
+  color: rgba(var(--title-color), 1);
 
   .react-select__control {
     cursor: pointer;
     background-color: variables.$input-bg;
-    border: 1px solid variables.$search-input-color;
+    border: 1px solid rgba(var(--search-input-color), 1);
     min-height: 45px;
 
     &:focus,
     &:focus-visible,
     &:hover {
-      border: 1px solid variables.$search-input-color;
+      border: 1px solid rgba(var(--search-input-color), 1);
       box-shadow: none;
     }
 
     &.react-select__control--is-focused {
-      border: 1px solid variables.$search-input-color !important;
+      border: 1px solid rgba(var(--search-input-color), 1) !important;
       box-shadow: unset !important;
     }
 
@@ -1483,14 +1499,17 @@ li {
     width: 0px;
   }
 }
+
 @keyframes pulse-animation {
   0% {
     box-shadow: 0 0 0 0px rgb(121 118 118 / 43%);
   }
+
   100% {
     box-shadow: 0 0 0 30px rgb(168 160 160 / 0%);
   }
 }
+
 // ----- Remider-design --------
 
 /* Your existing CSS stays as is */
@@ -1609,7 +1628,7 @@ li {
 //     color: rgba(var(--white), 1);
 
 //     .react-select__option {
-//       &:hover { 
+//       &:hover {
 //         background-color: rgba(var(--secondary-color), 1);
 //       }
 //     }
@@ -1974,14 +1993,15 @@ li {
   .react-datepicker__header {
     background-color: rgba(var(--secondary-color), 15%);
     border-bottom: 1px solid rgba(var(--white), 10%);
-    border-radius: 6px 6px 0 0; 
+    border-radius: 6px 6px 0 0;
   }
 
   .react-datepicker__month-container {
     width: 100%;
+
     .react-datepicker__header {
       .react-datepicker__day-names {
-        gap: 0px; 
+        gap: 0px;
       }
     }
   }
@@ -2102,6 +2122,7 @@ li {
   }
 
   .react-datepicker__dropdown-container {
+
     .react-datepicker__month-dropdown,
     .react-datepicker__year-dropdown {
       max-height: 150px;
@@ -2178,12 +2199,12 @@ li {
   position: fixed;
   bottom: 20px;
   left: 20px;
-  width: 300px;
+  width: calc(287px + (300 - 287) * ((100vw - 320px) / (1920 - 320)));
   background: #2c3e50;
   border-radius: 12px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
   z-index: 1050;
-  color: white;
+  color: rgba(var(--white), 1);
 }
 
 .minimized-call-info {
@@ -2217,7 +2238,7 @@ li {
   justify-content: center;
   font-weight: bold;
   font-size: 18px;
-  color: white;
+  color: rgba(var(--white), 1);
 }
 
 .call-details {
@@ -2250,11 +2271,13 @@ li {
   align-items: center;
   justify-content: center;
   padding: 0;
+
   svg {
-    height: 20px;
-    width: 20px;
+    height: calc(16px + (20 - 16) * ((100vw - 320px) / (1920 - 320)));
+    width: calc(16px + (20 - 16) * ((100vw - 320px) / (1920 - 320)));
   }
 }
+
 .end-call-btn {
   svg {
     fill: rgba(var(--white), 1);
@@ -2264,9 +2287,11 @@ li {
 .expand-btn {
   background: #eff3f1;
   border: none;
+
   &:hover {
     background-color: #eff3f1;
   }
+
   svg {
     fill: black;
   }
@@ -2279,20 +2304,25 @@ li {
   align-items: center;
   padding: 16px 20px;
 }
-.name-aligns{
+
+.name-aligns {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  h5{
+
+  h5 {
     margin: 0;
+    font-size: calc(16px + (20 - 16) * ((100vw - 320px) / (1920 - 320)));
   }
 }
+
 .call-actions {
   display: flex;
   gap: 8px;
-  .expand-btn{
-    svg{
+
+  .expand-btn {
+    svg {
       fill: rgba(var(--primary-color), 1);
     }
   }

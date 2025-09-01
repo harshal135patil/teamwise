@@ -5,6 +5,7 @@ import { SvgIcon } from '../../../../../shared/icons'
 import { Hint } from '../../../../../shared/tooltip'
 import { useAppSelector } from '../../../../../store/hooks'
 import { MessageActionsProps } from '../../../../../types'
+import { extractAsHTML, extractFormattedText } from '../../../utils/custom-functions'
 import ConfirmModal from '../../widgets/ConfirmationModal'
 import EmojiWrapper from '../../widgets/EmojiWrapper'
 import MessageInfoModal from '../ReadMessageModal'
@@ -30,32 +31,59 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
     { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
   )
 
-  // Function to extract plain text from Delta format
-  const extractPlainText = (content: string): string => {
+  const handleCopyMessage = async () => {
     try {
-      // Try to parse as JSON (Delta format)
-      const delta = JSON.parse(content)
+      // Try to copy both plain text and HTML to clipboard
+      const plainText = extractFormattedText(message.content)
+      const htmlContent = extractAsHTML(message.content)
 
-      // Check if it's a valid Delta object
-      if (delta && delta.ops && Array.isArray(delta.ops)) {
-        return delta.ops
-          .map((op: any) => op.insert || '')
-          .join('')
-          .replace(/\n$/, '') // Remove trailing newline
+      // Use the modern Clipboard API with multiple formats
+      if (navigator.clipboard && window.ClipboardItem) {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            'text/plain': new Blob([plainText], { type: 'text/plain' }),
+            'text/html': new Blob([htmlContent], { type: 'text/html' }),
+          }),
+        ])
+      } else {
+        await navigator.clipboard.writeText(plainText)
       }
-
-      // If not Delta format, return as is
-      return content
     } catch (error) {
-      // If parsing fails, return the original content
-      return content
+      console.error('Failed to copy message:', error)
+      try {
+        const plainText = extractFormattedText(message.content)
+        await navigator.clipboard.writeText(plainText)
+      } catch (fallbackError) {
+        console.error('Fallback copy also failed:', fallbackError)
+      }
     }
   }
+  // Function to extract plain text from Delta format
+  // const extractPlainText = (content: string): string => {
+  //   try {
+  //     // Try to parse as JSON (Delta format)
+  //     const delta = JSON.parse(content)
 
-  const handleCopyMessage = () => {
-    const plainText = extractPlainText(message.content)
-    navigator.clipboard.writeText(plainText)
-  }
+  //     // Check if it's a valid Delta object
+  //     if (delta && delta.ops && Array.isArray(delta.ops)) {
+  //       return delta.ops
+  //         .map((op: any) => op.insert || '')
+  //         .join('')
+  //         .replace(/\n$/, '') // Remove trailing newline
+  //     }
+
+  //     // If not Delta format, return as is
+  //     return content
+  //   } catch (error) {
+  //     // If parsing fails, return the original content
+  //     return content
+  //   }
+  // }
+
+  // const handleCopyMessage = () => {
+  //   const plainText = extractPlainText(message.content)
+  //   navigator.clipboard.writeText(plainText)
+  // }
 
   const handleEmojiReaction = (emoji: { emoji: string }) => {
     // Extract the emoji string from the object
@@ -209,29 +237,21 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
           </DropdownToggle>
 
           <DropdownMenu>
-            {/* <ul> */}
             {isMe && (
-              // <li onClick={handleEdit}>
               <DropdownItem onClick={handleEdit}>
                 <SvgIcon className="common-svg-hw-btn" iconId="edit" /> Edit Message
               </DropdownItem>
-              // </li>
             )}
 
-            {/* <li onClick={pinUnpinMessage}> */}
             <DropdownItem onClick={pinUnpinMessage}>
               <SvgIcon className="common-svg-hw-btn" iconId="pin" />{' '}
               {`${message.isPinned ? 'Unpin' : 'Pin'} this Message`}
             </DropdownItem>
-            {/* </li> */}
 
-            {/* <li onClick={handleFavoriteMessage}> */}
             <DropdownItem onClick={handleFavoriteMessage}>
               <SvgIcon className={`common-svg-hw-btn ${message.isFavorite ? 'star-svg' : ''}`} iconId="star" />{' '}
               {`${message.isFavorite ? 'Remove from' : 'Add to'} favorites`}
             </DropdownItem>
-            {/* </li> */}
-            {/* </ul> */}
           </DropdownMenu>
         </Dropdown>
       </ul>

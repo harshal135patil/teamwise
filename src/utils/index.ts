@@ -324,3 +324,79 @@ export const clearStorageExcept = (keysToKeep: string[]) => {
     }
   }
 }
+
+export const hasMentions = (delta: any): boolean => {
+  if (!delta || !delta.ops) return false
+  
+  return delta.ops.some((op: any) => {
+    return op.insert && typeof op.insert === 'object' && op.insert.mention
+  })
+}
+
+export interface MentionData {
+  id: string
+  value: string
+  name?: string
+  special?: boolean
+  currentUserId?: string
+}
+
+export const extractTextWithMentions = (deltaContent: string): string => {
+  try {
+    const delta = JSON.parse(deltaContent)
+
+    if (!delta.ops || !Array.isArray(delta.ops)) {
+      return deltaContent
+    }
+
+    let text = ''
+
+    delta.ops.forEach((op: any) => {
+      if (typeof op.insert === 'string') {
+        text += op.insert
+      } else if (op.insert?.mention) {
+        const mentionText = `@${op.insert.mention.value || op.insert.mention.name || 'Unknown'}`
+        text += mentionText
+      }
+    })
+
+    return text.trim()
+  } catch (error) {
+    return deltaContent
+  }
+}
+
+export const getPlainTextFromMessage = (content: string): string => {
+  try {
+    const delta = JSON.parse(content)
+    
+    if (!delta.ops || !Array.isArray(delta.ops)) {
+      return content.replace(/<[^>]*>/g, '').trim()
+    }
+
+    return extractTextWithMentions(content)
+  } catch (error) {
+    return content.replace(/<[^>]*>/g, '').trim()
+  }
+}
+
+export const extractMentionIds = (deltaContent: any, channelMembers?: any[]): string[] => {
+  const mentionIds: string[] = []
+
+  if (deltaContent && deltaContent.ops) {
+    deltaContent.ops.forEach((op: any) => {
+      if (op.insert && typeof op.insert === 'object' && op.insert.mention) {
+        const mention: MentionData = op.insert.mention
+        if (mention.id === 'all' && channelMembers) {
+          const allMemberIds = channelMembers.map((member) => String(member.user_id))
+          mentionIds.push(...allMemberIds)
+        }
+        else if (mention.id !== 'all') {
+          mentionIds.push(mention.id)
+        }
+      }
+    })
+  }
+
+  return [...new Set(mentionIds)]
+}

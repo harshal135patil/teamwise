@@ -7,7 +7,7 @@
   .profile-bg {
     .user-image {
       border-radius: 5px;
-      background-color: rgba(variables.$secondary-color, 0.09);
+      background-color: rgba(var(--secondary-color), 0.09);
       position: relative;
 
       .avatar {
@@ -22,7 +22,7 @@
           width: 100px;
           max-height: 155px;
           max-width: 155px;
-          border: 3px solid variables.$white;
+          border: 3px solid rgba(var(--white), 1);
           position: absolute;
           top: 38px;
         }
@@ -36,13 +36,13 @@
           display: flex;
           align-items: center;
           justify-content: center;
-          border: 3px solid variables.$white;
+          border: 3px solid rgba(var(--white), 1);
           background-color: variables.$light-bg-color;
 
           .profile-placeholder-text {
             font-weight: 600;
             font-size: variables.$heading_5;
-            color: variables.$input-text-color;
+            color: rgba(var(--input-text-color),1);
           }
         }
       }
@@ -90,7 +90,7 @@
         font-weight: 500;
         font-size: 18px;
         text-decoration: none;
-        color: variables.$input-text-color;
+        color: rgba(var(--input-text-color),1);
       }
     }
   }
@@ -111,7 +111,7 @@
       content: "";
       height: 1px;
       width: calc(100% - 0px);
-      background: variables.$input-border;
+      background: rgba(var(--input-border),1);
       position: absolute;
       bottom: 0px;
     }
@@ -127,7 +127,7 @@
         border-radius: 100%;
 
         span {
-          color: variables.$text-color;
+          color: rgba(var(--text-color),1);
         }
       }
 
@@ -139,7 +139,7 @@
         h5 {
           font-size: 16px;
           font-weight: 500;
-          color: variables.$title-color;
+          color: rgba(var(--title-color), 1);
           text-decoration: none;
           text-align: start;
         }
@@ -147,7 +147,7 @@
         span {
           font-weight: 500;
           font-size: 16px;
-          color: variables.$text-color;
+          color: rgba(var(--text-color),1);
         }
       }
     }
@@ -156,7 +156,7 @@
       padding: 15px 22px ;
       background-color: variables.$input-bg;
       border-radius: 5px;
-      border: 1px solid variables.$search-input-color;
+      border: 1px solid rgba(var(--search-input-color),1) ;
 
     
 

@@ -1,9 +1,10 @@
 import { isSameDay } from 'date-fns'
 import { useEffect } from 'react'
+import CallManager from '../../components/web/call/CallManager'
 import ChatSection from '../../components/web/chat'
+import { useAwayDetector } from '../../components/web/chat/hooks'
 import ChatSidebar from '../../components/web/sidebar'
 import { getSectionLabel } from '../../components/web/utils/custom-functions'
-import { useAwayDetector } from '../../components/web/chat/hooks'
 import { Channel, DM, SOCKET, STORAGE_KEYS } from '../../constants'
 import { NotificationService } from '../../services/notification.service'
 import { socket } from '../../services/socket-setup'
@@ -17,17 +18,16 @@ import {
   updateChannelMembers,
   updateChatOnNewMessage,
   updateMessageFavoriteState,
-  updateMessagePinState,
+  updateMessagePinStateWithData,
   updateMessageReactions,
   updateMessageStatus,
   updateMultipleUserStatus,
   updateUserStatus,
 } from '../../store/slices/chatSlice'
 import Store from '../../store/store'
-import { useDocumentVisibility } from '../../utils/hooks/useDocumentVisibility'
 import { Reaction } from '../../types/common'
-import CallManager from '../../components/web/call/CallManager'
 import { getStorage } from '../../utils'
+import { useDocumentVisibility } from '../../utils/hooks/useDocumentVisibility'
 
 interface DeletedMessagePayload {
   id: string | number
@@ -86,7 +86,7 @@ const WebLayout = () => {
   useEffect(() => {
     if (user) {
       const handleReceiveMessage = (newMessage: any) => {
-        console.log('🚀 ~ handleReceiveMessage ~ newMessage:', newMessage)
+        console.log("🚀 ~ handleReceiveMessage ~ newMessage:", newMessage)
         const currentState = Store.getState().chat
         const currentSections = currentState?.selectedChatMessages || []
         const currentSelectedChat = currentState?.selectedChat
@@ -280,7 +280,7 @@ const WebLayout = () => {
       }
 
       const handleMessagePinState = (pinMessage: PinMessagePayload) => {
-        dispatch(updateMessagePinState({ messageId: pinMessage.message_id, pinned: pinMessage.isPinned }))
+        dispatch(updateMessagePinStateWithData({ messageId: pinMessage.message_id, pinned: pinMessage.isPinned }))
       }
 
       const handleMessageFavoriteState = (favoriteMessage: FavoriteMessagePayload) => {

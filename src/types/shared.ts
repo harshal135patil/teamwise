@@ -215,7 +215,7 @@ export interface SvgProps {
     fill?: string
     marginRight?: number
   }
-  onClick?: () => void
+  onClick?: (e?:any) => void
 }
 
 // ************ Tabs ***********
@@ -573,6 +573,7 @@ export interface SimpleModalProps {
   headerClassName?: string
   bodyClassName?: string
   footerClassName?: string
+  modalClassName?: string
 
   // Events
   onOpened?: () => void

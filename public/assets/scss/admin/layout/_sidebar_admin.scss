@@ -6,7 +6,7 @@
 
 .page-wrapper.compact-wrapper {
   .page-header {
-    background-color: variables.$white;
+    background-color: rgba(var(--white), 1);
     position: fixed;
     top: 0px;
     transition: 0.5s;
@@ -71,7 +71,7 @@
                   font-weight: 800;
                   display: flex;
                   align-items: center;
-                  color: variables.$white;
+                  color: rgba(var(--white), 1);
                   width: 16px;
                   height: 16px;
                 }
@@ -82,7 +82,7 @@
                 position: absolute;
                 right: 11px;
                 top: 59px;
-                background-color: variables.$white;
+                background-color: rgba(var(--white), 1);
                 -webkit-transition: all linear 0.3s;
                 transition: all linear 0.3s;
                 border-radius: 10px;
@@ -108,7 +108,7 @@
                 position: absolute;
                 padding: 0 10px;
                 z-index: 8;
-                background-color: variables.$white;
+                background-color: rgba(var(--white), 1);
                 -webkit-transition: all linear 0.3s;
                 transition: all linear 0.3s;
                 border-radius: 10px;
@@ -119,23 +119,23 @@
                   align-items: center;
                   gap: 10px;
                   padding: 10px;
-                  border-bottom: 1px solid variables.$input-border;
+                  border-bottom: 1px solid rgba(var(--input-border),1);
 
                   &:nth-last-of-type(1) {
                     border-bottom: none;
                   }
 
                   .common-svg-md {
-                    stroke: variables.$text-color;
+                    stroke: rgba(var(--text-color),1);
                   }
 
                   &:hover {
                     a {
-                      color: variables.$secondary-color;
+                      color: rgba(var(--secondary-color), 1);
                     }
 
                     .common-svg-md {
-                      stroke: variables.$secondary-color;
+                      stroke: rgba(var(--secondary-color), 1);
                     }
                   }
 
@@ -146,7 +146,7 @@
                   }
 
                   a {
-                    color: variables.$title-color;
+                    color: rgba(var(--title-color), 1);
                     text-decoration: none;
                   }
                 }
@@ -178,7 +178,7 @@
 
                   &:hover {
                     span {
-                      color: variables.$secondary-color;
+                      color: rgba(var(--secondary-color), 1);
                     }
                   }
 
@@ -191,7 +191,7 @@
                   a {
                     font-weight: 500;
                     font-size: 16px;
-                    color: variables.$text-color;
+                    color: rgba(var(--text-color),1);
                   }
                 }
               }
@@ -315,11 +315,11 @@
 
       .logo-wrapper {
         padding: 15px 91px 15px 20px;
-        border-bottom: 2px solid rgba(variables.$white, 0.12);
+        border-bottom: 2px solid rgba(var(--white), 0.12);
 
         .toggle-sidebar {
           .sidebar-toggle {
-            background-color: rgba(variables.$white, 0.12);
+            background-color: rgba(var(--white), 0.12);
             padding: 7px;
             top: 15px;
             right: 25px;
@@ -358,7 +358,7 @@
               h6 {
                 font-weight: 800;
                 font-size: 16px;
-                color: variables.$white;
+                color: rgba(var(--white), 1);
               }
             }
 
@@ -379,8 +379,8 @@
                 &.active,
                 &:hover {
                   border-radius: 4px;
-                  color: variables.$white;
-                  background-color: variables.$secondary-color;
+                  color: rgba(var(--white), 1);
+                  background-color: rgba(var(--secondary-color), 1);
                 }
 
                 .sidebar-icon {
@@ -390,7 +390,7 @@
               }
 
               a {
-                color: variables.$white;
+                color: rgba(var(--white), 1);
                 text-decoration: none;
                 font-weight: 400;
                 font-size: 16px;

@@ -77,6 +77,7 @@ const queries = {
           channel_id: chatParams?.type === 'channel' ? chatParams?.id : null,
           limit: 50,
           offset: pageParam,
+          // filter: 'pin'
         })
 
         return {
@@ -96,6 +97,14 @@ const queries = {
       staleTime: 30000, // 30 seconds
     })
   },
+
+  useSearchMessages: (params: Params, options?: any) =>
+    useApiGet<any>(
+      [KEYS.SEARCH_MESSAGES, params],
+      () =>
+        get(URL_KEYS.Chat.SearchMessages, params),
+      { ...options },
+    ),
 }
 
 export default queries

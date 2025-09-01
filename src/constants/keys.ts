@@ -32,6 +32,7 @@ export const KEYS = {
   // chat
   GET_CONVERSATIONS: 'get-conversations',
   GET_MESSAGES: '/message',
+  SEARCH_MESSAGES: '/message/search',
   SEND_MESSAGE: 'message/start',
   ADD_REACTION: 'message/reaction/add',
   PIN_MESSAGE: 'message/pin',

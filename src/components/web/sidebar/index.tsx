@@ -1,17 +1,22 @@
+import { useSelector } from 'react-redux'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { queries } from '../../../api'
+import { SvgIcon } from '../../../shared/icons'
+import { useAppDispatch } from '../../../store/hooks'
+import { setSidebarToggle } from '../../../store/slices/admin/layoutSlice'
+import { RootState } from '../../../store/store'
+import Directory from './directory'
+import Reminders from './reminders'
 import ToolSidebar from './tools-sidebar'
 import UserChannelSidebar from './user-channel-sidebar'
 import UserProfile from './user-channel-sidebar/user-profile'
-import { queries } from '../../../api'
-import Reminders from './reminders'
-import Directory from './directory'
-import { SvgIcon } from '../../../shared/icons'
 
 const ChatSidebar = () => {
   const location = useLocation()
   const searchParams = new URLSearchParams(location.search)
   const currentTab = searchParams.get('tab') || 'home'
   const { data: userData } = queries.useGetUserDetails()
+  const { sidebarToggle } = useSelector((state: RootState) => state.admin_layout);
 
   const tabConfig: { [key: string]: { label: string; icon: string } } = {
     home: { label: 'Home', icon: 'home' },
@@ -23,6 +28,7 @@ const ChatSidebar = () => {
     favorite: { label: 'Fav', icon: 'magic-star' },
     todo: { label: 'To-do', icon: 'todo' },
   }
+  const dispatch = useAppDispatch()
 
   const currentTabConfig = tabConfig[currentTab] || { label: 'Home', icon: 'home' }
 
@@ -31,9 +37,9 @@ const ChatSidebar = () => {
       case 'home':
         return <UserChannelSidebar />
       case 'reminder':
-        return <Reminders />
+        return <Reminders /> 
       case 'directory':
-        return <Directory />
+        return <Directory /> 
       default:
         return <UserChannelSidebar />
     }
@@ -41,11 +47,21 @@ const ChatSidebar = () => {
 
   const navigate = useNavigate()
 
+  const onToggle = () => {
+    dispatch(setSidebarToggle(!sidebarToggle))
+  }
+
+
   return (
-    <>
-      <ToolSidebar />
-      <aside className="messenger-left-sidebar">
-        <div className="recent-default dynemic-sidebar custom-scrollbar">
+    <> 
+      <ToolSidebar /> 
+      <aside className={`messenger-left-sidebar`}> 
+        <div className={`apps-toggle ${!sidebarToggle ? 'close-toggle' : 'open-toggle'}`}>
+          <div className="apps-toggle-icon" onClick={onToggle}>
+            <SvgIcon iconId='drop-down-menu' className='apps-menu-icon' />
+          </div> 
+        </div>
+        <div className={`recent-default dynemic-sidebar custom-scrollbar ${!sidebarToggle ? 'close-sidebar' : 'open-sidebar'}`}>
           <UserProfile userData={userData} />
           {currentTabConfig.label !== 'Home' && (
             <div className="default-common-header">
@@ -66,6 +82,7 @@ const ChatSidebar = () => {
             </div>
           )}
           {renderActiveComponent()}
+
         </div>
       </aside>
     </>

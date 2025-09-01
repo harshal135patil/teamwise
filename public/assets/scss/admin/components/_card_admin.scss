@@ -10,7 +10,7 @@
   margin-bottom: 24px;
   .card-header {
     padding: variables.$card-padding;
-    background-color: variables.$white;
+    background-color:rgba(var(--white), 1);
     border-bottom: none;
     position: relative;
     &.card-no-border {
@@ -40,7 +40,7 @@
     span {
       font-size: 16px;
       font-weight: 400;
-      color: variables.$text-color;
+      color: rgba(var(--text-color),1);
     }
   }
   .card-body {

@@ -6,6 +6,7 @@ import loaderSlice from './slices/loaderSlice'
 import layoutSlice from './slices/admin/layoutSlice'
 import chatSlice from './slices/chatSlice'
 import channelSlice from './slices/channelSlice'
+import themeCustomizerSlice from './slices/themeCustomizerSlice'
 
 const Store = configureStore({
   reducer: {
@@ -13,9 +14,10 @@ const Store = configureStore({
     screen: screenSlice,
     team: teamSlice,
     loader: loaderSlice,
-    admin_layout: layoutSlice,
+    admin_layout: layoutSlice, 
     chat: chatSlice,
-    channel:channelSlice
+    channel:channelSlice,
+    theme: themeCustomizerSlice
   },
 })
 

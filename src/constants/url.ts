@@ -42,6 +42,7 @@ const URL = {
   Chat: {
     GetConversations: 'message/conversations',
     GetMessages: 'message',
+    SearchMessages: 'message/search',
     SendMessage: 'message/start',
     MessageReaction: 'message/reaction',
     DeleteMessage: 'message/delete',

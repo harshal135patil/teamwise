@@ -185,7 +185,6 @@ const CreateReminder: FC<{ onBack: () => void }> = ({ onBack }) => {
             maxInitialItems={6}
             value={reminderFor}
             onSelectionChange={(selected) => setReminderFor(selected as OptionTypeWithData)}
-            helperText="Select at least 2 members to create a group"
           />
         </div>
 

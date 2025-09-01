@@ -9,12 +9,18 @@ import ChatHeader from './chat-header'
 import MessageInput from './message-input'
 import NoSelectedChat from './widgets/NoSelectedChat'
 
+// interface ChatSidebarProps {
+//   toggle: boolean
+//   setToggle: () => void
+// }
+
 const ChatSection = () => {
   const { data: conversationsData } = queries.useGetConversations()
   const { selectedChat } = useAppSelector((store) => store.chat)
   const [editingMessage, setEditingMessage] = useState<any>(null)
   const [replyingTo, setReplyingTo] = useState<ReplyMessage | null>(null)
-  const { data:teamMembers } = queries.useGetTeamMembersList()
+  const { data: teamMembers } = queries.useGetTeamMembersList()
+  const { sidebarToggle } = useAppSelector((state) => state.admin_layout)
 
   const {
     data: messagesData,
@@ -64,18 +70,22 @@ const ChatSection = () => {
     if (conversationsData) {
       dispatch(setAllChats(conversationsData))
     }
-    if(teamMembers){
+    if (teamMembers) {
       dispatch(setAllTeamMembers(teamMembers))
     }
-  }, [conversationsData, dispatch,teamMembers])
+  }, [conversationsData, dispatch, teamMembers])
 
   useEffect(() => {
     handleCancelReply()
   }, [selectedChat])
 
+  // const [activeTab, setActiveTab] = useState('1')
+
   return selectedChat?.id ? (
-    <div className="messenger-right-header">
-      <ChatHeader />
+    <div className={`messenger-right ${!sidebarToggle ? 'close-sidebar-messenger' : 'open-sidebar-messenger'}`}>
+      <ChatHeader/>
+      {/* <TabContent activeTab={activeTab}>
+        <TabPane tabId="1"> */}
       <ChatArea
         onEdit={handleEdit}
         onReply={handleReply}
@@ -85,6 +95,8 @@ const ChatSection = () => {
         isLoadingMore={isFetchingNextPage}
         isLoading={isLoading}
       />
+      {/* </TabPane>
+      </TabContent> */}
       <MessageInput
         editingMessage={editingMessage}
         onCancelEdit={handleCancelEdit}

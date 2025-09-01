@@ -50,6 +50,7 @@
   --tooltip-shadow: 3px 5px 16.2px 0px #0000001a;
   --border-color-tab: 217, 217, 217; //#d9d9d9
   --sidebar-icon-color: 128, 162, 179; //#80a2b3
+  --bs-backdrop-opacity: 0 !important;
 }
 
 /*=========== Theme Colors Variables ===========*/
@@ -57,10 +58,7 @@ $primary-color: #004567;
 $secondary-color: #0894d9;
 $danger-color: #e23625;
 $success-color: #0daf7c;
-$warning-color: #e98724;
 $white: #fff;
-$text-color: #666666;
-$input-border: #ccc;
 $badge-color-white: #ffffff;
 $input-bg: #f9f9f9;
 $white-bg-header: #f5f5f5;
@@ -71,19 +69,13 @@ $search-input-color: #eeeeee;
 $input-text-color: #7d7d7d;
 $light-color: $search-input-color;
 $light-bg-color: #e8e8e8;
-$input-border-color: #fafafa;
 $tab-border-color: #d6d6d6;
 $light-gray: #ecf3fa;
 $box-shadow: 0px 4px 40px rgba(0, 69, 103, 0.1);
 $dropdown-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;
 $icon-header-stroke: #292d32;
-$gray-light-color: #f3f3f3;
 $tag-input-color: #eff8fd;
 $tag-border-color: rgba(25, 158, 224, 0.2);
-$tag-color: #333333;
-$subtitle-color: #838383;
-$light-gray-color: #bcbcbc;
-$offline-color: #808080;
 $radio-border: #d0d0d0;
 
 /*=========== Typography Variables ===========*/

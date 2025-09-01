@@ -31,6 +31,7 @@ const SimpleModal: FC<SimpleModalProps> = ({
   fade = true,
   backdropTransition,
   modalTransition,
+  modalClassName=''
 }) => {
   const [actionLoadingStates, setActionLoadingStates] = React.useState<Record<number, boolean>>({})
   const modalRef = useRef<HTMLDivElement>(null)
@@ -124,6 +125,7 @@ const SimpleModal: FC<SimpleModalProps> = ({
       backdrop={closeOnBackdrop ? true : 'static'}
       keyboard={closeOnEscape}
       innerRef={modalRef}
+      modalClassName={modalClassName}
     >
       {title && (
         <ModalHeader

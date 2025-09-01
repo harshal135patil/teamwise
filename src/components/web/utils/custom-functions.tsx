@@ -1,5 +1,5 @@
 import { isToday, isYesterday, format, differenceInMinutes } from 'date-fns'
-import { MessageType } from '../../../constants'
+import { CHAT_CONSTANTS, MessageType } from '../../../constants'
 import Renderer from '../chat/widgets/Renderer'
 import { Message } from '../../../types/common'
 // export const renderMessageContent = (message: any) => {
@@ -54,11 +54,11 @@ export const getSectionLabel = (date: Date) => {
 export const shouldGroupWithPrevious = (prevMessage: any, currentMessage: any) => {
   if (!prevMessage) return false
   if (prevMessage.sender_id !== currentMessage.sender_id) return false
-
+  if ([MessageType.System,MessageType.Call,MessageType.Reminder].includes(currentMessage.message_type)) return false
   const prevTime = new Date(prevMessage.created_at)
   const currTime = new Date(currentMessage.created_at)
 
-  return differenceInMinutes(currTime, prevTime) <= 10
+  return differenceInMinutes(currTime, prevTime) <= CHAT_CONSTANTS.GROUP_MSG_AFTER
 }
 
 // Helper function to correctly merge messages from all pages
@@ -148,6 +148,10 @@ const parseRichTextContent = (content: string): string => {
           }
           // Handle embeds like images, videos, etc.
           if (typeof op.insert === 'object') {
+            if (op.insert.mention) {
+              return `@${op.insert.mention.value || op.insert.mention.name || 'mention'}`
+            }
+            // Handle other embeds like images, videos, etc.
             if (op.insert.image) return '[Image]'
             if (op.insert.video) return '[Video]'
             if (op.insert.audio) return '[Audio]'
@@ -181,7 +185,7 @@ const parseRichTextContent = (content: string): string => {
 }
 
 // Utility function to get file icon based on file type
-const getFileIcon = (fileType: string = '', fileName: string = ''): string => {
+export const getFileIcon = (fileType: string = '', fileName: string = ''): string => {
   const type = fileType.toLowerCase()
   const ext = fileName.split('.').pop()?.toLowerCase() || ''
 
@@ -189,16 +193,16 @@ const getFileIcon = (fileType: string = '', fileName: string = ''): string => {
   if (type.includes('video') || ['mp4', 'avi', 'mov', 'wmv', 'flv', 'webm'].includes(ext)) return '🎥'
   if (type.includes('audio') || ['mp3', 'wav', 'flac', 'aac', 'ogg'].includes(ext)) return '🎵'
   if (type.includes('pdf') || ext === 'pdf') return '📄'
-  if (['doc', 'docx'].includes(ext)) return '📝'
-  if (['xls', 'xlsx'].includes(ext)) return '📊'
-  if (['ppt', 'pptx'].includes(ext)) return '📽️'
-  if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) return '🗜️'
-  if (['txt', 'md'].includes(ext)) return '📄'
+  if (['application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(type)) return '📝'
+  if (['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'].includes(type)) return '📊'
+  if (['application/ppt', 'application/pptx'].includes(type)) return '📽️'
+  if (['application/zip', 'application/x-rar-compressed', 'application/x-7z-compressed', 'application/json'].includes(type)) return '🗜️'
+  if (['text/plain', 'text/csv', 'md'].includes(type)) return '📄'
   return '📎'
 }
 
 // Utility function to format file size
-const formatFileSize = (bytes: number = 0): string => {
+export const formatFileSize = (bytes: number = 0): string => {
   if (bytes === 0) return '0 B'
   const k = 1024
   const sizes = ['B', 'KB', 'MB', 'GB']
@@ -223,10 +227,10 @@ export const getMessagePreview = (message: any): string => {
     // Handle different message types
     switch (message.message_type) {
       case MessageType.System:
-        return `ℹ️ ${message.content}`
+        return `${message.content}`
 
       case MessageType.Image:
-        return '🖼️ Photo'
+        return '🖼️ xPhoto'
 
       case MessageType.Video:
         return '🎥 Video'
@@ -269,7 +273,31 @@ export const getMessagePreview = (message: any): string => {
       default:
         // Handle rich text content
         if (message.content) {
-          const textContent = parseRichTextContent(message.content)
+          // First try to parse as Delta format (rich text with mentions)
+          let textContent = ''
+
+          try {
+            const deltaContent = JSON.parse(message.content)
+            if (deltaContent.ops && Array.isArray(deltaContent.ops)) {
+              // Extract text from Delta format
+              textContent = deltaContent.ops.map((op: any) => {
+                if (typeof op.insert === 'string') {
+                  return op.insert
+                } else if (op.insert && op.insert.mention) {
+                  // Handle mention
+                  return `@${op.insert.mention.value || op.insert.mention.name || 'mention'}`
+                }
+                return ''
+              }).join('')
+            } else {
+              // Fallback to regular parsing
+              textContent = parseRichTextContent(message.content)
+            }
+          } catch {
+            // If JSON parsing fails, try regular text parsing
+            textContent = parseRichTextContent(message.content)
+          }
+
           const trimmedContent = textContent.trim()
 
           if (!trimmedContent) {
@@ -318,7 +346,7 @@ export const renderMessageContent = (message: Message): React.ReactNode => {
       case MessageType.Text:
         return <Renderer value={message.content} />
 
-        case MessageType.Reminder:return <div> <span>{message.content}</span></div>
+      case MessageType.Reminder: return <div> <span>{message.content}</span></div>
 
       case MessageType.Image:
         return (
@@ -499,5 +527,148 @@ export const renderMessageContent = (message: Message): React.ReactNode => {
   } catch (error) {
     console.error('Error rendering message:', error, message)
     return <div className="error-message">⚠️ Error displaying message</div>
+  }
+}
+
+export const extractFormattedText = (content: string): string => {
+  try {
+    const delta = JSON.parse(content)
+
+    if (delta && delta.ops && Array.isArray(delta.ops)) {
+      return delta.ops
+        .map((op: any) => {
+          let text = ''
+          
+          // Handle different types of inserts
+          if (typeof op.insert === 'string') {
+            text = op.insert
+          } else if (op.insert && typeof op.insert === 'object') {
+            // Handle special inserts like mentions, embeds, etc.
+            if (op.insert.mention) {
+              // Debug log to see what's in the mention object
+              console.log('Mention object:', op.insert.mention)
+              
+              // More robust mention value extraction
+              const mention = op.insert.mention
+              let mentionValue = ''
+              
+              // Check value first, then id, with proper undefined checks
+              if (mention.value !== undefined && mention.value !== null && mention.value !== '') {
+                mentionValue = mention.value
+              } else if (mention.id !== undefined && mention.id !== null && mention.id !== '') {
+                mentionValue = mention.id
+              } else {
+                mentionValue = 'unknown'
+              }
+
+              text = `@${mentionValue}`
+              console.log('Final mention text:', text) // Debug log
+            } else if (op.insert.image) {
+              text = '[Image]'
+            } else if (op.insert.video) {
+              text = '[Video]'
+            } else if (op.insert.link) {
+              text = op.insert.link
+            } else {
+              text = JSON.stringify(op.insert)
+            }
+          }
+
+          // Apply formatting if present
+          if (op.attributes) {
+            if (op.attributes.bold) {
+              text = `**${text}**`
+            }
+            if (op.attributes.italic) {
+              text = `*${text}*`
+            }
+            if (op.attributes.underline) {
+              text = `_${text}_`
+            }
+            if (op.attributes.strike) {
+              text = `~~${text}~~`
+            }
+            if (op.attributes.code) {
+              text = `\`${text}\``
+            }
+            if (op.attributes.link) {
+              text = `[${text}](${op.attributes.link})`
+            }
+          }
+
+          return text
+        })
+        .join('')
+        .replace(/\n$/, '')
+    }
+
+    return content
+  } catch (error) {
+    console.error('Error parsing content:', error)
+    return content
+  }
+}
+
+export const extractAsHTML = (content: string): string => {
+  try {
+    const delta = JSON.parse(content)
+
+    if (delta && delta.ops && Array.isArray(delta.ops)) {
+      return delta.ops
+        .map((op: any) => {
+          let text = ''
+
+          if (typeof op.insert === 'string') {
+            // Escape HTML characters
+            text = op.insert
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+              .replace(/"/g, '&quot;')
+              .replace(/'/g, '&#39;')
+              .replace(/\n/g, '<br>')
+          } else if (op.insert && typeof op.insert === 'object') {
+            if (op.insert.mention) {
+              // Same robust mention handling for HTML
+              const mention = op.insert.mention
+              let mentionValue = ''
+
+              if (mention.value !== undefined && mention.value !== null && mention.value !== '') {
+                mentionValue = mention.value
+              } else if (mention.id !== undefined && mention.id !== null && mention.id !== '') {
+                mentionValue = mention.id
+              } else {
+                mentionValue = 'unknown'
+              }
+
+              text = `<span class="mention">@${mentionValue}</span>`
+            } else if (op.insert.image) {
+              text = `<img src="${op.insert.image}" alt="Image" />`
+            }
+            // Add more object types as needed
+          }
+
+          // Apply HTML formatting
+          if (op.attributes && text) {
+            if (op.attributes.bold) text = `<strong>${text}</strong>`
+            if (op.attributes.italic) text = `<em>${text}</em>`
+            if (op.attributes.underline) text = `<u>${text}</u>`
+            if (op.attributes.strike) text = `<del>${text}</del>`
+            if (op.attributes.code) text = `<code>${text}</code>`
+            if (op.attributes.color) text = `<span style="color: ${op.attributes.color}">${text}</span>`
+            if (op.attributes.background) text = `<span style="background-color: ${op.attributes.background}">${text}</span>`
+            if (op.attributes.link) text = `<a href="${op.attributes.link}">${text}</a>`
+            // Add more formatting as needed
+          }
+
+          return text
+        })
+        .join('')
+    }
+
+    return content
+  } catch (error) {
+    console.error('Error parsing content for HTML:', error)
+    return content
   }
 }

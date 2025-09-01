@@ -23,6 +23,7 @@ import SetupProfile from './authentication/team-pages/setup-profile'
 import TeamInfo from './authentication/team-pages/team-info'
 import TermReview from './authentication/team-pages/term-review'
 import WelcomeTeam from './authentication/team-pages/welcome-team'
+import { setSidebarToggle } from '../store/slices/admin/layoutSlice'
 
 const authScreens: Screen[] = ['email', 'password', 'forgotPassword', 'otp', 'resetPassword']
 
@@ -76,6 +77,17 @@ const ComponentNavigation = () => {
 
     setIsScreenLoaded(true)
   }, [dispatch])
+
+  useEffect(() => {
+    const handleResize = () => {
+      const width = window.innerWidth;
+      dispatch(setSidebarToggle(width >= 991));
+    };
+
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [dispatch]);
 
   useEffect(() => {
     if (screen && screen !== 'redirectScreen') {

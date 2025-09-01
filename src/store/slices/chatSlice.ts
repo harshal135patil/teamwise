@@ -385,6 +385,41 @@ const chatSlice = createSlice({
         state.allChats[chatIndex].latest_message_at = newLastMessage?.created_at || null
       }
     },
+
+    updateMessagePinStateWithData: (
+      state,
+      action: PayloadAction<{ messageId: number; pinned: boolean; pins?: any[] }>,
+    ) => {
+      const { messageId, pinned, pins } = action.payload
+
+      state.selectedChatMessages = state.selectedChatMessages.map((section) => ({
+        ...section,
+        messages: section.messages.map((msg: Message) =>
+          msg.id === messageId
+            ? {
+                ...msg,
+                isPinned: pinned,
+                pins: pinned ? pins || [] : [],
+              }
+            : msg,
+        ),
+      }))
+
+      state.allChats = state.allChats.map((chat) => {
+        if (chat.last_message?.id === messageId) {
+          return {
+            ...chat,
+            last_message: {
+              ...chat.last_message,
+              isPinned: pinned,
+              pins: pinned ? pins || [] : [],
+            },
+          }
+        }
+        return chat
+      })
+    },
+
     updateMessagePinState: (state, action: PayloadAction<{ messageId: number; pinned: boolean }>) => {
       const { messageId, pinned } = action.payload
 
@@ -449,6 +484,7 @@ export const {
   updateMessagePinState,
   updateMessageFavoriteState,
   updateMessageReactions,
+  updateMessagePinStateWithData,
 } = chatSlice.actions
 
 export default chatSlice.reducer

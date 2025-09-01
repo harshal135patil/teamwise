@@ -1,57 +1,3 @@
-// import { memo } from 'react'
-// import { SvgIcon } from '../../../../shared/icons'
-// import ChatAvatar from '../../../../shared/image/ChatAvatar'
-// import { Hint } from '../../../../shared/tooltip'
-// import { useAppSelector } from '../../../../store/hooks'
-// import { ChatItem } from '../../../../types'
-// import { Channel } from '../../../../constants'
-
-// const ChatListItem = memo(
-//   ({
-//     chat,
-//     isActive,
-//     onSelect,
-//     onPin,
-//   }: {
-//     chat: ChatItem
-//     isActive: boolean
-//     onSelect: () => void
-//     onPin: (e: any) => void
-//   }) => {
-//     const { userStatus } = useAppSelector((state) => state.chat)
-//     const status = userStatus[chat.id] || 'offline'
-
-//     // const messageContent = chat.last_message?.content
-//     //   ? JSON.parse(chat.last_message.content).ops[0].insert
-//     //   : 'No messages yet'
-
-//     const messageContent = ''
-//     return (
-//       <li className={`chat-item ${isActive ? 'active' : ''}`} onClick={onSelect}>
-//         <div className="avatar-container">
-//           <ChatAvatar
-//             data={chat?.type == Channel ? { avatar: '#' } : chat}
-//             name={chat?.type == Channel ? { name: '#' } : chat}
-//             customClass="avtar-sm"
-//           />
-//           {chat.type !== Channel && <span className={`status-dot ${status || 'offline'}`} />}
-//         </div>
-//         <div className="chat-text">
-//           <div className="chat-name">{chat.name}</div>
-//           <div className="chat-message">{messageContent}</div>
-//         </div>
-//         <div className="pin-icon" onClick={onPin}>
-//           <Hint label={chat.pinned ? 'Unpin chat' : 'Pin chat'} placement="right">
-//             <SvgIcon iconId="pin" className={chat.pinned ? 'pinned' : ''} />
-//           </Hint>
-//         </div>
-//       </li>
-//     )
-//   },
-// )
-
-// export default ChatListItem
-
 import { memo } from 'react'
 import { Channel } from '../../../../constants'
 import { SvgIcon } from '../../../../shared/icons'
@@ -59,7 +5,6 @@ import ChatAvatar from '../../../../shared/image/ChatAvatar'
 import { Hint } from '../../../../shared/tooltip'
 import { useAppSelector } from '../../../../store/hooks'
 import { ChatItem } from '../../../../types'
-import { useTypingIndicator } from '../../chat/hooks'
 import { getMessagePreview } from '../../utils/custom-functions'
 
 const ChatListItem = memo(
@@ -77,28 +22,10 @@ const ChatListItem = memo(
     const { user } = useAppSelector((store) => store.auth)
     const { userStatus } = useAppSelector((state) => state.chat)
     const status = userStatus[chat.id] || 'offline'
-    const { typingUsers, getTypingText } = useTypingIndicator()
-    // const getMessagePreview = () => {
-    //   if (!chat.last_message) return 'No messages yet'
+    const isMe = user.id == chat.id && chat.type != Channel
 
-    //   try {
-    //     // Handle different message types (text, file, etc.)
-    //     // if (chat.last_message.message_type === 'file') {
-    //     //   return `📄 ${chat.last_message.file_type || 'File'}`
-    //     // }
-
-    //     // Try to parse rich text content
-    //     const content = JSON.parse(chat.last_message.content)
-    //     if (content?.ops?.[0]?.insert) {
-    //       return content.ops[0].insert.trim() || 'Media message'
-    //     }
-    //     return chat.last_message.content.substring(0, 30) + (chat.last_message.content.length > 30 ? '...' : '')
-    //   } catch {
-    //     return chat.last_message.content.substring(0, 30) + (chat.last_message.content.length > 30 ? '...' : '')
-    //   }
-    // }
-
-    const isMe = user.id == chat.id && chat.type != 'channel'
+    const isCurrentUserMentioned = chat.last_message?.mentions?.includes(user.id) || false
+    const shouldShowMentionBadge = (chat.unread_count ?? 0) > 0 && isCurrentUserMentioned
 
     return (
       <li className={`chat-item ${isActive ? 'active' : ''}`} onClick={onSelect}>
@@ -108,24 +35,22 @@ const ChatListItem = memo(
             name={chat?.type == Channel ? { name: '#' } : chat}
             customClass="avtar-sm"
           />
-
+          {/* <img src={`${ImagePath}/1.png`} height={35}/> */}
           {chat.type !== Channel && !isMe && <span className={`status-dot ${status || 'offline'}`} />}
         </div>
         <div className="chat-text">
           <div className="chat-name">{`${chat.name} ${isMe ? '(ME)' : ''}`}</div>
-          <div className="chat-message">
-            {typingUsers?.length ? getTypingText() : getMessagePreview(chat?.last_message)}
-          </div>
+          <div className="chat-message">{getMessagePreview(chat?.last_message)}</div>
         </div>
         <div className="chat-meta">
-          {(chat.unreadCount ?? 0) > 0 && (
-            <div className="unread-badge">
-              <span className="unread-badge-text" aria-label={`${chat.unreadCount ?? 0} unread messages`}>
-                {(chat.unreadCount ?? 0) > 9 ? '9+' : chat.unreadCount}
+          {(chat.unread_count ?? 0) > 0 && (
+            <div className={`unread-badge ${shouldShowMentionBadge ? 'mention-badge' : ''}`}>
+              <span className="unread-badge-text" aria-label={`${chat.unread_count ?? 0} unread messages`}>
+                {(chat.unread_count ?? 0) > 9 ? '9+' : chat.unread_count}
               </span>
             </div>
           )}
-          <div className="pin-icon" onClick={onPin}>
+          <div className={`pin-icon ${chat.pinned ? 'pinned' : ''}`} onClick={onPin}>
             <Hint label={chat.pinned ? 'Unpin chat' : 'Pin chat'} placement="right">
               <SvgIcon iconId={chat.pinned ? 'pinned' : 'pin'} />
             </Hint>

@@ -1,26 +1,25 @@
-import { format } from 'date-fns'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { queries } from '../../../../api'
 import { Channel, SOCKET } from '../../../../constants'
 import { socket } from '../../../../services/socket-setup'
 import { SvgIcon } from '../../../../shared/icons'
-import { Hint } from '../../../../shared/tooltip'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
-import { markAllAsSeenBy, markChatAsRead, updateMessageStatus } from '../../../../store/slices/chatSlice'
+import {
+  markAllAsSeenBy,
+  markChatAsRead,
+  updateMessagePinState,
+  updateMessagePinStateWithData,
+  updateMessageStatus,
+} from '../../../../store/slices/chatSlice'
 import Store from '../../../../store/store'
 import { ExtendedChatAreaProps, Message, Status } from '../../../../types/common'
 import { useScrollActive } from '../../../../utils/hooks'
-import { renderMessageContent, shouldGroupWithPrevious } from '../../utils/custom-functions'
+import { shouldGroupWithPrevious } from '../../utils/custom-functions'
 import { useChatScroll, useTypingIndicator } from '../hooks'
 import DateLabel from './date-label'
-import EditMessageInput from './EditMessageInput'
-import MessageActions from './message-actions'
-import MessageReactions from './message-reactions'
-import MessageStatus from './message-status'
-import SenderName from './message-user-info/SenderName'
-import UserChatAvatar from './message-user-info/UserChatAvatar'
-import ReplyMessagePreview from './ReplyMessagePreview'
+import MessageRenderer from './messages/MessageRenderer'
 
-const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: ExtendedChatAreaProps) => {
+const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoading }: ExtendedChatAreaProps) => {
   const { selectedChatMessages, selectedChat } = useAppSelector((store) => store.chat)
   const { typingUsers } = useTypingIndicator()
   const { user } = useAppSelector((store) => store.auth)
@@ -30,7 +29,6 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: Exten
   const [seenMessagesCount, setSeenMessagesCount] = useState(0)
   const loadMoreTriggerRef = useRef<any>(null)
 
-  // State for tracking if user is actively scrolling
   const [isScrolling, setIsScrolling] = useState<boolean>(false)
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
@@ -43,24 +41,102 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: Exten
     maintainScrollPosition,
   } = useChatScroll(selectedChat, selectedChatMessages, typingUsers)
 
+  const { data: channelData } = queries.useGetChannelById(
+    { id: selectedChat?.id },
+    { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
+  )
+
+  const getUserName = useCallback(
+    (uid: string | number): string => {
+      const id = String(uid)
+
+      if (String(user?.id) === id) {
+        return 'You'
+      }
+
+      if (selectedChat?.type === 'channel' && channelData?.channel?.members) {
+        const member = channelData.channel.members.find((m) => String(m.user_id) === id)
+        if (member) return member.User.name
+      }
+
+      if (selectedChat?.type === 'dm' && selectedChatMessages) {
+        for (const section of selectedChatMessages) {
+          for (const message of section.messages) {
+            if (message.sender && String(message.sender.id) === id) {
+              return message.sender.name
+            }
+            if (message.recipient && String(message.recipient.id) === id) {
+              return message.recipient.name
+            }
+          }
+        }
+      }
+
+      return 'Unknown User'
+    },
+    [channelData?.channel?.members, selectedChat, selectedChatMessages, user?.id],
+  )
+
+  const getUserNameForPin = useCallback(
+    (uid: string | number, pinData?: any): string => {
+      const id = String(uid)
+
+      if (String(user?.id) === id) {
+        return 'You'
+      }
+
+      if (pinData?.user) {
+        return pinData.user.name
+      }
+
+      const regularName = getUserName(uid)
+
+      if (regularName !== 'Unknown User') {
+        return regularName
+      }
+
+      if (pinData?.User) {
+        return pinData.User.name
+      }
+
+      return 'Unknown User'
+    },
+    [getUserName, user?.id],
+  )
+
   // Enhanced handleScroll function with scrolling detection
   const handleScroll = useCallback(() => {
-    // Call the original scroll handler
     originalHandleScroll()
-
-    // // Set scrolling state to true
-    // setIsScrolling(true)
-
-    // // Clear existing timeout
-    // if (scrollTimeoutRef.current) {
-    //   clearTimeout(scrollTimeoutRef.current)
-    // }
-
-    // // Set timeout to remove scrolling state after user stops scrolling
-    // scrollTimeoutRef.current = setTimeout(() => {
-    //   setIsScrolling(false)
-    // }, 150) // Adjust delay as needed (150ms seems good for UX)
   }, [originalHandleScroll])
+
+  useEffect(() => {
+    const handleMessagePin = (data: { message_id: number; isPinned: boolean; pins?: any[] }) => {
+      dispatch(
+        updateMessagePinStateWithData({
+          messageId: data.message_id,
+          pinned: data.isPinned,
+          pins: data.pins,
+        }),
+      )
+    }
+
+    const handleMessageUnpin = (data: { message_id: number; isPinned: boolean }) => {
+      dispatch(
+        updateMessagePinState({
+          messageId: data.message_id,
+          pinned: data.isPinned,
+        }),
+      )
+    }
+
+    socket.on('message-pin', handleMessagePin)
+    socket.on('message-unpin', handleMessageUnpin)
+
+    return () => {
+      socket.off('message-pin', handleMessagePin)
+      socket.off('message-unpin', handleMessageUnpin)
+    }
+  }, [dispatch])
 
   // Intersection Observer for infinite scroll (load more)
   useEffect(() => {
@@ -84,7 +160,6 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: Exten
   useEffect(() => {
     const handleMessageStatusUpdated = (data: { messageId: string; userId: string; status: string }) => {
       dispatch(updateMessageStatus(data))
-      // Force recalculation of unread count when status updates
       setSeenMessagesCount((prev) => prev + 1)
     }
 
@@ -96,7 +171,6 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: Exten
         dispatch(markAllAsSeenBy({ readerId: data.readerId }))
         dispatch(markChatAsRead({ chatId: selectedChat.id, type: 'dm' }))
       }
-      // Force recalculation when messages are read
       setSeenMessagesCount((prev) => prev + 1)
     }
 
@@ -112,14 +186,9 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: Exten
   useEffect(() => {
     if (!selectedChatMessages || !user?.id) return
 
-    // Find the latest message
-    const lastSection = selectedChatMessages[selectedChatMessages.length - 1]
-    const lastMessage = lastSection?.messages[lastSection.messages.length - 1]
-
-    // Check if the latest message is from the current user
-    if (lastMessage && lastMessage.sender_id === user.id) {
-      forceScrollToBottom()
-    }
+    // if (lastMessage && lastMessage.sender_id === user.id) {
+    //   forceScrollToBottom()
+    // }
   }, [selectedChatMessages, user?.id, forceScrollToBottom])
 
   // Intersection Observer for message visibility and read status
@@ -154,7 +223,6 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: Exten
         )
 
         if (messageIdsToMark.length > 0) {
-          // Emit seen status
           senderIds.forEach((senderId) => {
             const senderMessageIds = messageIdsToMark.filter((id) => findMessageById(id)?.sender_id === senderId)
             if (senderMessageIds.length > 0) {
@@ -165,7 +233,6 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: Exten
             }
           })
 
-          // Update unread count
           if (selectedChat) {
             const chatKey = `${selectedChat.type}_${selectedChat.id}`
             const currentUnreadCount = Store.getState().chat.unreadCounts[chatKey] || 0
@@ -258,18 +325,94 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: Exten
         count +
         section.messages.filter(
           (message: Message) =>
-            message.sender_id !== user.id && // Message is from someone else
-            !seenMessagesRef.current.has(String(message.id)) && // Not in seen messages ref
-            !message.statuses?.some((status) => status.user_id === user.id && status.status === 'seen'), // AND not marked as seen in status
+            message.sender_id !== user.id &&
+            !seenMessagesRef.current.has(String(message.id)) &&
+            !message.statuses?.some((status) => status.user_id === user.id && status.status === 'seen'),
         ).length,
       0,
     )
   }, [selectedChatMessages, user?.id, seenMessagesCount])
 
+  // Fixed recursive renderMessageItem function
+  const renderMessageItem = (message: Message, sectionLabel: string, msgIndex: number, messages: Message[]) => {
+    const prevMessage = messages[msgIndex - 1]
+    const groupWithPrevious = shouldGroupWithPrevious(prevMessage, message)
+    const parentMessage = message.parent_id ? findParentMessage(message.parent_id) : null
+    const isLastMessage = msgIndex === messages.length - 1
+    const isEditing = editingMessage?.id === message.id
+
+    // Create the message content using MessageRenderer
+    const messageContent = (
+      <MessageRenderer
+        message={message}
+        sectionLabel={sectionLabel}
+        msgIndex={msgIndex}
+        messages={messages}
+        isLastMessage={isLastMessage}
+        isEditing={isEditing}
+        groupWithPrevious={groupWithPrevious}
+        parentMessage={parentMessage}
+        onReply={onReply}
+        onEdit={onEdit}
+        getUserName={getUserName}
+        getUserNameForPin={getUserNameForPin}
+        findMessageById={findMessageById}
+        redirectToParentMes={redirectToParentMes}
+        handleEditMessage={handleEditMessage}
+        handleCancelEdit={handleCancelEdit}
+      />
+    )
+
+    // If this message should be grouped with the previous one → return it as a list item for parent's <ul>
+    if (groupWithPrevious) {
+      return (
+        <li
+          key={`message-${message.id}-${sectionLabel}-${msgIndex}`}
+          data-message-id={message.id}
+          className={`chat-item-data flex-items-end msg-hover ${message.isFavorite ? 'message-favorite' : ''} ${
+            message.isPinned ? 'message-pinned' : ''
+          }`}
+        >
+          {messageContent}
+        </li>
+      )
+    }
+
+    // If not grouped → this is a parent message, find its children
+    const children: Message[] = []
+    let nextIndex = msgIndex + 1
+    while (nextIndex < messages.length && shouldGroupWithPrevious(messages[nextIndex - 1], messages[nextIndex])) {
+      children.push(messages[nextIndex])
+      nextIndex++
+    }
+
+    return (
+      <li
+        key={`message-${message.id}-${sectionLabel}-${msgIndex}`}
+        data-message-id={message.id}
+        className={`chat-item-data flex-items-end msg-hover ${message.message_type == 'reminder' ? 'reminder-message' : ''} ${
+          message.isPinned ? 'message-pinned' : ''
+        } chat-content-list`}
+      >
+        {messageContent}
+
+        {children.length > 0 && (
+          <ul className="grouped-messages ps-0">
+            {children.map((child, childIdx) =>
+              renderMessageItem(child, sectionLabel, msgIndex + 1 + childIdx, messages),
+            )}
+          </ul>
+        )}
+      </li>
+    )
+  }
+
   const isMyChat = user.id == selectedChat.id && selectedChat?.type != Channel
   const isScrollActive = useScrollActive(containerRef, [selectedChatMessages])
 
-  return (
+  return isLoading ? (
+    <h1>Loading</h1>
+  ) : (
     <div className="contact-chat">
       <div className="contact-talk-section custom-scrollbar">
         <div className={`${!isScrollActive ? 'contact-chat-end' : ''} contact-chat-sub`}>
@@ -284,9 +427,20 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: Exten
               </li>
             )}
 
-            {hasMore && (
+            {/* {hasMore && (
               <li className="load-more-container" ref={loadMoreTriggerRef}>
                 {isLoadingMore ? <span className="loader"></span> : <div className="load-more-trigger"></div>}
+              </li>
+            )} */}
+            {hasMore && (
+              <li className="load-more-container" ref={loadMoreTriggerRef}>
+                {isLoadingMore ? (
+                  <span className="loader"></span>
+                ) : (
+                  <div
+                    className="load-more-trigger"
+                  ></div>
+                )}
               </li>
             )}
 
@@ -298,83 +452,12 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore }: Exten
                 >
                   <DateLabel section={section} containerRef={containerRef} forceScrollToBottom={forceScrollToBottom} />
                 </li>
-
                 {section?.messages?.map((message: Message, msgIndex: number) => {
-                  console.log("🚀 ~ message:", message)
+                  // Only render messages that are NOT grouped with previous
                   const prevMessage = section.messages[msgIndex - 1]
-                  const groupWithPrevious = shouldGroupWithPrevious(prevMessage, message)
-                  const parentMessage = message.parent_id ? findParentMessage(message.parent_id) : null
-                  const isLastMessage = msgIndex === section.messages.length - 1
-                  const isEditing = editingMessage?.id === message.id
+                  if (shouldGroupWithPrevious(prevMessage, message)) return null
 
-                  return (
-                    <li
-                      data-message-id={message.id}
-                      key={`message-${message.id}-${section.label}-${msgIndex}`}
-                      className={`chat-item-data flex-items-end ${message.isPinned ? 'message-pinned' : ''} ${groupWithPrevious ? '' : 'chat-content-list'}`}
-                    >
-                      {message.isPinned && (
-                        <div className="chat-content-pinned">
-                          <SvgIcon iconId="pin" className="common-svg-hw-btn" />
-                          <span>Pinned by you</span>
-                        </div>
-                      )}
-
-                      <div
-                        className={`${groupWithPrevious ? 'flex-items-start' : 'common-flex-start'} chat-item ${groupWithPrevious ? 'chat-content-list' : ''}`}
-                      >
-                        {!groupWithPrevious && <UserChatAvatar message={message} />}
-
-                        {groupWithPrevious && (
-                          <Hint label={format(new Date(message.created_at), "d MMMM 'at' hh.mm.ss a")}>
-                            <span className="chat-time">{format(new Date(message.created_at), 'HH:mm')}</span>
-                          </Hint>
-                        )}
-
-                        <div className="chat-content">
-                          {!groupWithPrevious && <SenderName message={message} isLastMessage={isLastMessage} />}
-
-                          <div className={`chat-messages ${!parentMessage ? 'flex-between' : 'replied-message'}`}>
-                            {isEditing ? (
-                              <EditMessageInput
-                                message={message}
-                                onCancel={handleCancelEdit}
-                                onSave={handleCancelEdit}
-                              />
-                            ) : (
-                              <>
-                                {renderMessageContent(message)}
-                                {message.edited && <span className="edited-indicator">(edited)</span>}
-                              </>
-                            )}
-                            {parentMessage && !isEditing && (
-                              <ReplyMessagePreview
-                                parentMessage={parentMessage}
-                                onClick={() => redirectToParentMes(parentMessage)}
-                                isLastMessage={isLastMessage}
-                                message={message}
-                              />
-                            )}
-
-                            {!parentMessage && (
-                              <div className="common-flex gap-2">
-                                {user?.id == message.sender_id && (
-                                  <MessageStatus message={message} isLastMessage={isLastMessage} />
-                                )}
-                              </div>
-                            )}
-                          </div>
-                          {message.reactions && message.reactions.length > 0 && (
-                            <MessageReactions message={message} findMessageById={findMessageById} />
-                          )}
-                        </div>
-
-                        {!isEditing && (
-                          <MessageActions onReply={onReply} onEdit={handleEditMessage} message={message} />
-                        )}
-                      </div>
-                    </li>
-                  )
+                  return renderMessageItem(message, section.label, msgIndex, section.messages)
                 })}
               </Fragment>
             ))}

@@ -38,7 +38,7 @@ const EmojiWrapper: React.FC<
 
   const handleEmojiSelect = (emoji: any) => {
     const emojiData = {
-      emoji: emoji.native,
+      emoji: emoji.native, 
       unified: emoji.unified,
       names: emoji.names || [emoji.name],
       originalUnified: emoji.unified,
@@ -197,7 +197,7 @@ const EmojiWrapper: React.FC<
 
   return (
     <>
-      <div id={id} onClick={togglePopover} style={{ display: 'inline-block', cursor: 'pointer' }}>
+      <div id={id} onClick={togglePopover}>
         {children}
       </div>
 
@@ -206,8 +206,7 @@ const EmojiWrapper: React.FC<
         isOpen={tooltipOpen && !popoverOpen}
         target={id}
         toggle={toggleTooltip}
-        delay={{ show: 500, hide: 50 }}
-      >
+        delay={{ show: 500, hide: 50 }}>
         {hint}
       </Tooltip>
 
@@ -220,33 +219,10 @@ const EmojiWrapper: React.FC<
         trigger="legacy"
       >
         <PopoverBody style={{ padding: 0 }}>
-          <div
-            ref={pickerContainerRef}
-            style={{
-              width: '352px',
-              height: '435px',
-              minHeight: '200px',
-              position: 'relative',
-            }}
-          >
-            {popoverOpen && !pickerReady && (
-              <div
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '14px',
-                  color: '#666',
-                  backgroundColor: 'white',
-                  zIndex: 1,
-                }}
-              >
-                Loading emojis...
+          <div ref={pickerContainerRef}>
+            {popoverOpen && !pickerReady && ( 
+              <div> 
+                Loading emojis... 
               </div>
             )}
           </div>
