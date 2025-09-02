@@ -948,7 +948,7 @@ $page-colors: (
   justify-content: space-evenly;
   height: 14px;
   width: 14px;
-  background-color: #E3E3E3;
+  background-color: #e3e3e3;
   font-weight: 500;
 }
 
@@ -1136,6 +1136,10 @@ li {
           fill: rgba(var(--svg-stroke-color), 1) !important;
           height: 20px;
           width: 20px;
+
+          &:focus {
+            outline: none;
+          }
         }
       }
 
@@ -1191,7 +1195,13 @@ li {
           justify-content: space-between;
           padding: 10px 15px;
           cursor: pointer;
-
+          .custom-member-button {
+            .common-svg-hw {
+              &:focus {
+                outline: unset !important;
+              }
+            }
+          }
           &:hover {
             background-color: rgba(var(--white-bg-header), 1);
           }
@@ -1238,9 +1248,37 @@ li {
           overflow: auto;
         }
       }
+      .react-select__control {
+          .react-select__value-container {
+            .react-select__multi-value {
+              margin: 0px 4px 4px 0px;
+              .react-select__multi-value__label {
+                padding: 4px 12px;
+              }
+            }
+          }
+      }
+    }
+  }
+  .react-select__control {
+    .react-select__value-container {
+      .react-select__multi-value {
+        .react-select__multi-value__label {
+          .rounded-circle { 
+            height: 35px !important;
+            width: 35px !important;
+          }
+          .fw-medium {
+            font-weight: 600 !important;
+            font-size: 12px; 
+            text-transform: capitalize;
+          }
+        }
+      }
     }
   }
 }
+
 
 .avatar-container {
   &.custom-avatar-img {
@@ -1271,6 +1309,41 @@ li {
 
       &.offline {
         background-color: rgba(var(--offline-color), 1);
+      }
+    }
+  }
+}
+
+.add-members {
+  .modal-content {
+    height: 400px;
+
+    .modal-body {
+      padding: 16px;
+
+      >div {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+
+        .react-select__menu-list {
+          max-height: 215px;
+        }
+
+        .btn-primary {
+          margin-top: auto;
+          background-color: rgba(var(--dark-primary-color), 1) !important;
+          color: rgba(var(--white), 1);
+          border: unset;
+
+          &:disabled {
+            pointer-events: none !important;
+            background-color: var(--btn-disabled-bg) !important;
+            border-color: var(--bs-btn-disabled-border-color) !important;
+            opacity: var(--bs-btn-disabled-opacity) !important;
+          }
+        }
       }
     }
   }
@@ -1387,15 +1460,15 @@ li {
         top: 45px !important;
       }
 
-      
       &.password-container {
         top: 45px;
         cursor: pointer;
       }
     }
+
     @media (max-width: 375px) {
       .password-box {
-        top: 42px !important; 
+        top: 42px !important;
       }
     }
   }

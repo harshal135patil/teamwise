@@ -45,9 +45,8 @@ const SettingIcon = () => {
     <>
       <Dropdown isOpen={dropdownOpen} toggle={toggleDropdown} direction="down">
         <DropdownToggle tag="div" className="settings" caret={false}>
-          <SvgIcon iconId="sidebar-setting" />
+          <SvgIcon iconId="sidebar-setting"  className='dropdown-icon'/>
         </DropdownToggle>
-
         <DropdownMenu>
           <DropdownItem onClick={handleCreateChannelClick}>
             Create Channel

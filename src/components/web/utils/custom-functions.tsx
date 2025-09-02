@@ -54,7 +54,7 @@ export const getSectionLabel = (date: Date) => {
 export const shouldGroupWithPrevious = (prevMessage: any, currentMessage: any) => {
   if (!prevMessage) return false
   if (prevMessage.sender_id !== currentMessage.sender_id) return false
-  if ([MessageType.System,MessageType.Call,MessageType.Reminder].includes(currentMessage.message_type)) return false
+  if ([MessageType.System, MessageType.Call, MessageType.Reminder].includes(currentMessage.message_type)) return false
   const prevTime = new Date(prevMessage.created_at)
   const currTime = new Date(currentMessage.created_at)
 
@@ -193,12 +193,31 @@ export const getFileIcon = (fileType: string = '', fileName: string = ''): strin
   if (type.includes('video') || ['mp4', 'avi', 'mov', 'wmv', 'flv', 'webm'].includes(ext)) return '🎥'
   if (type.includes('audio') || ['mp3', 'wav', 'flac', 'aac', 'ogg'].includes(ext)) return '🎵'
   if (type.includes('pdf') || ext === 'pdf') return '📄'
-  if (['application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(type)) return '📝'
-  if (['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'].includes(type)) return '📊'
+  if (['application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(type))
+    return '📝'
+  if (['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'].includes(type))
+    return '📊'
   if (['application/ppt', 'application/pptx'].includes(type)) return '📽️'
-  if (['application/zip', 'application/x-rar-compressed', 'application/x-7z-compressed', 'application/json'].includes(type)) return '🗜️'
+  if (['application/zip', 'application/x-rar-compressed', 'application/x-7z-compressed', 'application/json'].includes(type)) return '📦'
   if (['text/plain', 'text/csv', 'md'].includes(type)) return '📄'
   return '📎'
+}
+
+// New function to get file type colors
+export const getFileColor = (fileType: string = '', fileName: string = ''): string => {
+  const type = fileType.toLowerCase()
+  const ext = fileName.split('.').pop()?.toLowerCase() || ''
+
+  if (type.includes('image') || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext)) return '#4285f4'
+  if (type.includes('video') || ['mp4', 'avi', 'mov', 'wmv', 'flv', 'webm'].includes(ext)) return '#ea4335'
+  if (type.includes('audio') || ['mp3', 'wav', 'flac', 'aac', 'ogg'].includes(ext)) return '#34a853'
+  if (type.includes('pdf') || ext === 'pdf') return '#d93025'
+  if (['application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(type)) return '#1a73e8'
+  if (['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'].includes(type)) return '#0f9d58'
+  if (['application/ppt', 'application/pptx'].includes(type)) return '#ff6d00'
+  if (['application/zip', 'application/x-rar-compressed', 'application/x-7z-compressed'].includes(type)) return '#ff6d00'
+  if (['text/plain', 'text/csv', 'md'].includes(type)) return '#5f6368'
+  return '#5f6368'
 }
 
 // Utility function to format file size
@@ -209,11 +228,10 @@ export const formatFileSize = (bytes: number = 0): string => {
   const i = Math.floor(Math.log(bytes) / Math.log(k))
   return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i]
 }
-
 // Enhanced message preview function
 export const getMessagePreview = (message: any): string => {
   if (!message) return 'No messages yet'
-
+  // if (message.message_type == MessageType.System)
   try {
     // Handle metadata first (call messages, etc.)
     // if (message.metadata) {
@@ -280,15 +298,17 @@ export const getMessagePreview = (message: any): string => {
             const deltaContent = JSON.parse(message.content)
             if (deltaContent.ops && Array.isArray(deltaContent.ops)) {
               // Extract text from Delta format
-              textContent = deltaContent.ops.map((op: any) => {
-                if (typeof op.insert === 'string') {
-                  return op.insert
-                } else if (op.insert && op.insert.mention) {
-                  // Handle mention
-                  return `@${op.insert.mention.value || op.insert.mention.name || 'mention'}`
-                }
-                return ''
-              }).join('')
+              textContent = deltaContent.ops
+                .map((op: any) => {
+                  if (typeof op.insert === 'string') {
+                    return op.insert
+                  } else if (op.insert && op.insert.mention) {
+                    // Handle mention
+                    return `@${op.insert.mention.value || op.insert.mention.name || 'mention'}`
+                  }
+                  return ''
+                })
+                .join('')
             } else {
               // Fallback to regular parsing
               textContent = parseRichTextContent(message.content)
@@ -346,7 +366,13 @@ export const renderMessageContent = (message: Message): React.ReactNode => {
       case MessageType.Text:
         return <Renderer value={message.content} />
 
-      case MessageType.Reminder: return <div> <span>{message.content}</span></div>
+      case MessageType.Reminder:
+        return (
+          <div>
+            {' '}
+            <span>{message.content}</span>
+          </div>
+        )
 
       case MessageType.Image:
         return (
@@ -538,7 +564,7 @@ export const extractFormattedText = (content: string): string => {
       return delta.ops
         .map((op: any) => {
           let text = ''
-          
+
           // Handle different types of inserts
           if (typeof op.insert === 'string') {
             text = op.insert
@@ -547,11 +573,11 @@ export const extractFormattedText = (content: string): string => {
             if (op.insert.mention) {
               // Debug log to see what's in the mention object
               console.log('Mention object:', op.insert.mention)
-              
+
               // More robust mention value extraction
               const mention = op.insert.mention
               let mentionValue = ''
-              
+
               // Check value first, then id, with proper undefined checks
               if (mention.value !== undefined && mention.value !== null && mention.value !== '') {
                 mentionValue = mention.value
@@ -656,7 +682,8 @@ export const extractAsHTML = (content: string): string => {
             if (op.attributes.strike) text = `<del>${text}</del>`
             if (op.attributes.code) text = `<code>${text}</code>`
             if (op.attributes.color) text = `<span style="color: ${op.attributes.color}">${text}</span>`
-            if (op.attributes.background) text = `<span style="background-color: ${op.attributes.background}">${text}</span>`
+            if (op.attributes.background)
+              text = `<span style="background-color: ${op.attributes.background}">${text}</span>`
             if (op.attributes.link) text = `<a href="${op.attributes.link}">${text}</a>`
             // Add more formatting as needed
           }

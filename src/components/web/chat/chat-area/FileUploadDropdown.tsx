@@ -110,13 +110,10 @@ const FileUploadDropdown: React.FC<FileUploadDropdownProps> = ({
                             }}
                         >
                             📁 Upload from your computer
-                            <span style={{ marginLeft: 'auto', fontSize: '12px', color: '#666' }}>
-                                Ctrl+U
-                            </span>
                         </button>
 
                         {/* Future options can be added here */}
-                        <button
+                        {/* <button
                             type="button"
                             className="dropdown-item"
                             style={{
@@ -205,9 +202,6 @@ const FileUploadDropdown: React.FC<FileUploadDropdownProps> = ({
                             disabled
                         >
                             ✂️ Text snippet
-                            <span style={{ marginLeft: 'auto', fontSize: '12px', color: '#666' }}>
-                                Ctrl+Shift+Enter
-                            </span>
                         </button>
 
                         <button
@@ -230,7 +224,7 @@ const FileUploadDropdown: React.FC<FileUploadDropdownProps> = ({
                             disabled
                         >
                             🔄 Workflow
-                        </button>
+                        </button> */}
                     </div>
                 </div>
             )}

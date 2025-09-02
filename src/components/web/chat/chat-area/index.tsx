@@ -85,17 +85,17 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
         return 'You'
       }
 
-      if (pinData?.user) {
-        return pinData.user.name
-      }
-
       const regularName = getUserName(uid)
 
       if (regularName !== 'Unknown User') {
         return regularName
       }
 
-      if (pinData?.User) {
+      if (pinData?.user?.name) {
+        return pinData.user.name
+      }
+
+      if (pinData?.User?.name) {
         return pinData.User.name
       }
 
@@ -411,7 +411,9 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
   const isScrollActive = useScrollActive(containerRef, [selectedChatMessages])
 
   return isLoading ? (
-    <h1>Loading</h1>
+    <div className='custom-loader-chat'>
+      <span className="loader-main-chat"></span> 
+    </div>
   ) : (
     <div className="contact-chat">
       <div className="contact-talk-section custom-scrollbar">

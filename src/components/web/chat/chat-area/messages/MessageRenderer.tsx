@@ -65,7 +65,14 @@ const MessageRenderer: React.FC<MessageRendererProps> = React.memo((props) => {
     prevProps.message.id === nextProps.message.id &&
     prevProps.message.content === nextProps.message.content &&
     prevProps.message.file_url === nextProps.message.file_url &&
-    prevProps.isEditing === nextProps.isEditing
+    prevProps.isEditing === nextProps.isEditing &&
+    prevProps.message.isPinned === nextProps.message.isPinned &&
+    prevProps.message.pins?.[0] === nextProps.message.pins?.[0] &&
+    prevProps.message.reactions === nextProps.message.reactions && 
+    prevProps.message.isFavorite === nextProps.message.isFavorite && 
+    prevProps.message.statuses === nextProps.message.statuses &&
+    prevProps.message.sender_id === nextProps.message.sender_id &&
+    prevProps.message.recipient_id === nextProps.message.recipient_id
   );
 });
 

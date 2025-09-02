@@ -8,6 +8,7 @@ import ChatArea from './chat-area'
 import ChatHeader from './chat-header'
 import MessageInput from './message-input'
 import NoSelectedChat from './widgets/NoSelectedChat'
+import { Channel, DM } from '../../../constants'
 
 // interface ChatSidebarProps {
 //   toggle: boolean
@@ -21,7 +22,7 @@ const ChatSection = () => {
   const [replyingTo, setReplyingTo] = useState<ReplyMessage | null>(null)
   const { data: teamMembers } = queries.useGetTeamMembersList()
   const { sidebarToggle } = useAppSelector((state) => state.admin_layout)
-
+  const { currentChannel } = useAppSelector((store) => store.channel)
   const {
     data: messagesData,
     fetchNextPage,
@@ -80,16 +81,26 @@ const ChatSection = () => {
   }, [selectedChat])
 
   // const [activeTab, setActiveTab] = useState('1')
+  const { data: channelData, refetch } = queries.useGetChannelById(
+    { id: selectedChat?.id },
+    { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
+  )
+  const { user } = useAppSelector((state) => state.auth)
+  const isMember = channelData?.channel.members?.some((member) => member.user_id == user?.id)
+
+  useEffect(() => {
+    refetch()
+  }, [currentChannel])
 
   return selectedChat?.id ? (
     <div className={`messenger-right ${!sidebarToggle ? 'close-sidebar-messenger' : 'open-sidebar-messenger'}`}>
-      <ChatHeader/>
+      <ChatHeader />
       {/* <TabContent activeTab={activeTab}>
         <TabPane tabId="1"> */}
       <ChatArea
         onEdit={handleEdit}
         onReply={handleReply}
-        replyingTo={replyingTo}
+        replyingTo={replyingTo} 
         onLoadMore={fetchNextPage}
         hasMore={hasNextPage}
         isLoadingMore={isFetchingNextPage}
@@ -97,12 +108,16 @@ const ChatSection = () => {
       />
       {/* </TabPane>
       </TabContent> */}
-      <MessageInput
-        editingMessage={editingMessage}
-        onCancelEdit={handleCancelEdit}
-        replyingTo={replyingTo}
-        onCancelReply={handleCancelReply}
-      />
+      {(selectedChat.type === Channel && isMember) || selectedChat?.type == DM ? (
+        <MessageInput
+          editingMessage={editingMessage}
+          onCancelEdit={handleCancelEdit}
+          replyingTo={replyingTo}
+          onCancelReply={handleCancelReply}
+        />
+      ) : (
+        <div className="p-3 text-center text-sm text-gray-500">You can’t send messages in this channel.</div>
+      )}
     </div>
   ) : (
     <NoSelectedChat />

@@ -463,7 +463,7 @@
             }
 
             &.password-box {
-              top: 45px !important;
+              top: calc(42px + (45 - 42) * ((100vw - 320px) / (1920 - 320))) !important;
               cursor: pointer;
             }
 

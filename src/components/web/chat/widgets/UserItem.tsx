@@ -31,6 +31,7 @@ const UserItem = memo(
       return `Active ${diffHours} hour${diffHours > 1 ? 's' : ''} ago`
     }
 
+    const isMe = user.id == chat.id
     return (
       <li className="chat-item" onClick={onSelect}>
         <div className="custom-avatar-img avatar-container">
@@ -45,7 +46,7 @@ const UserItem = memo(
             )}
           </div>
           <div className="chat-text">
-            <div className="chat-name">{chat.name}</div>
+            <div className="chat-name">{`${chat.name} ${isMe ? '(ME)' : ''}`}</div>
             {last_active && <div className="status">{getActivityStatus(last_active)}</div>}
           </div>
         </div>

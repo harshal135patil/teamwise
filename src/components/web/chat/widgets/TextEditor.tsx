@@ -1,18 +1,20 @@
 import Quill, { Delta, QuillOptions } from 'quill'
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button } from 'reactstrap'
 import { SvgIcon } from '../../../../shared/icons'
 import { Hint } from '../../../../shared/tooltip'
 import { EditorProps, EditorRef } from '../../../../types'
 import EmojiWrapper from './EmojiWrapper'
-import { CHAT_CONSTANTS } from '../../../../constants'
+import { CHAT_CONSTANTS, DM } from '../../../../constants'
 import { useAppSelector } from '../../../../store/hooks'
 import { queries } from '../../../../api'
 import { Mention, MentionBlot } from 'quill-mention'
+import FilePreview from '../chat-area/FilePreview'
+import FileUploadDropdown from '../chat-area/FileUploadDropdown'
 
 Quill.register({ 'blots/mention': MentionBlot, 'modules/mention': Mention })
 
-class DraftManager { 
+class DraftManager {
   private static drafts = new Map<string, Delta>()
 
   static saveDraft(key: string, content: Delta): void {
@@ -61,11 +63,12 @@ const Editor = forwardRef<EditorRef, EditorProps>(
     },
     ref,
   ) => {
-    const [, setEditorVisible] = useState(false)
+    const [, setEditorVisible] = useState(true)
     const [text, setText] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [, setHasDraft] = useState(false)
     const [isOverLimit, setIsOverLimit] = useState(false)
+    const [selectedFiles, setSelectedFiles] = useState<File[]>([])
     const submitRef = useRef(onSubmit)
     const placeholderRef = useRef(placeholder)
     const quillRef = useRef<Quill | null>(null)
@@ -106,6 +109,44 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       }
       return []
     }, [selectedChat, channelData, user?.id])
+
+    // Add file handling functions
+    const handleFilesSelected = (files: File[]) => {
+      setSelectedFiles((prevFiles) => [...prevFiles, ...files])
+    }
+
+    const handleRemoveFile = (index: number) => {
+      setSelectedFiles((prevFiles) => prevFiles.filter((_, i) => i !== index))
+    }
+
+    // Expose methods to parent component
+    useImperativeHandle(ref, () => ({
+      clearContent: () => {
+        if (quillRef.current) {
+          quillRef.current.setContents([])
+          setText('')
+          setIsOverLimit(false)
+          setSelectedFiles([])
+          clearDraft()
+        }
+      },
+      focus: () => {
+        if (quillRef.current) {
+          quillRef.current.focus()
+        }
+      },
+      getTextLength: () => text.trim().length,
+      clearDraft,
+      saveDraft,
+      insertMention: () => {
+        if (quillRef.current) {
+          const selection = quillRef.current.getSelection(true)
+          const index = selection ? selection.index : quillRef.current.getLength()
+          quillRef.current.insertText(index, '@', 'user')
+          quillRef.current.setSelection(index + 1)
+        }
+      },
+    }))
 
     const saveDraft = useCallback(() => {
       if (!enableDraft || !draftKey || !quillRef.current) return
@@ -154,35 +195,6 @@ const Editor = forwardRef<EditorRef, EditorProps>(
         saveDraft()
       }, draftSaveDelay)
     }, [saveDraft, draftSaveDelay])
-
-    // Expose methods to parent component
-    useImperativeHandle(ref, () => ({
-      clearContent: () => {
-        if (quillRef.current) {
-          quillRef.current.setContents([])
-          setText('')
-          setIsOverLimit(false)
-          clearDraft()
-        }
-      },
-      focus: () => {
-        if (quillRef.current) {
-          quillRef.current.focus()
-        }
-      },
-      getTextLength: () => text.trim().length,
-      clearDraft,
-      saveDraft,
-      // Add method to insert mention programmatically
-      insertMention: () => {
-        if (quillRef.current) {
-          const selection = quillRef.current.getSelection(true)
-          const index = selection ? selection.index : quillRef.current.getLength()
-          quillRef.current.insertText(index, '@', 'user')
-          quillRef.current.setSelection(index + 1)
-        }
-      },
-    }))
 
     // Handle mention click from toolbar
     const handleMentionClick = () => {
@@ -235,6 +247,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       }
     }
 
+    // Enhanced submit function with length validation
     const submitMessage = async () => {
       if (!quillRef.current || isSubmitting) return
 
@@ -247,14 +260,18 @@ const Editor = forwardRef<EditorRef, EditorProps>(
         }
         if (typeof op.insert === 'object') {
           return op.insert.mention || op.insert.image || op.insert.video
-        } 
+        }
         return false
       })
 
-      if (!hasRealContent) {
+      const hasFiles = selectedFiles.length > 0
+
+      // Allow submit if either content or files exist
+      if (!hasRealContent && !hasFiles) {
         return
       }
 
+      // Check if content exceeds max length and show toast
       if (maxLength && textContent.length > maxLength) {
         if (onMaxLengthExceeded) {
           onMaxLengthExceeded(textContent.length, maxLength)
@@ -264,15 +281,17 @@ const Editor = forwardRef<EditorRef, EditorProps>(
 
       setIsSubmitting(true)
       try {
-        const body = JSON.stringify(deltaContent)
+        const body = hasRealContent ? JSON.stringify(deltaContent) : ''
+
         await submitRef.current({
-          image: null,
           body,
+          files: hasFiles ? selectedFiles : undefined,
         })
 
         quillRef.current.setContents([])
         setText('')
         setIsOverLimit(false)
+        setSelectedFiles([]) // Clear files after successful submit
         clearDraft()
       } catch (error) {
         console.error('Failed to submit message:', error)
@@ -318,10 +337,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
           mention: {
             allowedChars: /^[A-Za-z\sÅÄÖåäö]*$/,
             mentionDenotationChars: ['@'],
-            source: function (
-              searchTerm: string,
-              renderList: (matches: MentionUser[], searchTerm: string) => void,
-            ) {
+            source: function (searchTerm: string, renderList: (matches: MentionUser[], searchTerm: string) => void) {
               let matches = mentionUsers.filter((user) => user.value.toLowerCase().includes(searchTerm.toLowerCase()))
               if (!searchTerm) {
                 matches = mentionUsers
@@ -349,7 +365,14 @@ const Editor = forwardRef<EditorRef, EditorProps>(
               enter: {
                 key: 'Enter',
                 handler: () => {
-                  submitMessage()
+                  // Check if there's content or files before submitting
+                  const textContent = quillRef.current?.getText().trim() || ''
+                  const hasFiles = selectedFiles.length > 0
+                  const hasTextContent = textContent.length > 0
+
+                  if (hasTextContent || hasFiles) {
+                    submitMessage()
+                  }
                   return false
                 },
               },
@@ -427,31 +450,49 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       }
     }, [maxLength, enableDraft, debouncedSaveDraft, getMentionUsers, user?.id])
 
-    const isEmpty = text.replace(/<(.|\n)*?>/g, '').trim().length === 0
+    const isEmpty = useMemo(() => {
+      if (!quillRef.current) return true;
+
+      const deltaContent = quillRef.current.getContents();
+
+      // Check if there's any meaningful content (text or mentions/embeds)
+      const hasContent = deltaContent.ops?.some((op: any) => {
+        if (typeof op.insert === 'string') {
+          return op.insert.trim().length > 0;
+        }
+        if (typeof op.insert === 'object') {
+          return op.insert.mention || op.insert.image || op.insert.video;
+        }
+        return false;
+      });
+
+      return !hasContent;
+    }, [text]);
 
     return (
       <div className="editor-box">
         <div className="editor-toolbar">
+          <FilePreview files={selectedFiles} onRemoveFile={handleRemoveFile} />
           <div ref={containerRef} className="editor-controls" />
-          <div className='common-flex flex-between editor-toolbar-wrapper'>
+          <div className="common-flex flex-between editor-toolbar-wrapper">
             <div className="editor-toolbar-box">
               {variant != 'update' && (
-                <Hint label="Attach">
-                  <Button disabled={disabled} size="iconSm">
-                    <SvgIcon className="editor-svg-hw" iconId="plus-icon" />
-                  </Button>
-                </Hint>
-              )} 
+                // <Hint label="Attach">
+                <FileUploadDropdown onFilesSelected={handleFilesSelected} disabled={disabled} />
+                // </Hint>
+              )}
               <Hint label="Toggle Formatting">
                 <Button disabled={disabled} size="iconSm" onClick={toggleEditor}>
                   <SvgIcon className="editor-svg-hw" iconId="subsup-text" />
                 </Button>
               </Hint>
-              <Hint label="Mention">
-                <Button disabled={disabled} size="iconSm" onClick={handleMentionClick}>
-                  <SvgIcon className="editor-svg-hw" iconId="at-the-rate" />
-                </Button>
-              </Hint>
+              {selectedChat.type != DM && (
+                <Hint label="Mention">
+                  <Button disabled={disabled} size="iconSm" onClick={handleMentionClick}>
+                    <SvgIcon className="editor-svg-hw" iconId="at-the-rate" />
+                  </Button>
+                </Hint>
+              )}
               <EmojiWrapper reactionPicker={false} hint="Emoji" onEmojiSelect={onEmojiSelect} id="emoji-button">
                 <Hint label="Emoji">
                   <Button disabled={disabled} size="iconSm">
@@ -468,7 +509,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
             )} */}
               {variant != 'update' && (
                 <Hint label="Record Audio">
-                  <Button disabled={disabled} size="iconSm" onClick={() => { }} title="Attach file">
+                  <Button disabled={disabled} size="iconSm" onClick={() => {}}>
                     <SvgIcon className="editor-svg-hw" iconId="mic-team" />
                   </Button>
                 </Hint>
@@ -507,29 +548,28 @@ const Editor = forwardRef<EditorRef, EditorProps>(
               {/* Character count indicator */}
               {maxLength && (
                 <div>
-                  <span className='text-red-500'>
-                    {isOverLimit && 'Message too long'}
-                  </span>
+                  <span className="text-red-500">{isOverLimit && 'Message too long'}</span>
                 </div>
               )}
             </div>
-            <div className='editor-toolbar-send'>
+            <div className="editor-toolbar-send">
               {variant === 'update' ? (
                 <div className="ml-auto flex items-center gap-x-2">
-                  <Button  className='me-2 ms-2 btn-bg-light' size="sm" onClick={onCancel} disabled={disabled}>
-                    Cancel 
-                  </Button> 
+                  <Button className="me-2 ms-2 btn-bg-light" size="sm" onClick={onCancel} disabled={disabled}>
+                    Cancel
+                  </Button>
                   <Button
-                  className='btn-bg-secondary'
-                    disabled={disabled || isEmpty || isOverLimit || isSubmitting}
+                    className="btn-bg-secondary"
+                    disabled={disabled || (isEmpty && selectedFiles.length === 0) || isOverLimit || isSubmitting}
                     onClick={submitMessage}
-                    size="sm">
+                    size="sm"
+                  >
                     {isSubmitting ? 'Saving...' : 'Save'}
                   </Button>
                 </div>
               ) : (
                 <Button
-                  disabled={disabled || isEmpty || isOverLimit || isSubmitting}
+                  disabled={disabled || (isEmpty && selectedFiles.length === 0) || isOverLimit || isSubmitting}
                   onClick={submitMessage}
                   size="iconSm"
                   className="ml-auto"

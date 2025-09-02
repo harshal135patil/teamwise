@@ -66,6 +66,7 @@
 import { FC, useCallback } from 'react'
 import { useAppSelector } from '../../../../../store/hooks'
 import { Message, Status } from '../../../../../types/common'
+import { queries } from '../../../../../api'
 
 interface MessageStatusProps {
   message: Message
@@ -76,62 +77,51 @@ const MessageStatus: FC<MessageStatusProps> = ({ message, isLastMessage }) => {
   const { user } = useAppSelector((store) => store.auth)
   const { selectedChat } = useAppSelector((store) => store.chat)
 
+  // Get channel data with members
+  const { data: channelData } = queries.useGetChannelById(
+    { id: selectedChat?.id },
+    { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
+  )
+
   const renderMessageStatus = useCallback(
     (message: Message, isLastSentMessage: boolean) => {
       if (message.sender_id !== user?.id) return null
-
-      // Only show status for the last sent message (WhatsApp/Telegram behavior)
       if (!isLastSentMessage) return null
 
       const recipientStatuses = message.statuses?.filter((s: Status) => s.user_id !== user.id) || []
 
       if (selectedChat?.type === 'channel') {
-        const channelMembersCount = (selectedChat as any)?.members?.length || 0
+        const channelMembersCount = channelData?.channel?.members?.length || 0
         const expectedRecipients = Math.max(channelMembersCount - 1, 0)
 
-        // Use the actual number of statuses we have, but ensure it's at least 1 for non-empty channels
-        const actualRecipientsCount =
-          expectedRecipients > 0 ? expectedRecipients : Math.max(recipientStatuses.length, 1)
+        if (expectedRecipients === 0) {
+          return <div className="letter-box-light">S</div>
+        }
 
         const seenCount = recipientStatuses.filter((s) => s.status === 'seen').length
         const deliveredCount = recipientStatuses.filter((s) => s.status === 'delivered').length
-        const sentCount = recipientStatuses.filter((s) => s.status === 'sent').length
 
-        // Show R if all recipients have seen the message
-        if (seenCount > 0 && seenCount === actualRecipientsCount) {
+        if (seenCount >= expectedRecipients) {
           return <div className="letter-box-light">R</div>
-        }
-        // Show D if message has been delivered to at least one recipient
-        else if (deliveredCount > 0) {
+        } else if (deliveredCount > 0 || seenCount > 0) {
           return <div className="letter-box-secondary">D</div>
-        }
-        // Show S if message has been sent
-        else if (sentCount > 0 || recipientStatuses.length > 0) {
+        } else {
           return <div className="letter-box-light">S</div>
         }
       } else {
-        // DM Logic - Only show status for last message
         const hasSeenStatus = recipientStatuses.some((s) => s.status === 'seen')
         const hasDeliveredStatus = recipientStatuses.some((s) => s.status === 'delivered')
-        const hasSentStatus = recipientStatuses.some((s) => s.status === 'sent')
 
-        // Show R if message is seen
         if (hasSeenStatus) {
           return <div className="letter-box-light">R</div>
-        }
-        // Show D if delivered but not seen
-        else if (hasDeliveredStatus) {
+        } else if (hasDeliveredStatus) {
           return <div className="letter-box-secondary">D</div>
-        }
-        // Show S if sent but not delivered
-        else if (hasSentStatus) {
+        } else {
           return <div className="letter-box-light">S</div>
         }
       }
-
-      return null
     },
-    [selectedChat, user?.id],
+    [selectedChat, user?.id, channelData],
   )
 
   return (

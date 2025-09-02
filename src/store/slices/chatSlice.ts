@@ -394,15 +394,18 @@ const chatSlice = createSlice({
 
       state.selectedChatMessages = state.selectedChatMessages.map((section) => ({
         ...section,
-        messages: section.messages.map((msg: Message) =>
-          msg.id === messageId
-            ? {
-                ...msg,
-                isPinned: pinned,
-                pins: pinned ? pins || [] : [],
-              }
-            : msg,
-        ),
+        messages: section.messages.map((msg: Message) => {
+          if (msg.id === messageId) {
+            return {
+              ...msg,
+              isPinned: pinned,
+              pins: pinned
+                ? pins || msg.pins || []
+                : [],
+            }
+          }
+          return msg
+        }),
       }))
 
       state.allChats = state.allChats.map((chat) => {
@@ -412,7 +415,7 @@ const chatSlice = createSlice({
             last_message: {
               ...chat.last_message,
               isPinned: pinned,
-              pins: pinned ? pins || [] : [],
+              pins: pinned ? pins || chat.last_message.pins || [] : [],
             },
           }
         }

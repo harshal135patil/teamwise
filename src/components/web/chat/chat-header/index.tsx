@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Channel } from '../../../../constants'
+import { Channel, DM } from '../../../../constants'
 import { webrtcService } from '../../../../services/webrtc.service'
 import { SvgIcon } from '../../../../shared/icons'
 import ChatAvatar from '../../../../shared/image/ChatAvatar'
@@ -73,7 +73,7 @@ const ChatHeader = () => {
     const chatType = selectedChat.type === Channel ? 'channel' : 'dm'
     await webrtcService.initiateCall(selectedChat.id, selectedChat.name, chatType, 'audio', user)
   }
-
+ 
   // const [activeTab, setActiveTab] = useState('1')
 
   // const tabItems = [
@@ -82,6 +82,11 @@ const ChatHeader = () => {
   //   { id: '3', label: 'Favorites' },
   //   { id: '4', label: 'Files' },
   // ]
+
+   const handleOpenDetailsModal = ()=> {
+    if(selectedChat.type ==DM) return
+    setDetailModal(true)
+   }
   return (
     <>
       <div className="user-profile-header">
@@ -94,7 +99,7 @@ const ChatHeader = () => {
             />
             {!isMyChat && selectedChat?.type != 'channel' && <span className={`status-dot ${status}`} />}
 
-            <div className="text-group" onClick={() => setDetailModal(true)}>
+            <div className="text-group" onClick={handleOpenDetailsModal}>
               <div className="name">
                 {`${selectedChat?.name} ${isMyChat ? '(ME)' : ''}`}
                 <SvgIcon iconId="dropdown-arrow" className="dropdown-icon" />
@@ -189,10 +194,10 @@ const ChatHeader = () => {
           className="custom-channel profile-setting"
           isOpen={detailModal}
           onClose={() => setDetailModal(false)}
-          title={selectedChat?.name}
+          title={selectedChat?.name} 
           size="lg"
         >
-          <ChannelDetailsModal />
+          <ChannelDetailsModal  setDetailModal={setDetailModal} />
         </SimpleModal>
       </div>
     </>

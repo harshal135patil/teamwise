@@ -94,17 +94,14 @@ const queries = {
         return lastPage.hasMore ? lastPage.nextOffset : undefined
       },
       enabled: !!chatParams?.id,
-      staleTime: 30000, // 30 seconds
+      staleTime: 0,
+      refetchOnMount: true,
+      refetchOnWindowFocus: true,
     })
   },
 
   useSearchMessages: (params: Params, options?: any) =>
-    useApiGet<any>(
-      [KEYS.SEARCH_MESSAGES, params],
-      () =>
-        get(URL_KEYS.Chat.SearchMessages, params),
-      { ...options },
-    ),
+    useApiGet<any>([KEYS.SEARCH_MESSAGES, params], () => get(URL_KEYS.Chat.SearchMessages, params), { ...options }),
 }
 
 export default queries

@@ -161,6 +161,10 @@ const mutations = {
       post(URL_KEYS.Channel.UpdateChannelMemberRole, input),
     ),
 
+  useLeaveChannel: () =>
+    useApiPost<{channel_id:string}, void>([KEYS.LEAVE_CHANNEL], (input) =>
+      post(URL_KEYS.Channel.LeaveChannel, input),
+    ),
   // Reminders
   useSetReminder: () =>
     useApiPost<SetReminderPayload, void>([KEYS.SET_REMINDER], (input) => post(URL_KEYS.Reminders.SetReminder, input)),

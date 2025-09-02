@@ -86,7 +86,6 @@ const WebLayout = () => {
   useEffect(() => {
     if (user) {
       const handleReceiveMessage = (newMessage: any) => {
-        console.log("🚀 ~ handleReceiveMessage ~ newMessage:", newMessage)
         const currentState = Store.getState().chat
         const currentSections = currentState?.selectedChatMessages || []
         const currentSelectedChat = currentState?.selectedChat

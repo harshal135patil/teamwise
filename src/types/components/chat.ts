@@ -10,6 +10,7 @@ export interface LastMessage {
   sender_id: number
   created_at: string
   mentions?: string[]
+  pins?: string[]
 }
 
 export interface ChatItem {
@@ -26,7 +27,7 @@ export interface ChatItem {
 }
 
 export interface EditorProps {
-  onSubmit: ({ body, files }: { body: string; files?: File[]; image: string | null }) => void
+  onSubmit: ({ body, files }: { body: string; files?: File[]}) => void
   onCancel: () => void
   onChange?: () => void
   placeholder?: string

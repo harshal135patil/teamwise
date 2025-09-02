@@ -159,7 +159,7 @@ const SearchModal = ({ searchModal, setSearchModal }: { searchModal: boolean; se
               />
             </div>
           </Col>
-          <Col xs="6">
+          <Col xs="12">
             <label className="form-label">Channel or Contact :</label>
             <UserChannelSelector
               onMenuOpen={() => setIsDatePickerOpen(true)}

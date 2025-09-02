@@ -35,7 +35,6 @@ const ChatListItem = memo(
             name={chat?.type == Channel ? { name: '#' } : chat}
             customClass="avtar-sm"
           />
-          {/* <img src={`${ImagePath}/1.png`} height={35}/> */}
           {chat.type !== Channel && !isMe && <span className={`status-dot ${status || 'offline'}`} />}
         </div>
         <div className="chat-text">

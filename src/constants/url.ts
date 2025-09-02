@@ -60,6 +60,7 @@ const URL = {
   },
   Channel: {
     GetChannel: 'channel/:id',
+    LeaveChannel: 'channel/leave',
     RemoveChannelMember: 'channel/members/remove',
     UpdateChannelMemberRole: 'channel/members/update/role',
   },

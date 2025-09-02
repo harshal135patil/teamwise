@@ -1,7 +1,6 @@
 import { FC } from 'react'
 import { BaseMessageProps } from '../../../../../types/common'
 import MessageWrapper from './MessageWrapper'
-import { SvgIcon } from '../../../../../shared/icons'
 
 const ReminderMessage: FC<BaseMessageProps> = (props) => {
   const { message } = props
@@ -28,10 +27,10 @@ const ReminderMessage: FC<BaseMessageProps> = (props) => {
           </div>
         </div>
       </div>
-      <div className="btn btn-outline-badge-secondary reminder-badge">
+      {/* <div className="btn btn-outline-badge-secondary reminder-badge">
         <SvgIcon iconId="reminder"/>
         Send Reminder
-      </div>
+      </div> */}
     </MessageWrapper>
   )
 }

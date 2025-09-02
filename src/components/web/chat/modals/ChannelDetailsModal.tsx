@@ -17,14 +17,18 @@ import UserItem from '../widgets/UserItem'
 import { SimpleModal } from '../../../../shared/modal'
 import AddChannelMember from './AddChannelMember'
 
-const ChannelDetailsModal = () => {
+const ChannelDetailsModal = ({ setDetailModal }: any) => {
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { currentChannel } = useAppSelector((store) => store.channel)
   const [activeTab, setActiveTab] = useState('1')
   const { user: userData } = useAppSelector((store) => store.auth)
-  const { data: channelData } = queries.useGetChannelById({ id: selectedChat?.id }, { enabled: !!selectedChat?.id })
+  const { data: channelData } = queries.useGetChannelById(
+    { id: selectedChat?.id },
+    { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
+  )
   const { mutate: removeMemberMutate } = mutations.useRemoveMemberFromChannel()
   const { mutate: updateRoleMutate } = mutations.useUpdateChannelMemberRole()
+  const { mutate: leaveChannel } = mutations.useLeaveChannel()
   const { mutate } = mutations.useStartConversation()
   const dispatch = useAppDispatch()
 
@@ -135,6 +139,18 @@ const ChannelDetailsModal = () => {
     [dispatch, pinUnpinChat],
   )
 
+  const handleLeaveChannel = () => {
+    leaveChannel(
+      { channel_id: selectedChat?.id },
+      {
+        onSuccess: () => {
+          dispatch(removeChannelMember(userData.id))
+          setDetailModal(false)
+        },
+      },
+    )
+  }
+
   const [addMembersModal, setAddMembersModal] = useState(false)
   return (
     <>
@@ -178,7 +194,7 @@ const ChannelDetailsModal = () => {
                     <span className="txt-secondary">Admin</span>
                   ) : (
                     <Hint label="Leave channel">
-                      <SvgIcon iconId="log-out" className="common-svg-hw" />
+                        <SvgIcon iconId="log-out" className="common-svg-hw" onClick={handleLeaveChannel} />
                     </Hint>
                   )
                 ) : null}
@@ -189,7 +205,7 @@ const ChannelDetailsModal = () => {
       </div>
       <div className="common-flex toolbar-buttons">
         <Hint label="Leave channel">
-          <SvgIcon iconId="log-out" className="common-svg-hw" />
+          <SvgIcon iconId="log-out" className="common-svg-hw" onClick={handleLeaveChannel} />
         </Hint>
         <Hint label={selectedChat.pinned ? 'Unpin chat' : 'Pin chat'}>
           <SvgIcon
@@ -204,12 +220,12 @@ const ChannelDetailsModal = () => {
       </div>
 
       <SimpleModal
-        className="custom-channel profile-setting"
+        className="custom-channel profile-setting add-members"
         isOpen={addMembersModal}
         onClose={() => setAddMembersModal(false)}
         title={`Add Members to Channel (${selectedChat.name})`}
       >
-      <AddChannelMember/>
+        <AddChannelMember setAddMembersModal={setAddMembersModal} />
       </SimpleModal>
     </>
   )

@@ -13,7 +13,7 @@ const UserProfile = memo(({ userData }: { userData?: AccountResponse }) => {
         <span className="status-dot online" />
         <div className="text-group">
           <div className="name">
-            {userData?.user?.name}
+            {userData?.user?.name} 
             <SvgIcon iconId="dropdown-arrow" className="dropdown-icon" />
           </div>
           <div className="status">Available</div>
@@ -23,7 +23,7 @@ const UserProfile = memo(({ userData }: { userData?: AccountResponse }) => {
       {/* <Button className='dark-mode'>Dark</Button> */}
       <div className="mode-aligns">
         <Mode />
-        <SettingIcon />
+        <SettingIcon /> 
       </div>
     </div>
   )

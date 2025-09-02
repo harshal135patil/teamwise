@@ -12,7 +12,7 @@ const ToolSidebar = () => {
   const [searchModal, setSearchModal] = useState(false)
   const menuItems = [
     { icon: 'home', label: 'Home', key: 'home' },
-    { icon: 'notification-bing', label: 'Activity', key: 'activity', actions:()=>setSearchModal(!searchModal) },
+    { icon: 'search-sidebar', label: 'Search', key: 'Search', actions: () => setSearchModal(!searchModal) },
     { icon: 'folder-open', label: 'Folder', key: 'folders' },
     { icon: 'reminder', label: 'Reminder', key: 'reminder' },
     { icon: 'Notes', label: 'Notes', key: 'notes' },
@@ -41,12 +41,12 @@ const ToolSidebar = () => {
                   }
                   onClick={(e) => {
                     e.preventDefault()
-                    item?.actions? item.actions(): handleItemClick(item.key)
+                    item?.actions ? item.actions() : handleItemClick(item.key)
                   }}
                 >
                   <div className="header-symbol btn-effect">
                     <SvgIcon iconId={item.icon} />
-                  </div>
+                  </div> 
                   <span className="text-title">{item.label}</span>
                 </NavLink>
               </li>
