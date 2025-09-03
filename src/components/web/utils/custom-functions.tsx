@@ -175,8 +175,10 @@ export const getFileColor = (fileType: string = '', fileName: string = ''): stri
   if (type.includes('video') || ['mp4', 'avi', 'mov', 'wmv', 'flv', 'webm'].includes(ext)) return '#ea4335'
   if (type.includes('audio') || ['mp3', 'wav', 'flac', 'aac', 'ogg'].includes(ext)) return '#34a853'
   if (type.includes('application/pdf') || ext === 'application/pdf') return '#d93025'
-  if (['application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(type)) return '#1a73e8'
-  if (['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'].includes(type)) return '#0f9d58'
+  if (['application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(type))
+    return '#1a73e8'
+  if (['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'].includes(type))
+    return '#0f9d58'
   if (['application/ppt', 'application/pptx'].includes(type)) return '#ff6d00'
   if (['application/zip', 'application/x-rar-compressed', 'application/x-7z-compressed'].includes(type))
     return '#ff6d00'
@@ -210,6 +212,8 @@ export const getMessagePreview = (message: any): string => {
     switch (message.message_type) {
       case MessageType.System:
         return `${message.content}`
+      case MessageType.Reminder:
+        return `Reminder: ${message.content}`
 
       case MessageType.Image:
         return '🖼️ xPhoto'
