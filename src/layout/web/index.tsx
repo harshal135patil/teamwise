@@ -5,7 +5,7 @@ import ChatSection from '../../components/web/chat'
 import { useAwayDetector } from '../../components/web/chat/hooks'
 import ChatSidebar from '../../components/web/sidebar'
 import { getSectionLabel } from '../../components/web/utils/custom-functions'
-import { Channel, DM, SOCKET, STORAGE_KEYS } from '../../constants'
+import { Channel, DM, ImageBaseUrl, SOCKET, STORAGE_KEYS } from '../../constants'
 import { NotificationService } from '../../services/notification.service'
 import { socket } from '../../services/socket-setup'
 import { useAppDispatch, useAppSelector } from '../../store/hooks'
@@ -28,6 +28,7 @@ import Store from '../../store/store'
 import { Reaction } from '../../types/common'
 import { getStorage } from '../../utils'
 import { useDocumentVisibility } from '../../utils/hooks/useDocumentVisibility'
+import Quill from 'quill'
 
 interface DeletedMessagePayload {
   id: string | number
@@ -50,6 +51,53 @@ interface FavoriteMessagePayload {
   isFavorite: boolean
 }
 
+const getInitials = (name: string): string => {
+  if (!name) return '';
+  const names = name.trim().split(' ');
+  if (names.length >= 2) {
+    return names[0].charAt(0).toUpperCase() + names[1].charAt(0).toUpperCase();
+  }
+  return names[0].charAt(0).toUpperCase();
+};
+
+const generateInitialsIcon = (sender: any): string => {
+  const name = sender?.name || sender?.first_name || 'Unknown';
+  const initials = getInitials(name);
+  const firstLetter = initials || name.charAt(0).toUpperCase();
+
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+
+  if (!ctx) {
+    return '/assets/images/layout/1.png';
+  }
+
+  canvas.width = 64;
+  canvas.height = 64;
+
+  const gradient = ctx.createLinearGradient(0, 0, 64, 64);
+  gradient.addColorStop(0, '#007bff');
+  gradient.addColorStop(1, '#0056b3');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 64, 64);
+  ctx.fillStyle = 'white';
+  ctx.font = 'bold 20px Arial';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(firstLetter, 32, 32);
+
+  return canvas.toDataURL();
+};
+
+const getNotificationIcon = (sender: any): string => {
+  const imageSrc = typeof sender?.avatar === 'string' ? sender.avatar : sender?.avatar || '';
+
+  if (imageSrc) {
+    return ImageBaseUrl + imageSrc;
+  }
+  return generateInitialsIcon(sender);
+};
+
 const WebLayout = () => {
   const { user, token } = useAppSelector((store) => store.auth)
   const dispatch = useAppDispatch()
@@ -57,6 +105,19 @@ const WebLayout = () => {
   if (typeof window !== 'undefined') {
     NotificationService.loadPreferences()
     NotificationService.initialize().catch((e) => console.error('Notification init error:', e))
+  }
+
+  function getPlainTextFromContent(value: string): string {
+    if (value.includes('"ops"') || (value.startsWith('{') && value.includes('"insert"'))) {
+      try {
+        const quill = new Quill(document.createElement('div'));
+        quill.setContents(JSON.parse(value));
+        return quill.getText().trim();
+      } catch {
+        return value;
+      }
+    }
+    return value.replace(/<[^>]*>/g, ''); // Strip HTML if present
   }
 
   const isWindowVisible = useDocumentVisibility()
@@ -173,16 +234,14 @@ const WebLayout = () => {
           if (!isWindowVisible) {
             NotificationService.playSound()
             const senderName = newMessage.sender?.name || 'Someone'
-            const messagePreview =
-              newMessage.content.length > 30 ? newMessage.content.substring(0, 30) + '...' : newMessage.content
-
+            const notificationIcon = getNotificationIcon(newMessage.sender);
             const notificationTitle = newMessage.channel_id
               ? `New message in ${currentSelectedChat?.name || 'Channel'}`
               : `${senderName} sent a message`
-
+            const plainPreview = getPlainTextFromContent(newMessage.content).substring(0, 30) + '...';
             NotificationService.showBrowserNotification(notificationTitle, {
-              body: messagePreview,
-              icon: '/assets/images/layout/1.png',
+              body: plainPreview,
+              icon: notificationIcon,
             })
           }
         }

@@ -7,19 +7,50 @@ import { ImageBaseUrl } from '../../../../../constants'
 const FileMessage: React.FC<BaseMessageProps> = (props) => {
     const { message } = props
 
-    const fileIcon = getFileIcon(message.file_type, message.file_name)
-    const fileName = message.file_name || message.content || 'Download file'
-    const fileSize = message.file_size ? formatFileSize(message.file_size) : ''
-    const fileColor = getFileColor(message.file_type, message.file_name)
+    let fileName = message.file_name || message.content || 'Download file';
 
-    const handleFileClick = (e: React.MouseEvent) => {
+    if (message.metadata) {
+        try {
+            const metadataObj = JSON.parse(message.metadata);
+            if (metadataObj.original_filename) {
+                fileName = metadataObj.original_filename;
+            }
+        } catch (error) {
+            console.warn('Error parsing metadata:', error);
+        }
+    }
+
+    const fileIcon = getFileIcon(message.file_type, fileName)
+    const fileSize = message.file_size ? formatFileSize(message.file_size) : ''
+    const fileColor = getFileColor(message.file_type, fileName)
+
+    const handleFileClick = async (e: React.MouseEvent) => {
         if (!message.file_url) {
             e.preventDefault()
             console.warn('File URL not available')
             return
         }
-        // Open file in new tab
-        window.open(ImageBaseUrl + message.file_url, '_blank')
+
+        const fileUrl = ImageBaseUrl + message.file_url;
+        try {
+            const response = await fetch(fileUrl);
+            if (!response.ok) {
+                throw new Error('Failed to fetch file');
+            }
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Error downloading file:', error);
+            window.open(fileUrl, '_blank');
+        }
     }
 
     return (
@@ -30,7 +61,6 @@ const FileMessage: React.FC<BaseMessageProps> = (props) => {
                     onClick={handleFileClick}
                     style={{ cursor: message.file_url ? 'pointer' : 'default' }}
                 >
-                    {/* File icon with colored background */}
                     <div
                         className="file-icon-container"
                         style={{
@@ -41,7 +71,6 @@ const FileMessage: React.FC<BaseMessageProps> = (props) => {
                         <span className="file-icon-emoji">{fileIcon}</span>
                     </div>
 
-                    {/* File info */}
                     <div className="file-info-section">
                         <div className="file-name-row">
                             <span className="file-name-text">{fileName}</span>
@@ -56,7 +85,6 @@ const FileMessage: React.FC<BaseMessageProps> = (props) => {
                         </div>
                     </div>
 
-                    {/* Download indicator */}
                     <div className="download-indicator">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />

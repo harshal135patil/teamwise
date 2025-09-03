@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { queries } from '../../../api'
+import { Channel, DM } from '../../../constants'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import { setAllChats, setAllTeamMembers, setSelectedChatMessages } from '../../../store/slices/chatSlice'
 import { Message, ReplyMessage } from '../../../types/common'
@@ -8,12 +9,6 @@ import ChatArea from './chat-area'
 import ChatHeader from './chat-header'
 import MessageInput from './message-input'
 import NoSelectedChat from './widgets/NoSelectedChat'
-import { Channel, DM } from '../../../constants'
-
-// interface ChatSidebarProps {
-//   toggle: boolean
-//   setToggle: () => void
-// }
 
 const ChatSection = () => {
   const { data: conversationsData } = queries.useGetConversations()
@@ -89,26 +84,26 @@ const ChatSection = () => {
   const isMember = channelData?.channel.members?.some((member) => member.user_id == user?.id)
 
   useEffect(() => {
-    refetch()
+    if (selectedChat && selectedChat.type === Channel) {
+      refetch()
+    }
   }, [currentChannel])
 
   return selectedChat?.id ? (
     <div className={`messenger-right ${!sidebarToggle ? 'close-sidebar-messenger' : 'open-sidebar-messenger'}`}>
       <ChatHeader />
-      {/* <TabContent activeTab={activeTab}>
-        <TabPane tabId="1"> */}
+
       <ChatArea
         onEdit={handleEdit}
         onReply={handleReply}
-        replyingTo={replyingTo} 
+        replyingTo={replyingTo}
         onLoadMore={fetchNextPage}
         hasMore={hasNextPage}
         isLoadingMore={isFetchingNextPage}
         isLoading={isLoading}
       />
-      {/* </TabPane>
-      </TabContent> */}
-      {(selectedChat.type === Channel && isMember) || selectedChat?.type == DM ? (
+
+      {(selectedChat.type === Channel && isMember) || selectedChat?.type == DM || !channelData ? (
         <MessageInput
           editingMessage={editingMessage}
           onCancelEdit={handleCancelEdit}

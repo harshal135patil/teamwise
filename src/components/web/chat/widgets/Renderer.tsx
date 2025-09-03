@@ -16,7 +16,6 @@ const Renderer = ({ value, mentions = [] }: RendererProps & { mentions?: string[
 
     const container = rendererRef.current
 
-    // Check if it looks like Quill Delta JSON
     if (value.includes('"ops"') || (value.startsWith('{') && value.includes('"insert"'))) {
       try {
         const quill = new Quill(document.createElement('div'), {
@@ -26,18 +25,21 @@ const Renderer = ({ value, mentions = [] }: RendererProps & { mentions?: string[
 
         quill.enable(false)
         const contents = JSON.parse(value)
-
         quill.setContents(contents)
 
         const textContent = quill.getText().trim()
-
         const hasMentions = contents.ops?.some((op: any) =>
           op.insert && typeof op.insert === 'object' && op.insert.mention
         )
+
         setIsEmpty(textContent.length === 0 && !hasMentions)
 
         if (textContent.length > 0 || hasMentions) {
           let html = quill.root.innerHTML
+
+          // Enhanced URL detection and formatting
+          html = formatUrls(html)
+
           if (user?.id) {
             html = highlightCurrentUserMentions(html, user.id, user.name, mentions)
           }
@@ -51,10 +53,13 @@ const Renderer = ({ value, mentions = [] }: RendererProps & { mentions?: string[
       setIsEmpty(value.trim().length === 0)
       if (value.trim().length > 0) {
         let html = value
+
+        // Format URLs in plain text
+        html = formatUrls(html)
+
         if (user?.id) {
           html = highlightCurrentUserMentions(html, user.id, user.name, mentions)
         }
-
         container.innerHTML = html
       }
     }
@@ -70,6 +75,19 @@ const Renderer = ({ value, mentions = [] }: RendererProps & { mentions?: string[
 
   return <div className="message-sub-title" ref={rendererRef} />
 }
+
+// Add this helper function
+const formatUrls = (html: string): string => {
+  const urlRegex = /(https?:\/\/[^\s<>"]+)/gi
+  return html.replace(urlRegex, (url) => {
+    // Check if URL is already wrapped in an anchor tag
+    if (html.indexOf(`<a`) !== -1 && html.indexOf(`href="${url}"`) !== -1) {
+      return url
+    }
+    return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="chat-link">${url}</a>`
+  })
+}
+
 
 const highlightCurrentUserMentions = (html: string, currentUserId: string, currentUserName: string, mentions: string[] = []): string => {
   const tempDiv = document.createElement('div')

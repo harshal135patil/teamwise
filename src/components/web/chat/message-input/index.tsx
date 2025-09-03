@@ -8,8 +8,8 @@ import { EditorRef } from '../../../../types'
 import { ReplyMessage } from '../../../../types/common'
 import { extractMentionIds, extractTextWithMentions } from '../../../../utils'
 import TypingIndicator from '../chat-area/TypingIndicator'
-import TextEditor from '../widgets/TextEditor'
 import { useChatScroll, useTypingIndicator } from '../hooks'
+import TextEditor from '../widgets/TextEditor'
 
 interface MessageInputProps {
   replyingTo?: ReplyMessage | null
@@ -38,7 +38,7 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
   // Create a unique draft key based on the selected chat
   const draftKey = useMemo(() => {
     if (selectedChat?.id) {
-      return `draft_chat_${selectedChat.id}`
+      return `draft_chat_${selectedChat?.id}`
     }
     return 'draft_general'
   }, [selectedChat?.id])
@@ -50,8 +50,8 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
     }
   }, [replyingTo])
   const handleSend = async ({ body, files }: { body: string; files?: File[] }) => {
-    const hasTextContent = body && body.trim() && body !== '""' && body !== '{}';
-    const hasFiles = files && files.length > 0;
+    const hasTextContent = body && body.trim() && body !== '""' && body !== '{}'
+    const hasFiles = files && files.length > 0
 
     // Allow sending if either text content or files exist
     if (!hasTextContent && !hasFiles) return
@@ -65,7 +65,7 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
       // Send stop typing indicator
       if (selectedChat?.type === Channel) {
         socket.emit(SOCKET.Emitters.Typing, {
-          channelId: selectedChat.id,
+          channelId: selectedChat?.id,
           userId: user?.id,
           userName: user?.name,
           isTyping: false,
@@ -84,38 +84,36 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
 
     try {
       // Extract mentions from body
-      let mentionIds: string[] = [];
+      let mentionIds: string[] = []
       try {
         if (hasTextContent) {
-          const deltaContent = JSON.parse(body);
-          const members = channelData?.channel?.members || [];
-          mentionIds = extractMentionIds(deltaContent, members);
+          const deltaContent = JSON.parse(body)
+          const members = channelData?.channel?.members || []
+          mentionIds = extractMentionIds(deltaContent, members)
         }
       } catch (error) {
-        console.error('Error parsing message content for mentions:', error);
+        console.error('Error parsing message content for mentions:', error)
       }
 
       // Handle file uploads
       if (hasFiles) {
         // Determine message_type based on files
-        let messageType = MessageType.File;
+        let messageType = MessageType.File
         if (files.length === 1) {
-          const file = files[0];
-          const mime = file.type.toLowerCase();
+          const file = files[0]
+          const mime = file.type.toLowerCase()
           if (mime.startsWith('image/')) {
-            messageType = MessageType.Image;
+            messageType = MessageType.Image
           } else if (mime.startsWith('video/')) {
-            messageType = MessageType.Video;
+            messageType = MessageType.Video
           } else if (mime.startsWith('audio/')) {
-            messageType = MessageType.Audio;
+            messageType = MessageType.Audio
           }
         }
 
-        // Create FormData for file upload
         const formData = new FormData()
 
-        // Add files to FormData
-        files.forEach(file => {
+        files.forEach((file) => {
           formData.append('files', file)
         })
 
@@ -123,9 +121,8 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
         formData.append('channel_id', selectedChat?.type === Channel ? selectedChat?.id : '')
         formData.append('recipient_id', selectedChat?.type !== Channel ? selectedChat?.id : '')
 
-        // FIXED: Handle content properly - store as Delta JSON, not stringified twice
         if (hasTextContent) {
-          formData.append('content', body) // body is already JSON stringified from Editor
+          formData.append('content', body)
         }
 
         formData.append('message_type', messageType)
@@ -135,10 +132,9 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
         }
 
         if (mentionIds.length > 0) {
-          mentionIds.forEach(id => formData.append('mentions', id));
+          mentionIds.forEach((id) => formData.append('mentions', id))
         }
 
-        // Use the mutation for file upload
         mutate(formData as any, {
           onSuccess: () => {
             if (editorRef.current) {
@@ -147,12 +143,11 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
             if (replyingTo && onCancelReply) {
               onCancelReply()
             }
-            forceScrollToBottom()
           },
           onError: (error) => {
             console.error('File upload failed:', error)
           },
-        });
+        })
       } else if (hasTextContent) {
         const payload: any = {
           channel_id: selectedChat?.type === Channel ? selectedChat?.id : null,
@@ -177,13 +172,13 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
             if (replyingTo && onCancelReply) {
               onCancelReply()
             }
-            forceScrollToBottom()
           },
           onError: (error) => {
             console.error('Message sending failed:', error)
           },
         })
       }
+      forceScrollToBottom()
     } catch (error) {
       console.error('Failed to send message:', error)
     }
@@ -271,12 +266,9 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
 
   return (
     <>
-      {/* Reply indicator bar */}
-      {/* {typingUsers?.length ? ( */}
       <div className="custom-typing-indicator">
         <TypingIndicator />
       </div>
-      {/* ) : null} */}
       <div className="message-editor-chat-bg">
         <div className="message-editor-chat">
           {replyingTo && (

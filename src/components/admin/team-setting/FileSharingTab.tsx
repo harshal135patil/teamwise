@@ -6,6 +6,7 @@ import { OptionType } from '../../../types'
 import { useState } from 'react'
 import { queries } from '../../../api'
 import SpecifiedMembersModal from './SpecifiedMembersModal'
+import { RoleType } from '../../../constants'
 
 const FileSharingTab = () => {
   const { t } = useTranslation()
@@ -16,7 +17,7 @@ const FileSharingTab = () => {
 
   const permissionOptions: OptionType[] = [
     { value: 'all', label: t('anyone') },
-    { value: 'admin', label: t('only_admins') },
+    { value: RoleType.Admin, label: t('only_admins') },
     { value: 'specified_members', label: t('specified_members') },
   ]
 
@@ -100,7 +101,7 @@ const FileSharingTab = () => {
 
       <SearchableSelectInput
         formGroupClass="margin-b-20"
-        helperText='file_sharing_scope_helper'
+        helperText="file_sharing_scope_helper"
         label={t('file_sharing_scope')}
         name="file_sharing_type_scope"
         options={fileScopeOptions}

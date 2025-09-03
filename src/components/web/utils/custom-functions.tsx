@@ -2,48 +2,6 @@ import { isToday, isYesterday, format, differenceInMinutes } from 'date-fns'
 import { CHAT_CONSTANTS, MessageType } from '../../../constants'
 import Renderer from '../chat/widgets/Renderer'
 import { Message } from '../../../types/common'
-// export const renderMessageContent = (message: any) => {
-//     const messageMetadata = JSON.parse(message.metadata)
-//     if(messageMetadata?.callId){
-//       return  <p>Call Message {messageMetadata.callStatus} </p>
-//     }
-//   switch (message.message_type) {
-//     case MessageType.Text:
-//       return <Renderer value={message.content} />
-
-//     case MessageType.Image:
-//       return <img src={message.file_url} alt="image" className="chat-media-image" />
-
-//     case MessageType.File:
-//       return (
-//         <a href={message.file_url} target="_blank" rel="noopener noreferrer" className="chat-file-link">
-//           📄 {message.content || 'Download file'}
-//         </a>
-//       )
-
-//     case MessageType.Video:
-//       return (
-//         <video controls className="chat-media-video">
-//           <source src={message.file_url} type="video/mp4" />
-//           Your browser does not support the video tag.
-//         </video>
-//       )
-
-//     case MessageType.Poll:
-//       return <div className="chat-poll-placeholder">📊 Poll: {message.content}</div>
-
-//     case MessageType.Form:
-//       return <div className="chat-form-placeholder">📝 Form: {message.content}</div>
-
-//     case MessageType.System:
-//       return (
-//         <div className="system-message text-center text-sm text-gray-500 italic w-full my-2">{message.content}</div>
-//       )
-
-//     default:
-//       return <span>Unsupported message type</span>
-//   }
-// }
 
 export const getSectionLabel = (date: Date) => {
   if (isToday(date)) return 'Today'
@@ -192,13 +150,18 @@ export const getFileIcon = (fileType: string = '', fileName: string = ''): strin
   if (type.includes('image') || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext)) return '🖼️'
   if (type.includes('video') || ['mp4', 'avi', 'mov', 'wmv', 'flv', 'webm'].includes(ext)) return '🎥'
   if (type.includes('audio') || ['mp3', 'wav', 'flac', 'aac', 'ogg'].includes(ext)) return '🎵'
-  if (type.includes('pdf') || ext === 'pdf') return '📄'
+  if (type.includes('application/pdf')) return '📄'
   if (['application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(type))
     return '📝'
   if (['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'].includes(type))
     return '📊'
   if (['application/ppt', 'application/pptx'].includes(type)) return '📽️'
-  if (['application/zip', 'application/x-rar-compressed', 'application/x-7z-compressed', 'application/json'].includes(type)) return '📦'
+  if (
+    ['application/zip', 'application/x-rar-compressed', 'application/x-7z-compressed', 'application/json'].includes(
+      type,
+    )
+  )
+    return '📦'
   if (['text/plain', 'text/csv', 'md'].includes(type)) return '📄'
   return '📎'
 }
@@ -211,11 +174,12 @@ export const getFileColor = (fileType: string = '', fileName: string = ''): stri
   if (type.includes('image') || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext)) return '#4285f4'
   if (type.includes('video') || ['mp4', 'avi', 'mov', 'wmv', 'flv', 'webm'].includes(ext)) return '#ea4335'
   if (type.includes('audio') || ['mp3', 'wav', 'flac', 'aac', 'ogg'].includes(ext)) return '#34a853'
-  if (type.includes('pdf') || ext === 'pdf') return '#d93025'
+  if (type.includes('application/pdf') || ext === 'application/pdf') return '#d93025'
   if (['application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(type)) return '#1a73e8'
   if (['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'].includes(type)) return '#0f9d58'
   if (['application/ppt', 'application/pptx'].includes(type)) return '#ff6d00'
-  if (['application/zip', 'application/x-rar-compressed', 'application/x-7z-compressed'].includes(type)) return '#ff6d00'
+  if (['application/zip', 'application/x-rar-compressed', 'application/x-7z-compressed'].includes(type))
+    return '#ff6d00'
   if (['text/plain', 'text/csv', 'md'].includes(type)) return '#5f6368'
   return '#5f6368'
 }

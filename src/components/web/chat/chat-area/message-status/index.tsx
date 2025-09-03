@@ -95,7 +95,7 @@ const MessageStatus: FC<MessageStatusProps> = ({ message, isLastMessage }) => {
         const expectedRecipients = Math.max(channelMembersCount - 1, 0)
 
         if (expectedRecipients === 0) {
-          return <div className="letter-box-light">S</div>
+          return <div className="letter-box-light">✓</div>
         }
 
         const seenCount = recipientStatuses.filter((s) => s.status === 'seen').length
@@ -106,7 +106,7 @@ const MessageStatus: FC<MessageStatusProps> = ({ message, isLastMessage }) => {
         } else if (deliveredCount > 0 || seenCount > 0) {
           return <div className="letter-box-secondary">D</div>
         } else {
-          return <div className="letter-box-light">S</div>
+          return <div className="letter-box-light">✓</div>
         }
       } else {
         const hasSeenStatus = recipientStatuses.some((s) => s.status === 'seen')
@@ -117,7 +117,7 @@ const MessageStatus: FC<MessageStatusProps> = ({ message, isLastMessage }) => {
         } else if (hasDeliveredStatus) {
           return <div className="letter-box-secondary">D</div>
         } else {
-          return <div className="letter-box-light">S</div>
+          return <div className="letter-box-light">✓</div>
         }
       }
     },

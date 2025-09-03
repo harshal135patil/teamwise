@@ -33,7 +33,7 @@ const MessageInfoModal: FC<MessageInfoModalProps> = ({
     // For DM, assume selectedChat represents the recipient
     members = [
       {
-        id: selectedChat.id,
+        id: selectedChat?.id,
         name: selectedChat.name,
         last_active: selectedChat.last_active, // Assume available; adjust if needed
         avatar: selectedChat.avatar || '/default-avatar.png',

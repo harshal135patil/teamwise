@@ -247,6 +247,32 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       }
     }
 
+    const formatUrlsInEditor = useCallback((quill: Quill) => {
+      const text = quill.getText();
+      const urlRegex = /(https?:\/\/[^\s<>"]+)/gi;
+      let match;
+
+      while ((match = urlRegex.exec(text)) !== null) {
+        const url = match[0];
+        const index = match.index;
+
+        // Check if this text range is already formatted as a link
+        const format = quill.getFormat(index, url.length);
+        if (!format.link) {
+          // Store current selection
+          const selection = quill.getSelection();
+
+          // Apply link formatting
+          quill.formatText(index, url.length, 'link', url);
+
+          // Restore selection if it existed
+          if (selection) {
+            quill.setSelection(selection);
+          }
+        }
+      }
+    }, []);
+
     // Enhanced submit function with length validation
     const submitMessage = async () => {
       if (!quillRef.current || isSubmitting) return
@@ -365,12 +391,22 @@ const Editor = forwardRef<EditorRef, EditorProps>(
               enter: {
                 key: 'Enter',
                 handler: () => {
-                  // Check if there's content or files before submitting
-                  const textContent = quillRef.current?.getText().trim() || ''
-                  const hasFiles = selectedFiles.length > 0
-                  const hasTextContent = textContent.length > 0
+                  if (!quillRef.current) return false;
 
-                  if (hasTextContent || hasFiles) {
+                  const deltaContent = quillRef.current.getContents()
+                  const hasFiles = selectedFiles.length > 0
+
+                  const hasRealContent = deltaContent.ops?.some((op: any) => {
+                    if (typeof op.insert === 'string') {
+                      return op.insert.trim().length > 0;
+                    }
+                    if (typeof op.insert === 'object') {
+                      return op.insert.mention || op.insert.image || op.insert.video || op.insert.embed;
+                    }
+                    return false;
+                  });
+
+                  if (hasRealContent || hasFiles) {
                     submitMessage()
                   }
                   return false
@@ -393,6 +429,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
           },
         },
         bounds: container,
+        formats: ['bold', 'italic', 'underline', 'strike', 'color', 'background', 'link', 'mention'],
       }
 
       const quill = new Quill(editorContainer, options)
@@ -419,6 +456,12 @@ const Editor = forwardRef<EditorRef, EditorProps>(
 
         if (source === 'user' && onChange) {
           onChange()
+        }
+        
+        if (source === 'user') {
+          setTimeout(() => {
+            formatUrlsInEditor(quill);
+          }, 0);
         }
 
         // Save draft on user input (debounced)
@@ -448,7 +491,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
           clearTimeout(draftSaveTimeoutRef.current)
         }
       }
-    }, [maxLength, enableDraft, debouncedSaveDraft, getMentionUsers, user?.id])
+    }, [maxLength, enableDraft, debouncedSaveDraft, getMentionUsers, user?.id, selectedFiles])
 
     const isEmpty = useMemo(() => {
       if (!quillRef.current) return true;
@@ -461,7 +504,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
           return op.insert.trim().length > 0;
         }
         if (typeof op.insert === 'object') {
-          return op.insert.mention || op.insert.image || op.insert.video;
+          return op.insert.mention || op.insert.image || op.insert.video || op.insert.embed;
         }
         return false;
       });
@@ -514,37 +557,6 @@ const Editor = forwardRef<EditorRef, EditorProps>(
                   </Button>
                 </Hint>
               )}
-
-              {/* {variant === 'update' ? (
-              <div className="ml-auto flex items-center gap-x-2">
-                <Button outline className="me-2 ms-2" size="sm" onClick={onCancel} disabled={disabled}>
-                  Cancel
-                </Button>
-                <Button
-                  outline
-                  disabled={disabled || isEmpty || isOverLimit || isSubmitting}
-                  onClick={submitMessage}
-                  size="sm"
-                  className=""
-                >
-                  {isSubmitting ? 'Saving...' : 'Save'}
-                </Button>
-              </div>
-            ) : (
-              <Button
-                disabled={disabled || isEmpty || isOverLimit || isSubmitting}
-                onClick={submitMessage}
-                size="iconSm"
-                className="ml-auto"
-                title="Send message (Enter)"
-              >
-                {isSubmitting ? (
-                  <div className="spinner" style={{ width: '16px', height: '16px' }} />
-                ) : (
-                  <SvgIcon className="common-svg-hw" iconId="send-icon" />
-                )}
-              </Button>
-            )} */}
               {/* Character count indicator */}
               {maxLength && (
                 <div>

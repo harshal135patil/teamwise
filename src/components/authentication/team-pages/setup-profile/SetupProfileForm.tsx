@@ -2,7 +2,7 @@ import { Form, Formik } from 'formik'
 import { useState } from 'react'
 import { Col, Row } from 'reactstrap'
 import { mutations, queries } from '../../../../api'
-import { STORAGE_KEYS } from '../../../../constants'
+import { RoleType, STORAGE_KEYS } from '../../../../constants'
 import { SolidButton } from '../../../../shared/button'
 import { PhoneInput, TextInput } from '../../../../shared/form-fields'
 import { SvgIcon } from '../../../../shared/icons'
@@ -41,7 +41,7 @@ const SetupProfileForm = () => {
   const handleSetupProfile = async (values: {
     firstName: string
     lastName: string
-    password: string 
+    password: string
     phoneNumber: string
     countryCode: string
   }) => {
@@ -57,7 +57,7 @@ const SetupProfileForm = () => {
           },
           {
             onSuccess: (response) => {
-              if (response?.teamMember?.role == 'admin') {
+              if (response?.teamMember?.role == RoleType.Admin) {
                 dispatch(createTeamSuccess(response))
                 dispatch(setScreen('inviteTeam'))
                 storage.removeItem(STORAGE_KEYS.TEAM_NAME)
@@ -150,7 +150,7 @@ const SetupProfileForm = () => {
             placeholder=""
             label="email_address"
             name="email"
-            type="text" 
+            type="text"
             readOnly
           />
           <PhoneInput label="phone" name="phoneNumber" codeName="countryCode" />

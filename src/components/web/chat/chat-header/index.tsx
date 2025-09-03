@@ -17,7 +17,7 @@ const ChatHeader = () => {
   // const { data: allTeamMembers } = queries.useGetTeamMembersList({ search: debouncedSearchTerm })
   // const { mutate: addMembersToChannel, isPending } = mutations.useAddMemberToChannel()
   const [detailModal, setDetailModal] = useState(false)
-  const isMyChat = selectedChat.id == user.id && selectedChat.type != Channel
+  const isMyChat = selectedChat?.id == user?.id && selectedChat?.type != Channel
   const isInCall = webrtcService.isInCall()
   const [isOpen, setIsOpen] = useState(false)
 
@@ -64,14 +64,14 @@ const ChatHeader = () => {
     if (!selectedChat || !user || isInCall) return
 
     const chatType = selectedChat.type === Channel ? 'channel' : 'dm'
-    await webrtcService.initiateCall(selectedChat.id, selectedChat.name, chatType, 'video', user)
+    await webrtcService.initiateCall(selectedChat?.id, selectedChat?.name, chatType, 'video', user)
   }
 
   const handleStartAudioCall = async () => {
     if (!selectedChat || !user || isInCall) return
 
     const chatType = selectedChat.type === Channel ? 'channel' : 'dm'
-    await webrtcService.initiateCall(selectedChat.id, selectedChat.name, chatType, 'audio', user)
+    await webrtcService.initiateCall(selectedChat?.id, selectedChat?.name, chatType, 'audio', user)
   }
  
   // const [activeTab, setActiveTab] = useState('1')
@@ -161,7 +161,7 @@ const ChatHeader = () => {
                   </div>
                 </div>
               </div>
-            </div>
+          </div>
 
             {/* Search Icon */}
             <span className="header-search" onClick={() => setIsOpen(true)}>

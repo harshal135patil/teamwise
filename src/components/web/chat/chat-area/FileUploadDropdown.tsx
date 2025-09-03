@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import { ChangeEvent, FC, useEffect, useRef, useState } from 'react';
 import { SvgIcon } from '../../../../shared/icons';
 
 interface FileUploadDropdownProps {
@@ -6,7 +6,7 @@ interface FileUploadDropdownProps {
     disabled?: boolean;
 }
 
-const FileUploadDropdown: React.FC<FileUploadDropdownProps> = ({
+const FileUploadDropdown: FC<FileUploadDropdownProps> = ({
     onFilesSelected,
     disabled = false
 }) => {
@@ -20,7 +20,7 @@ const FileUploadDropdown: React.FC<FileUploadDropdownProps> = ({
         setIsOpen(false);
     };
 
-    const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileSelect = (event: ChangeEvent<HTMLInputElement>) => {
         const files = Array.from(event.target.files || []);
         if (files.length > 0) {
             onFilesSelected(files);
@@ -31,13 +31,12 @@ const FileUploadDropdown: React.FC<FileUploadDropdownProps> = ({
         }
     };
 
-    const handleToggle = (e: React.MouseEvent) => {
+    const handleToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.stopPropagation();
         setIsOpen(!isOpen);
     };
 
-    // Close dropdown when clicking outside
-    React.useEffect(() => {
+    useEffect(() => {
         const handleClickOutside = () => {
             setIsOpen(false);
         };
@@ -111,120 +110,6 @@ const FileUploadDropdown: React.FC<FileUploadDropdownProps> = ({
                         >
                             📁 Upload from your computer
                         </button>
-
-                        {/* Future options can be added here */}
-                        {/* <button
-                            type="button"
-                            className="dropdown-item"
-                            style={{
-                                width: '100%',
-                                padding: '8px 12px',
-                                border: 'none',
-                                background: 'transparent',
-                                cursor: 'pointer',
-                                textAlign: 'left',
-                                borderRadius: '4px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '8px',
-                                fontSize: '14px',
-                                opacity: 0.5
-                            }}
-                            disabled
-                        >
-                            🎨 Canvas
-                        </button>
-
-                        <button
-                            type="button"
-                            className="dropdown-item"
-                            style={{
-                                width: '100%',
-                                padding: '8px 12px',
-                                border: 'none',
-                                background: 'transparent',
-                                cursor: 'pointer',
-                                textAlign: 'left',
-                                borderRadius: '4px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '8px',
-                                fontSize: '14px',
-                                opacity: 0.5
-                            }}
-                            disabled
-                        >
-                            📝 List
-                        </button>
-
-                        <button
-                            type="button"
-                            className="dropdown-item"
-                            style={{
-                                width: '100%',
-                                padding: '8px 12px',
-                                border: 'none',
-                                background: 'transparent',
-                                cursor: 'pointer',
-                                textAlign: 'left',
-                                borderRadius: '4px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '8px',
-                                fontSize: '14px',
-                                opacity: 0.5
-                            }}
-                            disabled
-                        >
-                            📎 Recent file
-                            <span style={{ marginLeft: 'auto', fontSize: '12px', color: '#666' }}>
-                                →
-                            </span>
-                        </button>
-
-                        <button
-                            type="button"
-                            className="dropdown-item"
-                            style={{
-                                width: '100%',
-                                padding: '8px 12px',
-                                border: 'none',
-                                background: 'transparent',
-                                cursor: 'pointer',
-                                textAlign: 'left',
-                                borderRadius: '4px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '8px',
-                                fontSize: '14px',
-                                opacity: 0.5
-                            }}
-                            disabled
-                        >
-                            ✂️ Text snippet
-                        </button>
-
-                        <button
-                            type="button"
-                            className="dropdown-item"
-                            style={{
-                                width: '100%',
-                                padding: '8px 12px',
-                                border: 'none',
-                                background: 'transparent',
-                                cursor: 'pointer',
-                                textAlign: 'left',
-                                borderRadius: '4px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '8px',
-                                fontSize: '14px',
-                                opacity: 0.5
-                            }}
-                            disabled
-                        >
-                            🔄 Workflow
-                        </button> */}
                     </div>
                 </div>
             )}

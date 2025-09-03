@@ -7,7 +7,6 @@ async function get<T>(url: string, params?: Params): Promise<T> {
   const token = getToken()
   const storage = getStorage()
   const team = storage.getItem(STORAGE_KEYS.Team)
-
   const team_id = team?.teamId || team?.id
 
   const config: AxiosRequestConfig = {

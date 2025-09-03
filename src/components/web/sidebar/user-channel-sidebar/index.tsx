@@ -195,7 +195,7 @@ const UserChannelSidebar = () => {
 
       if (existingSavedChat) {
         // Only dispatch if it's different from current selected chat
-        if (!selectedChat || selectedChat.id !== existingSavedChat.id || selectedChat.type !== existingSavedChat.type) {
+        if (!selectedChat || selectedChat?.id !== existingSavedChat.id || selectedChat.type !== existingSavedChat.type) {
           dispatch(selectChat(existingSavedChat))
         }
       } else {

@@ -47,6 +47,7 @@ const EmojiWrapper: React.FC<
 
     onEmojiSelect(emojiData)
     setPopoverOpen(false)
+    setTooltipOpen(false)
 
     // Notify parent that picker is closed
     if (onPickerStateChange) {

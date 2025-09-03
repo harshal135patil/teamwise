@@ -84,6 +84,7 @@ export interface BaseMessageProps {
   isEditing: boolean
   groupWithPrevious: boolean
   parentMessage?: Message | null
+  allMessages?: Message[]
   onReply: (message: Message) => void
   onEdit: (message: Message) => void
   getUserName: (uid: string | number) => string

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Nav, NavItem, NavLink, TabPane } from 'reactstrap'
 import { mutations, queries } from '../../../../api'
-import { MessageType, SOCKET } from '../../../../constants'
+import { MessageType, RoleType, SOCKET } from '../../../../constants'
 import { SvgIcon } from '../../../../shared/icons'
 import { Hint } from '../../../../shared/tooltip'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
@@ -88,9 +88,9 @@ const ChannelDetailsModal = ({ setDetailModal }: any) => {
   }
 
   const updateChannelMemberRole = (user: ChannelMember) => {
-    const isAdmin = user?.role == 'admin'
+    const isAdmin = user?.role == RoleType.Admin
     updateRoleMutate(
-      { channel_id: selectedChat?.id, user_id: user?.user_id, new_role: isAdmin ? 'member' : 'admin' },
+      { channel_id: selectedChat?.id, user_id: user?.user_id, new_role: isAdmin ? 'member' : RoleType.Admin },
       {
         onSuccess: () => {
           if (isAdmin) {
@@ -181,7 +181,7 @@ const ChannelDetailsModal = ({ setDetailModal }: any) => {
               <div className="flex-between custom-member-button">
                 {member.user_id != userData.id && (
                   <span className="txt-primary" onClick={() => updateChannelMemberRole(member)}>
-                    {member?.role == 'admin' ? 'Dismiss admin' : 'Make admin'}
+                    {member?.role == RoleType.Admin ? 'Dismiss admin' : 'Make admin'}
                   </span>
                 )}
                 {member.user_id != userData.id && (
@@ -190,11 +190,11 @@ const ChannelDetailsModal = ({ setDetailModal }: any) => {
                   </span>
                 )}
                 {member.user_id == userData.id ? (
-                  member?.role == 'admin' ? (
+                  member?.role == RoleType.Admin ? (
                     <span className="txt-secondary">Admin</span>
                   ) : (
                     <Hint label="Leave channel">
-                        <SvgIcon iconId="log-out" className="common-svg-hw" onClick={handleLeaveChannel} />
+                      <SvgIcon iconId="log-out" className="common-svg-hw" onClick={handleLeaveChannel} />
                     </Hint>
                   )
                 ) : null}

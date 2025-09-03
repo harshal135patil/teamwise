@@ -8,10 +8,12 @@ import { BaseMessageProps } from '../../../../../types/common'
 import { MessageType } from '../../../../../constants'
 import FileMessage from './FileMessage'
 
-interface MessageRendererProps extends BaseMessageProps {}
+interface MessageRendererProps extends BaseMessageProps {
+  allChatMessages?: any[]
+}
 
 const MessageRenderer: React.FC<MessageRendererProps> = React.memo((props) => {
-  const { message } = props
+  const { message, allChatMessages } = props
 
   if (!message) {
     return (
@@ -33,13 +35,13 @@ const MessageRenderer: React.FC<MessageRendererProps> = React.memo((props) => {
         return <ReminderMessage {...props} />
 
       case MessageType.Image:
-        return <ImageMessage {...props} />
+        return <ImageMessage {...props} allChatMessages={allChatMessages} />
 
       case MessageType.Video:
         return <VideoMessage {...props} />
 
       case MessageType.File:
-        return <FileMessage {...props} />  
+        return <FileMessage {...props} />
 
       default:
         console.warn('Unknown message type:', message.message_type, message)
@@ -68,11 +70,12 @@ const MessageRenderer: React.FC<MessageRendererProps> = React.memo((props) => {
     prevProps.isEditing === nextProps.isEditing &&
     prevProps.message.isPinned === nextProps.message.isPinned &&
     prevProps.message.pins?.[0] === nextProps.message.pins?.[0] &&
-    prevProps.message.reactions === nextProps.message.reactions && 
-    prevProps.message.isFavorite === nextProps.message.isFavorite && 
+    prevProps.message.reactions === nextProps.message.reactions &&
+    prevProps.message.isFavorite === nextProps.message.isFavorite &&
     prevProps.message.statuses === nextProps.message.statuses &&
     prevProps.message.sender_id === nextProps.message.sender_id &&
-    prevProps.message.recipient_id === nextProps.message.recipient_id
+    prevProps.message.recipient_id === nextProps.message.recipient_id &&
+    prevProps.allChatMessages === nextProps.allChatMessages
   );
 });
 

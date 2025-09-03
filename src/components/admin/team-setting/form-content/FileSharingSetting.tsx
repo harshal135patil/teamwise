@@ -8,6 +8,7 @@ import { SearchableSelectInput, TagInput } from '../../../../shared/form-fields'
 import { OptionType } from '../../../../types'
 import { TeamSettingProps } from '../../../../types/components/TeamSetting'
 import SpecifiedMembersModal from './SpecifiedMembersModal'
+import { RoleType } from '../../../../constants'
 
 const FileSharingSettings = ({ loading }: TeamSettingProps) => {
   const { setFieldValue, values, errors, touched } = useFormikContext<any>()
@@ -19,7 +20,7 @@ const FileSharingSettings = ({ loading }: TeamSettingProps) => {
 
   const permissionOptions: OptionType[] = [
     { value: 'all', label: t('anyone') },
-    { value: 'admin', label: t('only_admins') },
+    { value: RoleType.Admin, label: t('only_admins') },
     { value: 'specified_members', label: t('specified_members') },
   ]
 

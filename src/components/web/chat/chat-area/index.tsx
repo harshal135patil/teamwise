@@ -43,7 +43,7 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
 
   const { data: channelData } = queries.useGetChannelById(
     { id: selectedChat?.id },
-    { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
+    { enabled: selectedChat?.type === Channel && !!selectedChat?.id },
   )
 
   const getUserName = useCallback(
@@ -54,7 +54,7 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
         return 'You'
       }
 
-      if (selectedChat?.type === 'channel' && channelData?.channel?.members) {
+      if (selectedChat?.type === Channel && channelData?.channel?.members) {
         const member = channelData.channel.members.find((m) => String(m.user_id) === id)
         if (member) return member.User.name
       }
@@ -164,12 +164,12 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
     }
 
     const handleMessagesRead = (data: { readerId: string; channelId?: string }) => {
-      if (data.channelId && selectedChat?.type === 'channel' && selectedChat.id === data.channelId) {
+      if (data.channelId && selectedChat?.type === Channel && selectedChat?.id === data.channelId) {
         dispatch(markAllAsSeenBy({ readerId: data.readerId }))
-        dispatch(markChatAsRead({ chatId: data.channelId, type: 'channel' }))
+        dispatch(markChatAsRead({ chatId: data.channelId, type: Channel }))
       } else if (!data.channelId && selectedChat?.type === 'dm') {
         dispatch(markAllAsSeenBy({ readerId: data.readerId }))
-        dispatch(markChatAsRead({ chatId: selectedChat.id, type: 'dm' }))
+        dispatch(markChatAsRead({ chatId: selectedChat?.id, type: 'dm' }))
       }
       setSeenMessagesCount((prev) => prev + 1)
     }
@@ -234,13 +234,13 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
           })
 
           if (selectedChat) {
-            const chatKey = `${selectedChat.type}_${selectedChat.id}`
+            const chatKey = `${selectedChat.type}_${selectedChat?.id}`
             const currentUnreadCount = Store.getState().chat.unreadCounts[chatKey] || 0
             if (currentUnreadCount > 0) {
               dispatch(
                 markChatAsRead({
-                  chatId: selectedChat.id,
-                  type: selectedChat.type,
+                  chatId: selectedChat?.id,
+                  type: selectedChat?.type,
                 }),
               )
             }
@@ -360,6 +360,7 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
         redirectToParentMes={redirectToParentMes}
         handleEditMessage={handleEditMessage}
         handleCancelEdit={handleCancelEdit}
+        allChatMessages={selectedChatMessages}
       />
     )
 
@@ -369,9 +370,8 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
         <li
           key={`message-${message.id}-${sectionLabel}-${msgIndex}`}
           data-message-id={message.id}
-          className={`chat-item-data flex-items-end msg-hover ${message.isFavorite ? 'message-favorite' : ''} ${
-            message.isPinned ? 'message-pinned' : ''
-          }`}
+          className={`chat-item-data flex-items-end msg-hover ${message.isFavorite ? 'message-favorite' : ''} ${message.isPinned ? 'message-pinned' : ''
+            }`}
         >
           {messageContent}
         </li>
@@ -390,9 +390,8 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
       <li
         key={`message-${message.id}-${sectionLabel}-${msgIndex}`}
         data-message-id={message.id}
-        className={`chat-item-data flex-items-end msg-hover ${message.message_type == 'reminder' ? 'reminder-message' : ''} ${
-          message.isPinned ? 'message-pinned' : ''
-        } chat-content-list`}
+        className={`chat-item-data flex-items-end msg-hover ${message.message_type == 'reminder' ? 'reminder-message' : ''} ${message.isPinned ? 'message-pinned' : ''
+          } chat-content-list`}
       >
         {messageContent}
 
@@ -407,7 +406,7 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
     )
   }
 
-  const isMyChat = user.id == selectedChat.id && selectedChat?.type != Channel
+  const isMyChat = user?.id == selectedChat?.id && selectedChat?.type != Channel
   const isScrollActive = useScrollActive(containerRef, [selectedChatMessages])
 
   return isLoading ? (
@@ -424,7 +423,7 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
                 <p>
                   {isMyChat
                     ? 'Store quick notes, files, and links for later and keep your personal tasks right at your fingertips'
-                    : `This marks the start of your conversation ${selectedChat?.type === Channel ? 'in ' : 'with '} ${selectedChat?.name}`}
+                    : `This marks the beginning of your conversation ${selectedChat?.type === Channel ? 'in ' : 'with '} ${selectedChat?.name}`}
                 </p>
               </li>
             )}

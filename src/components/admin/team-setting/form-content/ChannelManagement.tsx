@@ -11,6 +11,7 @@ import { FormGroup } from 'reactstrap'
 import SpecifiedMembersModal from './SpecifiedMembersModal'
 import { queries } from '../../../../api'
 import { TeamSettingProps } from '../../../../types/components/TeamSetting'
+import { RoleType } from '../../../../constants'
 
 const ChannelManagement = ({ loading, setActiveSectionSubmitting, sectionKey }: TeamSettingProps) => {
   const { t } = useTranslation()
@@ -25,7 +26,7 @@ const ChannelManagement = ({ loading, setActiveSectionSubmitting, sectionKey }: 
 
   const permissionOptions: OptionType[] = [
     { value: 'all', label: 'Anyone' },
-    { value: 'admin', label: 'Only Admins' },
+    { value: RoleType.Admin, label: 'Only Admins' },
     { value: 'specified_members', label: 'Allow specific users and team admins' },
   ]
 
@@ -50,7 +51,8 @@ const ChannelManagement = ({ loading, setActiveSectionSubmitting, sectionKey }: 
 
   const renderManageMembers = (type: 'public' | 'private') => {
     const fieldValue = type === 'public' ? publicField.value : privateField.value
-    let selectedIds = type === 'public' ? values?.allowed_public_channel_creator_ids : values?.allowed_private_channel_creator_ids
+    let selectedIds =
+      type === 'public' ? values?.allowed_public_channel_creator_ids : values?.allowed_private_channel_creator_ids
 
     if (typeof selectedIds === 'string') {
       try {
@@ -97,7 +99,7 @@ const ChannelManagement = ({ loading, setActiveSectionSubmitting, sectionKey }: 
       >
         <FormGroup check className="form-switch mb-3 p-0">
           <SwitchInput
-            formGroupClass='margin-b-18'
+            formGroupClass="margin-b-18"
             labelClass="mb-0"
             name="members_can_create_channels"
             label={t('allow_members_to_create_channels')}
@@ -108,7 +110,7 @@ const ChannelManagement = ({ loading, setActiveSectionSubmitting, sectionKey }: 
         </FormGroup>
 
         <SearchableSelectInput
-        formGroupClass='margin-b-18'
+          formGroupClass="margin-b-18"
           label={t('who_can_create_public_channels')}
           name="public_channel_creation_permission"
           options={permissionOptions}
@@ -124,7 +126,7 @@ const ChannelManagement = ({ loading, setActiveSectionSubmitting, sectionKey }: 
         {renderManageMembers('public')}
 
         <SearchableSelectInput
-        formGroupClass='margin-b-18'
+          formGroupClass="margin-b-18"
           label={t('who_can_create_private_channels')}
           name="private_channel_creation_permission"
           options={permissionOptions}

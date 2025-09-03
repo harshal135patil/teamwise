@@ -12,6 +12,11 @@ export const ImageBaseUrl = import.meta.env.VITE_STORAGE_URL
 export const Channel = 'channel'
 export const DM = 'dm'
 
+export enum RoleType {
+  Admin = 'admin',
+  User = 'user',
+  Member = 'member',
+}
 export enum MessageType {
   Text = 'text',
   Image = 'image',
@@ -29,7 +34,7 @@ export enum MessageType {
   Voice = 'voice',
   Document = 'document',
   Link = 'link',
-  Reminder = 'reminder'
+  Reminder = 'reminder',
 }
 
 export { HTTP_STATUS, URL_KEYS, STORAGE_KEYS, ROUTES, KEYS, CHAT_CONSTANTS, SOCKET }

@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 import { Channel, ChannelMember, ChannelState } from '../../types'
+import { RoleType } from '../../constants'
 
 const initialState: ChannelState = {
   currentChannel: null,
@@ -29,18 +30,18 @@ const channelSlice = createSlice({
     makeChannelAdmin: (state, action: PayloadAction<string | number>) => {
       if (state.currentChannel) {
         const member = state.currentChannel.members.find((m) => m.User.id === action.payload)
-        if (member) member.role = 'admin'
+        if (member) member.role = RoleType.Admin
       }
     },
 
     dismissChannelAdmin: (state, action: PayloadAction<string | number>) => {
       if (state.currentChannel) {
         const member = state.currentChannel.members.find((m) => m.User.id === action.payload)
-        if (member) member.role = 'member'
+        if (member) member.role = RoleType.Member
       }
     },
 
-    updateMemberRole: (state, action: PayloadAction<{ userId: string | number; newRole: 'admin' | 'member' }>) => {
+    updateMemberRole: (state, action: PayloadAction<{ userId: string | number; newRole: RoleType }>) => {
       if (state.currentChannel) {
         const member = state.currentChannel.members.find((m) => m.User.id === action.payload.userId)
         if (member) {

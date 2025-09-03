@@ -287,7 +287,8 @@ i18n
           delete: 'Delete',
           remove: 'Remove',
           delete_member_title: 'Delete Member?',
-          delete_member_description: 'This action will permanently delete the user',
+          delete_member_description: 'Are you sure you want to delete this user? This action cannot be undone.',
+
           // delete_member_description: 'This member will be deleted permanently. You can’t undo this action.',
           remove_admin_rights_title: 'Remove Admin Rights?',
           remove_admin_rights_description: 'Are you sure you want to remove admin rights from',

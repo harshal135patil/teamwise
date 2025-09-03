@@ -4,6 +4,7 @@ import MessageWrapper from './MessageWrapper'
 
 const ReminderMessage: FC<BaseMessageProps> = (props) => {
   const { message } = props
+  console.log("🚀 ~ ReminderMessage ~ message:", message)
 
   return (
     <MessageWrapper {...props} customIcon="reminder-svg" customSenderName="Reminder">

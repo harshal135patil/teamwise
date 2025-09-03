@@ -22,7 +22,7 @@ const ChatListItem = memo(
     const { user } = useAppSelector((store) => store.auth)
     const { userStatus } = useAppSelector((state) => state.chat)
     const status = userStatus[chat.id] || 'offline'
-    const isMe = user.id == chat.id && chat.type != Channel
+    const isMe = user?.id == chat?.id && chat?.type != Channel
 
     const isCurrentUserMentioned = chat.last_message?.mentions?.includes(user.id) || false
     const shouldShowMentionBadge = (chat.unread_count ?? 0) > 0 && isCurrentUserMentioned

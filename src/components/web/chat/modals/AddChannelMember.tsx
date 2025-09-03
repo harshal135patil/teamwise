@@ -57,7 +57,7 @@ const AddChannelMember = ({ setAddMembersModal }: any) => {
 
     addMembersToChannel(
       {
-        channel_id: selectedChat.id,
+        channel_id: selectedChat?.id,
         members: membersPayload,
       },
       {
@@ -67,13 +67,13 @@ const AddChannelMember = ({ setAddMembersModal }: any) => {
           })
 
           socket.emit('member-added-to-channel', {
-            channelId: selectedChat.id,
+            channelId: selectedChat?.id,
             userIds: selectedMembers.map((m: any) => m.value),
             channel: {
-              id: selectedChat.id,
-              name: selectedChat.name,
-              description: selectedChat.description,
-              type: selectedChat.type,
+              id: selectedChat?.id,
+              name: selectedChat?.name,
+              description: selectedChat?.description,
+              type: selectedChat?.type,
             },
           })
           // dispatch(

@@ -1,5 +1,5 @@
 import { createBrowserRouter } from 'react-router-dom'
-import { ROUTES } from '../constants'
+import { RoleType, ROUTES, STORAGE_KEYS } from '../constants'
 import AdminLayout from '../layout/admin'
 import Error403 from '../pages/ErrorPage403'
 import Error404 from '../pages/ErrorPage404'
@@ -8,12 +8,9 @@ import { AdminRoutes } from './AdminRoutes'
 import PrivateRoutes from './PrivateRoutes'
 
 const storage = getStorage()
-const userRole = storage.getItem('teamMemberRole') || 'user'
-const team = storage.getItem('team')
+const userRole = storage.getItem(STORAGE_KEYS.Team_Member_Role) || RoleType.Member
+const isAdmin = userRole === RoleType.Admin
 
-const isAdmin = userRole?.teamMemberRole === 'admin' || team?.teamMemberRole === 'admin' || team?.name
-
-// Router setup
 const Router = createBrowserRouter([
   {
     element: <PrivateRoutes />,

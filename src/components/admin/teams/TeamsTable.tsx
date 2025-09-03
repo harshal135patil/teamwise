@@ -11,6 +11,7 @@ import { toaster } from '../../../utils/custom-functions'
 import TableWrapper from '../../../utils/hoc/TableWrapper'
 import { useTableManager } from '../../../utils/hooks/useTablemanager'
 import InviteTeamMemberForm from './InviteTeamMemberForm'
+import { RoleType } from '../../../constants'
 
 const TeamsTable = () => {
   const { pagination, search, params, sort } = useTableManager()
@@ -197,7 +198,7 @@ const TeamsTable = () => {
           variant: 'danger',
           iconId: 'table-delete',
           title: t('delete_member_title'),
-          subtitle: `${t('delete_member_description')} - ${member.name}`,
+          subtitle: `${t('delete_member_description')}`,
           confirmText: t('delete'),
           onConfirm: async () => {
             setConfirmModal((prev) => ({ ...prev, isLoading: true }))
@@ -253,7 +254,7 @@ const TeamsTable = () => {
 
       if (actionToPerform === 'make_admin') {
         const member = data as SingleTeam
-        if (member.team_role === 'admin') {
+        if (member.team_role === RoleType.Admin) {
           toaster('error', t('already_an_admin'))
           return
         }
@@ -323,7 +324,7 @@ const TeamsTable = () => {
                 return updated
               })
               toaster('success', 'User status updated successfully')
-              refetch();
+              refetch()
             },
           },
         )
@@ -372,7 +373,7 @@ const TeamsTable = () => {
         pending: data.counts.pending ?? prev.pending,
         deactivated: data.counts.deactivated ?? prev.deactivated,
         total: data.counts.total ?? prev.total,
-      }));
+      }))
     }
   }, [data?.counts])
 
