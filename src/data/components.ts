@@ -11,3 +11,4 @@ export const channelBannerData = [
     example: 'i.e: SQL mastery project, full stack dev bootcamp',
   },
 ]
+

@@ -32,6 +32,7 @@ export const KEYS = {
   // chat
   GET_CONVERSATIONS: 'get-conversations',
   GET_MESSAGES: '/message',
+  GET_MESSAGE_BY_ID: '/message/get/:id',
   SEARCH_MESSAGES: '/message/search',
   SEND_MESSAGE: 'message/start',
   ADD_REACTION: 'message/reaction/add',
@@ -49,6 +50,8 @@ export const KEYS = {
   REMOVE_CHANNEL_MEMBER: 'channel/members/remove',
   LEAVE_CHANNEL: 'channel/members/leave',
   UPDATE_CHANNEL_ROLE: 'channel/members/role',
+  DELETE_CHANNEL: 'channel/:id',
+  ADD_CHANNEL_MEMBER: 'channel/members/add',
   // Reminders
   SET_REMINDER:'reminder/set',
   CANCEL_REMINDER:'reminder/cancel'

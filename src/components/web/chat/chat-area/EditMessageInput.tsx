@@ -1,4 +1,3 @@
-// 3. Create EditMessageInput component
 import React, { useEffect, useRef } from 'react'
 import { EditorRef } from '../../../../types'
 import TextEditor from '../widgets/TextEditor'

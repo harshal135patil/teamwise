@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { socket } from '../../../../services/socket-setup'
-import { SOCKET } from '../../../../constants'
+import { CHAT_CONSTANTS, SOCKET } from '../../../../constants'
 
 const useAwayDetector = (userId: string | null) => {
   const timeoutRef = useRef<NodeJS.Timeout | null>(null)
@@ -21,11 +21,10 @@ const useAwayDetector = (userId: string | null) => {
         socket.emit(SOCKET.Emitters.Set_Online)
       }
 
-      // Set new timeout for 5 minutes (300000 ms)
       timeoutRef.current = setTimeout(() => {
         isAwayRef.current = true
         socket.emit(SOCKET.Emitters.Set_Away)
-      }, 300000) // 5 minutes
+      }, CHAT_CONSTANTS.MARK_USER_AWAY) 
     }
 
     const events: Array<keyof DocumentEventMap> = [
@@ -42,11 +41,9 @@ const useAwayDetector = (userId: string | null) => {
       document.addEventListener(event, resetTimer, true)
     })
 
-    // Initialize timer
     resetTimer()
 
     return () => {
-      // Cleanup
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current)
       }

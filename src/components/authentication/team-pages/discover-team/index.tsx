@@ -18,7 +18,7 @@ const DiscoverTeam = () => {
       storage.removeItem(STORAGE_KEYS.SELECTED_CHAT)
     }
   }, [])
-  
+
   const handleRedirectToChat = () => {
     dispatch(setScreen('webScreen'))
     storage.removeItem(STORAGE_KEYS.ADDING_TEAM)
@@ -26,8 +26,11 @@ const DiscoverTeam = () => {
   return (
     <AuthWrapper bg="discover-team">
       <div className="content-title">
-       {isAddingTeam && <SvgIcon className="back-btn-icon" iconId="arrow-back" onClick={handleRedirectToChat}/>}
-        <h1>{t('discover_teams')}</h1>
+        {isAddingTeam &&
+          <div className='back-btn-badge' onClick={handleRedirectToChat}>
+            <SvgIcon className="back-btn-icon" iconId="back-arrow-icon" />
+          </div>}
+        <h1>{t('discover_teams')}</h1> 
       </div>
       <p>{t('look_for_existing_teams_you_can_join')}</p>
       <DiscoverTeamForm />

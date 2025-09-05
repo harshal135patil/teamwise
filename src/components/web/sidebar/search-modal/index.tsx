@@ -3,9 +3,14 @@ import DatePicker from 'react-datepicker'
 import 'react-datepicker/dist/react-datepicker.css'
 import { Col, Row } from 'reactstrap'
 import { queries } from '../../../../api'
+import { Channel, DM } from '../../../../constants'
 import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
 import { SimpleModal } from '../../../../shared/modal'
-import { useAppSelector } from '../../../../store/hooks'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
+import { selectChat, setTargetMessageId } from '../../../../store/slices/chatSlice'
+import { ExtendedChatItem } from '../../../../types'
+import { getPlainTextFromMessage } from '../../../../utils'
+import { ID } from '../../../../types/common'
 
 type SearchParams = {
   query?: string
@@ -21,37 +26,76 @@ type SearchMessage = {
   id: string | number
   content: string
   timestamp: string
-  sender?: { name?: string }
-  channel?: { name: string }
+  created_at: string
+  sender_id?: string | number
+  sender?: { id: ID; name?: string; avatar?: string }
+  recipient?: { id?: string | number; name?: string; avatar?: string }
+  channel?: { id: string | number; name: string }
 }
 
-const SearchModal = ({ searchModal, setSearchModal }: { searchModal: boolean; setSearchModal: (val: boolean) => void }) => {
+const SearchModal = ({
+  searchModal,
+  setSearchModal,
+}: {
+  searchModal: boolean
+  setSearchModal: (val: boolean) => void
+}) => {
   const [searchTerm, setSearchTerm] = useState<string>('')
   const [searchedChat, setSearchedChat] = useState<any>(null)
   const [fromDate, setFromDate] = useState<Date | null>(null)
   const [toDate, setToDate] = useState<Date | null>(new Date())
-  const [searchParams, setSearchParams] = useState<SearchParams>({}) 
+  const [searchParams, setSearchParams] = useState<SearchParams>({})
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
   const [hasSearched, setHasSearched] = useState(false)
+  const { allTeamMembers } = useAppSelector((store) => store.chat)
+  const [selectedMessageId, setSelectedMessageId] = useState<string | null>(null)
+  const [selectedChat, setSelectedChat] = useState<ExtendedChatItem | null>(null)
 
-  // Set today's date as the maximum allowed date
   const maxDate = new Date()
 
-  // Use the search API hook
   const {
     data: searchResults,
     isLoading,
     refetch,
   } = queries.useSearchMessages(searchParams, {
-    enabled: hasSearched && Object.keys(searchParams).length > 0
+    enabled: hasSearched && Object.keys(searchParams).length > 0,
   })
 
-  // Trigger search when parameters change
+  const {
+    data: messageData,
+    error: messageError,
+    isLoading: isMessageLoading,
+  } = queries.useGetMessageById({ id: selectedMessageId }, { enabled: !!selectedMessageId })
+
+  const { user } = useAppSelector((store) => store.auth)
+  const dispatch = useAppDispatch()
+
   useEffect(() => {
     if (hasSearched && Object.keys(searchParams).length > 0) {
       refetch()
     }
   }, [searchParams, refetch, hasSearched])
+
+  useEffect(() => {
+    if (searchTerm === '') {
+      setHasSearched(false)
+      setSearchParams({})
+    }
+  }, [searchTerm])
+
+  useEffect(() => {
+    if (selectedMessageId && messageData?.message && selectedChat && !isMessageLoading && !messageError) {
+      dispatch(selectChat(selectedChat))
+      dispatch(setTargetMessageId(String(selectedMessageId)))
+      setSearchModal(false)
+      // Reset states after redirection
+      setSelectedMessageId(null)
+      // setSelectedChat(null)
+    } else if (selectedMessageId && messageError) {
+      setSelectedMessageId(null)
+      // setSelectedChat(null)
+    }
+  }, [messageData, messageError, isMessageLoading, selectedMessageId, selectedChat, dispatch, setSearchModal])
 
   const handleFromDateChange = (date: Date | null) => {
     setFromDate(date)
@@ -67,8 +111,6 @@ const SearchModal = ({ searchModal, setSearchModal }: { searchModal: boolean; se
     }
   }
 
-  const { user } = useAppSelector((store) => store.auth)
-
   const handleSearch = () => {
     const params: SearchParams = {
       query: searchTerm,
@@ -80,8 +122,7 @@ const SearchModal = ({ searchModal, setSearchModal }: { searchModal: boolean; se
       scope: searchedChat ? (searchedChat?.data?.type === 'channel' ? 'channel' : 'dm') : 'global',
     }
 
-    // Remove undefined values to clean up the params object
-    Object.keys(params).forEach(key => {
+    Object.keys(params).forEach((key) => {
       if (params[key as keyof SearchParams] === undefined) {
         delete params[key as keyof SearchParams]
       }
@@ -110,6 +151,47 @@ const SearchModal = ({ searchModal, setSearchModal }: { searchModal: boolean; se
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleString()
+  }
+
+  const getSenderName = (senderId?: ID) => {
+    if (!senderId || !allTeamMembers?.members) return 'Unknown'
+
+    const sender = allTeamMembers.members.find((member: any) => member.id === senderId)
+    return sender?.name || `User ${senderId}`
+  }
+
+  const handleRedirect = (message: SearchMessage) => {
+    let chat: ExtendedChatItem
+
+    if (message?.channel) {
+      chat = {
+        ...message,
+        id: message?.channel.id,
+        type: Channel,
+        name: message?.channel.name,
+        avatar: null,
+        pinned: false,
+        unread_count: 0,
+      }
+    } else {
+      const otherUserId = (message?.sender_id === user?.id ? message?.recipient?.id : message?.sender_id) || user?.id
+      const otherUserName = message?.sender_id === user?.id ? message?.recipient?.name : message?.sender?.name
+      const otherUserAvatar = message?.sender_id === user?.id ? message?.recipient?.avatar : message?.sender?.avatar
+
+      chat = {
+        ...message,
+        id: otherUserId,
+        type: DM,
+        name: otherUserName || `User ${otherUserId}`,
+        avatar: otherUserAvatar || null,
+        pinned: false,
+        unread_count: 0,
+      }
+    }
+
+    // Set states to trigger message fetch and redirection
+    setSelectedMessageId(String(message?.id))
+    setSelectedChat(chat)
   }
 
   return (
@@ -174,21 +256,6 @@ const SearchModal = ({ searchModal, setSearchModal }: { searchModal: boolean; se
               onSelectionChange={(selected) => setSearchedChat(selected)}
             />
           </Col>
-          {/* <Col xs="6">
-            <label className="form-label">Message type :</label>
-            <UserChannelSelector
-              onMenuOpen={() => setIsDatePickerOpen(true)}
-              onMenuClose={() => setIsDatePickerOpen(false)}
-              name="groupMembers"
-              placeholder="Select chat to search in..."
-              isMulti={false}
-              includeUsers={false}
-              includeChannels={false}
-              maxInitialItems={6}
-              value={null}
-              onSelectionChange={() => { }}
-            />
-          </Col> */}
         </Row>
         <div className="search-input-section">
           <div className="search-box">
@@ -213,16 +280,20 @@ const SearchModal = ({ searchModal, setSearchModal }: { searchModal: boolean; se
               {searchResults.messages?.length === 0 ? (
                 <div className="no-results">No messages found matching your search criteria.</div>
               ) : (
-                searchResults.messages?.map((message: SearchMessage) => (
-                  <div key={message.id} className="message-result">
-                    <div className="message-header">
-                      <span className="sender-name">{message.sender?.name || 'Unknown'}</span>
-                      <span className="message-time">{formatDate(message.timestamp)}</span>
+                searchResults.messages?.map((message: SearchMessage) => {
+                  return (
+                    <div key={message?.id} className="message-result" onClick={() => handleRedirect(message)}>
+                      <div className="message-header">
+                        <span className="sender-name">{getSenderName(message?.sender_id)}</span>
+                        <span className="message-time">{formatDate(message.created_at)}</span>
+                      </div>
+                      <div className="message-content">
+                        {highlightSearchTerm(getPlainTextFromMessage(message?.content))}
+                      </div>
+                      {message?.channel && <div className="message-channel">In: {message?.channel.name}</div>}
                     </div>
-                    <div className="message-content">{highlightSearchTerm(message.content)}</div>
-                    {message.channel && <div className="message-channel">In: {message.channel.name}</div>}
-                  </div>
-                ))
+                  )
+                })
               )}
             </div>
           </div>

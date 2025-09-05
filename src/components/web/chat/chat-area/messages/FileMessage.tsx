@@ -1,18 +1,19 @@
-import React from 'react'
+import React, { FC } from 'react'
 import MessageWrapper from './MessageWrapper'
 import { BaseMessageProps } from '../../../../../types/common'
-import { formatFileSize, getFileIcon, getFileColor } from '../../../utils/custom-functions'
+import { formatFileSize, getFileIcon, getFileColor, safeJsonParse } from '../../../utils/custom-functions'
 import { ImageBaseUrl } from '../../../../../constants'
 
-const FileMessage: React.FC<BaseMessageProps> = (props) => {
+const FileMessage: FC<BaseMessageProps> = (props) => {
     const { message } = props
-
     let fileName = message.file_name || message.content || 'Download file';
 
     if (message.metadata) {
         try {
-            const metadataObj = JSON.parse(message.metadata);
+            const metadataObj = safeJsonParse(message.metadata);
             if (metadataObj.original_filename) {
+                fileName = metadataObj.original_filename;
+            } else if (metadataObj.forwarded && metadataObj.original_filename) {
                 fileName = metadataObj.original_filename;
             }
         } catch (error) {

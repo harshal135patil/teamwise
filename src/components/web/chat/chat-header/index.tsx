@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { formatDistanceToNow } from 'date-fns' // Import date-fns for formatting
 import { Channel, DM } from '../../../../constants'
 import { webrtcService } from '../../../../services/webrtc.service'
 import { SvgIcon } from '../../../../shared/icons'
@@ -6,87 +7,64 @@ import ChatAvatar from '../../../../shared/image/ChatAvatar'
 import { SimpleModal } from '../../../../shared/modal'
 import { useAppSelector } from '../../../../store/hooks'
 import ChannelDetailsModal from '../modals/ChannelDetailsModal'
+import { queries } from '../../../../api'
 
 const ChatHeader = () => {
-  const { selectedChat, userStatus } = useAppSelector((store) => store.chat)
+  const { selectedChat } = useAppSelector((store) => store.chat)
+  const { userStatus } = useAppSelector((store) => store.userStatus) // Access userStatus slice
   const { user } = useAppSelector((store) => store.auth)
-  const status = userStatus[selectedChat?.id] || 'offline'
-  // const [searchTerm, setSearchTerm] = useState('')
-  // const [selectedMembers, setSelectedMembers] = useState<Array<{ value: string; label: string }>>([])
-  // const debouncedSearchTerm = useDebounce(searchTerm, 300)
-  // const { data: allTeamMembers } = queries.useGetTeamMembersList({ search: debouncedSearchTerm })
-  // const { mutate: addMembersToChannel, isPending } = mutations.useAddMemberToChannel()
+
+  const userStatusData = selectedChat?.id ? userStatus[selectedChat.id] : { status: 'offline', lastSeen: null }
+  const status = userStatusData?.status || 'offline'
+  const lastSeen = userStatusData?.lastSeen
+
   const [detailModal, setDetailModal] = useState(false)
-  const isMyChat = selectedChat?.id == user?.id && selectedChat?.type != Channel
+  const isMyChat = selectedChat?.id === user?.id && selectedChat?.type !== Channel
   const isInCall = webrtcService.isInCall()
   const [isOpen, setIsOpen] = useState(false)
 
-  // const memberOptions =
-  //   allTeamMembers?.members?.map((member) => ({
-  //     label: member.name,
-  //     value: member.id,
-  //   })) || []
-
-  // const handleAddMembersToChannel = () => {
-  //   if (selectedMembers.length === 0 || !selectedChat?.id) return
-
-  //   const membersPayload = selectedMembers.map((member) => ({
-  //     user_id: member.value,
-  //     role: 'member',
-  //     User: user
-  //   }))
-
-  //   addMembersToChannel(
-  //     {
-  //       channel_id: selectedChat.id,
-  //       members: membersPayload,
-  //     },
-  //     {
-  //       onSuccess: () => {
-  //         socket.emit('member-added-to-channel', {
-  //           channelId: selectedChat.id,
-  //           userIds: selectedMembers.map((m) => m.value),
-  //           channel: {
-  //             id: selectedChat.id,
-  //             name: selectedChat.name,
-  //             description: selectedChat.description,
-  //             type: selectedChat.type,
-  //           },
-  //         })
-  //         setSelectedMembers([])
-  //         setSearchTerm('')
-  //       },
-  //     },
-  //   )
-  // }
+    const { data: channelData } = queries.useGetChannelById(
+    { id: selectedChat?.id },
+    { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
+  )
 
   const handleStartVideoCall = async () => {
     if (!selectedChat || !user || isInCall) return
-
     const chatType = selectedChat.type === Channel ? 'channel' : 'dm'
     await webrtcService.initiateCall(selectedChat?.id, selectedChat?.name, chatType, 'video', user)
   }
 
   const handleStartAudioCall = async () => {
     if (!selectedChat || !user || isInCall) return
-
     const chatType = selectedChat.type === Channel ? 'channel' : 'dm'
     await webrtcService.initiateCall(selectedChat?.id, selectedChat?.name, chatType, 'audio', user)
   }
- 
-  // const [activeTab, setActiveTab] = useState('1')
 
-  // const tabItems = [
-  //   { id: '1', label: 'Messages' },
-  //   { id: '2', label: 'Pins' },
-  //   { id: '3', label: 'Favorites' },
-  //   { id: '4', label: 'Files' },
-  // ]
-
-   const handleOpenDetailsModal = ()=> {
-    if(selectedChat.type ==DM) return
+  const handleOpenDetailsModal = () => {
+    if (selectedChat?.type === DM) return
     setDetailModal(true)
-   }
+  }
+
+  const getStatusDisplay = () => {
+    if (selectedChat?.type === Channel) {
+      return channelData?.channel?.description || `${channelData?.channel?.type} Channel`
+    }
+    if (isMyChat) {
+      return null
+    }
+
+    switch (status) {
+      case 'online':
+        return 'Online'
+      case 'away':
+        return lastSeen ? `Away since ${formatDistanceToNow(new Date(lastSeen), { addSuffix: true })}` : 'Away'
+      case 'offline':
+        return lastSeen ? `Last seen ${formatDistanceToNow(new Date(lastSeen), { addSuffix: true })}` : 'Offline'
+      default:
+        return 'Offline'
+    }
+  }
+
   return (
     <>
       <div className="user-profile-header">
@@ -97,50 +75,20 @@ const ChatHeader = () => {
               name={selectedChat?.type === Channel ? { name: '#' } : selectedChat}
               customClass="avatar"
             />
-            {!isMyChat && selectedChat?.type != 'channel' && <span className={`status-dot ${status}`} />}
+            {!isMyChat && selectedChat?.type !== Channel && <span className={`status-dot ${status}`} />}
 
             <div className="text-group" onClick={handleOpenDetailsModal}>
               <div className="name">
                 {`${selectedChat?.name} ${isMyChat ? '(ME)' : ''}`}
                 <SvgIcon iconId="dropdown-arrow" className="dropdown-icon" />
               </div>
-              <div className="status">
-                {selectedChat?.type === Channel
-                  ? 'Channel'
-                  : !isMyChat
-                    ? status === 'online'
-                      ? 'Online'
-                      : status === 'away'
-                        ? 'Away'
-                        : 'Offline'
-                    : null}
-              </div>
+              <div className="status">{getStatusDisplay()}</div>
             </div>
           </div>
-          {/* <div className="tab-section">
-          <div className="tabs-wrapper">
-            <Nav tabs className="mb-3" role="tablist">
-              {tabItems.map((tab) => (
-                <NavItem className="nav-item" role="presentation" key={tab.id}>
-                  <NavLink
-                    className={`nav-link ${tab.id === activeTab ? 'active' : ''}`}
-                    id={`${tab.id}-tab`}
-                    type="button"
-                    role="tab"
-                    onClick={() => setActiveTab(tab.id)}
-                  >
-                    {tab.label}
-                  </NavLink>
-                </NavItem>
-              ))}
-            </Nav>
-          </div>
-        </div> */}
         </div>
 
         <div className="common-flex header-utilities">
-          <div className="header-right-wrapper ">
-            {/* Search Form */}
+          <div className="header-right-wrapper">
             <div className={`search-full ${isOpen ? 'active' : ''}`}>
               <div className="form-group w-100">
                 <div className="Typeahead">
@@ -152,7 +100,6 @@ const ChatHeader = () => {
                       name="q"
                       autoFocus={isOpen}
                     />
-                    {/* Close Btn */}
                     {isOpen && (
                       <button type="button" className="close-search" onClick={() => setIsOpen(false)}>
                         ✕
@@ -161,11 +108,9 @@ const ChatHeader = () => {
                   </div>
                 </div>
               </div>
-          </div>
-
-            {/* Search Icon */}
+            </div>
             <span className="header-search" onClick={() => setIsOpen(true)}>
-              <SvgIcon iconId="search" className="search-bar " />
+              <SvgIcon iconId="search" className="search-bar" />
             </span>
           </div>
           {!isMyChat && (
@@ -175,7 +120,7 @@ const ChatHeader = () => {
               disabled={isInCall}
               title="Start video call"
             >
-              <SvgIcon iconId={'video-call'} />
+              <SvgIcon iconId="video-call" />
             </button>
           )}
           {!isMyChat && (
@@ -185,7 +130,7 @@ const ChatHeader = () => {
               disabled={isInCall}
               title="Start audio call"
             >
-              <SvgIcon iconId={'call'} />
+              <SvgIcon iconId="call" />
             </button>
           )}
         </div>
@@ -194,10 +139,10 @@ const ChatHeader = () => {
           className="custom-channel profile-setting"
           isOpen={detailModal}
           onClose={() => setDetailModal(false)}
-          title={selectedChat?.name} 
+          title={selectedChat?.name}
           size="lg"
         >
-          <ChannelDetailsModal  setDetailModal={setDetailModal} />
+          <ChannelDetailsModal setDetailModal={setDetailModal} />
         </SimpleModal>
       </div>
     </>

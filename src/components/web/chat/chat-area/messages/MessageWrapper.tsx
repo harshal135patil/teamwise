@@ -20,6 +20,7 @@ interface MessageWrapperProps extends BaseMessageProps {
   hideAvatar?: boolean
   hideSenderName?: boolean
   hideActions?: boolean
+  hideStatus?: boolean
 }
 
 const MessageWrapper: React.FC<MessageWrapperProps> = ({
@@ -40,11 +41,15 @@ const MessageWrapper: React.FC<MessageWrapperProps> = ({
   hideAvatar = false,
   hideSenderName = false,
   hideActions = false,
+  hideStatus = false,
 }) => {
   const { user } = useAppSelector((store) => store.auth)
   const pinData = message?.pins?.[0]
   const pinnedById = pinData?.pinned_by
   const pinnedByLabel = pinnedById != null ? getUserNameForPin(pinnedById, pinData) : 'Unknown User'
+  const isForwarded =
+    message.metadata &&
+    (typeof message.metadata === 'string' ? JSON.parse(message.metadata).forwarded : message.metadata.forwarded)
 
   return (
     <>
@@ -75,6 +80,12 @@ const MessageWrapper: React.FC<MessageWrapperProps> = ({
             <SenderName message={message} isLastMessage={isLastMessage} customSenderName={customSenderName} />
           )}
 
+          {isForwarded && (
+            <div className="forwarded-indicator">
+              <SvgIcon iconId="forwarded-icon" className="common-svg-hw-btn" />
+              <span>Forwarded</span>
+            </div>
+          )}
           <div className={`chat-messages ${!parentMessage ? 'flex-between' : 'replied-message'}`}>
             {isEditing ? (
               <EditMessageInput message={message} onCancel={handleCancelEdit} onSave={handleCancelEdit} />
@@ -94,7 +105,7 @@ const MessageWrapper: React.FC<MessageWrapperProps> = ({
               />
             )}
 
-            {!parentMessage && (
+            {!hideStatus && !parentMessage && (
               <div className="common-flex gap-2">
                 {message.isFavorite && (
                   <SvgIcon className={`common-svg-hw-btn ${message.isFavorite ? 'star-svg' : ''}`} iconId="star" />

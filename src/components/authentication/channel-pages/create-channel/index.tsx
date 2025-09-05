@@ -15,8 +15,8 @@ const CreateChannel = () => {
       <Row className="g-0 min-vh-100">
         <Col className="common-flex card-flex">
           <div className="login-card text-center p-4">
-            <div className="back-btn" onClick={() => dispatch(setScreen('channelBanner'))}>
-              <SvgIcon iconId="left-arrow-from" className="common-svg-hw left-arrow-form" />
+            <div className="back-btn-badge" onClick={() => dispatch(setScreen('channelBanner'))}>
+              <SvgIcon iconId="back-arrow-icon" className="common-svg-hw back-btn-icon" />
             </div>
             <div className="logo">
               <Image src="/logo/logo.png" alt="ChatLogo" />
@@ -27,7 +27,7 @@ const CreateChannel = () => {
             <p className="margin-b-15">{t('create_channel_subtitle')}</p>
             <CreateChannelForm />
           </div>
-        </Col>
+        </Col> 
       </Row>
     </Container>
   )

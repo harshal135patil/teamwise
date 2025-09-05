@@ -1,13 +1,14 @@
 import { createSlice } from '@reduxjs/toolkit'
 import { STORAGE_KEYS } from '../../constants'
-import { getStorage } from '../../utils'
+import { getStorage, getToken } from '../../utils'
 
 const storage = getStorage()
+const token = getToken()
 
 const initialState = {
-  token: storage.getItem(STORAGE_KEYS.TOKEN) || null,
+  token: token || null,
   user: storage.getItem(STORAGE_KEYS.USER) || null,
-  isAuthenticated: !!storage.getItem(STORAGE_KEYS.TOKEN),
+  isAuthenticated: !!token,
 }
 
 const authSlice = createSlice({
@@ -20,7 +21,7 @@ const authSlice = createSlice({
       state.isAuthenticated = true
       storage.setItem(STORAGE_KEYS.USER, action.payload.user)
       storage.setItem(STORAGE_KEYS.TOKEN, action.payload.token)
-      storage.setItem(STORAGE_KEYS.Team_Member_Role, action.payload)
+      storage.setItem(STORAGE_KEYS.Team_Member_Role, action.payload.teamMemberRole)
       storage.setItem(STORAGE_KEYS.Team, action.payload)
     },
     logout: (state) => {
@@ -41,6 +42,7 @@ const authSlice = createSlice({
       storage.setItem(STORAGE_KEYS.Team, action.payload.team)
       storage.setItem(STORAGE_KEYS.USER, action.payload.user)
       storage.setItem(STORAGE_KEYS.TOKEN, action.payload.token)
+      storage.setItem(STORAGE_KEYS.Team_Member_Role,action.payload.teamMember?.role)
     },
     clearForgotPasswordEmail: () => {
       storage.removeItem(STORAGE_KEYS.FORGOT_PASSWORD_EMAIL)

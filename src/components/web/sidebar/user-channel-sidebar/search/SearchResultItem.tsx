@@ -4,9 +4,9 @@ import { useAppSelector } from '../../../../../store/hooks'
 
 const SearchResultItem = memo(({ member, onStartChat }: { member: any; onStartChat: () => void }) => {
   const { user } = useAppSelector((store) => store.auth)
-  const isMe = user.id == member.id 
-  const { userStatus } = useAppSelector((state) => state.chat)
-  const status = userStatus[member.id] || 'offline'
+  const isMe = user.id == member.id
+  const { userStatus } = useAppSelector((state) => state.userStatus)
+  const status = userStatus?.[member.id]?.status || 'offline'
 
   return (
     <li className="chat-item" onClick={onStartChat}>

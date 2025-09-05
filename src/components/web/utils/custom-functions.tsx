@@ -1,7 +1,7 @@
-import { isToday, isYesterday, format, differenceInMinutes } from 'date-fns'
+import { differenceInMinutes, format, isToday, isYesterday } from 'date-fns'
 import { CHAT_CONSTANTS, MessageType } from '../../../constants'
-import Renderer from '../chat/widgets/Renderer'
 import { Message } from '../../../types/common'
+import { stringify } from '../../../utils'
 
 export const getSectionLabel = (date: Date) => {
   if (isToday(date)) return 'Today'
@@ -13,13 +13,13 @@ export const shouldGroupWithPrevious = (prevMessage: any, currentMessage: any) =
   if (!prevMessage) return false
   if (prevMessage.sender_id !== currentMessage.sender_id) return false
   if ([MessageType.System, MessageType.Call, MessageType.Reminder].includes(currentMessage.message_type)) return false
+  if ([MessageType.System, MessageType.Call, MessageType.Reminder].includes(prevMessage.message_type)) return false
   const prevTime = new Date(prevMessage.created_at)
   const currTime = new Date(currentMessage.created_at)
 
   return differenceInMinutes(currTime, prevTime) <= CHAT_CONSTANTS.GROUP_MSG_AFTER
 }
 
-// Helper function to correctly merge messages from all pages
 export const mergeMessagesFromPages = (pages: any[]) => {
   if (!pages?.length) return []
 
@@ -41,8 +41,6 @@ export const mergeMessagesFromPages = (pages: any[]) => {
 
   return allMessages
 }
-
-// Helper function to group messages by date
 
 export const mergeAndGroupMessages = (messages: any[]) => {
   if (!messages?.length) {
@@ -82,17 +80,25 @@ export const mergeAndGroupMessages = (messages: any[]) => {
   }
 }
 
-// Utility function to safely parse JSON
-const safeJsonParse = (jsonString: string, fallback: any = {}) => {
-  try {
-    return JSON.parse(jsonString)
-  } catch (error) {
-    console.warn('Failed to parse JSON:', jsonString, error)
-    return fallback
+export const safeJsonParse = (jsonString: string): any => {
+  let result = jsonString
+
+  while (true) {
+    if (typeof result === 'string') {
+      try {
+        const parsed = JSON.parse(result)
+        result = parsed
+      } catch {
+        break
+      }
+    } else {
+      break
+    }
   }
+
+  return result
 }
 
-// Utility function to safely parse rich text content
 const parseRichTextContent = (content: string): string => {
   try {
     const parsed = safeJsonParse(content)
@@ -142,7 +148,6 @@ const parseRichTextContent = (content: string): string => {
   }
 }
 
-// Utility function to get file icon based on file type
 export const getFileIcon = (fileType: string = '', fileName: string = ''): string => {
   const type = fileType.toLowerCase()
   const ext = fileName.split('.').pop()?.toLowerCase() || ''
@@ -166,7 +171,6 @@ export const getFileIcon = (fileType: string = '', fileName: string = ''): strin
   return '📎'
 }
 
-// New function to get file type colors
 export const getFileColor = (fileType: string = '', fileName: string = ''): string => {
   const type = fileType.toLowerCase()
   const ext = fileName.split('.').pop()?.toLowerCase() || ''
@@ -186,7 +190,6 @@ export const getFileColor = (fileType: string = '', fileName: string = ''): stri
   return '#5f6368'
 }
 
-// Utility function to format file size
 export const formatFileSize = (bytes: number = 0): string => {
   if (bytes === 0) return '0 B'
   const k = 1024
@@ -194,26 +197,13 @@ export const formatFileSize = (bytes: number = 0): string => {
   const i = Math.floor(Math.log(bytes) / Math.log(k))
   return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i]
 }
-// Enhanced message preview function
 export const getMessagePreview = (message: any): string => {
   if (!message) return 'No messages yet'
-  // if (message.message_type == MessageType.System)
   try {
-    // Handle metadata first (call messages, etc.)
-    // if (message.metadata) {
-    //   const messageMetadata = safeJsonParse(message.metadata)
-    //   if (messageMetadata?.callId) {
-    //     const callStatus = messageMetadata.callStatus || 'call'
-    //     return `📞 ${callStatus.charAt(0).toUpperCase() + callStatus.slice(1)} call`
-    //   }
-    // }
-
     // Handle different message types
     switch (message.message_type) {
       case MessageType.System:
         return `${message.content}`
-      case MessageType.Reminder:
-        return `Reminder: ${message.content}`
 
       case MessageType.Image:
         return '🖼️ xPhoto'
@@ -257,32 +247,26 @@ export const getMessagePreview = (message: any): string => {
 
       case MessageType.Text:
       default:
-        // Handle rich text content
         if (message.content) {
-          // First try to parse as Delta format (rich text with mentions)
           let textContent = ''
 
           try {
-            const deltaContent = JSON.parse(message.content)
+            const deltaContent = safeJsonParse(message.content)
             if (deltaContent.ops && Array.isArray(deltaContent.ops)) {
-              // Extract text from Delta format
               textContent = deltaContent.ops
                 .map((op: any) => {
                   if (typeof op.insert === 'string') {
                     return op.insert
                   } else if (op.insert && op.insert.mention) {
-                    // Handle mention
                     return `@${op.insert.mention.value || op.insert.mention.name || 'mention'}`
                   }
                   return ''
                 })
                 .join('')
             } else {
-              // Fallback to regular parsing
               textContent = parseRichTextContent(message.content)
             }
           } catch {
-            // If JSON parsing fails, try regular text parsing
             textContent = parseRichTextContent(message.content)
           }
 
@@ -309,224 +293,9 @@ export const getMessagePreview = (message: any): string => {
   }
 }
 
-// Enhanced message rendering function
-export const renderMessageContent = (message: Message): React.ReactNode => {
-  if (!message) {
-    return <span className="error-message">Invalid message</span>
-  }
-
-  try {
-    // Handle metadata first (call messages, etc.)
-    // if (message.metadata) {
-    //   const messageMetadata = safeJsonParse(message.metadata);
-    //   if (messageMetadata?.callId) {
-    //     const callStatus = messageMetadata.callStatus || 'unknown';
-    //     return (
-    //       <div className="call-message">
-    //         📞 Call {callStatus}
-    //       </div>
-    //     );
-    //   }
-    // }
-
-    // Handle different message types
-    switch (message.message_type) {
-      case MessageType.Text:
-        return <Renderer value={message.content} />
-
-      case MessageType.Reminder:
-        return (
-          <div>
-            {' '}
-            <span>{message.content}</span>
-          </div>
-        )
-
-      case MessageType.Image:
-        return (
-          <div className="message-image">
-            <img
-              src={message.file_url}
-              alt={message.file_name || 'image'}
-              className="chat-media-image"
-              onError={(e) => {
-                const target = e.target as HTMLImageElement
-                target.src = '/placeholder-image.png' // Fallback image
-              }}
-            />
-            {message.content && <p className="image-caption">{message.content}</p>}
-          </div>
-        )
-
-      case MessageType.Video:
-        return (
-          <div className="message-video">
-            <video
-              controls
-              className="chat-media-video"
-              onError={() => console.warn('Video failed to load:', message.file_url)}
-            >
-              <source src={message.file_url} type="video/mp4" />
-              <source src={message.file_url} type="video/webm" />
-              <source src={message.file_url} type="video/ogg" />
-              Your browser does not support the video tag.
-            </video>
-            {message.content && <p className="video-caption">{message.content}</p>}
-          </div>
-        )
-
-      case MessageType.Audio:
-      case MessageType.Voice:
-        return (
-          <div className="message-audio">
-            <audio
-              controls
-              className="chat-media-audio"
-              onError={() => console.warn('Audio failed to load:', message.file_url)}
-            >
-              <source src={message.file_url} type="audio/mpeg" />
-              <source src={message.file_url} type="audio/wav" />
-              <source src={message.file_url} type="audio/ogg" />
-              Your browser does not support the audio element.
-            </audio>
-            {message.content && <p className="audio-caption">{message.content}</p>}
-          </div>
-        )
-
-      case MessageType.File:
-      case MessageType.Document:
-        const fileIcon = getFileIcon(message.file_type, message.file_name)
-        const fileName = message.file_name || message.content || 'Download file'
-        const fileSize = message.file_size ? ` (${formatFileSize(message.file_size)})` : ''
-
-        return (
-          <div className="message-file">
-            <a
-              href={message.file_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="chat-file-link"
-              onClick={(e) => {
-                if (!message.file_url) {
-                  e.preventDefault()
-                  console.warn('File URL not available')
-                }
-              }}
-            >
-              <span className="file-icon">{fileIcon}</span>
-              <span className="file-info">
-                <span className="file-name">{fileName}</span>
-                {fileSize && <span className="file-size">{fileSize}</span>}
-              </span>
-            </a>
-          </div>
-        )
-
-      case MessageType.Poll:
-        return (
-          <div className="message-poll">
-            📊 <span className="poll-title">{message.content || 'Poll'}</span>
-            {/* Add poll rendering logic here based on your poll structure */}
-          </div>
-        )
-
-      case MessageType.Form:
-        return (
-          <div className="message-form">
-            📝 <span className="form-title">{message.content || 'Form'}</span>
-            {/* Add form rendering logic here based on your form structure */}
-          </div>
-        )
-
-      case MessageType.Location:
-        return (
-          <div className="message-location">
-            📍 <span className="location-text">{message.content || 'Location shared'}</span>
-            {/* Add location map integration here */}
-          </div>
-        )
-
-      case MessageType.Contact:
-        return (
-          <div className="message-contact">
-            👤 <span className="contact-text">{message.content || 'Contact shared'}</span>
-            {/* Add contact card here */}
-          </div>
-        )
-
-      case MessageType.Sticker:
-        return (
-          <div className="message-sticker">
-            {message.file_url ? (
-              <img
-                src={message.file_url}
-                alt="sticker"
-                className="chat-sticker"
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement
-                  target.style.display = 'none'
-                }}
-              />
-            ) : (
-              <span>😀 Sticker</span>
-            )}
-          </div>
-        )
-
-      case MessageType.Gif:
-        return (
-          <div className="message-gif">
-            <img
-              src={message.file_url}
-              alt="gif"
-              className="chat-gif"
-              onError={(e) => {
-                const target = e.target as HTMLImageElement
-                target.src = '/placeholder-gif.png' // Fallback image
-              }}
-            />
-          </div>
-        )
-
-      case MessageType.Link:
-        return (
-          <div className="message-link">
-            🔗{' '}
-            <a
-              href={message.file_url || message.content}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="chat-link"
-            >
-              {message.content || 'Link'}
-            </a>
-          </div>
-        )
-
-      case MessageType.System:
-        return (
-          <div className="system-message text-center text-sm text-gray-500 italic w-full my-2">{message.content}</div>
-        )
-
-      default:
-        // Fallback for unknown message types
-        console.warn('Unknown message type:', message.message_type, message)
-        return (
-          <div className="message-unknown">
-            <span className="unknown-type-indicator">❓</span>
-            <span>{message.content || 'Unsupported message type'}</span>
-          </div>
-        )
-    }
-  } catch (error) {
-    console.error('Error rendering message:', error, message)
-    return <div className="error-message">⚠️ Error displaying message</div>
-  }
-}
-
 export const extractFormattedText = (content: string): string => {
   try {
-    const delta = JSON.parse(content)
+    const delta = safeJsonParse(content)
 
     if (delta && delta.ops && Array.isArray(delta.ops)) {
       return delta.ops
@@ -539,10 +308,6 @@ export const extractFormattedText = (content: string): string => {
           } else if (op.insert && typeof op.insert === 'object') {
             // Handle special inserts like mentions, embeds, etc.
             if (op.insert.mention) {
-              // Debug log to see what's in the mention object
-              console.log('Mention object:', op.insert.mention)
-
-              // More robust mention value extraction
               const mention = op.insert.mention
               let mentionValue = ''
 
@@ -556,7 +321,6 @@ export const extractFormattedText = (content: string): string => {
               }
 
               text = `@${mentionValue}`
-              console.log('Final mention text:', text) // Debug log
             } else if (op.insert.image) {
               text = '[Image]'
             } else if (op.insert.video) {
@@ -564,7 +328,7 @@ export const extractFormattedText = (content: string): string => {
             } else if (op.insert.link) {
               text = op.insert.link
             } else {
-              text = JSON.stringify(op.insert)
+              text = stringify(op.insert)
             }
           }
 
@@ -605,7 +369,7 @@ export const extractFormattedText = (content: string): string => {
 
 export const extractAsHTML = (content: string): string => {
   try {
-    const delta = JSON.parse(content)
+    const delta = safeJsonParse(content)
 
     if (delta && delta.ops && Array.isArray(delta.ops)) {
       return delta.ops
@@ -613,7 +377,6 @@ export const extractAsHTML = (content: string): string => {
           let text = ''
 
           if (typeof op.insert === 'string') {
-            // Escape HTML characters
             text = op.insert
               .replace(/&/g, '&amp;')
               .replace(/</g, '&lt;')
@@ -623,7 +386,6 @@ export const extractAsHTML = (content: string): string => {
               .replace(/\n/g, '<br>')
           } else if (op.insert && typeof op.insert === 'object') {
             if (op.insert.mention) {
-              // Same robust mention handling for HTML
               const mention = op.insert.mention
               let mentionValue = ''
 
@@ -639,10 +401,8 @@ export const extractAsHTML = (content: string): string => {
             } else if (op.insert.image) {
               text = `<img src="${op.insert.image}" alt="Image" />`
             }
-            // Add more object types as needed
           }
 
-          // Apply HTML formatting
           if (op.attributes && text) {
             if (op.attributes.bold) text = `<strong>${text}</strong>`
             if (op.attributes.italic) text = `<em>${text}</em>`
@@ -653,7 +413,6 @@ export const extractAsHTML = (content: string): string => {
             if (op.attributes.background)
               text = `<span style="background-color: ${op.attributes.background}">${text}</span>`
             if (op.attributes.link) text = `<a href="${op.attributes.link}">${text}</a>`
-            // Add more formatting as needed
           }
 
           return text
@@ -666,4 +425,22 @@ export const extractAsHTML = (content: string): string => {
     console.error('Error parsing content for HTML:', error)
     return content
   }
+}
+
+export const getMetadata = (message: Message) => {
+  try {
+    if (message.metadata) {
+      return safeJsonParse(message.metadata)
+    }
+    return null
+  } catch (error) {
+    console.error('Error parsing metadata:', error)
+    return null
+  }
+}
+
+// Get file name from metadata if available
+export const getFileName = (message:Message) => {
+  const metadata = getMetadata(message)
+  return metadata?.original_filename || null
 }

@@ -7,6 +7,7 @@ const SimpleModal: FC<SimpleModalProps> = ({
   isOpen,
   onClose,
   title,
+  subtitle,
   children,
   actions = [],
   size = 'md',
@@ -31,7 +32,7 @@ const SimpleModal: FC<SimpleModalProps> = ({
   fade = true,
   backdropTransition,
   modalTransition,
-  modalClassName=''
+  modalClassName = ''
 }) => {
   const [actionLoadingStates, setActionLoadingStates] = React.useState<Record<number, boolean>>({})
   const modalRef = useRef<HTMLDivElement>(null)
@@ -89,13 +90,6 @@ const SimpleModal: FC<SimpleModalProps> = ({
     }
   }
 
-  // Handle backdrop click
-  // const handleBackdropClick = () => {
-  //   if (closeOnBackdrop && closable) {
-  //     onClose()
-  //   }
-  // }
-
   const justifyClassMap = {
     start: 'justify-content-start',
     center: 'justify-content-center',
@@ -127,13 +121,20 @@ const SimpleModal: FC<SimpleModalProps> = ({
       innerRef={modalRef}
       modalClassName={modalClassName}
     >
-      {title && (
+      {(title || subtitle) && (
         <ModalHeader
           toggle={closable ? onClose : undefined}
           className={headerClassName}
           tag="div" // Override the default h5 tag
         >
-          <h4>{title}</h4>
+          <div className="modal-title-container">
+            {title && <h4 className="modal-title mb-0">{title}</h4>}
+            {subtitle && (
+              <p className="modal-subtitle text-muted mb-0 mt-1" style={{ fontSize: '0.875rem' }}>
+                {subtitle}
+              </p>
+            )}
+          </div>
         </ModalHeader>
       )}
       <ModalBody className={bodyClassName}>

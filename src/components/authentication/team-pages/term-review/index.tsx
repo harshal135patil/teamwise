@@ -18,10 +18,12 @@ const TermReview = () => {
   return (
     <OnboardingWrapper>
       <div className="content-title">
-        <SvgIcon className="back-btn-icon" iconId="arrow-back" onClick={handleRedirectToTeams} />
+        <div className='back-btn-badge' onClick={handleRedirectToTeams}>
+          <SvgIcon className="back-btn-icon" iconId="back-arrow-icon"  />
+        </div>
         <h1>{t('please_review_the_user_terms_of_service')}</h1>
       </div>
-      <p className="mb-1">
+      <p className="mb-1"> 
         {t('effective')}: <span className="date-title">May 23, 2025</span>
       </p>
       <TermReviewForm />

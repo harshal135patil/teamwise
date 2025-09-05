@@ -54,9 +54,10 @@
 
       &.otp-screen {
         background-image: url('../public/assets/svg/otp-screen.svg');
-        // top: 208px;
+        top: 176px;
         // width: calc(100% - 317px);
-        width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
+        // width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
+        width: calc(335px + (548 - 335) * ((100vw - 320px) / (1920 - 320)));
         aspect-ratio: 2/3;
       }
 
@@ -253,7 +254,7 @@
       background: rgba(var(--white), 1);
       padding: 32px;
       border-radius: 12px;
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+      box-shadow: 0px 4px 27px 0px rgba(0, 0, 0, 0.08);
 
       .teams-data {
         .team-link {
@@ -329,7 +330,7 @@
             }
           }
 
-          input[type='checkbox']:checked + .custom-checkbox {
+          input[type='checkbox']:checked+.custom-checkbox {
             background-color: rgba(var(--primary-color), 1);
             border-color: transparent;
 
@@ -401,6 +402,7 @@
               left: 18px;
               top: 18px;
               cursor: pointer;
+              stroke: rgba(var(--title-color), 1) !important;
             }
 
             &::before {
@@ -424,8 +426,7 @@
           }
 
           input {
-            padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320)))
-              calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
+            padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320))) calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
 
             &.is-invalid {
               background-image: none;
@@ -662,8 +663,7 @@
             }
 
             input {
-              padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320)))
-                calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
+              padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320))) calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
 
               &.is-invalid {
                 background-image: none;
@@ -781,7 +781,7 @@
         }
 
         &.team-records {
-          padding: 15px 22px;
+          padding: 11px 15px;
           background-color: rgba(var(--input-border-color), 1);
           border-radius: 5px;
           border: 1px solid rgba(var(--search-input-color), 1);
@@ -830,7 +830,7 @@
               margin-bottom: 0;
 
               li {
-                + li {
+                +li {
                   margin-left: -3%;
                 }
 
@@ -894,21 +894,45 @@
       .content-title {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 8px; 
 
-        .back-btn {
-          color: rgba(var(--primary-color), 1);
-          font-weight: 500;
+        .back-btn-badge {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 8px;
+          background-color: rgba(var(--primary-color), );
+          top: 30px;
+          height: 30px;
+          width: 30px;
+          cursor: pointer;
+          position: absolute;
 
-          &-icon {
-            top: 18px;
-            height: 30px;
-            width: 30px;
-            cursor: pointer;
-            position: absolute;
-            stroke: rgba(var(--primary-color), 1);
+          .back-btn {
+            color: rgba(var(--primary-color), 1);
+            font-weight: 500;
+
+            &-icon {
+              height: 20px;
+              width: 20px;
+              fill: rgba(var(--white), 1);
+            }
           }
         }
+
+        // .back-btn {
+        //   color: rgba(var(--primary-color), 1);
+        //   font-weight: 500;
+
+        //   &-icon {
+        //     top: 18px;
+        //     height: 30px;
+        //     width: 30px;
+        //     cursor: pointer;
+        //     position: absolute;
+        //     stroke: rgba(var(--white), 1);
+        //   }
+        // }
       }
 
       .hand-gif {
@@ -977,10 +1001,8 @@
         color: rgba(var(--primary-color), 1);
         text-decoration: none;
         cursor: pointer;
-
-        &:hover {
-          text-decoration: underline;
-        }
+        padding: 0px;
+        text-decoration: underline;
       }
 
       .btn-primary {
@@ -1041,7 +1063,7 @@
   &.invite-user {
     .login-card {
       p {
-        line-height: 32.96px;
+        line-height: 28px;
         width: 79%;
       }
 
@@ -1064,27 +1086,62 @@
 
   &.invite-channel {
     .common-flex {
-      .back-btn {
-        position: relative;
+  
+      .back-btn-badge {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background-color: rgba(var(--primary-color), 1);
+        top: 30px;
+        height: 30px;
+        width: 30px;
+        cursor: pointer;
+        position: absolute;
 
-        .left-arrow-form {
-          position: absolute;
-          top: 6px;
-          left: 0px;
+        .back-btn {
+          color: rgba(var(--primary-color), 1);
+          font-weight: 500;
+
+          &-icon {
+            height: 20px;
+            width: 20px;
+            fill: rgba(var(--white), 1);
+          }
         }
       }
+
+      // .back-btn {
+      //   position: relative;
+
+      //   .left-arrow-form {
+      //     position: absolute;
+      //     top: 6px;
+      //     left: 0px;
+      //   }
+      // }
     }
   }
 
   &.channels {
     .common-flex {
       .back-btn {
-        position: relative;
+        background-color: rgba(var(--primary-color), 1);
+        height: 30px;
+        width: 30px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        position: absolute;
+        top: 30px;
 
         .left-arrow-form {
-          position: absolute;
-          top: 6px;
-          left: 0px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          fill: rgba(var(--white), 1);
         }
       }
     }

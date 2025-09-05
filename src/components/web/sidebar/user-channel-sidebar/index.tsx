@@ -26,7 +26,7 @@ const UserChannelSidebar = () => {
       search: debouncedSearch,
     },
     {
-      enabled: !!debouncedSearch,
+      enabled: !!debouncedSearch, 
     },
   )
 
@@ -284,7 +284,7 @@ const UserChannelSidebar = () => {
           </div> */}
               <div className="custom-scrollbar chat-sidebar-menu">
                 {/* Pinned Chats Section */}
-                {pinnedChats.length > 0 && ( 
+                {pinnedChats.length > 0 && (
                   <>
                     {filterChats(pinnedChats)?.length ? (
                       <div className="sidebar-header">

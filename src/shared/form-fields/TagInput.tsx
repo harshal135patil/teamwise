@@ -80,6 +80,7 @@ import { FC, KeyboardEvent, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import FormFieldWrapper from './widgets/FormFieldWrapper'
 import { TagInputProps } from '../../types'
+import { safeJsonParse } from '../../components/web/utils/custom-functions'
 
 const TagInput: FC<TagInputProps> = ({
   name,
@@ -100,7 +101,7 @@ const TagInput: FC<TagInputProps> = ({
     if (Array.isArray(raw)) return raw
     if (typeof raw === 'string') {
       try {
-        const parsed = JSON.parse(raw)
+        const parsed = safeJsonParse(raw)
         return Array.isArray(parsed) ? parsed : []
       } catch {
         return []

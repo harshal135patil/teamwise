@@ -4,6 +4,7 @@ import { Col, Container, Row } from 'reactstrap'
 import { mutations, queries } from '../../../api'
 import { TeamSettingField } from '../../../types'
 import { useTeamSettingSections } from './teamSettingConfig'
+import { stringify } from '../../../utils'
 
 const TeamSettingOld = () => {
 const { data: fetchedTeamSetting, refetch } = queries.useGetTeamSetting()
@@ -31,7 +32,7 @@ const { data: fetchedTeamSetting, refetch } = queries.useGetTeamSetting()
   const handleSubmit = (values: TeamSettingField) => {
     const payload = {
       ...values,
-      approved_domains: JSON.stringify(values.approved_domains),
+      approved_domains: stringify(values.approved_domains),
     }
 
     updateTeamSetting.mutate(

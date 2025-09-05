@@ -23,7 +23,7 @@ const EmailCheck = () => {
       </div>
       <p>{t('enter_your_work_email_address_to_continue')}</p>
       <EmailForm />
-      <div className="social-icon ">
+      <div className="social-icon">
         <SolidButton className="btn-light flex-fill border">
           <SvgIcon iconId="google-logo" />
           {t('continue_with_google')}

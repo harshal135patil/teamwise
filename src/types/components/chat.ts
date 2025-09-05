@@ -2,7 +2,7 @@
 
 import Quill, { Delta, Op } from 'quill'
 import { ReactNode, RefObject } from 'react'
-import { Message } from '../common'
+import { ID, Message } from '../common'
 
 export interface LastMessage {
   id: number
@@ -15,11 +15,11 @@ export interface LastMessage {
 
 export interface ChatItem {
   type: 'dm' | 'channel' | string
-  id: number | string
+  id: ID
   name: string
   email?: string | null
   avatar?: string | null
-  latest_message_at: string | null
+  latest_message_at?: string | null
   pinned: boolean
   last_message?: LastMessage | null
   status?: string // Optional status field if you need it

@@ -1,9 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
-import { Screen } from '../../types'
-
-interface ScreenState {
-  screen: Screen
-}
+import { Screen, ScreenState } from '../../types'
 
 const initialState: ScreenState = {
   screen: 'email',

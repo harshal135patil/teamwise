@@ -4,17 +4,15 @@ import MessageWrapper from './MessageWrapper'
 
 const ReminderMessage: FC<BaseMessageProps> = (props) => {
   const { message } = props
-  console.log("🚀 ~ ReminderMessage ~ message:", message)
 
   return (
-    <MessageWrapper {...props} customIcon="reminder-svg" customSenderName="Reminder">
+    <MessageWrapper hideStatus {...props} customIcon="reminder-svg" customSenderName="Reminder">
       <div className="reminder-message-content">
         <span>{message.content}</span>
       </div>
       <div className="reply-preview">
         <div className="reply-line"></div>
         <div className="reply-content">
-         
           <div className="flex-between">
             <div className="common-flex">
               <span className="reply-text">rgt</span>

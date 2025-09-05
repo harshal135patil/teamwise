@@ -1,7 +1,7 @@
 import CryptoJS from 'crypto-js'
 import { STORAGE_KEYS } from '../constants'
 
-export function stringify(value: unknown): string {
+export const stringify = (value: unknown): string => {
   try {
     return JSON.stringify(value)
   } catch (err) {
@@ -35,7 +35,7 @@ export const getStorage = () => ({
   },
   setItem: (key: string, value: any) => {
     try {
-      const stringValue = JSON.stringify(value)
+      const stringValue = stringify(value)
       const encryptedValue = CryptoJS.AES.encrypt(stringValue, import.meta.env.VITE_STORAGE_SECRET_KEY).toString()
       localStorage.setItem(key, encryptedValue)
     } catch (e) {
@@ -60,7 +60,7 @@ export const getInitials = (str?: string) => {
   return str
     .split(' ')
     .filter((word) => word.length)
-    ?.slice(0, 2)
+    ?.slice(0, 1)
     .map((word) => word[0].toUpperCase())
     .join('')
 }
@@ -264,20 +264,6 @@ export const formatDateTime = (
 }
 
 // Number Formatters
-export const formatCurrency = (amount: number, currency: string, locale: string): string => {
-  return new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency,
-  }).format(amount)
-}
-
-export const formatPercentage = (value: number, decimalPlaces: number): string => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'percent',
-    minimumFractionDigits: decimalPlaces,
-    maximumFractionDigits: decimalPlaces,
-  }).format(value / 100)
-}
 
 export const formatNumber = (value: number, decimalPlaces?: number, thousandSeparator = true): string => {
   return new Intl.NumberFormat('en-US', {
@@ -300,19 +286,7 @@ export const getStatusBadgeClass = (status: string, statusMap?: Record<string, s
   return statusMap?.[status] || defaultClasses[status] || 'bg-secondary'
 }
 
-type Op = { insert: string | any }
 
-export const getPlainText = (content: string) => {
-  try {
-    const delta = typeof content === 'string' ? JSON.parse(content) : content
-    if (delta.ops) {
-      return delta.ops.map((op: Op) => op.insert).join('')
-    }
-    return content
-  } catch {
-    return content
-  }
-}
 
 const storage = getStorage()
 
@@ -325,13 +299,6 @@ export const clearStorageExcept = (keysToKeep: string[]) => {
   }
 }
 
-export const hasMentions = (delta: any): boolean => {
-  if (!delta || !delta.ops) return false
-  
-  return delta.ops.some((op: any) => {
-    return op.insert && typeof op.insert === 'object' && op.insert.mention
-  })
-}
 
 export interface MentionData {
   id: string
@@ -369,7 +336,7 @@ export const extractTextWithMentions = (deltaContent: string): string => {
 export const getPlainTextFromMessage = (content: string): string => {
   try {
     const delta = JSON.parse(content)
-    
+
     if (!delta.ops || !Array.isArray(delta.ops)) {
       return content.replace(/<[^>]*>/g, '').trim()
     }
@@ -390,8 +357,7 @@ export const extractMentionIds = (deltaContent: any, channelMembers?: any[]): st
         if (mention.id === 'all' && channelMembers) {
           const allMemberIds = channelMembers.map((member) => String(member.user_id))
           mentionIds.push(...allMemberIds)
-        }
-        else if (mention.id !== 'all') {
+        } else if (mention.id !== 'all') {
           mentionIds.push(mention.id)
         }
       }

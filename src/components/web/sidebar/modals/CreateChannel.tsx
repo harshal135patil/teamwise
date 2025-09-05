@@ -1,36 +1,62 @@
-import { Form, Formik } from 'formik'
-import { FC, useState } from 'react'
-import { mutations, queries } from '../../../../api'
-import { SolidButton } from '../../../../shared/button'
-import { SearchableSelectInput, TextInput } from '../../../../shared/form-fields'
-import { SimpleModal } from '../../../../shared/modal'
-import { CreateChannelFormValues, CreateChannelProps } from '../../../../types'
-import { useDebounce } from '../../../../utils/hooks'
-import { dynamicNameSchema, yupObject } from '../../../../utils/validation-schemas'
+import { Form, Formik } from 'formik';
+import { FC, useMemo } from 'react';
+import { mutations, queries } from '../../../../api';
+import { SolidButton } from '../../../../shared/button';
+import { TextInput } from '../../../../shared/form-fields';
+import { SimpleModal } from '../../../../shared/modal';
+import { CreateChannelFormValues, CreateChannelProps } from '../../../../types';
+import * as Yup from 'yup'; // Import Yup directly
+import { dynamicNameSchema } from '../../../../utils/validation-schemas';
+import { useAppSelector } from '../../../../store/hooks';
+import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput';
 
 const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateChannelModal }) => {
-  const { mutate, isPending } = mutations.useChannelCreate()
-  const [searchTerm, setSearchTerm] = useState('')
-  const debouncedSearchTerm = useDebounce(searchTerm, 300) // Use your debounce hook
+  const { mutate, isPending } = mutations.useChannelCreate();
+  const { user } = useAppSelector((state) => state.auth);
+  const authUserId = user?.id;
+
+  // Fetch team members without search term (rely on UserChannelSelector's internal search)
+  const { data: allTeamMembers } = queries.useGetTeamMembersList({ search: '' });
+
+  // Map team members to options format expected by UserChannelSelector
+  const memberOptions = useMemo(
+    () =>
+      allTeamMembers?.members
+        ?.filter((member) => member.id !== authUserId)
+        .map((member) => ({
+          label: member.name,
+          value: String(member.id), // Ensure value is a string to match UserChannelSelector
+          data: {
+            id: String(member.id),
+            type: 'user',
+            avatar: member.avatar || undefined,
+            email: member.email || undefined,
+          },
+        })) || [],
+    [allTeamMembers, authUserId]
+  );
 
   const handleSubmit = async (values: CreateChannelFormValues) => {
     mutate(
-      { name: values?.name, description: values?.description, type: values?.type, member_ids: values?.members },
+      { name: values.name, description: values.description, type: values.type, member_ids: values.members },
       {
         onSuccess: () => {
-          setCreateChannelModal(false)
+          setCreateChannelModal(false);
         },
       },
-    )
-  }
+    );
+  };
 
-  const { data: allTeamMembers } = queries.useGetTeamMembersList({ search: debouncedSearchTerm })
+  // Validation schema using Yup directly
+  const validationSchema = Yup.object({
+    name: dynamicNameSchema('Channel name'),
+    description: dynamicNameSchema('Description'),
+    members: Yup.array()
+      .of(Yup.string())
+      .min(1, 'At least one member is required')
+      .required('Members are required'),
+  });
 
-  const memberOptions =
-    allTeamMembers?.members?.map((member) => ({
-      label: member.name,
-      value: member.id,
-    })) || []
   return (
     <SimpleModal
       isOpen={createChannelModal}
@@ -40,10 +66,7 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
     >
       <Formik
         initialValues={{ name: '', description: '', type: 'public', members: [] }}
-        validationSchema={yupObject({
-          name: dynamicNameSchema('Channel name'),
-          description: dynamicNameSchema('Description'),
-        })}
+        validationSchema={validationSchema}
         onSubmit={handleSubmit}
       >
         {({ setFieldValue, values, touched, errors }) => (
@@ -51,7 +74,7 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
             <TextInput
               formGroupClass="margin-b-15"
               layout="vertical"
-              label="channel_name"
+              label="Channel Name"
               name="name"
               type="text"
               placeholder="Dev squad, kudos corner, design hub, etc..."
@@ -61,36 +84,48 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
             <TextInput
               formGroupClass="margin-b-30"
               layout="vertical"
-              label="description"
+              label="Description"
               name="description"
               type="text"
-              placeholder="enter_a_short_description_for_your_channel"
+              placeholder="Enter a short description for your channel"
               className="custom-input"
             />
 
-            <SearchableSelectInput
-              onInputChange={(inputValue) => setSearchTerm(inputValue)}
-              layout="vertical"
-              label="Add Members"
+            <UserChannelSelector
+            layout='vertical'
+            
+            label='Members'
               name="members"
-              isMulti
-              value={memberOptions.filter((opt) => values?.members?.includes(opt.value))}
-              options={memberOptions}
-              onOptionChange={(selectedOptions) =>
-                setFieldValue('members', Array.isArray(selectedOptions) ? selectedOptions.map((opt) => opt.value) : [])
-              }
+              placeholder="Select members..."
+              isMulti={true}
+              includeUsers={true}
+              includeChannels={false}
+              excludeIds={[authUserId]}
+              value={memberOptions.filter((opt) => values?.members?.includes(parseInt(opt.value)))}
+              onSelectionChange={(selectedOptions) => {
+                const selectedIds = Array.isArray(selectedOptions)
+                  ? selectedOptions.map((opt) => opt.value)
+                  : [];
+                setFieldValue('members', selectedIds);
+              }}
               touched={touched.members}
               error={errors.members}
               formGroupClass="margin-b-30"
-              placeholder="Search members..."
+              noWrapper={false}
             />
 
-            <SolidButton title="submit" loading={isPending} type="submit" color="primary" className="w-100 Login-btn" />
+            <SolidButton
+              title="Submit"
+              loading={isPending}
+              type="submit"
+              color="primary"
+              className="w-100 Login-btn"
+            />
           </Form>
         )}
       </Formik>
     </SimpleModal>
-  )
-}
+  );
+};
 
-export default CreateChannel
+export default CreateChannel;

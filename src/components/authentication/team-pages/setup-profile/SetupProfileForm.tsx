@@ -14,6 +14,7 @@ import { toaster } from '../../../../utils/custom-functions'
 import {
   dynamicNameSchema,
   passwordSchema,
+  phoneSchema,
   verifyPasswordSchema,
   yupObject,
 } from '../../../../utils/validation-schemas'
@@ -83,6 +84,7 @@ const SetupProfileForm = () => {
                   if (teamList?.teams?.length && teamList?.teams?.length > 1) {
                     dispatch(setScreen('welcome'))
                   } else {
+                    storage.setItem(STORAGE_KEYS.Team_Member_Role,res.teamMemberRole)
                     dispatch(setScreen('webScreen'))
                   }
                 })
@@ -110,7 +112,7 @@ const SetupProfileForm = () => {
       validationSchema={yupObject({
         firstName: dynamicNameSchema('First Name'),
         lastName: dynamicNameSchema('Last Name'),
-        // phone: phoneSchema,
+        phoneNumber: phoneSchema,
         password: passwordSchema,
         confirmPassword: verifyPasswordSchema,
       })}
@@ -153,7 +155,7 @@ const SetupProfileForm = () => {
             type="text"
             readOnly
           />
-          <PhoneInput label="phone" name="phoneNumber" codeName="countryCode" />
+          <PhoneInput  label="phone" name="phoneNumber" codeName="countryCode" />
           <TextInput
             layout="vertical"
             formGroupClass="margin-b-19"

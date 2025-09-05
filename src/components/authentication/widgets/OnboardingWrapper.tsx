@@ -10,8 +10,8 @@ const OnboardingWrapper = ({ children, showBackButton = false, onBackClick = () 
         <Col className="common-flex card-flex">
           <div className="login-card text-center p-4">
              {showBackButton && (
-              <div className="back-btn" onClick={onBackClick} role="button">
-                <SvgIcon iconId="left-arrow-from" className="common-svg-hw left-arrow-form" />
+              <div className="back-btn-badge" onClick={onBackClick} role="button">
+                <SvgIcon iconId="left-arrow-from" className="common-svg-hw back-btn-icon" />
               </div>
             )}
             <div className="logo">

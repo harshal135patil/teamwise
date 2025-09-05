@@ -21,7 +21,7 @@ function App() {
             <ComponentNavigation />
           </BrowserRouter>
         )}
-        <ToastContainer />
+        <ToastContainer/>
       </Provider>
     </QueryClientProvider>
   )

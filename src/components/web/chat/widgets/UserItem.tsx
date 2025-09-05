@@ -8,7 +8,7 @@ const UserItem = memo(
   ({
     chat,
     onSelect,
-    last_active,
+    // last_active,
     hideDot,
   }: {
     chat: ChatItem
@@ -18,18 +18,10 @@ const UserItem = memo(
     last_active?: string
     hideDot?: boolean
   }) => {
-    const { userStatus } = useAppSelector((state) => state.chat)
-    const status = userStatus[chat.id] || 'offline'
+    const { userStatus } = useAppSelector((state) => state.userStatus)
+    const userStatusData = chat?.id ? userStatus[chat.id] : { status: 'offline', lastSeen: null }
+    const status = userStatusData?.status
     const { user } = useAppSelector((store) => store.auth)
-
-    const getActivityStatus = (lastActive: string): string => {
-      if (!lastActive) return ''
-      const lastActiveDate = new Date(lastActive)
-      const now = new Date()
-      const diffHours = Math.floor((now.getTime() - lastActiveDate.getTime()) / (1000 * 60 * 60))
-      if (diffHours < 1) return 'Active now'
-      return `Active ${diffHours} hour${diffHours > 1 ? 's' : ''} ago`
-    }
 
     const isMe = user.id == chat.id
     return (
@@ -47,7 +39,6 @@ const UserItem = memo(
           </div>
           <div className="chat-text">
             <div className="chat-name">{`${chat.name} ${isMe ? '(ME)' : ''}`}</div>
-            {last_active && <div className="status">{getActivityStatus(last_active)}</div>}
           </div>
         </div>
       </li>

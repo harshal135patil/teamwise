@@ -8,7 +8,7 @@ import { AdminRoutes } from './AdminRoutes'
 import PrivateRoutes from './PrivateRoutes'
 
 const storage = getStorage()
-const userRole = storage.getItem(STORAGE_KEYS.Team_Member_Role) || RoleType.Member
+const userRole = storage.getItem(STORAGE_KEYS.Team_Member_Role)  || storage.getItem(STORAGE_KEYS.Team)?.teamRole|| RoleType.Member
 const isAdmin = userRole === RoleType.Admin
 
 const Router = createBrowserRouter([

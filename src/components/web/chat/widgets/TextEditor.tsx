@@ -38,7 +38,7 @@ interface MentionUser {
   id: string
   value: string
   name?: string
-  email?: string
+  email?: string 
   avatar?: string
   special?: boolean
   className?: string
@@ -520,9 +520,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
           <div className="common-flex flex-between editor-toolbar-wrapper">
             <div className="editor-toolbar-box">
               {variant != 'update' && (
-                // <Hint label="Attach">
                 <FileUploadDropdown onFilesSelected={handleFilesSelected} disabled={disabled} />
-                // </Hint>
               )}
               <Hint label="Toggle Formatting">
                 <Button disabled={disabled} size="iconSm" onClick={toggleEditor}>

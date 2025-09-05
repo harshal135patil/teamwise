@@ -56,7 +56,7 @@ const EmailForm = () => {
           <div className="login-input">
             <TextInput
               layout="vertical"
-              formGroupClass="margin-b-19"
+              formGroupClass="margin-b-30"
               iconProps={{
                 iconId: 'massages',
                 className: 'form-icon form-mark',
@@ -72,8 +72,8 @@ const EmailForm = () => {
             title="login_or_create_team"
             type="submit"
             color="primary"
-            className="w-100 Login-btn"
-            loading={loading}
+            className="w-100 Login-btn margin-b-23"
+            loading={loading} 
           />
         </Form>
       )}

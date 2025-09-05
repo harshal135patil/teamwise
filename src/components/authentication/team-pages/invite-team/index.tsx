@@ -9,7 +9,7 @@ const InviteTeam = () => {
     <OnboardingWrapper wrapperClass="invite-user">
       <div className="content-title">
         <h1>{t('invite_your_team')}</h1>
-      </div>
+      </div> 
       <p className="margin-b-30">{t('invite_team_subtitle')}</p>
       <InviteTeamForm />
     </OnboardingWrapper>

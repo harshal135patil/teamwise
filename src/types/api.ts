@@ -146,7 +146,8 @@ export interface TeamCreateResponse {
 }
 
 export interface SetupProfileResponse {
-  token: string
+  token: string,
+  teamMemberRole:string
 }
 
 export interface CustomField {
@@ -298,7 +299,11 @@ export interface RemoveChannelMemberPayload {
 export interface Channel {
   id: string | number
   name: string
-  members: ChannelMember[] // array of members
+  members: ChannelMember[]
+  description: string
+  created_at: string
+  type?: string
+  created_by?: string;
 }
 
 export interface ChannelState {
@@ -322,10 +327,37 @@ export interface FindChannelResponse {
     name: string
     type: string
     members: ChannelMember[]
+    description: string
+    created_at: string
   }
 }
 
 export interface ChannelMember {
   user_id: string | number
   User: ChatItem
+}
+
+// Or if you want to keep the interface flexible, you can create a separate type for updates
+export interface ChannelUpdateData {
+  id: string | number
+  name: string
+  description: string
+  type: string
+}
+
+// Add these types to your types file
+export interface ChannelMemberToAdd {
+  user_id: string | number
+  role?: string
+}
+
+export interface AddMembersToChannelPayload {
+  channel_id: string | number
+  members: ChannelMemberToAdd[]
+}
+
+export interface AddMembersToChannelResponse {
+  message: string
+  added: Array<{ user_id: string | number; role: string }>
+  skipped: Array<string | number>
 }

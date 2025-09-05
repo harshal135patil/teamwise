@@ -30,14 +30,14 @@
   --icon-header-stroke: 41, 45, 50; //#292d32
   --title-color: 51, 51, 51; //#333333
   --input-border: 204, 204, 204; //#cccccc
-  --white: 255, 255, 255; //#ffffff
+  --white: 255, 255, 255; //#ffffff 
   --tag-color: 51, 51, 51; //#333333
   --search-input-color: 238, 238, 238; // #eeeeee
   --text-color: 102, 102, 102; //#666666
   --input-border-color: 250, 250, 250; //#fafafa
   --danger-color: 226, 54, 37; //#e23625
   --message-sub-title: 96, 96, 96; //#606060
-  --online-color: 13, 175, 124; //#0daf7c
+  --online-color: 13, 175, 124; //#0daf7c 
   --online-color-border: 72, 143, 0; //#488f00
   --offline-color: 255, 151, 32; //#ff9720
   --badge-color-white: 255, 255, 255; //#ffffff
@@ -52,7 +52,14 @@
   --border-color-tab: 217, 217, 217; //#d9d9d9
   --sidebar-icon-color: 128, 162, 179; //#80a2b3
   --bs-backdrop-opacity: 0 !important;
+  --text-title-color: 40, 40, 40 ; //#282828 
 }
+
+// body[class='dark'] {
+//   --white: 255, 255, 255; //#ffffff
+//   --white-bg-header: 0, 58, 87; //#003B58
+
+// }
 
 /*=========== Theme Colors Variables ===========*/
 $primary-color: #004567;

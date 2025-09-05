@@ -7,8 +7,8 @@ import { useAppSelector } from '../../../../store/hooks'
 import { EditorRef } from '../../../../types'
 import { ReplyMessage } from '../../../../types/common'
 import { extractMentionIds, extractTextWithMentions } from '../../../../utils'
+import { safeJsonParse } from '../../utils/custom-functions'
 import TypingIndicator from '../chat-area/TypingIndicator'
-import { useChatScroll, useTypingIndicator } from '../hooks'
 import TextEditor from '../widgets/TextEditor'
 
 interface MessageInputProps {
@@ -21,21 +21,18 @@ interface MessageInputProps {
 const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
   const { user } = useAppSelector((store) => store.auth)
   const { mutate } = mutations.useStartConversation()
-  const { selectedChat, selectedChatMessages } = useAppSelector((store) => store.chat)
+  const { selectedChat } = useAppSelector((store) => store.chat)
   const editorRef = useRef<EditorRef>(null)
   const { data } = queries.useGetUserDetails()
   const [isTyping, setIsTyping] = useState(false)
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const plainText = replyingTo?.content ? extractTextWithMentions(replyingTo.content) : ''
   const isMyMessage = user.id == replyingTo?.sender.id
-  const { typingUsers } = useTypingIndicator()
-  const { forceScrollToBottom } = useChatScroll(selectedChat, selectedChatMessages, typingUsers)
   const { data: channelData } = queries.useGetChannelById(
     { id: selectedChat?.id },
 
     { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
   )
-  // Create a unique draft key based on the selected chat
   const draftKey = useMemo(() => {
     if (selectedChat?.id) {
       return `draft_chat_${selectedChat?.id}`
@@ -43,26 +40,23 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
     return 'draft_general'
   }, [selectedChat?.id])
 
-  // Focus editor when replying
   useEffect(() => {
     if (replyingTo && editorRef.current) {
       editorRef.current.focus()
     }
   }, [replyingTo])
+
   const handleSend = async ({ body, files }: { body: string; files?: File[] }) => {
     const hasTextContent = body && body.trim() && body !== '""' && body !== '{}'
     const hasFiles = files && files.length > 0
 
-    // Allow sending if either text content or files exist
     if (!hasTextContent && !hasFiles) return
 
-    // Stop typing indicator when sending message
     if (typingTimeoutRef.current) {
       clearTimeout(typingTimeoutRef.current)
     }
 
     if (isTyping) {
-      // Send stop typing indicator
       if (selectedChat?.type === Channel) {
         socket.emit(SOCKET.Emitters.Typing, {
           channelId: selectedChat?.id,
@@ -83,11 +77,10 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
     }
 
     try {
-      // Extract mentions from body
       let mentionIds: string[] = []
       try {
         if (hasTextContent) {
-          const deltaContent = JSON.parse(body)
+          const deltaContent = safeJsonParse(body)
           const members = channelData?.channel?.members || []
           mentionIds = extractMentionIds(deltaContent, members)
         }
@@ -178,7 +171,6 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
           },
         })
       }
-      forceScrollToBottom()
     } catch (error) {
       console.error('Failed to send message:', error)
     }

@@ -1,3 +1,5 @@
+import { RefObject } from 'react'
+
 export type ID = string | number
 
 export interface Status {
@@ -25,9 +27,10 @@ export interface Message {
   created_at: string
   parent_id?: string
   statuses?: Status[]
-  edited?: boolean 
+  edited?: boolean
   reactions: Reaction[]
-  [key: string]: any 
+  [key: string]: any
+  parent?: Message | null
   // last_message:Message
 }
 
@@ -52,15 +55,17 @@ export interface ExtendedChatAreaProps extends ChatAreaProps {
   hasMore: boolean
   isLoadingMore: boolean
   isLoading: boolean
+  targetMessageId?: string | null
+  scrollToMessageRef?: RefObject<(messageId: string) => void>
 }
 
 export interface MessageInfoModalProps {
   isOpen: boolean
   onClose: () => void
   selectedChat: any
-  channelMembers?: any[],
-  message:Message,
-  user:any
+  channelMembers?: any[]
+  message: Message
+  user: any
 }
 
 export interface SearchInputProps {
@@ -93,4 +98,10 @@ export interface BaseMessageProps {
   redirectToParentMes: (parentMessage: Message | null) => void
   handleEditMessage: (message: Message) => void
   handleCancelEdit: () => void
+}
+
+export interface DeletedChannelPayload {
+  channelId: string | number
+  deletedBy?: string | number
+  reason?: string
 }

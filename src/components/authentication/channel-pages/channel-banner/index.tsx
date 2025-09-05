@@ -8,15 +8,15 @@ import { setScreen } from '../../../../store/slices/screenSlice'
 
 const ChannelBanner = () => {
   const dispatch = useAppDispatch()
-  const { t } = useTranslation()
+  const { t } = useTranslation() 
 
   return (
     <Container fluid className="login-wrapper channels  auth-background">
       <Row className="g-0 min-vh-100">
         <Col className="common-flex card-flex">
           <div className="login-card text-center p-4">
-            <div className="back-btn" onClick={() => dispatch(setScreen('inviteTeam'))}>
-              <SvgIcon iconId="left-arrow-from" className="common-svg-hw left-arrow-form" />
+            <div className="back-back-btn-badge" onClick={() => dispatch(setScreen('inviteTeam'))}>
+              <SvgIcon iconId="back-arrow-icon" className="common-svg-hw left-arrow-form" />
             </div>
             <div className="logo">
               <Image src="/logo/logo.png" alt="ChatLogo" />
@@ -27,7 +27,7 @@ const ChannelBanner = () => {
             <p className="margin-b-30">{t('chat_in_channels_subtitle')}</p>
             <span className="d-flex divider-text margin-b-12">{t('choose_a_topic_to_discuss_on_your_channel')}</span>
 
-            {channelBannerData?.map((item, i) => (
+            {channelBannerData?.map((item, i) => ( 
               <div
                 className="team-data team-records margin-b-20"
                 onClick={() => dispatch(setScreen('createChannel'))}
@@ -51,7 +51,6 @@ const ChannelBanner = () => {
                 </div>
               </div>
             ))}
-
             <div onClick={() => dispatch(setScreen('webScreen'))} className="link-text">
               {t('i_will_do_this_later')}
             </div>

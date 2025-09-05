@@ -1,0 +1,93 @@
+body {
+    &.dark {
+        .main-page {
+            .messenger-box {
+                .messenger-right {
+                    background-color: rgba(var(--dark-primary-color), 1);
+                    .user-profile-header {
+                        background-color: rgba(var(--primary-color), 1);
+                        border-bottom: unset !important;
+
+                        .settings {
+                            &::after {
+                                background-color: rgba(var(--white), 17%);
+                            }
+                        }
+
+                        .user-info {
+                            .text-group {
+                                .name {
+                                    color: rgba(var(--white), 1) !important;
+                                }
+
+                                .status {
+                                    color: rgba(var(--white), 58%) !important;
+                                }
+                            }
+                        }
+                    }
+
+                    .message-editor-chat-bg {
+                        background-color: rgba(var(--dark-primary-color), 1);
+                    }
+
+                    .editor-toolbar {
+                        .editor-controls {
+                            .ql-toolbar {
+                                border: 1px solid rgba(var(--white), 26%);
+                                background-color: rgba(var(--primary-color), 1)
+                            }
+
+                            .ql-container {
+                                background-color: rgba(var(--dark-primary-color), 1)
+                            }
+                        }
+
+                        .editor-toolbar-wrapper {
+                            background-color: rgba(var(--dark-primary-color), 1);
+
+                            .editor-toolbar-box {
+                                background-color: rgba(var(--dark-primary-color), 1) !important;
+                            }
+                        }
+                    }
+                }
+            }
+
+            .header-search {
+                &::after {
+                    background-color: rgba(var(--white), 17%);
+                }
+            }
+
+        }
+
+        .contact-chat {
+            .contact-talk-section {
+                .chat-date-divider {
+                    background-color: rgba(var(--dark-primary-color), 1);
+
+                    &::before {
+                        background-color: rgba(var(--dark-primary-color), 17%);
+                    }
+                }
+
+                .chat-date-description {
+                    color: rgba(var(--white), 0.9);
+                }
+
+                .contact-chat-sub {
+                    .chat-list {
+                        .chat-item-data {
+                            .msg-hover {
+                                &:hover {
+                                    background-color: rgba(var(--dark-primary-color), 1);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

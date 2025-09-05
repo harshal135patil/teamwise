@@ -16,7 +16,6 @@ const SettingIcon = () => {
   const toggleDropdown = () => setDropdownOpen((prev) => !prev)
   const dispatch = useAppDispatch()
   const storage = getStorage()
-
   useEffect(() => {
     if (editProfileModal || createChannelModal) {
       setDropdownOpen(false)
@@ -59,7 +58,7 @@ const SettingIcon = () => {
           <DropdownItem
             onClick={() => {
               dispatch(logout())
-              setDropdownOpen(false)
+              setDropdownOpen(false) 
             }}
           >
             Logout

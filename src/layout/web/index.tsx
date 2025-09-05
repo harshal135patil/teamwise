@@ -1,11 +1,12 @@
 import { isSameDay } from 'date-fns'
+import Quill from 'quill'
 import { useEffect } from 'react'
 import CallManager from '../../components/web/call/CallManager'
 import ChatSection from '../../components/web/chat'
 import { useAwayDetector } from '../../components/web/chat/hooks'
 import ChatSidebar from '../../components/web/sidebar'
 import { getSectionLabel } from '../../components/web/utils/custom-functions'
-import { Channel, DM, ImageBaseUrl, SOCKET, STORAGE_KEYS } from '../../constants'
+import { Channel, CHAT_CONSTANTS, DM, ImageBaseUrl, SOCKET, STORAGE_KEYS } from '../../constants'
 import { NotificationService } from '../../services/notification.service'
 import { socket } from '../../services/socket-setup'
 import { useAppDispatch, useAppSelector } from '../../store/hooks'
@@ -14,6 +15,7 @@ import {
   deleteMessage,
   editMessage,
   markChatAsRead,
+  removeChannelFromChats,
   setSelectedChatMessages,
   updateChannelMembers,
   updateChatOnNewMessage,
@@ -21,14 +23,12 @@ import {
   updateMessagePinStateWithData,
   updateMessageReactions,
   updateMessageStatus,
-  updateMultipleUserStatus,
-  updateUserStatus,
 } from '../../store/slices/chatSlice'
+import { updateMultipleUserStatus, updateUserStatus } from '../../store/slices/userStatusSlice'
 import Store from '../../store/store'
 import { Reaction } from '../../types/common'
-import { getStorage } from '../../utils'
+import { getInitials, getStorage } from '../../utils'
 import { useDocumentVisibility } from '../../utils/hooks/useDocumentVisibility'
-import Quill from 'quill'
 
 interface DeletedMessagePayload {
   id: string | number
@@ -51,78 +51,61 @@ interface FavoriteMessagePayload {
   isFavorite: boolean
 }
 
-const getInitials = (name: string): string => {
-  if (!name) return '';
-  const names = name.trim().split(' ');
-  if (names.length >= 2) {
-    return names[0].charAt(0).toUpperCase() + names[1].charAt(0).toUpperCase();
-  }
-  return names[0].charAt(0).toUpperCase();
-};
-
 const generateInitialsIcon = (sender: any): string => {
-  const name = sender?.name || sender?.first_name || 'Unknown';
-  const initials = getInitials(name);
-  const firstLetter = initials || name.charAt(0).toUpperCase();
+  const name = sender?.name || sender?.first_name || 'Unknown'
+  const initials = getInitials(name)
+  const firstLetter = initials || name.charAt(0).toUpperCase()
 
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
+  const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d')
 
   if (!ctx) {
-    return '/assets/images/layout/1.png';
+    return '/assets/images/layout/1.png'
   }
 
-  canvas.width = 64;
-  canvas.height = 64;
+  canvas.width = 64
+  canvas.height = 64
 
-  const gradient = ctx.createLinearGradient(0, 0, 64, 64);
-  gradient.addColorStop(0, '#007bff');
-  gradient.addColorStop(1, '#0056b3');
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 64, 64);
-  ctx.fillStyle = 'white';
-  ctx.font = 'bold 20px Arial';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(firstLetter, 32, 32);
+  const gradient = ctx.createLinearGradient(0, 0, 64, 64)
+  gradient.addColorStop(0, '#007bff')
+  gradient.addColorStop(1, '#0056b3')
+  ctx.fillStyle = gradient
+  ctx.fillRect(0, 0, 64, 64)
+  ctx.fillStyle = 'white'
+  ctx.font = 'bold 20px Arial'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(firstLetter, 32, 32)
 
-  return canvas.toDataURL();
-};
+  return canvas.toDataURL()
+}
 
 const getNotificationIcon = (sender: any): string => {
-  const imageSrc = typeof sender?.avatar === 'string' ? sender.avatar : sender?.avatar || '';
+  const imageSrc = typeof sender?.avatar === 'string' ? sender.avatar : sender?.avatar || ''
 
   if (imageSrc) {
-    return ImageBaseUrl + imageSrc;
+    return ImageBaseUrl + imageSrc
   }
-  return generateInitialsIcon(sender);
-};
+  return generateInitialsIcon(sender)
+}
 
 const WebLayout = () => {
   const { user, token } = useAppSelector((store) => store.auth)
   const dispatch = useAppDispatch()
   useAwayDetector(user?.id ?? null)
-  if (typeof window !== 'undefined') {
-    NotificationService.loadPreferences()
-    NotificationService.initialize().catch((e) => console.error('Notification init error:', e))
-  }
-
-  function getPlainTextFromContent(value: string): string {
-    if (value.includes('"ops"') || (value.startsWith('{') && value.includes('"insert"'))) {
-      try {
-        const quill = new Quill(document.createElement('div'));
-        quill.setContents(JSON.parse(value));
-        return quill.getText().trim();
-      } catch {
-        return value;
-      }
-    }
-    return value.replace(/<[^>]*>/g, ''); // Strip HTML if present
-  }
-
   const isWindowVisible = useDocumentVisibility()
   const storage = getStorage()
+
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      NotificationService.loadPreferences()
+      NotificationService.initialize().catch((e) => console.error('Notification init error:', e))
+    }
+  }, [])
+
+  useEffect(() => {
+    let heartbeatInterval: NodeJS.Timeout | null = null
+
     if (user && token) {
       if (!socket.connected) {
         socket.connect()
@@ -137,16 +120,27 @@ const WebLayout = () => {
         handleConnect()
       }
 
+      // Set up heartbeat for status updates
+      if (socket.connected && user?.id) {
+        heartbeatInterval = setInterval(() => {
+          socket.emit('request-status-update')
+        }, CHAT_CONSTANTS.USER_STATUS_HEARTBEAT) // Every 5 minutes
+      }
+
       return () => {
         socket.off('connect', handleConnect)
+        if (heartbeatInterval) {
+          clearInterval(heartbeatInterval)
+        }
       }
     }
     storage.removeItem(STORAGE_KEYS.ADDING_TEAM)
-  }, [user, token])
+  }, [user, token, socket])
 
   useEffect(() => {
     if (user) {
       const handleReceiveMessage = (newMessage: any) => {
+        console.log("🚀 ~ handleReceiveMessage ~ newMessage:", newMessage)
         const currentState = Store.getState().chat
         const currentSections = currentState?.selectedChatMessages || []
         const currentSelectedChat = currentState?.selectedChat
@@ -170,10 +164,9 @@ const WebLayout = () => {
           })
         }
 
-        // Determine if this message is for current chat
         if (newMessage.channel_id && currentSelectedChat?.type === Channel) {
           isMessageForCurrentChat = newMessage.channel_id === currentSelectedChat.id
-          isMessageForUser = true // receiver is part of the channel
+          isMessageForUser = true
         } else if (!newMessage.channel_id || newMessage?.type === DM) {
           isMessageForCurrentChat =
             currentSelectedChat?.type === DM &&
@@ -184,7 +177,6 @@ const WebLayout = () => {
 
         shouldNotify = isMessageForUser && newMessage.sender_id !== currentUserId
 
-        // If it's for the selected chat, update the messages
         if (isMessageForCurrentChat) {
           const messageWithCompleteData = {
             ...newMessage,
@@ -228,17 +220,15 @@ const WebLayout = () => {
           dispatch(setSelectedChatMessages(updatedSections))
         }
 
-        // Handle notifications
         if (shouldNotify) {
-          // Notify even if in the same chat, since unread count is incremented
           if (!isWindowVisible) {
             NotificationService.playSound()
             const senderName = newMessage.sender?.name || 'Someone'
-            const notificationIcon = getNotificationIcon(newMessage.sender);
+            const notificationIcon = getNotificationIcon(newMessage.sender)
             const notificationTitle = newMessage.channel_id
               ? `New message in ${currentSelectedChat?.name || 'Channel'}`
               : `${senderName} sent a message`
-            const plainPreview = getPlainTextFromContent(newMessage.content).substring(0, 30) + '...';
+            const plainPreview = getPlainTextFromContent(newMessage.content).substring(0, 30) + '...'
             NotificationService.showBrowserNotification(notificationTitle, {
               body: plainPreview,
               icon: notificationIcon,
@@ -246,7 +236,6 @@ const WebLayout = () => {
           }
         }
 
-        // Always dispatch to update the chat list and unread count in sidebar
         dispatch(
           updateChatOnNewMessage({
             ...newMessage,
@@ -255,8 +244,28 @@ const WebLayout = () => {
         )
       }
 
-      const handleUserStatusUpdate = ({ userId, status }: { userId: string; status: string }) => {
-        dispatch(updateUserStatus({ userId, status }))
+      const handleUserStatusUpdate = ({
+        userId,
+        status,
+        lastSeen,
+      }: {
+        userId: string
+        status: string
+        lastSeen?: string
+      }) => {
+        if (!userId || !status) {
+          console.warn('Invalid user status update:', { userId, status, lastSeen })
+          return
+        }
+        dispatch(updateUserStatus({ userId, status, lastSeen }))
+      }
+
+      const handleBulkUserStatusUpdate = (users: Array<{ userId: string; status: string; lastSeen?: string }>) => {
+        if (!Array.isArray(users) || users.some((u) => !u.userId || !u.status)) {
+          console.warn('Invalid bulk user status update:', users)
+          return
+        }
+        dispatch(updateMultipleUserStatus(users))
       }
 
       const handleChannelAdded = (channel: any) => {
@@ -265,22 +274,20 @@ const WebLayout = () => {
             type: Channel,
             id: channel.id,
             name: channel.name,
-            // description: channel.description,
             latest_message_at: new Date().toISOString(),
             pinned: false,
             last_message: null,
           }),
         )
-        // Automatically join the channel room
         socket.emit('join-channel', channel.id)
+      }
+
+      const handleChannelDeleted = (deletedChannel: DeletedMessagePayload) => {
+        dispatch(removeChannelFromChats({ channelId: deletedChannel.id }))
       }
 
       const handleMembersAdded = ({ channelId, newMemberIds }: { channelId: string; newMemberIds: string[] }) => {
         dispatch(updateChannelMembers({ channelId, memberIds: newMemberIds }))
-      }
-
-      const handleBulkUserStatusUpdate = (users: Array<{ userId: string; status: string }>) => {
-        dispatch(updateMultipleUserStatus(users))
       }
 
       const handleUpdateMessageUpdate = ({
@@ -295,16 +302,13 @@ const WebLayout = () => {
         dispatch(
           updateMessageStatus({
             messageId: messageId,
-            userId: userId, // This should be the user who read the message
+            userId: userId,
             status: status,
           }),
         )
 
-        // If the message is being marked as seen, update unread counts
         if (status === 'seen') {
           const currentState = Store.getState().chat
-
-          // Find which chat this message belongs to
           const messageChat = currentState.allChats.find((chat) => {
             if (chat.last_message?.id?.toString() === messageId) {
               return true
@@ -316,7 +320,6 @@ const WebLayout = () => {
             const chatKey = `${messageChat.type}_${messageChat.id}`
             const currentUnreadCount = currentState.unreadCounts[chatKey] || 0
 
-            // Only decrease if the message reader is the current user and count > 0
             if (userId === user?.id && currentUnreadCount > 0) {
               dispatch(
                 markChatAsRead({
@@ -354,21 +357,20 @@ const WebLayout = () => {
         dispatch(updateMessageReactions({ messageId: data.message_id, reactions: data.reactions }))
       }
 
-      // user online offline status update
       socket.on(SOCKET.Listeners.Message_Status_Updated, handleUpdateMessageUpdate)
       socket.on(SOCKET.Listeners.User_Status_Update, handleUserStatusUpdate)
       socket.on(SOCKET.Listeners.Bulk_Status_Update, handleBulkUserStatusUpdate)
-      // message listeners
       socket.on('message-favorite', handleMessageFavoriteState)
       socket.on(SOCKET.Listeners.Message_Pin, handleMessagePinState)
       socket.on(SOCKET.Listeners.Message_Updated, handleMessageUpdated)
       socket.on(SOCKET.Listeners.Receive_Message, handleReceiveMessage)
       socket.on(SOCKET.Listeners.Message_Deleted, handleMessageDeleted)
-      // channel listeners
+      socket.on(SOCKET.Listeners.Channel_Deleted, handleChannelDeleted )
       socket.on(SOCKET.Listeners.Channel_Added, handleChannelAdded)
       socket.on(SOCKET.Listeners.New_Channel, handleChannelAdded)
       socket.on(SOCKET.Listeners.Members_Added, handleMembersAdded)
       socket.on(SOCKET.Listeners.Message_Reaction_Updated, handleMessageReactionUpdated)
+
       return () => {
         socket.off('message-favorite', handleMessageFavoriteState)
         socket.off(SOCKET.Listeners.Receive_Message, handleReceiveMessage)
@@ -376,6 +378,7 @@ const WebLayout = () => {
         socket.off(SOCKET.Listeners.Bulk_Status_Update, handleBulkUserStatusUpdate)
         socket.off(SOCKET.Listeners.New_Channel, handleChannelAdded)
         socket.off(SOCKET.Listeners.Channel_Added, handleChannelAdded)
+        socket.off(SOCKET.Listeners.Channel_Deleted, handleChannelDeleted)
         socket.off(SOCKET.Listeners.Members_Added, handleMembersAdded)
         socket.off(SOCKET.Listeners.Message_Status_Updated, handleUpdateMessageUpdate)
         socket.off(SOCKET.Listeners.Message_Deleted, handleMessageDeleted)
@@ -385,6 +388,19 @@ const WebLayout = () => {
       }
     }
   }, [socket, dispatch, user, isWindowVisible])
+
+  function getPlainTextFromContent(value: string): string {
+    if (value.includes('"ops"') || (value.startsWith('{') && value.includes('"insert"'))) {
+      try {
+        const quill = new Quill(document.createElement('div'))
+        quill.setContents(JSON.parse(value))
+        return quill.getText().trim()
+      } catch {
+        return value
+      }
+    }
+    return value.replace(/<[^>]*>/g, '')
+  }
 
   return (
     <div className="sidebar-active main-page">

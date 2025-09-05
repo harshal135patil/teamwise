@@ -238,7 +238,9 @@
 .margin-b-20 {
   margin-bottom: 20px !important;
 }
-
+.margin-b-23 {
+  margin-bottom: 23px !important; 
+}
 .margin-b-25 {
   margin-bottom: 25px !important;
 }
@@ -3409,7 +3411,7 @@ $btn-color in ((primary, variables.$primary-color),
   .react-select__value-container {
     .react-select__single-value {
       .fw-medium {
-        font-size: 12px;
+        font-size: 16px;
         font-weight: 600 !important;
       }
     }
@@ -3517,10 +3519,10 @@ $btn-color in ((primary, variables.$primary-color),
 
     .react-datepicker__day-names {
       .react-datepicker__day-name {
-        margin: 18px !important;
+        margin: 5px !important;
       }
     }
-  }
+  } 
 
   // Header section
   .react-datepicker__header {
@@ -3758,12 +3760,11 @@ $btn-color in ((primary, variables.$primary-color),
           text-align: center;
 
           .react-datepicker__header__dropdown {
-            margin: 0px;
-
+            margin: 0px; 
             .react-datepicker__month-dropdown-container {
               .react-datepicker__month-select {
                 padding: 10px;
-                min-width: 200px;
+                min-width: 200px; 
                 border: 1px solid rgba(var(--light-border-color), 1);
 
                 &:focus {
@@ -3925,17 +3926,17 @@ $btn-color in ((primary, variables.$primary-color),
     input {
       width: 100%;
       padding: 6px 13px;
-      border: 1px solid rgba(var(--dark-primary-color), 0.5);
+      border: 1px solid rgba(var(--primary-color), 0.5);
       border-radius: 8px 0 0 8px;
       background-color: rgba(var(--white), 1);
-      color: rgba(var(--dark-primary-color), 1);
+      color: rgba(var(--primary-color), 1);
 
       &:focus {
         outline: none;
       }
 
       &::placeholder {
-        color: rgba(var(--dark-primary-color), 1);
+        color: rgba(var(--primary-color), 1);
       }
     }
   }
@@ -4182,7 +4183,7 @@ $btn-color in ((primary, variables.$primary-color),
   border-radius: 50%;
   width: 50px;
   height: 50px;
-  color: white;
+  color: rgba(var(--white),1);
   font-size: 24px;
   cursor: pointer;
   display: flex;
@@ -4202,11 +4203,70 @@ $btn-color in ((primary, variables.$primary-color),
   border-radius: 50%;
   width: 50px;
   height: 50px;
-  color: white;
+  color: rgba(var(--white),1);
   font-size: 24px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.3s ease;
+}
+
+.forwarded-indicator {
+  display: flex;
+  align-items: center;
+  background-color: #e9ecef;
+  color: #6c757d;
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-bottom: 4px;
+  font-weight: 500;
+  max-width: fit-content;
+  font-style: italic;
+}
+
+.forwarded-indicator .common-svg-hw-btn {
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+  fill: unset; 
+  stroke: rgba(var(--title-color), 1);
+}
+
+.chat-content {
+  position: relative;
+}
+
+.forwarded-indicator {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.remove-file-btn{
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #616061;
+  font-size: 16px
+}
+
+.section-item-created-by {
+  background-color: #f4f4f4;
+  border-radius: 5px;
+  padding: 10px;
+  padding-bottom: 40px;
+  .section-label{
+    color: #000;
+  }
+}
+
+.danger-zone {
+  background-color: #fef2f2;
+  border-radius: 6px;
+  border: 1px solid #fecaca
 }

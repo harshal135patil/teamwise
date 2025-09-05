@@ -1,15 +1,7 @@
-// File 5
-
-import { ChatItem } from './components'
+import { ChatItem, Screen } from './components'
 
 export interface ExtendedChatItem extends ChatItem {
   members?: string[]
-  status?: 'sent' | 'delivered' | 'seen' | string
-  unread_count?: number
-}
-
-interface ChatUserStatus {
-  [userId: string]: 'online' | 'offline' | 'away' | string
 }
 
 export interface ChatSliceType {
@@ -17,12 +9,25 @@ export interface ChatSliceType {
   allChats: ExtendedChatItem[]
   allTeamMembers: any
   selectedChatMessages: any[]
-  userStatus: ChatUserStatus
   unreadCounts: any
   lastReadTimestamps: Record<string, string>
+  targetMessageId: null | string
 }
 
 export interface LoaderState {
   loading: boolean
   pageLoading: Record<string, boolean>
+}
+
+export interface ScreenState {
+  screen: Screen
+}
+
+export interface UserStatus {
+  status: 'online' | 'offline' | 'away' | string
+  lastSeen?: string | null
+}
+
+export interface UserStatusState {
+  userStatus: Record<string, UserStatus>
 }

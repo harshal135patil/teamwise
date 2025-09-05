@@ -1147,7 +1147,6 @@ li {
         .chat-item {
           display: flex;
           align-items: center;
-
           .chat-meta {
             .unread-badge {
               background-color: rgba(var(--secondary-color), 0.1);
@@ -1269,8 +1268,8 @@ li {
             width: 35px !important;
           }
           .fw-medium {
-            font-weight: 600 !important;
-            font-size: 12px; 
+            font-weight: 600 !important; 
+            font-size: 12px !important;
             text-transform: capitalize;
           }
         }
@@ -1278,7 +1277,6 @@ li {
     }
   }
 }
-
 
 .avatar-container {
   &.custom-avatar-img {
@@ -1289,7 +1287,6 @@ li {
 
   .custom-avatar-img-container {
     position: relative;
-
     .status-dot {
       position: absolute;
       bottom: 0;
@@ -2065,7 +2062,7 @@ li {
 
   .react-datepicker__header {
     background-color: rgba(var(--secondary-color), 15%);
-    border-bottom: 1px solid rgba(var(--white), 10%);
+    border-bottom: unset;
     border-radius: 6px 6px 0 0;
   }
 

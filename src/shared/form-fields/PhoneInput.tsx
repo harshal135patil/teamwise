@@ -24,7 +24,7 @@ const PhoneInput = ({ label, name, codeName, formGroupClass = '' }: PhoneInputGr
     <FormGroup className={`${formGroupClass} text-start margin-b-19 `}>
       {label && <Label>{t(label)}</Label>}
       <Row className="g-2">
-        <Col xs="3"> 
+        <Col xxl={3} xl={4} sm={4} xs={5}> 
           <Select
             className="phone-input"
             options={countryCodeOptions}
@@ -52,7 +52,7 @@ const PhoneInput = ({ label, name, codeName, formGroupClass = '' }: PhoneInputGr
             <FormFeedback style={{ display: 'block' }}>{codeMeta.error}</FormFeedback>
           )}
         </Col>
-        <Col xs="9">
+        <Col xxl={9} xl={8} sm="8" xs={7}>
           <Input
             autoComplete="off"
             {...phoneField}
@@ -60,8 +60,8 @@ const PhoneInput = ({ label, name, codeName, formGroupClass = '' }: PhoneInputGr
             className="custom-input"
             placeholder={t('type_a_number')}
             invalid={phoneMeta.touched && !!phoneMeta.error}
-            pattern="[0-9]*"
-            inputMode="numeric"
+            pattern="[0-9]*" 
+            inputMode="numeric" 
             onKeyDown={(e) => {
               const allowedKeys = ['Backspace', 'ArrowLeft', 'ArrowRight', 'Tab']
               if (!/[0-9]/.test(e.key) && !allowedKeys.includes(e.key)) {

@@ -1,4 +1,4 @@
-import React from 'react';
+import { FC } from 'react';
 import { formatFileSize, getFileIcon } from '../../utils/custom-functions';
 
 interface FilePreviewProps {
@@ -11,7 +11,7 @@ const isImage = (file: File): boolean => {
     return file.type.startsWith('image/');
 };
 
-const FilePreview: React.FC<FilePreviewProps> = ({ files, onRemoveFile }) => {
+const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile }) => {
     if (files.length === 0) return null;
 
     return (
@@ -49,7 +49,7 @@ const FilePreview: React.FC<FilePreviewProps> = ({ files, onRemoveFile }) => {
                         }}
                     >
                         {/* File icon or image preview */}
-                        <div className="file-icon-container" style={{
+                        <div className="file-preview-container" style={{
                             minWidth: '40px',
                             height: '40px',
                             display: 'flex',
@@ -110,18 +110,6 @@ const FilePreview: React.FC<FilePreviewProps> = ({ files, onRemoveFile }) => {
                         <button
                             onClick={() => onRemoveFile(index)}
                             className="remove-file-btn"
-                            style={{
-                                background: 'transparent',
-                                border: 'none',
-                                cursor: 'pointer',
-                                padding: '4px',
-                                borderRadius: '4px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                color: '#616061',
-                                fontSize: '16px'
-                            }}
                             onMouseEnter={(e) => {
                                 e.currentTarget.style.backgroundColor = '#f1f2f3';
                                 e.currentTarget.style.color = '#d93025';

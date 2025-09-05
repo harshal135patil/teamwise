@@ -72,6 +72,7 @@ const SearchableSelectInput: FC<
   helperText,
   layout = 'horizontal',
   noWrapper = false,
+  noOptionsMessage,
   ...rest
 }) => {
   const hasError = touched && !!error

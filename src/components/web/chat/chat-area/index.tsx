@@ -7,6 +7,7 @@ import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import {
   markAllAsSeenBy,
   markChatAsRead,
+  setTargetMessageId,
   updateMessagePinState,
   updateMessagePinStateWithData,
   updateMessageStatus,
@@ -19,7 +20,15 @@ import { useChatScroll, useTypingIndicator } from '../hooks'
 import DateLabel from './date-label'
 import MessageRenderer from './messages/MessageRenderer'
 
-const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoading }: ExtendedChatAreaProps) => {
+const ChatArea = ({
+  onReply,
+  onEdit,
+  onLoadMore,
+  hasMore,
+  isLoadingMore,
+  isLoading,
+  scrollToMessageRef,
+}: ExtendedChatAreaProps) => {
   const { selectedChatMessages, selectedChat } = useAppSelector((store) => store.chat)
   const { typingUsers } = useTypingIndicator()
   const { user } = useAppSelector((store) => store.auth)
@@ -40,6 +49,13 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
     scrollToMessage,
     maintainScrollPosition,
   } = useChatScroll(selectedChat, selectedChatMessages, typingUsers)
+
+  // Pass scrollToMessage to ChatSection via ref
+  useEffect(() => {
+    if (scrollToMessageRef) {
+      scrollToMessageRef.current = scrollToMessage
+    }
+  }, [scrollToMessage, scrollToMessageRef])
 
   const { data: channelData } = queries.useGetChannelById(
     { id: selectedChat?.id },
@@ -104,7 +120,6 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
     [getUserName, user?.id],
   )
 
-  // Enhanced handleScroll function with scrolling detection
   const handleScroll = useCallback(() => {
     originalHandleScroll()
   }, [originalHandleScroll])
@@ -138,7 +153,6 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
     }
   }, [dispatch])
 
-  // Intersection Observer for infinite scroll (load more)
   useEffect(() => {
     if (!loadMoreTriggerRef.current || !hasMore || isLoadingMore) return
 
@@ -152,7 +166,6 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
     return () => observer.disconnect()
   }, [hasMore, isLoadingMore, onLoadMore])
 
-  // Maintain scroll position on load more
   useEffect(() => {
     isLoadingMore && maintainScrollPosition?.()
   }, [selectedChatMessages, isLoadingMore, maintainScrollPosition])
@@ -183,15 +196,6 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
     }
   }, [selectedChat, dispatch])
 
-  useEffect(() => {
-    if (!selectedChatMessages || !user?.id) return
-
-    // if (lastMessage && lastMessage.sender_id === user.id) {
-    //   forceScrollToBottom()
-    // }
-  }, [selectedChatMessages, user?.id, forceScrollToBottom])
-
-  // Intersection Observer for message visibility and read status
   useEffect(() => {
     if (!containerRef.current || !selectedChatMessages) return
 
@@ -265,7 +269,6 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
     setIsScrolling(false)
   }, [selectedChat?.id])
 
-  // Cleanup timeout on component unmount
   useEffect(() => {
     return () => {
       if (scrollTimeoutRef.current) {
@@ -274,24 +277,12 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
     }
   }, [])
 
-  // Helper functions
   const findMessageById = useCallback(
     (messageId: string | number): Message | null => {
       const idAsString = String(messageId)
       for (const section of selectedChatMessages || []) {
         const found = section.messages.find((msg: Message) => String(msg.id) === idAsString)
         if (found) return found
-      }
-      return null
-    },
-    [selectedChatMessages],
-  )
-
-  const findParentMessage = useCallback(
-    (parentId: string): Message | null => {
-      for (const section of selectedChatMessages || []) {
-        const foundMessage = section.messages.find((msg: Message) => msg.id === parentId)
-        if (foundMessage) return foundMessage
       }
       return null
     },
@@ -313,9 +304,11 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
 
   const redirectToParentMes = useCallback(
     (parentMessage: Message | null) => {
-      parentMessage?.id && scrollToMessage(String(parentMessage.id))
+      if (parentMessage?.id) {
+        dispatch(setTargetMessageId(String(parentMessage.id)))
+      }
     },
-    [scrollToMessage],
+    [dispatch],
   )
 
   const sentMessagesCount = useMemo(() => {
@@ -333,15 +326,13 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
     )
   }, [selectedChatMessages, user?.id, seenMessagesCount])
 
-  // Fixed recursive renderMessageItem function
   const renderMessageItem = (message: Message, sectionLabel: string, msgIndex: number, messages: Message[]) => {
     const prevMessage = messages[msgIndex - 1]
     const groupWithPrevious = shouldGroupWithPrevious(prevMessage, message)
-    const parentMessage = message.parent_id ? findParentMessage(message.parent_id) : null
+    const parentMessage = message.parent_id ? message?.parent : null
     const isLastMessage = msgIndex === messages.length - 1
     const isEditing = editingMessage?.id === message.id
 
-    // Create the message content using MessageRenderer
     const messageContent = (
       <MessageRenderer
         message={message}
@@ -364,21 +355,20 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
       />
     )
 
-    // If this message should be grouped with the previous one → return it as a list item for parent's <ul>
     if (groupWithPrevious) {
       return (
         <li
           key={`message-${message.id}-${sectionLabel}-${msgIndex}`}
           data-message-id={message.id}
-          className={`chat-item-data flex-items-end msg-hover ${message.isFavorite ? 'message-favorite' : ''} ${message.isPinned ? 'message-pinned' : ''
-            }`}
+          className={`chat-item-data flex-items-end msg-hover ${message.isFavorite ? 'message-favorite' : ''} ${
+            message.isPinned ? 'message-pinned' : ''
+          }`}
         >
           {messageContent}
         </li>
       )
     }
 
-    // If not grouped → this is a parent message, find its children
     const children: Message[] = []
     let nextIndex = msgIndex + 1
     while (nextIndex < messages.length && shouldGroupWithPrevious(messages[nextIndex - 1], messages[nextIndex])) {
@@ -390,11 +380,11 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
       <li
         key={`message-${message.id}-${sectionLabel}-${msgIndex}`}
         data-message-id={message.id}
-        className={`chat-item-data flex-items-end msg-hover ${message.message_type == 'reminder' ? 'reminder-message' : ''} ${message.isPinned ? 'message-pinned' : ''
-          } chat-content-list`}
+        className={`chat-item-data flex-items-end msg-hover ${message.message_type == 'reminder' ? 'reminder-message' : ''} ${
+          message.isPinned ? 'message-pinned' : ''
+        } chat-content-list`}
       >
         {messageContent}
-
         {children.length > 0 && (
           <ul className="grouped-messages ps-0">
             {children.map((child, childIdx) =>
@@ -411,7 +401,7 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
 
   return isLoading ? (
     <div className='custom-loader-chat'>
-      <span className="loader-main-chat"></span> 
+      <span className="loader-main-chat"></span>
     </div>
   ) : (
     <div className="contact-chat">
@@ -427,24 +417,11 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
                 </p>
               </li>
             )}
-
-            {/* {hasMore && (
+            {hasMore && (
               <li className="load-more-container" ref={loadMoreTriggerRef}>
                 {isLoadingMore ? <span className="loader"></span> : <div className="load-more-trigger"></div>}
               </li>
-            )} */}
-            {hasMore && (
-              <li className="load-more-container" ref={loadMoreTriggerRef}>
-                {isLoadingMore ? (
-                  <span className="loader"></span>
-                ) : (
-                  <div
-                    className="load-more-trigger"
-                  ></div>
-                )}
-              </li>
             )}
-
             {selectedChatMessages?.map((section, index) => (
               <Fragment key={`section-${section.label}-${index}`}>
                 <li
@@ -454,16 +431,13 @@ const ChatArea = ({ onReply, onEdit, onLoadMore, hasMore, isLoadingMore, isLoadi
                   <DateLabel section={section} containerRef={containerRef} forceScrollToBottom={forceScrollToBottom} />
                 </li>
                 {section?.messages?.map((message: Message, msgIndex: number) => {
-                  // Only render messages that are NOT grouped with previous
                   const prevMessage = section.messages[msgIndex - 1]
                   if (shouldGroupWithPrevious(prevMessage, message)) return null
-
                   return renderMessageItem(message, section.label, msgIndex, section.messages)
                 })}
               </Fragment>
             ))}
           </ul>
-
           {isUserScrolledUp && (
             <div className={`tap-bottom ${isUserScrolledUp ? 'show' : ''}`} onClick={forceScrollToBottom}>
               {sentMessagesCount > 0 && (

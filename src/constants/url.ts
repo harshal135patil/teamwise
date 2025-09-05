@@ -42,6 +42,7 @@ const URL = {
   Chat: {
     GetConversations: 'message/conversations',
     GetMessages: 'message',
+    GetMessageById: 'message/get/:id',
     SearchMessages: 'message/search',
     SendMessage: 'message/start',
     MessageReaction: 'message/reaction',
@@ -63,6 +64,9 @@ const URL = {
     LeaveChannel: 'channel/leave',
     RemoveChannelMember: 'channel/members/remove',
     UpdateChannelMemberRole: 'channel/members/update/role',
+    UpdateChannel: 'channel/:id',
+    DeleteChannel: 'channel',
+    AddMemberToChannel: 'channel/members/add'
   },
 } as const
 

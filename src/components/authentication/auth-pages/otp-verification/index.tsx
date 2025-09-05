@@ -15,17 +15,19 @@ const OtpVerification = () => {
   const email = forgotPasswordEmail || checkEmail
   const { t } = useTranslation()
   const handleRedirectToMail = () => {
-    storage.setItem(STORAGE_KEYS.KEEP_MAIL,true)
+    storage.setItem(STORAGE_KEYS.KEEP_MAIL, true)
     dispatch(setScreen('email'))
   }
 
   return (
     <AuthWrapper bg='otp-screen'>
       <div className="content-title">
-        <SvgIcon className="back-btn-icon" iconId="arrow-back" onClick={handleRedirectToMail}/>
+        <div className='back-btn-badge' onClick={handleRedirectToMail}>
+          <SvgIcon className="back-btn-icon" iconId="back-arrow-icon"  />
+        </div>
         {/* <span className='back-btn' >Back</span> */}
         <h1>{t('enter_your_otp_to_proceed')}</h1>
-      </div> 
+      </div>
       <p className="margin-b-38 w-100">
         {t('a_code_has_been_sent_to')}{' '}
         <a className="link-text" href={Href}>

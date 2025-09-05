@@ -112,6 +112,7 @@ export interface SearchableSelectProps {
   helperText?: string
   layout?: 'vertical' | 'horizontal'
   onInputChange?: (inputValue: string, actionMeta: InputActionMeta) => void
+  noOptionsMessage?: ({ inputValue }: { inputValue: string }) => string | string
 }
 
 export interface SwitchInputProps {
@@ -215,7 +216,7 @@ export interface SvgProps {
     fill?: string
     marginRight?: number
   }
-  onClick?: (e?:any) => void
+  onClick?: (e?: any) => void
 }
 
 // ************ Tabs ***********
@@ -543,7 +544,7 @@ export interface ModalAction {
 export interface SimpleModalProps {
   isOpen: boolean
   onClose: () => void
-
+  subtitle?: string | React.ReactNode
   // Content
   title?: string | React.ReactNode
   children: React.ReactNode

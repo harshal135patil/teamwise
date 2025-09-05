@@ -1,11 +1,11 @@
-import { FC, useState, useMemo } from 'react'
+import { FC, useMemo, useState } from 'react'
+import { Keyboard, Navigation, Pagination } from 'swiper/modules'
 import { Swiper, SwiperSlide } from 'swiper/react'
-import { Navigation, Pagination, Keyboard } from 'swiper/modules'
-import MessageWrapper from './MessageWrapper'
-import { BaseMessageProps } from '../../../../../types/common'
 import { ImageBaseUrl, ImagePath, MessageType } from '../../../../../constants'
-import Renderer from '../../widgets/Renderer'
 import { SvgIcon } from '../../../../../shared/icons'
+import { BaseMessageProps } from '../../../../../types/common'
+import Renderer from '../../widgets/Renderer'
+import MessageWrapper from './MessageWrapper'
 
 interface ImageMessageProps extends BaseMessageProps {
   allChatMessages?: any[]
@@ -16,7 +16,7 @@ const ImageMessage: FC<ImageMessageProps> = (props) => {
   const [showModal, setShowModal] = useState(false)
   const [showDownload, setShowDownload] = useState(false)
 
-  const src = (ImageBaseUrl + message.file_url) || `${ImagePath}/user/placeholder.png`
+  const src = ImageBaseUrl + message?.file_url || `${ImagePath}/user/placeholder.png`
 
   const galleryImages = useMemo(() => {
     if (!allChatMessages) return []
@@ -28,7 +28,6 @@ const ImageMessage: FC<ImageMessageProps> = (props) => {
       fileName?: string
     }> = []
 
-    // Flatten all messages from all sections
     allChatMessages.forEach((section: any) => {
       section.messages?.forEach((msg: any) => {
         if (msg.message_type === MessageType.Image && msg.file_url) {
@@ -37,7 +36,7 @@ const ImageMessage: FC<ImageMessageProps> = (props) => {
             src: imageSrc,
             alt: msg.file_name || 'image',
             messageId: msg.id,
-            fileName: msg.file_name
+            fileName: msg.file_name,
           })
         }
       })
@@ -48,7 +47,7 @@ const ImageMessage: FC<ImageMessageProps> = (props) => {
 
   // Find current image index in gallery
   const initialImageIndex = useMemo(() => {
-    return galleryImages.findIndex(img => img.messageId === message.id)
+    return galleryImages.findIndex((img) => img.messageId === message.id)
   }, [galleryImages, message.id])
 
   const [activeIndex, setActiveIndex] = useState(initialImageIndex >= 0 ? initialImageIndex : 0)
@@ -101,34 +100,19 @@ const ImageMessage: FC<ImageMessageProps> = (props) => {
           }}
           style={{ cursor: 'pointer' }}
         />
-        {showDownload && (
-          <SvgIcon
-            iconId='download'
-            onClick={handleDownload}
-            className='image-download-icon'
-          />
-        )}
+        {showDownload && <SvgIcon iconId="download" onClick={handleDownload} className="image-download-icon" />}
         {message.content && <Renderer value={message.content} />}
       </div>
 
       {showModal && (
-        <div
-          className="image-modal-overlay"
-          onClick={handleCloseModal}>
-
-          <div
-            className="gallery-container"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-            className='image-close-button'
-              onClick={handleCloseModal}
-            >
+        <div className="image-modal-overlay" onClick={handleCloseModal}>
+          <div className="gallery-container" onClick={(e) => e.stopPropagation()}>
+            <button className="image-close-button" onClick={handleCloseModal}>
               ✕
             </button>
 
             {galleryImages.length > 1 && (
-              <div className='gallery-images'>
+              <div className="gallery-images">
                 {activeIndex + 1} of {galleryImages.length}
               </div>
             )}

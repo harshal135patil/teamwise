@@ -31,6 +31,7 @@ const TermReviewForm = () => {
             onSuccess: (response) => {
               console.log('🚀 ~ handleSubmit ~ response:', response)
               storage.setItem(STORAGE_KEYS.Team, response.team)
+              storage.setItem(STORAGE_KEYS.Team_Member_Role, response.team)
               storage.removeItem(STORAGE_KEYS.TEAM_NAME)
               storage.removeItem(STORAGE_KEYS.SELECTED_CHAT)
               dispatch(setScreen('inviteTeam'))

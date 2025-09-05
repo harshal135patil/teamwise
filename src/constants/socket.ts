@@ -10,6 +10,7 @@ export const SOCKET = {
     User_Status_Update: 'user-status-update',
     Receive_Message: 'receive-message',
     Channel_Added: 'channel-added',
+    Channel_Deleted: 'channel-deleted',
     New_Channel: 'new-channel',
     Members_Added: 'members-added',
     Message_Status_Updated: 'message-status-updated',

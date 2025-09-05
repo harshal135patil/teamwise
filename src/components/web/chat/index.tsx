@@ -1,8 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { queries } from '../../../api'
 import { Channel, DM } from '../../../constants'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
-import { setAllChats, setAllTeamMembers, setSelectedChatMessages } from '../../../store/slices/chatSlice'
+import {
+  clearTargetMessageId,
+  setAllChats,
+  setAllTeamMembers,
+  setSelectedChatMessages,
+} from '../../../store/slices/chatSlice'
 import { Message, ReplyMessage } from '../../../types/common'
 import { mergeAndGroupMessages, mergeMessagesFromPages } from '../utils/custom-functions'
 import ChatArea from './chat-area'
@@ -12,7 +17,7 @@ import NoSelectedChat from './widgets/NoSelectedChat'
 
 const ChatSection = () => {
   const { data: conversationsData } = queries.useGetConversations()
-  const { selectedChat } = useAppSelector((store) => store.chat)
+  const { selectedChat, targetMessageId } = useAppSelector((store) => store.chat)
   const [editingMessage, setEditingMessage] = useState<any>(null)
   const [replyingTo, setReplyingTo] = useState<ReplyMessage | null>(null)
   const { data: teamMembers } = queries.useGetTeamMembersList()
@@ -25,8 +30,8 @@ const ChatSection = () => {
     isFetchingNextPage,
     isLoading,
   } = queries.useGetMessagesInfinite(selectedChat)
-
   const dispatch = useAppDispatch()
+  const scrollToMessageRef = useRef<(messageId: string) => void>(() => {}) // Ref to hold scrollToMessage
 
   const handleCancelReply = () => {
     setReplyingTo(null)
@@ -53,7 +58,6 @@ const ChatSection = () => {
     })
   }
 
-  // Merge and process all pages of messages
   useEffect(() => {
     if (messagesData?.pages) {
       const allMessages = mergeMessagesFromPages(messagesData.pages)
@@ -75,7 +79,6 @@ const ChatSection = () => {
     handleCancelReply()
   }, [selectedChat])
 
-  // const [activeTab, setActiveTab] = useState('1')
   const { data: channelData, refetch } = queries.useGetChannelById(
     { id: selectedChat?.id },
     { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
@@ -89,10 +92,24 @@ const ChatSection = () => {
     }
   }, [currentChannel])
 
+  const isMessageLoaded = (id: string) => {
+    if (!messagesData?.pages) return false
+    const allMessages = mergeMessagesFromPages(messagesData.pages)
+    return allMessages.some((m: Message) => String(m.id) === id)
+  }
+
+  useEffect(() => {
+    if (targetMessageId && hasNextPage && !isFetchingNextPage && !isMessageLoaded(targetMessageId)) {
+      fetchNextPage()
+    } else if (targetMessageId && isMessageLoaded(targetMessageId) && scrollToMessageRef.current) {
+      scrollToMessageRef.current(targetMessageId)
+      dispatch(clearTargetMessageId())
+    }
+  }, [targetMessageId, messagesData, hasNextPage, isFetchingNextPage, fetchNextPage, dispatch])
+
   return selectedChat?.id ? (
     <div className={`messenger-right ${!sidebarToggle ? 'close-sidebar-messenger' : 'open-sidebar-messenger'}`}>
       <ChatHeader />
-
       <ChatArea
         onEdit={handleEdit}
         onReply={handleReply}
@@ -101,8 +118,9 @@ const ChatSection = () => {
         hasMore={hasNextPage}
         isLoadingMore={isFetchingNextPage}
         isLoading={isLoading}
+        targetMessageId={targetMessageId}
+        scrollToMessageRef={scrollToMessageRef} // Pass ref to ChatArea
       />
-
       {(selectedChat.type === Channel && isMember) || selectedChat?.type == DM || !channelData ? (
         <MessageInput
           editingMessage={editingMessage}

@@ -1,6 +1,8 @@
 import { KEYS, URL_KEYS } from '../constants'
 import {
   AccountPayload,
+  AddMembersToChannelPayload,
+  AddMembersToChannelResponse,
   AddToChannelPayload,
   CancelReminderPayload,
   MessagePayload,
@@ -162,15 +164,35 @@ const mutations = {
     ),
 
   useLeaveChannel: () =>
-    useApiPost<{channel_id:string}, void>([KEYS.LEAVE_CHANNEL], (input) =>
+    useApiPost<{ channel_id: string }, void>([KEYS.LEAVE_CHANNEL], (input) =>
       post(URL_KEYS.Channel.LeaveChannel, input),
     ),
+
+  useUpdateChannel: () =>
+    useApiPost<{ id: string; name: string; description: string | undefined; type: string }, void>(
+      [URL_KEYS.Channel.UpdateChannel, KEYS.GET_TEAM_CHANNELS, KEYS.GET_CONVERSATIONS],
+      (input) =>
+        put(URL_KEYS.Channel.UpdateChannel.replace(':id', input.id), {
+          name: input.name,
+          description: input.description,
+          type: input.type,
+        }),
+    ),
+
+  useDeleteChannel: () =>
+    useApiPost<{ id: ID }, void>([KEYS.DELETE_CHANNEL], ({ id }) => del(`${URL_KEYS.Channel.DeleteChannel}/${id}`)),
   // Reminders
   useSetReminder: () =>
     useApiPost<SetReminderPayload, void>([KEYS.SET_REMINDER], (input) => post(URL_KEYS.Reminders.SetReminder, input)),
   useCancelReminder: () =>
     useApiPost<CancelReminderPayload, void>([KEYS.CANCEL_REMINDER], (input) =>
       post(URL_KEYS.Reminders.CancelReminder, input),
+    ),
+
+  useAddMembersToChannel: () =>
+    useApiPost<AddMembersToChannelPayload, AddMembersToChannelResponse>(
+      [KEYS.ADD_CHANNEL_MEMBER, KEYS.GET_TEAM_CHANNELS, KEYS.GET_CONVERSATIONS],
+      (input) => post(URL_KEYS.Channel.AddMemberToChannel, input),
     ),
 }
 

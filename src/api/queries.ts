@@ -13,6 +13,7 @@ import {
 } from '../types'
 import get from './get'
 import { useApiGet } from './hooks'
+import { Message } from '../types/common'
 
 const queries = {
   useGetTeamList: () =>
@@ -57,6 +58,12 @@ const queries = {
       () => get((URL_KEYS.Channel.GetChannel as string).replace(':id', String(params?.id ?? '')), params),
       { ...options },
     ),
+  useGetMessageById: (params?: Params, options?: any) =>
+    useApiGet<{message:Message}, Params>(
+      [KEYS.GET_MESSAGE_BY_ID, params],
+      () => get((URL_KEYS.Chat.GetMessageById as string).replace(':id', String(params?.id ?? '')), params),
+      { ...options },
+    ),
 
   useGetMessages: (params: Params | any, options: any) =>
     useApiGet<any>(
@@ -90,7 +97,6 @@ const queries = {
       },
       initialPageParam: 0,
       getNextPageParam: (lastPage) => {
-        // Return the next offset if there are more messages
         return lastPage.hasMore ? lastPage.nextOffset : undefined
       },
       enabled: !!chatParams?.id,

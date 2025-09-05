@@ -1,18 +1,19 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 import { Channel, DM, STORAGE_KEYS } from '../../constants'
 import { ChatSliceType, ExtendedChatItem } from '../../types'
-import { getStorage } from '../../utils'
 import { Message, Reaction } from '../../types/common'
+import { getStorage } from '../../utils'
 
 const storage = getStorage()
+
 const initialState: ChatSliceType = {
   selectedChat: storage.getItem(STORAGE_KEYS.SELECTED_CHAT) || null,
   allChats: [],
-  allTeamMembers:[],
+  allTeamMembers: [],
   selectedChatMessages: [],
-  userStatus: {},
   unreadCounts: {},
   lastReadTimestamps: {},
+  targetMessageId: null,
 }
 
 const chatSlice = createSlice({
@@ -29,7 +30,7 @@ const chatSlice = createSlice({
         return chat
       })
     },
-        setAllTeamMembers: (state, action: PayloadAction<any>) => {
+    setAllTeamMembers: (state, action: PayloadAction<any>) => {
       state.allTeamMembers = action.payload
     },
     selectChat: (state, action: PayloadAction<ExtendedChatItem>) => {
@@ -154,6 +155,30 @@ const chatSlice = createSlice({
         }
       }
     },
+    updateChatName: (
+      state,
+      action: PayloadAction<{ id: string | number; type: string; name: string; description?: string }>,
+    ) => {
+      const { id, type, name, description } = action.payload
+      const stringId = String(id) // Coerce to string
+
+      // Update in allChats
+      const chatIndex = state.allChats.findIndex((chat) => String(chat.id) === stringId && chat.type === type)
+      if (chatIndex !== -1) {
+        state.allChats[chatIndex].name = name
+      }
+
+      // Update selectedChat if it matches
+      if (state.selectedChat && String(state.selectedChat.id) === stringId && state.selectedChat.type === type) {
+        const updatedSelectedChat = {
+          ...state.selectedChat,
+          name: name,
+          description: description,
+        }
+        state.selectedChat = updatedSelectedChat
+        storage.setItem(STORAGE_KEYS.SELECTED_CHAT, updatedSelectedChat)
+      }
+    },
 
     togglePinChat: (state, action: PayloadAction<{ id: string | number; type: string; pinned: boolean }>) => {
       const { id, type, pinned } = action.payload
@@ -174,21 +199,7 @@ const chatSlice = createSlice({
         storage.setItem(STORAGE_KEYS.SELECTED_CHAT, state.selectedChat)
       }
     },
-    updateUserStatus: (
-      state,
-      action: PayloadAction<{ userId: string; status: 'online' | 'offline' | 'away' | string }>,
-    ) => {
-      const { userId, status } = action.payload
-      state.userStatus[userId] = status
-    },
-    updateMultipleUserStatus: (
-      state,
-      action: PayloadAction<Array<{ userId: string; status: 'online' | 'offline' | 'away' | string }>>,
-    ) => {
-      action.payload.forEach(({ userId, status }) => {
-        state.userStatus[userId] = status
-      })
-    },
+
     updateChannelMembers: (state, action: PayloadAction<{ channelId: string; memberIds: string[] }>) => {
       const { channelId, memberIds } = action.payload
       const channel = state.allChats.find((chat) => chat.id === channelId && chat.type === Channel)
@@ -199,7 +210,7 @@ const chatSlice = createSlice({
         channel.members = [...new Set([...channel.members, ...memberIds])]
       }
     },
-    removeChannelFromChats: (state, action: PayloadAction<{ channelId: string }>) => {
+    removeChannelFromChats: (state, action: PayloadAction<{ channelId: string | number }>) => {
       const { channelId } = action.payload
       state.allChats = state.allChats.filter((chat) => !(chat.id === channelId))
 
@@ -399,9 +410,7 @@ const chatSlice = createSlice({
             return {
               ...msg,
               isPinned: pinned,
-              pins: pinned
-                ? pins || msg.pins || []
-                : [],
+              pins: pinned ? pins || msg.pins || [] : [],
             }
           }
           return msg
@@ -464,6 +473,12 @@ const chatSlice = createSlice({
         ),
       }))
     },
+    setTargetMessageId: (state, action: PayloadAction<string | null>) => {
+      state.targetMessageId = action.payload
+    },
+    clearTargetMessageId: (state) => {
+      state.targetMessageId = null
+    },
   },
 })
 
@@ -475,8 +490,6 @@ export const {
   addNewChat,
   updateChatOnNewMessage,
   togglePinChat,
-  updateUserStatus,
-  updateMultipleUserStatus,
   updateChannelMembers,
   removeChannelFromChats,
   updateMessageStatus,
@@ -488,6 +501,9 @@ export const {
   updateMessageFavoriteState,
   updateMessageReactions,
   updateMessagePinStateWithData,
+  updateChatName,
+  setTargetMessageId,
+  clearTargetMessageId,
 } = chatSlice.actions
 
 export default chatSlice.reducer

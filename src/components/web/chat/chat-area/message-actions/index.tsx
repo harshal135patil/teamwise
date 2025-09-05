@@ -4,16 +4,19 @@ import { mutations, queries } from '../../../../../api'
 import { SvgIcon } from '../../../../../shared/icons'
 import { Hint } from '../../../../../shared/tooltip'
 import { useAppSelector } from '../../../../../store/hooks'
-import { MessageActionsProps } from '../../../../../types'
+import { MessageActionsProps, MessagePayload } from '../../../../../types'
 import { extractAsHTML, extractFormattedText } from '../../../utils/custom-functions'
 import ConfirmModal from '../../widgets/ConfirmationModal'
 import EmojiWrapper from '../../widgets/EmojiWrapper'
 import MessageInfoModal from '../ReadMessageModal'
+import { Message } from '../../../../../types/common'
+import { Channel, DM } from '../../../../../constants'
+import UserSelectionModal from '../../modals/UserSelectionModal'
 
 const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
-  // const [forwardModalOpen, setForwardModalOpen] = useState(false)
+  const [forwardModalOpen, setForwardModalOpen] = useState(false)
   const [infoModalOpen, setInfoModalOpen] = useState(false)
-  // const [selectedMessage, setSelectedMessage] = useState<Message | null>(null)
+  const [selectedMessage, setSelectedMessage] = useState<Message | null>(null)
   const { user } = useAppSelector((store) => store.auth)
   const { mutate: deleteMutate, isPending } = mutations.useDeleteMessage()
   const { mutate: pinMessage } = mutations.usePinMessage()
@@ -22,7 +25,7 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
   const { mutate: unfavoriteMessage } = mutations.useUnfavoriteMessage()
   const { mutate: addReaction } = mutations.useAddReaction()
   const { mutate: removeReaction } = mutations.useRemoveReaction()
-  // const { mutate } = mutations.useStartConversation() // Use the same mutation as regular messages
+  const { mutate } = mutations.useStartConversation() // Use the same mutation as regular messages
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const isMe = user.id == message?.sender_id
   const { selectedChat } = useAppSelector((store) => store.chat)
@@ -58,32 +61,6 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
       }
     }
   }
-  // Function to extract plain text from Delta format
-  // const extractPlainText = (content: string): string => {
-  //   try {
-  //     // Try to parse as JSON (Delta format)
-  //     const delta = JSON.parse(content)
-
-  //     // Check if it's a valid Delta object
-  //     if (delta && delta.ops && Array.isArray(delta.ops)) {
-  //       return delta.ops
-  //         .map((op: any) => op.insert || '')
-  //         .join('')
-  //         .replace(/\n$/, '') // Remove trailing newline
-  //     }
-
-  //     // If not Delta format, return as is
-  //     return content
-  //   } catch (error) {
-  //     // If parsing fails, return the original content
-  //     return content
-  //   }
-  // }
-
-  // const handleCopyMessage = () => {
-  //   const plainText = extractPlainText(message.content)
-  //   navigator.clipboard.writeText(plainText)
-  // }
 
   const handleEmojiReaction = (emoji: { emoji: string }) => {
     // Extract the emoji string from the object
@@ -98,50 +75,64 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
     }
   }
 
-  // const forwardMessage = async (selectedUsers: string[]) => {
-  //   if (!selectedMessage || !user?.id || !selectedChat) return
+  const forwardMessage = async (selectedItems: { id: string; type: 'dm' | 'channel' }[]) => {
+    if (!selectedMessage || !user?.id) return
 
-  //   try {
-  //     // Forward the message to each selected user/channel
-  //     await Promise.all(
-  //       selectedUsers.map(async (recipientId) => {
-  //         const payload: MessagePayload = {
-  //           channel_id: selectedChat.type === Channel ? Number(recipientId) : null,
-  //           recipient_id: selectedChat.type !== Channel ? Number(recipientId) : null,
-  //           content: selectedMessage.content,
-  //           message_type: selectedMessage.message_type || 'text',
-  //           file_url: selectedMessage.file_url || null,
-  //           file_type: selectedMessage.file_type || null,
-  //           metadata: {
-  //             ...selectedMessage.metadata,
-  //             forwarded: true,
-  //             original_sender: selectedMessage.sender,
-  //             original_message_id: selectedMessage.id,
-  //           },
-  //           parent_id: null,
-  //           // sender: data?.user,
-  //           sender_id: user.id,
-  //           statuses: [],
-  //         }
+    try {
+      await Promise.all(
+        selectedItems.map(async (item) => {
+          let messageContent = selectedMessage.content;
+          if (selectedMessage.metadata) {
+            try {
+              const metadataObj = typeof selectedMessage.metadata === 'string'
+                ? JSON.parse(selectedMessage.metadata)
+                : selectedMessage.metadata;
+              if (metadataObj.original_filename) {
+                let fileName = metadataObj.original_filename;
+                if (!messageContent && selectedMessage.file_url) {
+                  messageContent = fileName;
+                }
+              }
+            } catch (error) {
+              console.warn('Error parsing metadata:', error);
+            }
+          }
 
-  //         mutate(payload, {
-  //           onSuccess: () => {
-  //             console.log('Message forwarded successfully to', recipientId)
-  //           },
-  //           onError: (error) => {
-  //             console.error('Failed to forward message to', recipientId, error)
-  //           },
-  //         })
-  //       }),
-  //     )
+          const payload: MessagePayload = {
+            channel_id: item.type === Channel ? Number(item.id) : null,
+            recipient_id: item.type === DM ? Number(item.id) : null,
+            content: messageContent,
+            message_type: selectedMessage.message_type || 'text',
+            file_url: selectedMessage.file_url || null,
+            file_type: selectedMessage.file_type || null,
+            metadata: {
+              ...selectedMessage.metadata,
+              forwarded: true,
+              original_sender: selectedMessage.sender,
+              original_message_id: selectedMessage.id,
+            },
+            parent_id: null,
+            sender_id: user.id,
+            statuses: [],
+          }
 
-  //     // Close the modal after forwarding
-  //     setForwardModalOpen(false)
-  //     setSelectedMessage(null)
-  //   } catch (error) {
-  //     console.error('Error during forwarding:', error)
-  //   }
-  // }
+          mutate(payload, {
+            onSuccess: () => {
+              console.log(`Message forwarded successfully to ${item.type}:`, item.id)
+            },
+            onError: (error) => {
+              console.error(`Failed to forward message to ${item.type}:`, item.id, error)
+            },
+          })
+        }),
+      )
+
+      setForwardModalOpen(false)
+      setSelectedMessage(null)
+    } catch (error) {
+      console.error('Error during forwarding:', error)
+    }
+  }
 
   const confirmDelete = () => {
     if (!message?.id) return
@@ -211,7 +202,7 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
             </li>
           </Hint>
         )}
-        {/* <Hint label="Forward Message">
+        <Hint label="Forward Message">
           <li
             onClick={() => {
               setSelectedMessage(message)
@@ -220,7 +211,7 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
           >
             <SvgIcon className="common-svg-hw-btn" iconId="share" />
           </li>
-        </Hint> */}
+        </Hint>
 
         {selectedChat?.type === 'channel' && isMe && (
           <Hint label="Message Info">
@@ -267,15 +258,15 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
         variant="danger"
         showIcon={false} // no icon
       />
-      {/* <UserSelectionModal
+      <UserSelectionModal
         isOpen={forwardModalOpen}
         onClose={() => setForwardModalOpen(false)}
         title="Forward to..."
         submitButtonText="Forward"
         onSubmit={forwardMessage}
         isMulti={true}
-        // excludeUsers={[currentUserId]} // Exclude current user
-      /> */}
+      // excludeUsers={[currentUserId]} // Exclude current user
+      />
       <MessageInfoModal
         isOpen={infoModalOpen}
         onClose={() => setInfoModalOpen(false)}

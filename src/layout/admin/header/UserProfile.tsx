@@ -16,9 +16,16 @@ const UserProfile = () => {
 
   const handleLogout = () => {
     dispatch(logout())
-    dispatch(setScreen('welcome'))
+    dispatch(setScreen('email'))
     window.location.href = ROUTES.ADMIN.HOME
   }
+
+  
+  const backToChat = () => {
+    dispatch(setScreen('webScreen'))
+    window.location.href =  ROUTES.ADMIN.HOME
+  }
+
   return (
     <li className="profile-nav on-hover-dropdown pe-0 py-0">
       <div className="profile-media">
@@ -41,6 +48,12 @@ const UserProfile = () => {
               <SvgIcon iconId="login" className="common-svg-md" />
             </div>
             <a> {t('Logout')}</a>
+          </li>
+           <li onClick={backToChat}>
+            {/* <div className="profile-icon">
+              <SvgIcon iconId="login" className="common-svg-md" />
+            </div> */}
+            <a> {t('Back to Chat')}</a>
           </li>
         </ul>
       </div>

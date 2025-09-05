@@ -76,7 +76,7 @@ const Directory = () => {
             allChannels={allChannels}
             searchTerm={channelSearchTerm}
             viewMore={viewMoreChannels}
-            channelsLimit={CHANNELS_LIMIT}
+            channelsLimit={CHANNELS_LIMIT} 
             onSearchChange={setChannelSearchTerm}
             onToggleViewMore={toggleViewMoreChannels}
             onChannelSelect={handleChatSelect}

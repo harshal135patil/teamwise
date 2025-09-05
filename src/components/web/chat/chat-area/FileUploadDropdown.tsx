@@ -55,9 +55,9 @@ const FileUploadDropdown: FC<FileUploadDropdownProps> = ({
             <button
                 type="button"
                 disabled={disabled}
-                onClick={handleToggle}
+                onClick={handleToggle} 
                 className="file-upload-button"
-                style={{
+                style={{ 
                     background: 'transparent',
                     border: 'none',
                     cursor: disabled ? 'not-allowed' : 'pointer',
