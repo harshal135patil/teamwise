@@ -4,6 +4,7 @@ import { RoleType } from '../../constants'
 
 const initialState: ChannelState = {
   currentChannel: null,
+  currentUserRole: 'member',
 }
 
 const channelSlice = createSlice({
@@ -49,6 +50,20 @@ const channelSlice = createSlice({
         }
       }
     },
+ setCurrentUserRoleInChannel: (
+  state,
+  action: PayloadAction<{ userId: string | number }>
+) => {
+  if (state.currentChannel) {
+    const member = state.currentChannel.members.find(
+      (m) => m.User.id === action.payload.userId
+    )
+    state.currentUserRole = member ? member.role : RoleType.Member
+  } else {
+    state.currentUserRole = RoleType.Member
+  }
+},
+
   },
 })
 
@@ -59,6 +74,7 @@ export const {
   makeChannelAdmin,
   dismissChannelAdmin,
   updateMemberRole,
+  setCurrentUserRoleInChannel
 } = channelSlice.actions
 
 export default channelSlice.reducer

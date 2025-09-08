@@ -1,5 +1,5 @@
 import { differenceInMinutes, format, isToday, isYesterday } from 'date-fns'
-import { CHAT_CONSTANTS, MessageType } from '../../../constants'
+import { CHAT_CONSTANTS, ImageBaseUrl, MessageType } from '../../../constants'
 import { Message } from '../../../types/common'
 import { stringify } from '../../../utils'
 
@@ -97,6 +97,37 @@ export const safeJsonParse = (jsonString: string): any => {
   }
 
   return result
+}
+
+export const downloadFile = async (fileUrl: string, fileName: string, fileType?: string): Promise<void> => {
+  if (!fileUrl) {
+    console.warn('File URL not available')
+    return
+  }
+
+  const fullUrl = fileUrl.startsWith('http') ? fileUrl : ImageBaseUrl + fileUrl
+  const defaultFileName = fileType === 'image' ? 'image' : 'download'
+
+  try {
+    const response = await fetch(fullUrl, { mode: 'cors' })
+    if (!response.ok) {
+      throw new Error(`Failed to fetch file: ${response.statusText}`)
+    }
+    const blob = await response.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = fileName || defaultFileName
+    a.style.display = 'none'
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  } catch (error) {
+    console.error('Error downloading file:', error)
+    // Fallback: Open file in new tab
+    window.open(fullUrl, '_blank')
+  }
 }
 
 const parseRichTextContent = (content: string): string => {
@@ -440,7 +471,7 @@ export const getMetadata = (message: Message) => {
 }
 
 // Get file name from metadata if available
-export const getFileName = (message:Message) => {
+export const getFileName = (message: Message) => {
   const metadata = getMetadata(message)
   return metadata?.original_filename || null
 }

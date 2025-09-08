@@ -53,7 +53,7 @@ const CreateCustomFieldNew = () => {
                     formGroupClass="mb-3"
                   />
 
-                  {values?.value && (
+                  {values?.value && ( 
                     <TagInput
                       layout="vertical"
                       formGroupClass="margin-b-20"

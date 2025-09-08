@@ -29,7 +29,7 @@ const ChatArea = ({
   isLoading,
   scrollToMessageRef,
 }: ExtendedChatAreaProps) => {
-  const { selectedChatMessages, selectedChat } = useAppSelector((store) => store.chat)
+  const { selectedChatMessages, selectedChat, targetMessageId } = useAppSelector((store) => store.chat)
   const { typingUsers } = useTypingIndicator()
   const { user } = useAppSelector((store) => store.auth)
   const dispatch = useAppDispatch()
@@ -55,7 +55,32 @@ const ChatArea = ({
     if (scrollToMessageRef) {
       scrollToMessageRef.current = scrollToMessage
     }
-  }, [scrollToMessage, scrollToMessageRef])
+  }, [scrollToMessage, scrollToMessageRef]);
+
+  // Scroll to target message when targetMessageId changes
+  useEffect(() => {
+    if (!targetMessageId || !selectedChatMessages) return;
+
+    const attemptScrollToMessage = (retries = 3, delay = 500) => {
+      const messageExists = selectedChatMessages.some((section) =>
+        section.messages.some((msg: any) => String(msg.id) === targetMessageId)
+      );
+
+      if (messageExists) {
+        scrollToMessage(targetMessageId);
+        dispatch(setTargetMessageId(null));
+      } else if (hasMore && !isLoadingMore && retries > 0) {
+        onLoadMore();
+        // Wait for messages to load and retry
+        setTimeout(() => attemptScrollToMessage(retries - 1, delay), delay);
+      } else {
+        // No more retries or no more messages to load, clear targetMessageId
+        dispatch(setTargetMessageId(null));
+      }
+    };
+
+    attemptScrollToMessage();
+  }, [targetMessageId, scrollToMessage, dispatch, selectedChatMessages, hasMore, isLoadingMore, onLoadMore]);
 
   const { data: channelData } = queries.useGetChannelById(
     { id: selectedChat?.id },

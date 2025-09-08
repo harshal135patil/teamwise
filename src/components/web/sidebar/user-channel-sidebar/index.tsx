@@ -264,7 +264,7 @@ const UserChannelSidebar = () => {
                   <ul className="chat-list custom-scrollbar">
                     {searchResults.map((member) => (
                       <SearchResultItem key={member.id} member={member} onStartChat={() => handleStartNewChat(member)} />
-                    ))}
+                    ))} 
                   </ul>
                 </>
               )}

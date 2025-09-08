@@ -58,57 +58,26 @@ const FileUploadDropdown: FC<FileUploadDropdownProps> = ({
                 onClick={handleToggle} 
                 className="file-upload-button"
                 style={{ 
-                    background: 'transparent',
-                    border: 'none',
-                    cursor: disabled ? 'not-allowed' : 'pointer',
-                    opacity: disabled ? 0.5 : 1
+                    cursor: disabled ? 'not-allowed' : 'pointer', 
                 }}
             >
                 <SvgIcon className="editor-svg-hw" iconId="plus-icon" />
             </button>
 
             {isOpen && (
-                <div
-                    className="file-upload-dropdown"
-                    style={{
-                        position: 'absolute',
-                        bottom: '100%',
-                        left: 0,
-                        zIndex: 1000,
-                        backgroundColor: 'white',
-                        border: '1px solid #ccc',
-                        borderRadius: '8px',
-                        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-                        minWidth: '200px',
-                        marginTop: '4px'
-                    }}
-                >
-                    <div className="dropdown-content" style={{ padding: '8px' }}>
+                <div className="file-upload-dropdown" >
+                    <div className="dropdown-content">
                         <button
                             type="button"
                             onClick={handleUploadFromComputer}
                             className="dropdown-item"
-                            style={{
-                                width: '100%',
-                                padding: '8px 12px',
-                                border: 'none',
-                                background: 'transparent',
-                                cursor: 'pointer',
-                                textAlign: 'left',
-                                borderRadius: '4px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '8px',
-                                fontSize: '14px'
-                            }}
                             onMouseEnter={(e) => {
                                 e.currentTarget.style.backgroundColor = '#f5f5f5';
                             }}
                             onMouseLeave={(e) => {
                                 e.currentTarget.style.backgroundColor = 'transparent';
-                            }}
-                        >
-                            📁 Upload from your computer
+                            }} >
+                            📁 Upload from your computer  
                         </button>
                     </div>
                 </div>

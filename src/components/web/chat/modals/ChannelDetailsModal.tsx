@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useMemo, useState } from 'react'
 import { Nav, NavItem, NavLink, TabContent, TabPane } from 'reactstrap'
 import { mutations, queries } from '../../../../api'
 import { RoleType } from '../../../../constants'
@@ -11,15 +11,15 @@ import {
   makeChannelAdmin,
   removeChannelMember,
   setCurrentChannel,
+  setCurrentUserRoleInChannel,
 } from '../../../../store/slices/channelSlice'
 import { removeChannelFromChats, selectChat, togglePinChat, updateChatName } from '../../../../store/slices/chatSlice'
 import { ChannelMember, ChatItem, ExtendedChatItem } from '../../../../types'
+import ConfirmModal from '../widgets/ConfirmationModal'
 import UserItem from '../widgets/UserItem'
 import AddChannelMember from './AddChannelMember'
-import { KeyboardEvent as ReactKeyboardEvent } from 'react'
-import ConfirmModal from '../widgets/ConfirmationModal'
 
-const ChannelDetailsModal = ({ setDetailModal }: any) => {
+const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { currentChannel } = useAppSelector((store) => store.channel)
   const [activeTab, setActiveTab] = useState('1') // Default to "About" tab
@@ -47,6 +47,7 @@ const ChannelDetailsModal = ({ setDetailModal }: any) => {
   useEffect(() => {
     if (channelData?.channel) {
       dispatch(setCurrentChannel(channelData?.channel))
+      dispatch(setCurrentUserRoleInChannel({ userId: userData.id }))
     }
   }, [channelData, selectedChat, dispatch])
 
@@ -64,37 +65,47 @@ const ChannelDetailsModal = ({ setDetailModal }: any) => {
   ]
 
   const handleSaveName = () => {
-    if (editedName.trim() && editedName !== currentChannel?.name && selectedChat?.id && currentChannel?.name && currentChannel?.type) {
+    if (
+      editedName.trim() &&
+      editedName !== currentChannel?.name &&
+      selectedChat?.id &&
+      currentChannel?.name &&
+      currentChannel?.type
+    ) {
       updateChannelMutate(
         {
           id: selectedChat.id,
           name: editedName.trim(),
           description: currentChannel.description || '',
-          type: currentChannel.type
+          type: currentChannel.type,
         },
         {
           onSuccess: () => {
-            const trimmedName = editedName.trim();
+            const trimmedName = editedName.trim()
             setIsEditingName(false)
 
             dispatch((dispatch) => {
-              dispatch(setCurrentChannel({
-                ...currentChannel,
-                name: trimmedName
-              }))
+              dispatch(
+                setCurrentChannel({
+                  ...currentChannel,
+                  name: trimmedName,
+                }),
+              )
 
-              dispatch(updateChatName({
-                id: selectedChat.id,
-                type: selectedChat.type,
-                name: trimmedName
-              }))
+              dispatch(
+                updateChatName({
+                  id: selectedChat.id,
+                  type: selectedChat.type,
+                  name: trimmedName,
+                }),
+              )
             })
           },
           onError: (error) => {
             console.error('Failed to update channel name:', error)
             setEditedName(currentChannel?.name || '')
-          }
-        }
+          },
+        },
       )
     } else {
       setIsEditingName(false)
@@ -103,31 +114,38 @@ const ChannelDetailsModal = ({ setDetailModal }: any) => {
   }
 
   const handleSaveDescription = () => {
-    if (editedDescription !== currentChannel?.description && selectedChat?.id && currentChannel?.name && currentChannel?.type) {
+    if (
+      editedDescription !== currentChannel?.description &&
+      selectedChat?.id &&
+      currentChannel?.name &&
+      currentChannel?.type
+    ) {
       updateChannelMutate(
         {
           id: selectedChat.id,
           name: currentChannel.name,
           description: editedDescription.trim(),
-          type: currentChannel.type
+          type: currentChannel.type,
         },
         {
           onSuccess: () => {
-            const trimmedDescription = editedDescription.trim();
+            const trimmedDescription = editedDescription.trim()
             setIsEditingDescription(false)
 
             if (currentChannel) {
-              dispatch(setCurrentChannel({
-                ...currentChannel,
-                description: trimmedDescription
-              }))
+              dispatch(
+                setCurrentChannel({
+                  ...currentChannel,
+                  description: trimmedDescription,
+                }),
+              )
             }
           },
           onError: (error) => {
             console.error('Failed to update channel description:', error)
             setEditedDescription(currentChannel?.description || '')
-          }
-        }
+          },
+        },
       )
     } else {
       setIsEditingDescription(false)
@@ -163,7 +181,7 @@ const ChannelDetailsModal = ({ setDetailModal }: any) => {
   }
 
   const isCurrentUserAdmin = currentChannel?.members?.find(
-    (member: ChannelMember) => member.user_id === userData?.id && member?.role === RoleType.Admin
+    (member: ChannelMember) => member.user_id === userData?.id && member?.role === RoleType.Admin,
   )
 
   const removeMemberFromChannel = (user: ChatItem) => {
@@ -266,8 +284,8 @@ const ChannelDetailsModal = ({ setDetailModal }: any) => {
         onError: (error) => {
           console.error('Failed to delete channel:', error)
           setConfirmDeleteOpen(false)
-        }
-      }
+        },
+      },
     )
   }
 
@@ -275,7 +293,7 @@ const ChannelDetailsModal = ({ setDetailModal }: any) => {
     const createdBy = selectedChat?.created_by || currentChannel?.created_by
     if (!createdBy) return 'Unknown'
 
-    const creator = allTeamMembers.members.find((member: any) => member.id === createdBy)
+    const creator = allTeamMembers?.members?.find((member: any) => member?.id == createdBy)
     return creator?.name || `User ${createdBy}`
   }
 
@@ -286,7 +304,7 @@ const ChannelDetailsModal = ({ setDetailModal }: any) => {
   return (
     <>
       <SimpleModal
-        isOpen={true}
+        isOpen={detailsModal}
         onClose={() => setDetailModal(false)}
         title={`${currentChannel?.name || selectedChat?.name || 'Channel'}`} // Use currentChannel first
         size="lg"
@@ -295,18 +313,19 @@ const ChannelDetailsModal = ({ setDetailModal }: any) => {
         closeOnBackdrop={true}
         closeOnEscape={true}
         closable={true}
-        subtitle={currentChannel?.description||`${currentChannel?.type} Channel`}
+        subtitle={currentChannel?.description || `${currentChannel?.type} Channel`}
       >
         <div className="login-form custom-channel-details">
           {/* Tab Navigation with Action Buttons */}
-          <div className='tab-section'>
+          <div className="tab-section">
             <div className="tabs-wrapper d-flex align-items-center justify-content-between">
               <Nav tabs className="mb-1" role="tablist">
                 {tabItems.map((tab) => (
                   <NavItem className="nav-item" role="presentation" key={tab.id}>
                     <NavLink
                       className={`nav-link ${tab.id === activeTab ? 'active' : ''}`}
-                      onClick={() => setActiveTab(tab.id)}>
+                      onClick={() => setActiveTab(tab.id)}
+                    >
                       {tab.label}
                       {tab.id === '2' && (
                         <span className="badge bg-light text-dark ms-2">{currentChannel?.members?.length || 0}</span>
@@ -318,7 +337,11 @@ const ChannelDetailsModal = ({ setDetailModal }: any) => {
               {/* Action Buttons - Now inline with tabs */}
               <div className="channel-actions d-flex gap-2">
                 <Hint label={selectedChat?.pinned ? 'Unpin chat' : 'Pin chat'}>
-                  <SvgIcon onClick={(e) => handlePinUnpinChat(e, selectedChat)} iconId={selectedChat?.pinned ? 'pinned' : 'pin'} className="common-svg-hw" />
+                  <SvgIcon
+                    onClick={(e) => handlePinUnpinChat(e, selectedChat)}
+                    iconId={selectedChat?.pinned ? 'pinned' : 'pin'}
+                    className="common-svg-hw"
+                  />
                 </Hint>
                 <Hint label="Add members">
                   <SvgIcon iconId="user-add" className="common-svg-hw" onClick={() => setAddMembersModal(true)} />
@@ -348,7 +371,7 @@ const ChannelDetailsModal = ({ setDetailModal }: any) => {
                           placeholder="Enter channel name"
                           style={{
                             paddingRight: isEditingName ? '80px' : '60px',
-                            cursor: !isEditingName ? 'default' : 'text'
+                            cursor: !isEditingName ? 'default' : 'text',
                           }}
                         />
                         {isCurrentUserAdmin && (
@@ -402,7 +425,7 @@ const ChannelDetailsModal = ({ setDetailModal }: any) => {
                       style={{
                         paddingRight: isEditingDescription ? '80px' : '60px',
                         cursor: !isEditingDescription ? 'default' : 'text',
-                        resize: 'none'
+                        resize: 'none',
                       }}
                     />
                     {isCurrentUserAdmin && (
@@ -437,7 +460,9 @@ const ChannelDetailsModal = ({ setDetailModal }: any) => {
                     )}
                   </div>
                   {isEditingDescription && (
-                    <small className="text-muted d-block mt-1">Press Enter to save, Shift+Enter for new line, Esc to cancel</small>
+                    <small className="text-muted d-block mt-1">
+                      Press Enter to save, Shift+Enter for new line, Esc to cancel
+                    </small>
                   )}
                 </div>
 
@@ -445,23 +470,21 @@ const ChannelDetailsModal = ({ setDetailModal }: any) => {
                 <div className="section-item-created-by">
                   <h6 className="section-label mb-2">Created by</h6>
                   <p className="mb-0 text-muted">
-                    {getCreatorName()} on {new Date(currentChannel?.created_at || Date.now()).toLocaleDateString('en-US', {
+                    {getCreatorName()} on{' '}
+                    {new Date(currentChannel?.created_at || Date.now()).toLocaleDateString('en-US', {
                       year: 'numeric',
                       month: 'long',
-                      day: 'numeric'
+                      day: 'numeric',
                     })}
                   </p>
-                <hr />
+                  <hr />
                   <div className="pt-2">
                     <div className="danger-zone d-flex align-items-center justify-content-between p-3">
                       <div>
                         <div className="text-danger fw-medium">Leave channel</div>
                         <small className="text-muted">You will no longer have access to this channel</small>
                       </div>
-                      <button
-                        className="btn btn-outline-danger btn-sm"
-                        onClick={handleLeaveChannel}
-                      >
+                      <button className="btn btn-outline-danger btn-sm" onClick={handleLeaveChannel}>
                         Leave channel
                       </button>
                     </div>
@@ -474,12 +497,13 @@ const ChannelDetailsModal = ({ setDetailModal }: any) => {
             <TabPane tabId="2">
               <div className="members-list">
                 {currentChannel?.members?.map((member: ChannelMember) => (
-                  <div className="member-item d-flex align-items-center justify-content-between py-2" key={member.user_id}>
+                  <div
+                    className="member-item d-flex align-items-center justify-content-between py-2"
+                    key={member.user_id}
+                  >
                     <div className="member-info d-flex align-items-center flex-grow-1">
                       <UserItem chat={member?.User} />
-                      {member?.role === RoleType.Admin && (
-                        <span className="badge bg-light text-dark ms-2">Admin</span>
-                      )}
+                      {member?.role === RoleType.Admin && <span className="badge bg-light text-dark ms-2">Admin</span>}
                     </div>
 
                     <div className="member-actions d-flex gap-2">
@@ -501,10 +525,7 @@ const ChannelDetailsModal = ({ setDetailModal }: any) => {
                       ) : (
                         member?.role !== RoleType.Admin && (
                           <Hint label="Leave channel">
-                            <button
-                              className="btn btn-link btn-sm text-danger p-0"
-                              onClick={handleLeaveChannel}
-                            >
+                            <button className="btn btn-link btn-sm text-danger p-0" onClick={handleLeaveChannel}>
                               <SvgIcon iconId="log-out" className="common-svg-hw" />
                             </button>
                           </Hint>
@@ -549,22 +570,22 @@ const ChannelDetailsModal = ({ setDetailModal }: any) => {
                 </div>
 
                 {isCurrentUserAdmin && (
-                    <div className="d-flex align-items-center justify-content-between p-3 danger-zone">
-                      <div className="d-flex align-items-center">
-                        <SvgIcon iconId='trash-icon' className='common-svg-hw me-2 text-danger' />
-                        <div>
-                          <div className="text-danger fw-medium">Delete this channel</div>
-                          <small className="text-muted">This action cannot be undone. All messages will be lost.</small>
-                        </div>
+                  <div className="d-flex align-items-center justify-content-between p-3 danger-zone">
+                    <div className="d-flex align-items-center">
+                      <SvgIcon iconId="trash-icon" className="common-svg-hw me-2 text-danger" />
+                      <div>
+                        <div className="text-danger fw-medium">Delete this channel</div>
+                        <small className="text-muted">This action cannot be undone. All messages will be lost.</small>
                       </div>
-                      <button
-                        className="btn btn-outline-danger btn-sm"
-                        onClick={handleDeleteChannel}
-                        disabled={isDeleting}
-                      >
-                        {isDeleting ? 'Deleting...' : 'Delete Channel'}
-                      </button>
                     </div>
+                    <button
+                      className="btn btn-outline-danger btn-sm"
+                      onClick={handleDeleteChannel}
+                      disabled={isDeleting}
+                    >
+                      {isDeleting ? 'Deleting...' : 'Delete Channel'}
+                    </button>
+                  </div>
                 )}
               </div>
             </TabPane>
@@ -595,7 +616,7 @@ const ChannelDetailsModal = ({ setDetailModal }: any) => {
         cancelText="Cancel"
         variant="danger"
         showIcon={true}
-        iconId='trash-icon'
+        iconId="trash-icon"
       />
     </>
   )

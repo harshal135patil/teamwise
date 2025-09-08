@@ -40,7 +40,7 @@ interface MentionUser {
   name?: string
   email?: string 
   avatar?: string
-  special?: boolean
+  special?: boolean 
   className?: string
 }
 
@@ -53,7 +53,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       placeholder = 'Type a message...',
       defaultValue = [],
       disabled = false,
-      innerRef,
+      innerRef, 
       variant = 'create',
       maxLength = CHAT_CONSTANTS.MESSAGE_MAX_LENGTH,
       draftKey,
@@ -102,7 +102,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
             value: 'all',
             name: 'Notify everyone',
             special: true,
-            className: 'mention-special',
+            className: 'mention-special', 
           },
           ...members,
         ]
@@ -125,8 +125,8 @@ const Editor = forwardRef<EditorRef, EditorProps>(
         if (quillRef.current) {
           quillRef.current.setContents([])
           setText('')
-          setIsOverLimit(false)
-          setSelectedFiles([])
+          setIsOverLimit(false) 
+          setSelectedFiles([]) 
           clearDraft()
         }
       },
@@ -229,7 +229,6 @@ const Editor = forwardRef<EditorRef, EditorProps>(
         const selection = quill.getSelection(true)
         const index = selection ? selection.index : quill.getLength()
         const emojiChar = emojiData.emoji || emojiData.unified || emojiData.native
-
         if (emojiChar) {
           // Focus the editor first
           quill.focus()
@@ -345,7 +344,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       }
     }, [draftKey, enableDraft, loadDraft])
 
-    useEffect(() => {
+    useEffect(() => { 
       if (!containerRef.current) return
 
       const container = containerRef.current
@@ -583,11 +582,10 @@ const Editor = forwardRef<EditorRef, EditorProps>(
                   onClick={submitMessage}
                   size="iconSm"
                   className="ml-auto"
-                  title="Send message (Enter)"
-                >
+                  title="Send message (Enter)"> 
                   {isSubmitting ? (
-                    <div className="spinner" style={{ width: '16px', height: '16px' }} />
-                  ) : (
+                    <div className="spinner" />
+                  ) : ( 
                     <SvgIcon className="common-svg-hw" iconId="send-icon" />
                   )}
                 </Button>

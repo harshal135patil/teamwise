@@ -63,7 +63,7 @@ export const getInitials = (str?: string) => {
     ?.slice(0, 1)
     .map((word) => word[0].toUpperCase())
     .join('')
-}
+} 
 // Date/Time Formatters
 export const formatDate = (
   date: Date | string | number,

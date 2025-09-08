@@ -49,24 +49,23 @@ const useChatScroll = (
 
   const scrollToMessage = useCallback((messageId: string) => {
     if (!containerRef.current) return
-
-    const messageElement = containerRef.current.querySelector(`[data-message-id="${messageId}"]`)
-    if (messageElement) {
-      const scrollPosition = messageElement.offsetTop - 100
-
-      containerRef.current.scrollTo({
-        top: scrollPosition,
-        behavior: 'smooth',
-      })
-
-      const chatContent = messageElement.querySelector('.chat-messages')
-      if (chatContent) {
-        chatContent.classList.add('highlight-message')
-        setTimeout(() => {
-          chatContent.classList.remove('highlight-message')
-        }, 1000)
+    requestAnimationFrame(() => {
+      const messageElement = containerRef.current.querySelector(`[data-message-id="${messageId}"]`)
+      if (messageElement) {
+        const scrollPosition = messageElement.offsetTop - 100
+        containerRef.current.scrollTo({
+          top: scrollPosition,
+          behavior: 'smooth',
+        })
+        const chatContent = messageElement.querySelector('.chat-messages')
+        if (chatContent) {
+          chatContent.classList.add('highlight-message')
+          setTimeout(() => {
+            chatContent.classList.remove('highlight-message')
+          }, 1000)
+        }
       }
-    }
+    })
   }, [])
 
   const saveScrollPosition = useCallback((): void => {

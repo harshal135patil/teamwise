@@ -49,7 +49,7 @@ const ChangePassword = () => {
       <CardWrapper
         headerProps={{ onClick: () => toggle('1') }}
         className="custom-according"
-        heading={{
+        heading={{ 
           title: t('change_password'),
           subtitle: t('one_password_for_all_teams', { email: user?.email }),
         }}
@@ -71,7 +71,7 @@ const ChangePassword = () => {
                     <Container fluid className="mb-3">
                       <Row>
                         <Col md="4">
-                          <TextInput
+                          <TextInput 
                             layout="vertical"
                             formGroupClass="margin-b-30"
                             label={t('old_password')}
@@ -83,7 +83,6 @@ const ChangePassword = () => {
                             <div
                               className="password-wrap password-box"
                               onClick={() => handleShowPassword('old_password')}
-                              style={{ cursor: 'pointer' }}
                             >
                               {showPassword.old_password ? (
                                 <SvgIcon className="icon-eye" iconId="hide-eye" />
@@ -93,7 +92,6 @@ const ChangePassword = () => {
                             </div>
                           </TextInput>
                         </Col>
-
                         <Col md="4">
                           <TextInput
                             layout="vertical"
@@ -107,7 +105,6 @@ const ChangePassword = () => {
                             <div
                               className="password-wrap password-box"
                               onClick={() => handleShowPassword('new_password')}
-                              style={{ cursor: 'pointer' }}
                             >
                               {showPassword.new_password ? (
                                 <SvgIcon className="icon-eye" iconId="hide-eye" />
@@ -117,7 +114,6 @@ const ChangePassword = () => {
                             </div>
                           </TextInput>
                         </Col>
-
                         <Col md="4">
                           <TextInput
                             layout="vertical"
@@ -131,13 +127,12 @@ const ChangePassword = () => {
                             <div
                               className="password-wrap password-box"
                               onClick={() => handleShowPassword('confirm_password')}
-                              style={{ cursor: 'pointer' }}
                             >
                               {showPassword.confirm_password ? (
                                 <SvgIcon className="icon-eye" iconId="hide-eye" />
                               ) : (
                                 <SvgIcon className="icon-eye" iconId="show-eye" />
-                              )}
+                              )} 
                             </div>
                           </TextInput>
                         </Col>

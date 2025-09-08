@@ -22,7 +22,7 @@ const DirectoryTabs = ({ activeTab, onTabChange, tabItems }: DirectoryTabsProps)
                 className={`nav-link ${tab.id === activeTab ? 'active' : ''}`}
                 id={`${tab.id}-tab`}
                 type="button"
-                role="tab"
+                role="tab" 
                 onClick={() => onTabChange(tab.id)}
               >
                 {tab.label}

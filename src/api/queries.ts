@@ -6,6 +6,7 @@ import {
   FindChannelResponse,
   FindTeamResponse,
   Params,
+  Reminder,
   SettingsResponse,
   TeamListResponse,
   TeamSettingResponse,
@@ -59,7 +60,7 @@ const queries = {
       { ...options },
     ),
   useGetMessageById: (params?: Params, options?: any) =>
-    useApiGet<{message:Message}, Params>(
+    useApiGet<{ message: Message }, Params>(
       [KEYS.GET_MESSAGE_BY_ID, params],
       () => get((URL_KEYS.Chat.GetMessageById as string).replace(':id', String(params?.id ?? '')), params),
       { ...options },
@@ -108,6 +109,8 @@ const queries = {
 
   useSearchMessages: (params: Params, options?: any) =>
     useApiGet<any>([KEYS.SEARCH_MESSAGES, params], () => get(URL_KEYS.Chat.SearchMessages, params), { ...options }),
+
+  useGetReminders: () => useApiGet<Reminder[]>([KEYS.GET_REMINDERS], () => get(URL_KEYS.Reminders.GetReminder)),
 }
 
 export default queries

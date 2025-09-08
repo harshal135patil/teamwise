@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import DatePicker from 'react-datepicker'
-import 'react-datepicker/dist/react-datepicker.css'
 import { Col, Row } from 'reactstrap'
 import { queries } from '../../../../api'
 import { Channel, DM } from '../../../../constants'
@@ -9,8 +8,8 @@ import { SimpleModal } from '../../../../shared/modal'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { selectChat, setTargetMessageId } from '../../../../store/slices/chatSlice'
 import { ExtendedChatItem } from '../../../../types'
-import { getPlainTextFromMessage } from '../../../../utils'
 import { ID } from '../../../../types/common'
+import { getPlainTextFromMessage } from '../../../../utils'
 
 type SearchParams = {
   query?: string
@@ -216,7 +215,7 @@ const SearchModal = ({
                 maxDate={maxDate}
                 placeholderText="Select start date"
                 className="form-control"
-                isClearable
+                // isClearable
                 onCalendarOpen={() => setIsDatePickerOpen(true)}
                 onCalendarClose={() => setIsDatePickerOpen(false)}
               />

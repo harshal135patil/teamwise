@@ -170,7 +170,7 @@ const mutations = {
 
   useUpdateChannel: () =>
     useApiPost<{ id: string; name: string; description: string | undefined; type: string }, void>(
-      [URL_KEYS.Channel.UpdateChannel, KEYS.GET_TEAM_CHANNELS, KEYS.GET_CONVERSATIONS],
+      [URL_KEYS.Channel.UpdateChannel , KEYS.GET_CONVERSATIONS],
       (input) =>
         put(URL_KEYS.Channel.UpdateChannel.replace(':id', input.id), {
           name: input.name,

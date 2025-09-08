@@ -1,22 +1,22 @@
-import { Form, Formik } from 'formik';
-import { FC, useMemo } from 'react';
-import { mutations, queries } from '../../../../api';
-import { SolidButton } from '../../../../shared/button';
-import { TextInput } from '../../../../shared/form-fields';
-import { SimpleModal } from '../../../../shared/modal';
-import { CreateChannelFormValues, CreateChannelProps } from '../../../../types';
-import * as Yup from 'yup'; // Import Yup directly
-import { dynamicNameSchema } from '../../../../utils/validation-schemas';
-import { useAppSelector } from '../../../../store/hooks';
-import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput';
+import { Form, Formik } from 'formik'
+import { FC, useMemo } from 'react'
+import { mutations, queries } from '../../../../api'
+import { SolidButton } from '../../../../shared/button'
+import { TextInput } from '../../../../shared/form-fields'
+import { SimpleModal } from '../../../../shared/modal'
+import { CreateChannelFormValues, CreateChannelProps } from '../../../../types'
+import * as Yup from 'yup' // Import Yup directly
+import { dynamicNameSchema } from '../../../../utils/validation-schemas'
+import { useAppSelector } from '../../../../store/hooks'
+import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
 
 const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateChannelModal }) => {
-  const { mutate, isPending } = mutations.useChannelCreate();
-  const { user } = useAppSelector((state) => state.auth);
-  const authUserId = user?.id;
+  const { mutate, isPending } = mutations.useChannelCreate()
+  const { user } = useAppSelector((state) => state.auth)
+  const authUserId = user?.id
 
   // Fetch team members without search term (rely on UserChannelSelector's internal search)
-  const { data: allTeamMembers } = queries.useGetTeamMembersList({ search: '' });
+  const { data: allTeamMembers } = queries.useGetTeamMembersList({ search: '' })
 
   // Map team members to options format expected by UserChannelSelector
   const memberOptions = useMemo(
@@ -25,37 +25,34 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
         ?.filter((member) => member.id !== authUserId)
         .map((member) => ({
           label: member.name,
-          value: String(member.id), // Ensure value is a string to match UserChannelSelector
+          value: member.id, // Ensure value is a string to match UserChannelSelector
           data: {
-            id: String(member.id),
+            id: member.id,
             type: 'user',
             avatar: member.avatar || undefined,
             email: member.email || undefined,
           },
         })) || [],
-    [allTeamMembers, authUserId]
-  );
+    [allTeamMembers, authUserId],
+  )
 
   const handleSubmit = async (values: CreateChannelFormValues) => {
     mutate(
       { name: values.name, description: values.description, type: values.type, member_ids: values.members },
       {
         onSuccess: () => {
-          setCreateChannelModal(false);
+          setCreateChannelModal(false)
         },
       },
-    );
-  };
+    )
+  }
 
   // Validation schema using Yup directly
   const validationSchema = Yup.object({
     name: dynamicNameSchema('Channel name'),
     description: dynamicNameSchema('Description'),
-    members: Yup.array()
-      .of(Yup.string())
-      .min(1, 'At least one member is required')
-      .required('Members are required'),
-  });
+    members: Yup.array().of(Yup.string()).min(1, 'At least one member is required').required('Members are required'),
+  })
 
   return (
     <SimpleModal
@@ -72,6 +69,7 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
         {({ setFieldValue, values, touched, errors }) => (
           <Form className="login-form">
             <TextInput
+              autoFocus
               formGroupClass="margin-b-15"
               layout="vertical"
               label="Channel Name"
@@ -92,21 +90,18 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
             />
 
             <UserChannelSelector
-            layout='vertical'
-            
-            label='Members'
+              layout="vertical"
+              label="Members"
               name="members"
               placeholder="Select members..."
               isMulti={true}
               includeUsers={true}
               includeChannels={false}
               excludeIds={[authUserId]}
-              value={memberOptions.filter((opt) => values?.members?.includes(parseInt(opt.value)))}
+              value={memberOptions.filter((opt) => values?.members?.includes(opt?.value))}
               onSelectionChange={(selectedOptions) => {
-                const selectedIds = Array.isArray(selectedOptions)
-                  ? selectedOptions.map((opt) => opt.value)
-                  : [];
-                setFieldValue('members', selectedIds);
+                const selectedIds = Array.isArray(selectedOptions) ? selectedOptions.map((opt) => opt.value) : []
+                setFieldValue('members', selectedIds)
               }}
               touched={touched.members}
               error={errors.members}
@@ -114,18 +109,12 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
               noWrapper={false}
             />
 
-            <SolidButton
-              title="Submit"
-              loading={isPending}
-              type="submit"
-              color="primary"
-              className="w-100 Login-btn"
-            />
+            <SolidButton title="Submit" loading={isPending} type="submit" color="primary" className="w-100 Login-btn" />
           </Form>
         )}
       </Formik>
     </SimpleModal>
-  );
-};
+  )
+}
 
-export default CreateChannel;
+export default CreateChannel

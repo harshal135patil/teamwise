@@ -84,7 +84,7 @@ const SetupProfileForm = () => {
                   if (teamList?.teams?.length && teamList?.teams?.length > 1) {
                     dispatch(setScreen('welcome'))
                   } else {
-                    storage.setItem(STORAGE_KEYS.Team_Member_Role,res.teamMemberRole)
+                    storage.setItem(STORAGE_KEYS.Team_Member_Role, res.teamMemberRole)
                     dispatch(setScreen('webScreen'))
                   }
                 })
@@ -124,6 +124,7 @@ const SetupProfileForm = () => {
             <Row className="margin-b-19">
               <Col>
                 <TextInput
+                  autoFocus
                   layout="vertical"
                   className="custom-input"
                   placeholder="Ethan"
@@ -155,7 +156,7 @@ const SetupProfileForm = () => {
             type="text"
             readOnly
           />
-          <PhoneInput  label="phone" name="phoneNumber" codeName="countryCode" />
+          <PhoneInput label="phone" name="phoneNumber" codeName="countryCode" />
           <TextInput
             layout="vertical"
             formGroupClass="margin-b-19"
@@ -165,11 +166,7 @@ const SetupProfileForm = () => {
             type={showPassword.password ? 'text' : 'password'}
             placeholder="**********"
             children={
-              <div
-                className="password-wrap password-box "
-                onClick={() => handleShowPassword('password')}
-                style={{ cursor: 'pointer' }}
-              >
+              <div className="password-wrap password-box " onClick={() => handleShowPassword('password')}>
                 {showPassword.password ? (
                   <SvgIcon className="icon-eye" iconId="hide-eye" />
                 ) : (
@@ -188,11 +185,7 @@ const SetupProfileForm = () => {
             type={showPassword.confirm_password ? 'text' : 'password'}
             placeholder="**********"
             children={
-              <div
-                className="password-wrap password-box"
-                onClick={() => handleShowPassword('confirm_password')}
-                style={{ cursor: 'pointer' }}
-              >
+              <div className="password-wrap password-box" onClick={() => handleShowPassword('confirm_password')}>
                 {showPassword.confirm_password ? (
                   <SvgIcon className="icon-eye" iconId="hide-eye" />
                 ) : (

@@ -20,9 +20,9 @@ const ChatListItem = memo(
     onPin: (e: any) => void
   }) => {
     const { user } = useAppSelector((store) => store.auth)
-    const { userStatus} = useAppSelector((state) => state.userStatus)
-     const userStatusData = chat?.id ? userStatus[chat.id] : { status: 'offline', lastSeen: null };
-     const status = userStatusData?.status
+    const { userStatus } = useAppSelector((state) => state.userStatus)
+    const userStatusData = chat?.id ? userStatus[chat.id] : { status: 'offline', lastSeen: null }
+    const status = userStatusData?.status
     const isMe = user?.id == chat?.id && chat?.type != Channel
 
     const isCurrentUserMentioned = chat.last_message?.mentions?.includes(user.id) || false

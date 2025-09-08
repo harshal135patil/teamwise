@@ -58,6 +58,7 @@ const URL = {
   Reminders: {
     SetReminder: 'reminder/set',
     CancelReminder: 'reminder/cancel',
+    GetReminder: 'reminder',
   },
   Channel: {
     GetChannel: 'channel/:id',
@@ -66,7 +67,7 @@ const URL = {
     UpdateChannelMemberRole: 'channel/members/update/role',
     UpdateChannel: 'channel/:id',
     DeleteChannel: 'channel',
-    AddMemberToChannel: 'channel/members/add'
+    AddMemberToChannel: 'channel/members/add',
   },
 } as const
 

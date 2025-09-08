@@ -53,7 +53,7 @@ const SettingIcon = () => {
         <DropdownMenu>
           <DropdownItem onClick={handleCreateChannelClick}>Create Channel</DropdownItem>
 
-          <DropdownItem>Invite Members</DropdownItem>
+          {/* <DropdownItem>Invite Members</DropdownItem> */}
 
           <DropdownItem
             onClick={() => {

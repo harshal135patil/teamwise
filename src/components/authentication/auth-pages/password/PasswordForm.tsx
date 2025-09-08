@@ -92,6 +92,7 @@ const PasswordForm = () => {
       {() => (
         <Form className="login-form ">
           <TextInput
+            autoFocus
             layout="vertical"
             className="margin-b-5"
             label="password"
@@ -100,11 +101,7 @@ const PasswordForm = () => {
             type={showPassword ? 'text' : 'password'}
             placeholder="**********"
             children={
-              <div
-                className="password-wrap password-box"
-                onClick={() => setShowPassword(!showPassword)}
-                style={{ cursor: 'pointer' }}
-              >
+              <div className="password-wrap password-box" onClick={() => setShowPassword(!showPassword)}>
                 {showPassword ? (
                   <SvgIcon className="icon-eye" iconId="hide-eye" />
                 ) : (

@@ -13,7 +13,8 @@ import { Message } from '../../../../../types/common'
 import { Channel, DM } from '../../../../../constants'
 import UserSelectionModal from '../../modals/UserSelectionModal'
 
-const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
+const MessageActions = ({ message, onReply, onEdit, actionPermission }: MessageActionsProps) => {
+  const { editMsg, deleteMsg, copyMsg } = actionPermission
   const [forwardModalOpen, setForwardModalOpen] = useState(false)
   const [infoModalOpen, setInfoModalOpen] = useState(false)
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null)
@@ -25,7 +26,7 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
   const { mutate: unfavoriteMessage } = mutations.useUnfavoriteMessage()
   const { mutate: addReaction } = mutations.useAddReaction()
   const { mutate: removeReaction } = mutations.useRemoveReaction()
-  const { mutate } = mutations.useStartConversation() // Use the same mutation as regular messages
+  const { mutate } = mutations.useStartConversation()
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const isMe = user.id == message?.sender_id
   const { selectedChat } = useAppSelector((store) => store.chat)
@@ -63,7 +64,6 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
   }
 
   const handleEmojiReaction = (emoji: { emoji: string }) => {
-    // Extract the emoji string from the object
     const emojiString = emoji.emoji
     const reaction = message.reactions?.find((r) => r.emoji === emojiString)
     const userReacted = reaction?.users?.some((u) => String(u) === String(user.id)) || false
@@ -81,20 +81,21 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
     try {
       await Promise.all(
         selectedItems.map(async (item) => {
-          let messageContent = selectedMessage.content;
+          let messageContent = selectedMessage.content
           if (selectedMessage.metadata) {
             try {
-              const metadataObj = typeof selectedMessage.metadata === 'string'
-                ? JSON.parse(selectedMessage.metadata)
-                : selectedMessage.metadata;
+              const metadataObj =
+                typeof selectedMessage.metadata === 'string'
+                  ? JSON.parse(selectedMessage.metadata)
+                  : selectedMessage.metadata
               if (metadataObj.original_filename) {
-                let fileName = metadataObj.original_filename;
+                let fileName = metadataObj.original_filename
                 if (!messageContent && selectedMessage.file_url) {
-                  messageContent = fileName;
+                  messageContent = fileName
                 }
               }
             } catch (error) {
-              console.warn('Error parsing metadata:', error);
+              console.warn('Error parsing metadata:', error)
             }
           }
 
@@ -117,9 +118,6 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
           }
 
           mutate(payload, {
-            onSuccess: () => {
-              console.log(`Message forwarded successfully to ${item.type}:`, item.id)
-            },
             onError: (error) => {
               console.error(`Failed to forward message to ${item.type}:`, item.id, error)
             },
@@ -145,19 +143,19 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
   const pinUnpinMessage = () => {
     if (!message?.id) return
     if (message.isPinned) {
-      unpinMessage({ message_id: message.id })
+      unpinMessage({ message_id: message?.id })
     } else {
-      pinMessage({ message_id: message.id })
+      pinMessage({ message_id: message?.id })
     }
   }
 
   const handleFavoriteMessage = () => {
     if (!message?.id) return
 
-    if (message.isFavorite) {
-      unfavoriteMessage({ message_id: message.id })
+    if (message?.isFavorite) {
+      unfavoriteMessage({ message_id: message?.id })
     } else {
-      favoriteMessage({ message_id: message.id })
+      favoriteMessage({ message_id: message?.id })
     }
   }
 
@@ -176,26 +174,26 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
             <SvgIcon className="common-svg-hw-btn" iconId="reply" onClick={() => onReply(message)} />
           </li>
         </Hint>
-        <Hint label="Add Reaction">
-          <li>
-            <EmojiWrapper
-              id={`emoji-reaction-${message.id}`}
-              hint="Add Reaction"
-              onEmojiSelect={handleEmojiReaction}
-              reactionPicker={true}
-            >
-              <SvgIcon className="common-svg-hw-btn" iconId="emoji-round-plus" />
-            </EmojiWrapper>
-          </li>
-        </Hint>
+        <li>
+          <EmojiWrapper
+            id={`emoji-reaction-${message?.id}`}
+            hint="Add Reaction"
+            onEmojiSelect={handleEmojiReaction}
+            reactionPicker={true}
+          >
+            <SvgIcon className="common-svg-hw-btn" iconId="emoji-round-plus" />
+          </EmojiWrapper>
+        </li>
 
-        <Hint label="Copy">
-          <li onClick={handleCopyMessage}>
-            <SvgIcon className="common-svg-hw-btn" iconId="copy-icon" />
-          </li>
-        </Hint>
+        {copyMsg && (
+          <Hint label="Copy">
+            <li onClick={handleCopyMessage}>
+              <SvgIcon className="common-svg-hw-btn" iconId="copy-icon" />
+            </li>
+          </Hint>
+        )}
 
-        {isMe && (
+        {deleteMsg && (
           <Hint label="Delete Message">
             <li onClick={() => setConfirmDeleteOpen(true)}>
               <SvgIcon className="common-svg-hw-btn delete" iconId="trash-icon" />
@@ -228,14 +226,14 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
           </DropdownToggle>
 
           <DropdownMenu>
-            {isMe && (
+            {editMsg && (
               <DropdownItem onClick={handleEdit}>
                 <SvgIcon className="common-svg-hw-btn" iconId="edit" /> Edit Message
               </DropdownItem>
             )}
 
             <DropdownItem onClick={pinUnpinMessage}>
-              <SvgIcon className="common-svg-hw-btn" iconId="pin" />{' '}
+              <SvgIcon className="common-svg-hw-btn" iconId="pin" />
               {`${message.isPinned ? 'Unpin' : 'Pin'} this Message`}
             </DropdownItem>
 
@@ -265,7 +263,7 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
         submitButtonText="Forward"
         onSubmit={forwardMessage}
         isMulti={true}
-      // excludeUsers={[currentUserId]} // Exclude current user
+        excludeUsers={[user.id]} // Exclude current user
       />
       <MessageInfoModal
         isOpen={infoModalOpen}
@@ -273,7 +271,7 @@ const MessageActions = ({ message, onReply, onEdit }: MessageActionsProps) => {
         message={message}
         selectedChat={selectedChat}
         user={user}
-        channelMembers={selectedChat?.type === 'channel' ? channelData?.channel?.members : undefined}
+        channelMembers={selectedChat?.type === Channel ? channelData?.channel?.members : undefined}
       />
     </>
   )

@@ -62,6 +62,7 @@ const NewPasswordForm = () => {
         <Form className="login-form ">
           <div className="margin-b-19">
             <TextInput
+              autoFocus
               layout="vertical"
               label="password"
               iconProps={{ iconId: 'lock', className: 'form-icon form-mark' }}
@@ -69,11 +70,7 @@ const NewPasswordForm = () => {
               type={showPassword.password ? 'text' : 'password'}
               placeholder="**********"
               children={
-                <div
-                  className="password-wrap password-box "
-                  onClick={() => handleShowPassword('password')}
-                  style={{ cursor: 'pointer' }}
-                >
+                <div className="password-wrap password-box " onClick={() => handleShowPassword('password')}>
                   {showPassword.password ? (
                     <SvgIcon className="icon-eye" iconId="hide-eye" />
                   ) : (
@@ -92,11 +89,7 @@ const NewPasswordForm = () => {
               type={showPassword.confirm_password ? 'text' : 'password'}
               placeholder="**********"
               children={
-                <div
-                  className="password-wrap password-box"
-                  onClick={() => handleShowPassword('confirm_password')}
-                  style={{ cursor: 'pointer' }}
-                >
+                <div className="password-wrap password-box" onClick={() => handleShowPassword('confirm_password')}>
                   {showPassword.confirm_password ? (
                     <SvgIcon className="icon-eye" iconId="hide-eye" />
                   ) : (

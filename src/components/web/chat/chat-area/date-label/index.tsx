@@ -18,12 +18,17 @@ const DateLabel = ({ section, containerRef, forceScrollToBottom }: DateLabelProp
 
   return (
     <>
-      {/* <Dropdown  isOpen={dropdownOpen} toggle={toggleDropdown} direction="down"> */}
       <div className="date-badge" onClick={toggleDropdown}>
         <span>{section?.label}</span>
         <SvgIcon iconId="drop-down-menu" className="common-svg-hw-btn" />
       </div>
-      <SimpleModal isOpen={dropdownOpen} onClose={toggleDropdown} title="Select a date to jump to" size="md" modalClassName='jump-to-date'>
+      <SimpleModal
+        isOpen={dropdownOpen}
+        onClose={toggleDropdown}
+        title="Select a date to jump to"
+        size="md"
+        modalClassName="jump-to-date"
+      >
         <JumpToMenu
           onOpenDateModal={() => {
             setShowDateModal(true)
@@ -31,18 +36,15 @@ const DateLabel = ({ section, containerRef, forceScrollToBottom }: DateLabelProp
           }}
           onClose={() => setDropdownOpen(false)}
           sectionLabel={section.label}
-          chatContainerRef={containerRef} // Use passed containerRef
-          scrollToBottom={forceScrollToBottom} // Use passed function
+          chatContainerRef={containerRef}
+          scrollToBottom={forceScrollToBottom}
         />
       </SimpleModal>
-      {/* </DropdownMenu> */}
-      {/* </Dropdown> */}
 
       <JumpToDateModal
         isOpen={showDateModal}
         onClose={() => setShowDateModal(false)}
-        // chatContainerRef={containerRef}  // Use passed containerRef
-        forceScrollToBottom={forceScrollToBottom} // Use passed function
+        forceScrollToBottom={forceScrollToBottom}
       />
     </>
   )

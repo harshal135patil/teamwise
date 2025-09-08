@@ -99,7 +99,6 @@ const InviteTeamMemberForm = ({ isOpen, toggle }: InviteTeamMemberModalProps) =>
                         {values.emails.length > 1 && (
                           <SolidButton
                             className="btn-bg-danger btn-delete"
-                            style={{ cursor: 'pointer' }}
                             onClick={() => {
                               remove(index)
                               if (values.emails.length === 1) {

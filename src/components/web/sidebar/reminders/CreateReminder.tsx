@@ -2,7 +2,7 @@ import { addDays, addHours, addMinutes, format, isToday, isTomorrow, isValid, pa
 import { FC, useEffect, useState } from 'react'
 import DatePicker from 'react-datepicker'
 import { toast } from 'react-toastify'
-import { mutations } from '../../../../api'
+import { mutations, queries } from '../../../../api'
 import { SolidButton } from '../../../../shared/button'
 import { TextInput } from '../../../../shared/form-fields'
 import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
@@ -32,7 +32,7 @@ const CreateReminder: FC<{ onBack: () => void }> = ({ onBack }) => {
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const { mutateAsync: setReminder } = mutations.useSetReminder()
-
+  const { refetch } = queries.useGetReminders()
   useEffect(() => {
     const now = new Date()
     const tomorrow = addDays(now, 1)
@@ -132,6 +132,7 @@ const CreateReminder: FC<{ onBack: () => void }> = ({ onBack }) => {
 
       await setReminder(payload)
       toaster('success', 'Reminder set successfully!')
+      await refetch()
       onBack()
     } catch (error: any) {
       console.error('Failed to set reminder:', error)

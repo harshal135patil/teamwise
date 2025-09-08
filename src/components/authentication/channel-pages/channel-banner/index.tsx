@@ -15,9 +15,9 @@ const ChannelBanner = () => {
       <Row className="g-0 min-vh-100">
         <Col className="common-flex card-flex">
           <div className="login-card text-center p-4">
-            <div className="back-back-btn-badge" onClick={() => dispatch(setScreen('inviteTeam'))}>
-              <SvgIcon iconId="back-arrow-icon" className="common-svg-hw left-arrow-form" />
-            </div>
+            <div className="back-btn-badge" onClick={() => dispatch(setScreen('inviteTeam'))}>
+              <SvgIcon iconId="back-arrow-icon" className="back-btn-icon" />
+            </div> 
             <div className="logo">
               <Image src="/logo/logo.png" alt="ChatLogo" />
             </div>
@@ -35,7 +35,7 @@ const ChannelBanner = () => {
               >
                 <div className="team-des">
                   <div className="user-info">
-                    <SvgIcon iconId={item.svg} className="common-svg-hw" />
+                    <SvgIcon iconId={item.svg} className="svg-hw-30" />
                   </div>
                   <div className="user-data">
                     <h5>{item?.heading}</h5>

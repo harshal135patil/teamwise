@@ -35,7 +35,7 @@ const RecentChatsTab = ({ recentDMs, recentChannels, onChatSelect }: RecentChats
                                 key={`${chat.type}_${chat.id}`}
                                 chat={chat}
                                 onSelect={() => onChatSelect(chat)}
-                                hideDot={true}
+                                hideDot={true} 
                             />
                         ))}
                     </ul>

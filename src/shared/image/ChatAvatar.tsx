@@ -1,8 +1,7 @@
 import { FC, useState } from 'react'
-import Image from './Image'
-import { ImageBaseUrl } from '../../constants'
-import { getInitials } from '../../utils'
 import { AvatarProps } from '../../types'
+import { getInitials } from '../../utils'
+import Image from './Image'
 
 const ChatAvatar: FC<AvatarProps> = ({ data, placeHolder, name, customClass = '', height = 50, width = 50 }) => {
   const [hasError, setHasError] = useState(false)
@@ -11,7 +10,9 @@ const ChatAvatar: FC<AvatarProps> = ({ data, placeHolder, name, customClass = ''
   const firstLetter = initials ? initials : displayName.charAt(0).toUpperCase()
 
   const renderInitial = () => (
-    <div className={`user-info img-fluid  user-placeholder-secondary d-flex align-items-center justify-content-center ${customClass}`}>
+    <div
+      className={`user-info img-fluid  user-placeholder-secondary d-flex align-items-center justify-content-center ${customClass}`}
+    >
       <span>{firstLetter}</span>
     </div>
   )
@@ -21,7 +22,7 @@ const ChatAvatar: FC<AvatarProps> = ({ data, placeHolder, name, customClass = ''
   if (!hasError && imageSrc) {
     return (
       <Image
-        src={ImageBaseUrl + imageSrc}
+        src={imageSrc}
         fallbackSrc={placeHolder}
         height={height}
         width={width}

@@ -255,17 +255,10 @@
 // }
 
 // export default DynamicPopover
-import {
-  arrow,
-  autoUpdate,
-  computePosition,
-  flip,
-  hide,
-  offset,
-  shift
-} from '@floating-ui/dom';
-import React, { FC, useEffect, useRef, useState } from 'react';
-import { DynamicPopoverProps } from '../../types';
+
+import { arrow, autoUpdate, computePosition, flip, hide, offset, shift } from '@floating-ui/dom'
+import { cloneElement, FC, useEffect, useRef, useState } from 'react'
+import { DynamicPopoverProps } from '../../types'
 
 const DynamicPopover: FC<DynamicPopoverProps> = ({
   trigger,
@@ -283,45 +276,45 @@ const DynamicPopover: FC<DynamicPopoverProps> = ({
   closeOnScroll = true, // New prop to control scroll behavior
   ...props
 }) => {
-  const [isOpen, setIsOpen] = useState<boolean>(false);
-  const triggerRef = useRef<HTMLElement | null>(null);
-  const popoverRef = useRef<HTMLDivElement | null>(null);
-  const arrowRef = useRef<HTMLDivElement>(null);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const cleanupRef = useRef<(() => void) | undefined>(undefined);
-  const popoverOpen = controlledOpen !== undefined ? controlledOpen : isOpen;
+  const [isOpen, setIsOpen] = useState<boolean>(false)
+  const triggerRef = useRef<HTMLElement | null>(null)
+  const popoverRef = useRef<HTMLDivElement | null>(null)
+  const arrowRef = useRef<HTMLDivElement>(null)
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const cleanupRef = useRef<(() => void) | undefined>(undefined)
+  const popoverOpen = controlledOpen !== undefined ? controlledOpen : isOpen
 
   const togglePopover = (open?: boolean): void => {
-    const newState = open !== undefined ? open : !popoverOpen;
+    const newState = open !== undefined ? open : !popoverOpen
     if (controlledToggle) {
-      controlledToggle();
+      controlledToggle()
     } else {
-      setIsOpen(newState);
+      setIsOpen(newState)
     }
-    onToggle && onToggle(newState);
-  };
-
-  const getMiddleware = () => {
-  const middleware = [
-    offset(8), // Consistent 8px offset
-    shift({ padding: 8 }), // Prevent overflow
-    hide({ strategy: 'referenceHidden' }) // Hide when reference is out of view
-  ];
-
-  if (!hideArrow) {
-    middleware.push(arrow({ element: arrowRef.current!, padding: 5 }));
+    onToggle && onToggle(newState)
   }
 
-  // Only add flip if we want auto-positioning
-  middleware.push(
-    flip({
-      fallbackPlacements: ['bottom', 'top', 'right', 'left'],
-      padding: 8
-    })
-  );
+  const getMiddleware = () => {
+    const middleware = [
+      offset(8), // Consistent 8px offset
+      shift({ padding: 8 }), // Prevent overflow
+      hide({ strategy: 'referenceHidden' }), // Hide when reference is out of view
+    ]
 
-  return middleware;
-};
+    if (!hideArrow) {
+      middleware.push(arrow({ element: arrowRef.current!, padding: 5 }))
+    }
+
+    // Only add flip if we want auto-positioning
+    middleware.push(
+      flip({
+        fallbackPlacements: ['bottom', 'top', 'right', 'left'],
+        padding: 8,
+      }),
+    )
+
+    return middleware
+  }
   // Floating UI positioning logic
   // const positionPopover = () => {
   //   if (!triggerRef.current || !popoverRef.current) return;
@@ -376,69 +369,65 @@ const DynamicPopover: FC<DynamicPopoverProps> = ({
   //     }
   //   });
   // };
-const positionPopover = () => {
-  if (!triggerRef.current || !popoverRef.current) return;
+  const positionPopover = () => {
+    if (!triggerRef.current || !popoverRef.current) return
 
-  computePosition(triggerRef.current, popoverRef.current, {
-    placement, // Use the prop directly
-    middleware: getMiddleware(),
-    strategy: 'fixed'
-  }).then(({ x, y, middlewareData, placement: computedPlacement }) => {
-    if (!popoverRef.current) return;
+    computePosition(triggerRef.current, popoverRef.current, {
+      placement, // Use the prop directly
+      middleware: getMiddleware(),
+      strategy: 'fixed',
+    }).then(({ x, y, middlewareData, placement: computedPlacement }) => {
+      if (!popoverRef.current) return
 
-    Object.assign(popoverRef.current.style, {
-      left: `${x}px`,
-      top: `${y}px`,
-      visibility: middlewareData.hide?.referenceHidden ? 'hidden' : 'visible'
-    });
+      Object.assign(popoverRef.current.style, {
+        left: `${x}px`,
+        top: `${y}px`,
+        visibility: middlewareData.hide?.referenceHidden ? 'hidden' : 'visible',
+      })
 
-    // Arrow positioning
-    if (!hideArrow && arrowRef.current && middlewareData.arrow) {
-      const staticSide = {
-        top: 'bottom',
-        right: 'left',
-        bottom: 'top',
-        left: 'right'
-      }[computedPlacement.split('-')[0]] as string;
+      // Arrow positioning
+      if (!hideArrow && arrowRef.current && middlewareData.arrow) {
+        const staticSide = {
+          top: 'bottom',
+          right: 'left',
+          bottom: 'top',
+          left: 'right',
+        }[computedPlacement.split('-')[0]] as string
 
-      Object.assign(arrowRef.current.style, {
-        left: middlewareData.arrow.x != null ? `${middlewareData.arrow.x}px` : '',
-        top: middlewareData.arrow.y != null ? `${middlewareData.arrow.y}px` : '',
-        [staticSide]: '-4px',
-        transform: 'rotate(45deg)'
-      });
-    }
-  });
-};
+        Object.assign(arrowRef.current.style, {
+          left: middlewareData.arrow.x != null ? `${middlewareData.arrow.x}px` : '',
+          top: middlewareData.arrow.y != null ? `${middlewareData.arrow.y}px` : '',
+          [staticSide]: '-4px',
+          transform: 'rotate(45deg)',
+        })
+      }
+    })
+  }
 
   // Auto-update position when open
   useEffect(() => {
     if (popoverOpen && triggerRef.current && popoverRef.current) {
-      cleanupRef.current = autoUpdate(
-        triggerRef.current,
-        popoverRef.current,
-        positionPopover
-      );
+      cleanupRef.current = autoUpdate(triggerRef.current, popoverRef.current, positionPopover)
     }
 
     return () => {
       if (cleanupRef.current) {
-        cleanupRef.current();
+        cleanupRef.current()
       }
-    };
-  }, [popoverOpen, placement]);
+    }
+  }, [popoverOpen, placement])
 
   // Close on scroll behavior
   useEffect(() => {
-    if (!closeOnScroll || !popoverOpen) return;
+    if (!closeOnScroll || !popoverOpen) return
 
     const handleScroll = () => {
-      togglePopover(false);
-    };
+      togglePopover(false)
+    }
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [closeOnScroll, popoverOpen]);
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [closeOnScroll, popoverOpen])
 
   // Close popover when clicking outside (for click trigger)
   useEffect(() => {
@@ -450,121 +439,121 @@ const positionPopover = () => {
         !popoverRef.current.contains(event.target as Node) &&
         popoverOpen
       ) {
-        togglePopover(false);
+        togglePopover(false)
       }
-    };
+    }
 
     if (triggerType === 'click' && popoverOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
+      document.addEventListener('mousedown', handleClickOutside)
+      return () => document.removeEventListener('mousedown', handleClickOutside)
     }
-  }, [popoverOpen, triggerType]);
+  }, [popoverOpen, triggerType])
 
   // Clear timeouts on unmount
   useEffect(() => {
     return () => {
       if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
+        clearTimeout(timeoutRef.current)
       }
-    };
-  }, []);
+    }
+  }, [])
 
   const handleTriggerClick = (): void => {
     if (triggerType === 'click') {
       if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
+        clearTimeout(timeoutRef.current)
       }
 
       if (delay.show > 0 && !popoverOpen) {
-        timeoutRef.current = setTimeout(() => togglePopover(true), delay.show);
+        timeoutRef.current = setTimeout(() => togglePopover(true), delay.show)
       } else {
-        togglePopover();
+        togglePopover()
       }
     }
-  };
+  }
 
   const handleTriggerMouseEnter = (): void => {
     if (triggerType === 'hover') {
       if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
+        clearTimeout(timeoutRef.current)
       }
 
       if (delay.show > 0) {
-        timeoutRef.current = setTimeout(() => togglePopover(true), delay.show);
+        timeoutRef.current = setTimeout(() => togglePopover(true), delay.show)
       } else {
-        togglePopover(true);
+        togglePopover(true)
       }
     }
-  };
+  }
 
   const handleTriggerMouseLeave = (): void => {
     if (triggerType === 'hover') {
       if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
+        clearTimeout(timeoutRef.current)
       }
 
       if (delay.hide > 0) {
-        timeoutRef.current = setTimeout(() => togglePopover(false), delay.hide);
+        timeoutRef.current = setTimeout(() => togglePopover(false), delay.hide)
       } else {
-        togglePopover(false);
+        togglePopover(false)
       }
     }
-  };
+  }
 
   // Prevent popover from closing when hovering over it (for hover trigger)
   const handlePopoverMouseEnter = (): void => {
     if (triggerType === 'hover' && timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
+      clearTimeout(timeoutRef.current)
     }
-  };
+  }
 
   const handlePopoverMouseLeave = (): void => {
     if (triggerType === 'hover') {
       if (delay.hide > 0) {
-        timeoutRef.current = setTimeout(() => togglePopover(false), delay.hide);
+        timeoutRef.current = setTimeout(() => togglePopover(false), delay.hide)
       } else {
-        togglePopover(false);
+        togglePopover(false)
       }
     }
-  };
+  }
 
   if (!trigger) {
-    console.warn('DynamicPopover: No trigger provided. Popover will not be rendered.');
-    return null;
+    console.warn('DynamicPopover: No trigger provided. Popover will not be rendered.')
+    return null
   }
 
   // Clone the trigger element and add our event handlers
-  const triggerElement = React.cloneElement(trigger as any, {
+  const triggerElement = cloneElement(trigger as any, {
     ref: (node: HTMLElement) => {
-      triggerRef.current = node;
+      triggerRef.current = node
       if (typeof (trigger as any).ref === 'function') {
-        (trigger as any).ref(node);
+        ;(trigger as any).ref(node)
       } else if ((trigger as any).ref) {
-        (trigger as any).ref.current = node;
+        ;(trigger as any).ref.current = node
       }
     },
-    onClick: (e: React.MouseEvent) => {
+    onClick: (e: MouseEvent) => {
       if ((trigger as any).props?.onClick) {
-        (trigger as any).props.onClick(e);
+        ;(trigger as any).props.onClick(e)
       }
-      handleTriggerClick();
+      handleTriggerClick()
     },
-    onMouseEnter: (e: React.MouseEvent) => {
+    onMouseEnter: (e: MouseEvent) => {
       if ((trigger as any).props?.onMouseEnter) {
-        (trigger as any).props.onMouseEnter(e);
+        ;(trigger as any).props.onMouseEnter(e)
       }
-      handleTriggerMouseEnter();
+      handleTriggerMouseEnter()
     },
-    onMouseLeave: (e: React.MouseEvent) => {
+    onMouseLeave: (e: MouseEvent) => {
       if ((trigger as any).props?.onMouseLeave) {
-        (trigger as any).props.onMouseLeave(e);
+        ;(trigger as any).props.onMouseLeave(e)
       }
-      handleTriggerMouseLeave();
+      handleTriggerMouseLeave()
     },
     className: `${(trigger as any).props?.className || ''} ${className} ${
       triggerType === 'click' ? 'popover-trigger-clickable' : 'popover-trigger-hoverable'
     }`.trim(),
-  });
+  })
 
   return (
     <>
@@ -574,14 +563,14 @@ const positionPopover = () => {
       {popoverOpen && (
         <div
           ref={(node) => {
-            popoverRef.current = node;
+            popoverRef.current = node
           }}
           className={`popover-container ${popoverClassName}`}
           style={{
             position: 'fixed',
             zIndex: 9999,
             visibility: 'hidden', // Initially hidden until positioned
-            ...props.style
+            ...props.style,
           }}
           onMouseEnter={handlePopoverMouseEnter}
           onMouseLeave={handlePopoverMouseLeave}
@@ -589,13 +578,13 @@ const positionPopover = () => {
         >
           {!hideArrow && <div ref={arrowRef} className="popover-arrow" />}
           {title && <div className="popover-title">{title}</div>}
-          <div className="popover-content">
+          {/* <div className="popover-content"> */}
             {typeof children === 'function' ? children({ closePopover: () => togglePopover(false) }) : children}
-          </div>
+          {/* </div> */}
         </div>
       )}
     </>
-  );
-};
+  )
+}
 
-export default DynamicPopover;
+export default DynamicPopover

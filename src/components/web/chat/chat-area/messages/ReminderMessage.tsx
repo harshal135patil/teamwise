@@ -8,14 +8,14 @@ const ReminderMessage: FC<BaseMessageProps> = (props) => {
   return (
     <MessageWrapper hideStatus {...props} customIcon="reminder-svg" customSenderName="Reminder">
       <div className="reminder-message-content">
-        <span>{message.content}</span>
+        <span>{`${message.sender.name} wanted me to remind You`} </span>
       </div>
       <div className="reply-preview">
         <div className="reply-line"></div>
         <div className="reply-content">
           <div className="flex-between">
             <div className="common-flex">
-              <span className="reply-text">rgt</span>
+              <span className="reply-text">{message.content}</span>
             </div>
             <div className="common-flex gap-2">
               {' '}

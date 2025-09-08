@@ -146,8 +146,8 @@ export interface TeamCreateResponse {
 }
 
 export interface SetupProfileResponse {
-  token: string,
-  teamMemberRole:string
+  token: string
+  teamMemberRole: string
 }
 
 export interface CustomField {
@@ -303,11 +303,12 @@ export interface Channel {
   description: string
   created_at: string
   type?: string
-  created_by?: string;
+  created_by?: string
 }
 
 export interface ChannelState {
-  currentChannel: Channel | null
+  currentChannel: Channel | null,
+  currentUserRole:string
 }
 export interface SetReminderPayload {
   channel_id?: ID
@@ -360,4 +361,13 @@ export interface AddMembersToChannelResponse {
   message: string
   added: Array<{ user_id: string | number; role: string }>
   skipped: Array<string | number>
+}
+
+export interface Reminder {
+  id: number
+  note: string
+  remind_at: string
+  channel_id?: number
+  recipient_id?: number
+  is_sent?: number
 }

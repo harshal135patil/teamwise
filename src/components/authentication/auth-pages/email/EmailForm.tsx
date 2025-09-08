@@ -55,6 +55,7 @@ const EmailForm = () => {
         <Form className="login-form" autoComplete="off">
           <div className="login-input">
             <TextInput
+              autoFocus
               layout="vertical"
               formGroupClass="margin-b-30"
               iconProps={{
@@ -73,7 +74,7 @@ const EmailForm = () => {
             type="submit"
             color="primary"
             className="w-100 Login-btn margin-b-23"
-            loading={loading} 
+            loading={loading}
           />
         </Form>
       )}

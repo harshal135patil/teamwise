@@ -1,13 +1,13 @@
-import { useState } from 'react'
 import { formatDistanceToNow } from 'date-fns' // Import date-fns for formatting
+import { useState } from 'react'
+import { queries } from '../../../../api'
 import { Channel, DM } from '../../../../constants'
 import { webrtcService } from '../../../../services/webrtc.service'
 import { SvgIcon } from '../../../../shared/icons'
 import ChatAvatar from '../../../../shared/image/ChatAvatar'
-import { SimpleModal } from '../../../../shared/modal'
+import DynamicPopover from '../../../../shared/popover'
 import { useAppSelector } from '../../../../store/hooks'
 import ChannelDetailsModal from '../modals/ChannelDetailsModal'
-import { queries } from '../../../../api'
 
 const ChatHeader = () => {
   const { selectedChat } = useAppSelector((store) => store.chat)
@@ -23,7 +23,7 @@ const ChatHeader = () => {
   const isInCall = webrtcService.isInCall()
   const [isOpen, setIsOpen] = useState(false)
 
-    const { data: channelData } = queries.useGetChannelById(
+  const { data: channelData } = queries.useGetChannelById(
     { id: selectedChat?.id },
     { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
   )
@@ -65,27 +65,129 @@ const ChatHeader = () => {
     }
   }
 
-  return (
-    <>
-      <div className="user-profile-header">
-        <div className="user-info avatar-container">
-          <div className="user-profile">
-            <ChatAvatar
-              data={selectedChat?.type === Channel ? { avatar: '#' } : selectedChat}
-              name={selectedChat?.type === Channel ? { name: '#' } : selectedChat}
-              customClass="avatar"
-            />
-            {!isMyChat && selectedChat?.type !== Channel && <span className={`status-dot ${status}`} />}
+  const renderPopoverContent = () => {
+    if (selectedChat?.type === Channel || isMyChat) {
+      return null // No popover for channels or self chat
+    }
 
-            <div className="text-group" onClick={handleOpenDetailsModal}>
-              <div className="name">
-                {`${selectedChat?.name} ${isMyChat ? '(ME)' : ''}`}
-                <SvgIcon iconId="dropdown-arrow" className="dropdown-icon" />
-              </div>
-              <div className="status">{getStatusDisplay()}</div>
+    return (
+      <div className="user-profile-popover">
+        <div className="popover-header">
+          <ChatAvatar data={selectedChat} name={selectedChat} customClass="popover-avatar" />
+          <div className="popover-user-info">
+            <h3 className="popover-username">{selectedChat?.name}</h3>
+            <div className="popover-status">
+              {/* <span className={`status-indicator ${status}`}></span> */}
+              <span className="status-text">{getStatusDisplay()}</span>
             </div>
           </div>
         </div>
+
+        <div className="popover-details">
+          {selectedChat?.email && (
+            <div className="detail-item">
+              <SvgIcon iconId="mail" className="detail-icon" />
+              <span className="detail-text">{selectedChat.email}</span>
+            </div>
+          )}
+
+          {selectedChat?.phone && (
+            <div className="detail-item">
+              <SvgIcon iconId="phone" className="detail-icon" />
+              <span className="detail-text">{selectedChat.phone}</span>
+            </div>
+          )}
+
+          {selectedChat?.title && (
+            <div className="detail-item">
+              <SvgIcon iconId="user" className="detail-icon" />
+              <span className="detail-text">{selectedChat.title}</span>
+            </div>
+          )}
+
+          {selectedChat?.department && (
+            <div className="detail-item">
+              <SvgIcon iconId="building" className="detail-icon" />
+              <span className="detail-text">{selectedChat.department}</span>
+            </div>
+          )}
+        </div>
+
+        <div className="popover-actions">
+          <button
+            className={`action-btn call-btn ${isInCall ? 'disabled' : ''}`}
+            onClick={handleStartAudioCall}
+            disabled={isInCall}
+          >
+            <SvgIcon iconId="call" className="btn-icon" />
+            Call
+          </button>
+
+          <button
+            className={`action-btn video-btn ${isInCall ? 'disabled' : ''}`}
+            onClick={handleStartVideoCall}
+            disabled={isInCall}
+          >
+            <SvgIcon iconId="video-call" className="btn-icon" />
+            Video
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  const shouldShowPopover = selectedChat?.type !== Channel && !isMyChat
+
+  return (
+    <>
+      <div className="user-profile-header">
+        {shouldShowPopover ? (
+          <DynamicPopover
+            triggerType="click"
+            placement="bottom"
+            trigger={
+              <div className="user-info avatar-container clickable">
+                <div className="user-profile">
+                  <ChatAvatar
+                    data={selectedChat?.type === Channel ? { avatar: '#' } : selectedChat}
+                    name={selectedChat?.type === Channel ? { name: '#' } : selectedChat}
+                    customClass="avatar"
+                  />
+                  {!isMyChat && selectedChat?.type !== Channel && <span className={`status-dot ${status}`} />}
+
+                  <div className="text-group">
+                    <div className="name">
+                      {`${selectedChat?.name} ${isMyChat ? '(ME)' : ''}`}
+                      <SvgIcon iconId="dropdown-arrow" className="dropdown-icon" />
+                    </div>
+                    <div className="status">{getStatusDisplay()}</div>
+                  </div>
+                </div>
+              </div>
+            }
+          >
+            {renderPopoverContent()}
+          </DynamicPopover>
+        ) : (
+          <div className="user-info avatar-container">
+            <div className="user-profile">
+              <ChatAvatar
+                data={selectedChat?.type === Channel ? { avatar: '#' } : selectedChat}
+                name={selectedChat?.type === Channel ? { name: '#' } : selectedChat}
+                customClass="avatar"
+              />
+              {!isMyChat && selectedChat?.type !== Channel && <span className={`status-dot ${status}`} />}
+
+              <div className="text-group" onClick={handleOpenDetailsModal}>
+                <div className="name">
+                  {`${selectedChat?.name} ${isMyChat ? '(ME)' : ''}`}
+                  {selectedChat?.type !== DM && <SvgIcon iconId="dropdown-arrow" className="dropdown-icon" />}
+                </div>
+                <div className="status">{getStatusDisplay()}</div>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="common-flex header-utilities">
           <div className="header-right-wrapper">
@@ -134,16 +236,7 @@ const ChatHeader = () => {
             </button>
           )}
         </div>
-
-        <SimpleModal
-          className="custom-channel profile-setting"
-          isOpen={detailModal}
-          onClose={() => setDetailModal(false)}
-          title={selectedChat?.name}
-          size="lg"
-        >
-          <ChannelDetailsModal setDetailModal={setDetailModal} />
-        </SimpleModal>
+        <ChannelDetailsModal detailsModal={detailModal} setDetailModal={setDetailModal} />
       </div>
     </>
   )

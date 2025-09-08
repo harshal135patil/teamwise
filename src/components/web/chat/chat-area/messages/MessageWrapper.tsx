@@ -1,10 +1,12 @@
 // components/messages/MessageWrapper.tsx
 import { format } from 'date-fns'
 import React from 'react'
+import { Channel, MessageType, RoleType } from '../../../../../constants'
 import { SvgIcon } from '../../../../../shared/icons'
 import { Hint } from '../../../../../shared/tooltip'
 import { useAppSelector } from '../../../../../store/hooks'
 import { BaseMessageProps } from '../../../../../types/common'
+import { getMetadata } from '../../../utils/custom-functions'
 import EditMessageInput from '../EditMessageInput'
 import ReplyMessagePreview from '../ReplyMessagePreview'
 import MessageActions from '../message-actions'
@@ -44,12 +46,67 @@ const MessageWrapper: React.FC<MessageWrapperProps> = ({
   hideStatus = false,
 }) => {
   const { user } = useAppSelector((store) => store.auth)
+  const { selectedChat } = useAppSelector((store) => store.chat)
+  const { currentUserRole } = useAppSelector((store) => store.channel)
+  console.log('🚀 ~ MessageWrapper ~ currentUserRole:', currentUserRole)
   const pinData = message?.pins?.[0]
   const pinnedById = pinData?.pinned_by
   const pinnedByLabel = pinnedById != null ? getUserNameForPin(pinnedById, pinData) : 'Unknown User'
-  const isForwarded =
-    message.metadata &&
-    (typeof message.metadata === 'string' ? JSON.parse(message.metadata).forwarded : message.metadata.forwarded)
+  const messageMetaData = getMetadata(message)
+  const isForwarded = (messageMetaData && messageMetaData?.forwarded) || false
+  const isEdited =
+    message?.isEdited ||
+    (message?.created_at &&
+      message?.updated_at &&
+      new Date(message.updated_at).getTime() - new Date(message.created_at).getTime() > 1000)
+
+  const isMyMessage = message.sender_id == user.id
+
+  const canEdit = () => {
+    if (!isMyMessage) return false
+    if (
+      [
+        MessageType.File,
+        MessageType.Image,
+        MessageType.System,
+        MessageType.Video,
+        MessageType.Call,
+        MessageType.Reminder,
+      ].includes(message.message_type)
+    )
+      return false
+    return true
+  }
+
+  const canDelete = () => {
+    if ([MessageType.System, MessageType.Reminder].includes(message.message_type)) {
+      return false
+    }
+    if (isMyMessage) {
+      return true
+    }
+    if (selectedChat.type === Channel && currentUserRole === RoleType.Admin) {
+      return true
+    }
+
+    return false
+  }
+
+  const canCopy = () => {
+    if (
+      [MessageType.File, MessageType.Image, MessageType.Audio, MessageType.Video, MessageType.Sticker].includes(
+        message.message_type,
+      )
+    )
+      return false
+    return true
+  }
+
+  const actionPermission = {
+    editMsg: canEdit(),
+    deleteMsg: canDelete(),
+    copyMsg: canCopy(),
+  }
 
   return (
     <>
@@ -62,16 +119,16 @@ const MessageWrapper: React.FC<MessageWrapperProps> = ({
 
       <div
         className={`${groupWithPrevious ? 'flex-items-start' : 'common-flex-start'} ${
-          message.isPinned ? 'message-pinned' : ''
-        } ${message.isFavorite ? 'message-favorite' : ''} ${!groupWithPrevious ? 'message-align' : ''} msg-hover chat-item ${
+          message?.isPinned ? 'message-pinned' : ''
+        } ${message?.isFavorite ? 'message-favorite' : ''} ${!groupWithPrevious ? 'message-align' : ''} msg-hover chat-item ${
           groupWithPrevious ? 'chat-content-list' : ''
         }`}
       >
         {!groupWithPrevious && !hideAvatar && <UserChatAvatar message={message} customIcon={customIcon} />}
 
         {groupWithPrevious && (
-          <Hint label={format(new Date(message.created_at), "d MMMM 'at' hh.mm.ss a")}>
-            <span className="chat-time">{format(new Date(message.created_at), 'HH:mm')}</span>
+          <Hint label={format(new Date(message?.created_at), "d MMMM 'at' hh.mm.ss a")}>
+            <span className="chat-time">{format(new Date(message?.created_at), 'HH:mm')}</span>
           </Hint>
         )}
 
@@ -92,7 +149,7 @@ const MessageWrapper: React.FC<MessageWrapperProps> = ({
             ) : (
               <>
                 {children}
-                {message.isEdited && <span className="edited-indicator">(edited)</span>}
+                {isEdited && <span className="edited-indicator">(edited)</span>}
               </>
             )}
 
@@ -107,19 +164,24 @@ const MessageWrapper: React.FC<MessageWrapperProps> = ({
 
             {!hideStatus && !parentMessage && (
               <div className="common-flex gap-2">
-                {message.isFavorite && (
-                  <SvgIcon className={`common-svg-hw-btn ${message.isFavorite ? 'star-svg' : ''}`} iconId="star" />
+                {message?.isFavorite && (
+                  <SvgIcon className={`common-svg-hw-btn ${message?.isFavorite ? 'star-svg' : ''}`} iconId="star" />
                 )}
-                {user?.id == message.sender_id && <MessageStatus message={message} isLastMessage={isLastMessage} />}
+                {user?.id == message?.sender_id && <MessageStatus message={message} isLastMessage={isLastMessage} />}
               </div>
             )}
           </div>
 
-          {message.reactions?.length > 0 && <MessageReactions message={message} findMessageById={findMessageById} />}
+          {message?.reactions?.length > 0 && <MessageReactions message={message} findMessageById={findMessageById} />}
         </div>
 
         {!isEditing && !hideActions && (
-          <MessageActions onReply={onReply} onEdit={handleEditMessage} message={message} />
+          <MessageActions
+            actionPermission={actionPermission}
+            onReply={onReply}
+            onEdit={handleEditMessage}
+            message={message}
+          />
         )}
       </div>
     </>

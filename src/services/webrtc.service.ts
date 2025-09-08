@@ -244,6 +244,7 @@ class WebRTCService {
     const incoming = this.callState.waitingIncoming
     this.callState.waitingIncoming = null
     this.notifyStateChange()
+console.log('callState:::::', this.callState)
 
     // End current call
     await this.endCall()
@@ -488,6 +489,7 @@ class WebRTCService {
 
   private async createPeerConnection(userId: string): Promise<RTCPeerConnection> {
     const pc = new RTCPeerConnection(this.rtcConfiguration)
+console.log("pc::::::::", pc);
 
     // IMPORTANT: Add local stream to peer connection
     if (this.localStream) {

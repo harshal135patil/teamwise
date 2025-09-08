@@ -536,7 +536,7 @@
           gap: 8px;
 
           .user-info {
-            padding: 14px;
+            padding: 12px 12px 13px 13px;
             background-color: variables.$light-bg-color;
             border-radius: 100%;
             width: 55px;
@@ -894,7 +894,7 @@
       .content-title {
         display: flex;
         align-items: center;
-        gap: 8px; 
+        gap: 8px;
 
         .back-btn-badge {
           display: flex;
@@ -1086,7 +1086,7 @@
 
   &.invite-channel {
     .common-flex {
-  
+
       .back-btn-badge {
         display: flex;
         align-items: center;
@@ -1146,9 +1146,36 @@
       }
     }
 
+    .back-btn-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background-color: rgba(var(--primary-color), );
+      top: 30px;
+      height: 30px;
+      width: 30px;
+      cursor: pointer;
+      position: absolute;
+
+      .back-btn {
+        color: rgba(var(--primary-color), 1);
+        font-weight: 500;
+
+        &-icon {
+          height: 20px;
+          width: 20px;
+          fill: rgba(var(--white), 1);
+        }
+      }
+    }
+
     .login-card {
       p {
         width: 86%;
+      }
+      .divider-text {
+        color: rgba(var(--title-color),1);
       }
     }
   }

@@ -69,6 +69,7 @@ const DiscoverTeamForm = () => {
       <div className="login-input search-input margin-b-19">
         <SvgIcon className="form-icon base-svg-hw" iconId="search-bar" />
         <input
+          autoFocus
           type="text"
           value={searchValue}
           onChange={(e) => {
@@ -76,7 +77,7 @@ const DiscoverTeamForm = () => {
             setSearchValue(e.target.value)
           }}
           placeholder={t('search_by_team_name')}
-          className="form-control" // Add appropriate classes
+          className="form-control"
         />
       </div>
 

@@ -40,6 +40,7 @@ const CreateTeamForm = () => {
         <Form className="login-form">
           <div className="login-input margin-b-15">
             <TextInput
+              autoFocus
               layout="vertical"
               label="name_your_team"
               name="name"

@@ -1,5 +1,5 @@
 import { FormikContext, useField } from 'formik'
-import { useContext } from 'react'
+import { useContext, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Input } from 'reactstrap'
 import { TextInputProps } from '../../types'
@@ -18,6 +18,7 @@ const TextInput = ({
   helperText = '',
   layout = 'horizontal',
   noWrapper,
+  autoFocus=false,
   ...props
 }: TextInputProps) => {
   const formik = useContext(FormikContext)
@@ -27,6 +28,14 @@ const TextInput = ({
   const inputId = props.id || props.name
   const hasError = meta.touched && !!meta.error
   const isNumberType = props.type === 'number'
+  
+    const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (autoFocus && inputRef.current) {
+      inputRef.current.focus()
+    }
+  }, [autoFocus])
 
   // Adjusted type to prevent unwanted number field behavior
   const inputType = isNumberType ? 'text' : props.type
@@ -60,6 +69,7 @@ const TextInput = ({
     <Input
       {...field}
       {...props}
+        innerRef={inputRef} 
       id={inputId}
       type={inputType}
       onKeyDown={handleKeyDown}

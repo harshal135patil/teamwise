@@ -5,12 +5,29 @@ import { useAppSelector } from '../../../../store/hooks'
 
 const Renderer = ({ value, mentions = [] }: RendererProps & { mentions?: string[] }) => {
   const [isEmpty, setIsEmpty] = useState(false)
+  const [isEmojiOnly, setIsEmojiOnly] = useState(false)
   const rendererRef = useRef<HTMLDivElement>(null)
   const { user } = useAppSelector((store) => store.auth)
+
+  const isOnlyEmojis = (text: string): boolean => {
+    if (!text || text.trim().length === 0) return false
+
+    // Remove all whitespace
+    const cleanText = text.replace(/\s+/g, '')
+
+    // Split into individual characters/graphemes
+    const chars = [...cleanText] // This properly handles multi-byte characters
+
+    // Check if every character is an emoji
+    const emojiRegex = /[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F1E0}-\u{1F1FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F900}-\u{1F9FF}\u{1F018}-\u{1F270}\u{238C}\u{2194}-\u{2199}\u{21A9}-\u{21AA}\u{231A}-\u{231B}\u{2328}\u{23CF}\u{23E9}-\u{23F3}\u{23F8}-\u{23FA}\u{24C2}\u{25AA}-\u{25AB}\u{25B6}\u{25C0}\u{25FB}-\u{25FE}\u{2934}-\u{2935}\u{2B05}-\u{2B07}\u{2B1B}-\u{2B1C}\u{2B50}\u{2B55}\u{3030}\u{303D}\u{3297}\u{3299}\u{FE0F}\u{200D}]/u
+
+    return chars.every(char => emojiRegex.test(char))
+  }
 
   useEffect(() => {
     if (!rendererRef.current || !value) {
       setIsEmpty(true)
+      setIsEmojiOnly(false)
       return
     }
 
@@ -33,6 +50,8 @@ const Renderer = ({ value, mentions = [] }: RendererProps & { mentions?: string[
         )
 
         setIsEmpty(textContent.length === 0 && !hasMentions)
+        const emojiOnly = !hasMentions && isOnlyEmojis(textContent)
+        setIsEmojiOnly(emojiOnly)
 
         if (textContent.length > 0 || hasMentions) {
           let html = quill.root.innerHTML
@@ -44,15 +63,24 @@ const Renderer = ({ value, mentions = [] }: RendererProps & { mentions?: string[
             html = highlightCurrentUserMentions(html, user.id, user.name, mentions)
           }
           container.innerHTML = html
+          if (emojiOnly) {
+            container.classList.add('emoji-only-message')
+          } else {
+            container.classList.remove('emoji-only-message')
+          }
         }
       } catch (error) {
         console.error('Error parsing Quill content:', error)
         setIsEmpty(true)
+        setIsEmojiOnly(false)
       }
     } else {
-      setIsEmpty(value.trim().length === 0)
-      if (value.trim().length > 0) {
-        let html = value
+      const trimmedValue = value.trim()
+      setIsEmpty(trimmedValue.length === 0)
+      const emojiOnly = isOnlyEmojis(trimmedValue)
+      setIsEmojiOnly(emojiOnly)
+      if (trimmedValue.length > 0) {
+        let html = trimmedValue
 
         // Format URLs in plain text
         html = formatUrls(html)
@@ -61,19 +89,25 @@ const Renderer = ({ value, mentions = [] }: RendererProps & { mentions?: string[
           html = highlightCurrentUserMentions(html, user.id, user.name, mentions)
         }
         container.innerHTML = html
+        if (emojiOnly) {
+          container.classList.add('emoji-only-message')
+        } else {
+          container.classList.remove('emoji-only-message')
+        }
       }
     }
 
     return () => {
       if (container) {
         container.innerHTML = ''
+        container.classList.remove('emoji-only-message')
       }
     }
   }, [value, user?.id, user?.name, mentions])
 
   if (isEmpty) return null
 
-  return <div className="message-sub-title" ref={rendererRef} />
+  return <div className={`message-sub-title ${isEmojiOnly ? 'emoji-only-message' : ''}`} ref={rendererRef} />
 }
 
 // Add this helper function
@@ -87,7 +121,6 @@ const formatUrls = (html: string): string => {
     return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="chat-link">${url}</a>`
   })
 }
-
 
 const highlightCurrentUserMentions = (html: string, currentUserId: string, currentUserName: string, mentions: string[] = []): string => {
   const tempDiv = document.createElement('div')

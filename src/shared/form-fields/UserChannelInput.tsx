@@ -232,7 +232,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
   const formatOptionLabel = useCallback((option: any) => {
     const isChannel = option.data?.type === 'channel';
     return (
-      <div className="d-flex align-items-center">
+      <div className="d-flex align-items-center ">
         <div className="me-2">
           {isChannel ? (
             <div

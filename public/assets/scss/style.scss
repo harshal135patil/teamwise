@@ -305,13 +305,13 @@ body,
 }
 
 
-/* File Message Styles - Slack-like design */
+/* File Message Styles - like design */
 .file-message-container {
     max-width: 320px;
     margin: 4px 0;
 }
 
-.slack-file-attachment {
+.file-attachment {
     display: flex;
     align-items: center;
     padding: 12px 16px;
@@ -322,7 +322,7 @@ body,
     gap: 12px;
 }
 
-.slack-file-attachment:hover {
+.file-attachment:hover {
     border-color: #1264a3;
     background: #f8f9fa;
 }
@@ -384,7 +384,7 @@ body,
     transition: color 0.2s ease;
 }
 
-.slack-file-attachment:hover .download-indicator {
+.file-attachment:hover .download-indicator {
     color: #1264a3;
 }
 
@@ -394,7 +394,7 @@ body,
         max-width: 280px;
     }
     
-    .slack-file-attachment {
+    .file-attachment {
         padding: 10px 12px;
         gap: 10px;
     }

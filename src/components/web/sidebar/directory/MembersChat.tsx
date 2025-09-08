@@ -19,7 +19,7 @@ const MembersTab = ({
     return (
         <div className="team-members">
             <SearchInput
-                value={searchTerm}
+                value={searchTerm} 
                 onChange={onSearchChange}
                 placeholder="Search for Contacts"
                 onReset={onResetPagination}
@@ -40,11 +40,10 @@ const MembersTab = ({
                         ))}
                     </ul>
                     {hasMoreMembers && (
-                        <div className="view-more-container" style={{ textAlign: 'center', marginTop: '16px' }}>
+                        <div className="view-more-container" >
                             <button
-                                onClick={onToggleViewMore}
-                                className="btn"
-                            >
+                                onClick={onToggleViewMore} 
+                                className="btn">
                                 {viewMore ? 'View Less' : `View More (${(allMembers.length) - membersLimit} more)`}
                             </button>
                         </div>

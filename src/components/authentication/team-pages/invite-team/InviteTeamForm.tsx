@@ -8,11 +8,9 @@ import TextInput from '../../../../shared/form-fields/TextInput'
 import { SvgIcon } from '../../../../shared/icons'
 import { useAppDispatch } from '../../../../store/hooks'
 import { setScreen } from '../../../../store/slices/screenSlice'
-// import { toaster } from '../../../../utils/custom-functions'
 import { mailSchema } from '../../../../utils/validation-schemas'
 import { useCallback, useRef } from 'react'
 import { InviteTeamFormValues } from '../../../../types'
-
 
 const InviteTeamForm = () => {
   const dispatch = useAppDispatch()
@@ -62,7 +60,8 @@ const InviteTeamForm = () => {
                   <FormGroup key={index}>
                     <InputGroup className="gap-2 w-100 flex-nowrap">
                       <TextInput
-                      layout='vertical'
+                        autoFocus
+                        layout="vertical"
                         name={`emails.${index}`}
                         placeholder="enter_member_email"
                         containerClass="flex-grow-1 custom-input"
@@ -71,7 +70,6 @@ const InviteTeamForm = () => {
                       {values.emails.length > 1 && (
                         <SolidButton
                           className="btn-bg-danger btn-delete"
-                          style={{ cursor: 'pointer' }} 
                           onClick={() => {
                             remove(index)
                             if (values.emails.length === 1) {

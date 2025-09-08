@@ -100,7 +100,8 @@ export type Screen =
 export interface MessageActionsProps {
   message: Message
   onReply: (message: Message) => void
-  onEdit: (message: Message) => void
+  onEdit: (message: Message) => void,
+  actionPermission?:any
 }
 
 export interface ChannelsTabProps {

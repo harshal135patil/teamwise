@@ -148,7 +148,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, toggle }) =
         onSubmit={onFormSubmit}
       >
         {({ values, errors, touched, submitForm: formikSubmit }) => {
-          React.useEffect(() => {
+          useEffect(() => {
             setSubmitForm(() => formikSubmit)
           }, [formikSubmit])
 
@@ -167,19 +167,19 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, toggle }) =
                           src={avatarPreview}
                           alt="Profile"
                           className="rounded-circle"
-                          style={{ width: 60, height: 60, objectFit: 'cover' }}
+                          // style={{ width: 60, height: 60, objectFit: 'cover' }}
                         />
                       ) : (
                         <div
                           className="profile-placeholder rounded-circle d-flex align-items-center justify-content-center"
-                          style={{
-                            width: 60,
-                            height: 60,
-                            backgroundColor: '#f0f0f0',
-                            fontSize: 18,
-                            fontWeight: 'bold',
-                            color: '#666',
-                          }}
+                          // style={{
+                          //   width: 60, 
+                          //   height: 60,
+                          //   backgroundColor: '#f0f0f0',
+                          //   fontSize: 18,
+                          //   fontWeight: 'bold',
+                          //   color: '#666',
+                          // }}
                         >
                           {(values.first_name || values.last_name || 'U').charAt(0).toUpperCase()}
                         </div>
@@ -200,22 +200,22 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, toggle }) =
                         type="button"
                         className="avatar-remove-btn position-absolute"
                         onClick={handleRemoveAvatar}
-                        style={{
-                          top: '-5px',
-                          right: '-5px',
-                          width: '20px',
-                          height: '20px',
-                          borderRadius: '50%',
-                          background: '#dc3545',
-                          color: 'white',
-                          border: 'none',
-                          fontSize: '12px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          cursor: 'pointer',
-                          zIndex: 10
-                        }}
+                        // style={{
+                        //   top: '-5px',
+                        //   right: '-5px',
+                        //   width: '20px',
+                        //   height: '20px',
+                        //   borderRadius: '50%',
+                        //   background: '#dc3545',
+                        //   color: 'white',
+                        //   border: 'none',
+                        //   fontSize: '12px',
+                        //   display: 'flex',
+                        //   alignItems: 'center',
+                        //   justifyContent: 'center',
+                        //   cursor: 'pointer',
+                        //   zIndex: 10
+                        // }}
                         title="Remove image"
                       >
                         ×
@@ -270,18 +270,18 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, toggle }) =
                   </div>
                 </div>
               </div>
-              <div className="account-section mb-4">
+              <div className="account-section">
                 <div
-                  className="account-info d-flex align-items-center justify-content-between p-3"
-                  style={{ backgroundColor: '#f8f9fa', borderRadius: '6px' }}
+                  className="account-info"
+                  // style={{ backgroundColor: '#f8f9fa', borderRadius: '6px' }}
                 >
                   <div>
+                    <small className="text-muted">Logged in as -</small>
                     <p className="mb-1">{values.email}</p>
-                    <small className="text-muted">Change account password or manage your teams</small>
                   </div>
-                  <button type="button" className="btn btn-outline-success btn-sm">
+                  {/* <button type="button" className="btn btn-outline-success btn-sm">
                     Manage account
-                  </button>
+                  </button> */}
                 </div>
               </div>
             </Form>
