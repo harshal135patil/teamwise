@@ -10,6 +10,5 @@ export const socket = io(import.meta.env.VITE_SOCKET_URL, {
   forceNew: false,
   upgrade: true,
   rememberUpgrade: true,
-  withCredentials: true,
   multiplex: true,
 })
