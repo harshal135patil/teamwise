@@ -34,7 +34,7 @@ const CallMessage: React.FC<CallMessageProps> = (props) => {
   // Track individual duration for current user
   const [individualDuration, setIndividualDuration] = useState<number | null>(null)
   const [callDuration, setCallDuration] = useState<number | null>(null)
-  const [isCallActive, setIsCallActive] = useState<boolean>(callStatus === 'ongoing')
+  const [, setIsCallActive] = useState<boolean>(callStatus === 'ongoing')
 
   useEffect(() => {
     const unsubscribe = webrtcService.onStateChange((newState) => {
