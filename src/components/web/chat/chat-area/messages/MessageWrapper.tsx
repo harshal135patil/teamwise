@@ -59,12 +59,12 @@ const MessageWrapper: React.FC<MessageWrapperProps> = memo(({
     [messageMetaData]
   )
   
-  const isEdited = useMemo(() => 
+  const isEdited = useMemo(() =>
     message.message_type !== MessageType.Call &&
-    message?.isEdited ||
-    (message?.created_at &&
-      message?.updated_at &&
-      new Date(message.updated_at).getTime() - new Date(message.created_at).getTime() > 1000),
+    (message?.isEdited ||
+      (message?.created_at &&
+        message?.updated_at &&
+        new Date(message.updated_at).getTime() - new Date(message.created_at).getTime() > 1000)),
     [message?.isEdited, message?.created_at, message?.updated_at]
   )
 

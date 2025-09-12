@@ -2397,9 +2397,9 @@ li {
 
 .minimized-call-info {
   display: flex;
-  align-items: center;
+  align-items: center; 
   padding: 12px;
-  gap: 12px;
+  gap: 12px; 
 }
 
 .call-avatar {
@@ -2500,18 +2500,7 @@ width: 40px;
   }
 } 
 
-.expand-btn {
-  background: #eff3f1;
-  border: none;
 
-  &:hover {
-    background-color: #eff3f1;
-  }
-
-  svg {
-    fill: black;
-  }
-}
 
 /* Call header modifications */
 .call-header {
@@ -2525,7 +2514,8 @@ width: 40px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: center;
+  align-items: start; 
+  gap: 2px;
 
   h5 {
     margin: 0;
@@ -2533,27 +2523,8 @@ width: 40px;
   }
 }
 
-.call-actions {
-  display: flex;
-  gap: 8px;
 
-  .expand-btn {
-    svg {
-      fill: rgba(var(--primary-color), 1);
-    }
-  }
-}
 
-.minimize-btn {
-  padding: 8px;
-  border-radius: 6px;
-  color: #6c757d;
-}
-
-.minimize-btn:hover {
-  background: #f8f9fa;
-  color: #495057;
-}
 
 /* ... rest of the CSS I provided continues here ... */
 

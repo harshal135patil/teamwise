@@ -34,7 +34,7 @@ const CallMessage: React.FC<CallMessageProps> = (props) => {
   // Track individual duration for current user
   const [individualDuration, setIndividualDuration] = useState<number | null>(null)
   const [callDuration, setCallDuration] = useState<number | null>(null)
-  const [, setIsCallActive] = useState<boolean>(callStatus === 'ongoing')
+  const [isCallActive, setIsCallActive] = useState<boolean>(callStatus === 'ongoing')
 
   useEffect(() => {
     const unsubscribe = webrtcService.onStateChange((newState) => {
@@ -224,7 +224,7 @@ const CallMessage: React.FC<CallMessageProps> = (props) => {
 
     if (isMissedCall) return 'missed-call'
 
-    return callKind === 'video' ? 'video-call' : 'voice-call'
+    return callKind === 'video' ? 'video-call' : 'voice-call' 
   }
 
   const getCallStatusClass = (): string => {
@@ -278,17 +278,7 @@ const CallMessage: React.FC<CallMessageProps> = (props) => {
     <button
       className="join-now-button"
       onClick={handleJoinCall}
-      style={{
-        marginLeft: '10px',
-        padding: '4px 8px',
-        backgroundColor: '#4CAF50',
-        color: 'white',
-        border: 'none',
-        borderRadius: '4px',
-        cursor: 'pointer',
-        fontSize: '12px'
-      }}
-    >
+    > 
       Join Now ({participantCount} in call)
     </button>
   ) : (
@@ -305,9 +295,9 @@ const CallMessage: React.FC<CallMessageProps> = (props) => {
         <div className="call-message-content">
           <div className="call-icon-wrapper">
             <SvgIcon iconId={getCallIcon()} className="call-icon" />
-          </div>
+          </div> 
           <div className="call-details">
-            <div className="call-type">
+            <div className="call-type"> 
               {getCallTypeText()}
             </div>
             <div className="call-status">

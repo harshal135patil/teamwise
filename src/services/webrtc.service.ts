@@ -620,22 +620,6 @@ class WebRTCService {
 
   private async createPeerConnection(userId: string): Promise<RTCPeerConnection> {
     const pc = new RTCPeerConnection(this.rtcConfiguration)
-    console.log('pc::::::::', pc)
-    if (!this.localStream && this.mediaPromise) {
-      const stream = await this.mediaPromise
-      if (stream) {
-        this.localStream = stream
-      } else {
-        console.error('Failed to get local stream')
-      }
-    }
-    if (this.localStream) {
-      this.localStream.getTracks().forEach((track) => {
-        pc.addTrack(track, this.localStream!)
-      })
-    } else {
-      console.error('No local stream available when creating peer connection')
-    }
     pc.ontrack = (event) => {
       const [remoteStream] = event.streams
       const participant = this.callState.participants.get(userId)
@@ -671,7 +655,10 @@ class WebRTCService {
     }
     pc.onnegotiationneeded = async () => {
       try {
-        const offer = await pc.createOffer()
+        const offer = await pc.createOffer({
+          offerToReceiveAudio: true,
+          offerToReceiveVideo: this.callState.callType === 'video',
+        })
         await pc.setLocalDescription(offer)
         if (this.callState.callId) {
           socket.emit('webrtc-offer', {
@@ -684,6 +671,23 @@ class WebRTCService {
         console.error('Negotiation needed error:', error)
       }
     }
+
+    if (!this.localStream && this.mediaPromise) {
+      const stream = await this.mediaPromise
+      if (stream) {
+        this.localStream = stream
+      } else {
+        console.error('Failed to get local stream')
+      }
+    }
+    if (this.localStream) {
+      this.localStream.getTracks().forEach((track) => {
+        pc.addTrack(track, this.localStream!)
+      })
+    } else {
+      console.error('No local stream available when creating peer connection')
+    }
+
     this.peerConnections.set(userId, pc)
     this.syncCurrentStateWithNewParticipant(userId)
     return pc
@@ -882,23 +886,6 @@ class WebRTCService {
       }
       if (!this.peerConnections.has(userId) && this.callState.callId) {
         await this.createPeerConnection(userId)
-        const pc = this.peerConnections.get(userId)
-        if (pc) {
-          try {
-            const offer = await pc.createOffer({
-              offerToReceiveAudio: true,
-              offerToReceiveVideo: this.callState.callType === 'video',
-            })
-            await pc.setLocalDescription(offer)
-            socket.emit('webrtc-offer', {
-              callId: this.callState.callId,
-              targetUserId: userId,
-              offer,
-            })
-          } catch (error) {
-            console.error(`Error creating offer for ${userId}:`, error)
-          }
-        }
       }
       this.notifyStateChange()
       this.notifyParticipantUpdate()

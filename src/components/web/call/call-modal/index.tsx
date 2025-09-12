@@ -101,7 +101,7 @@ const CallModal: React.FC<CallModalProps> = ({
         const minutes = Math.floor(diff / 60000)
         const seconds = Math.floor((diff % 60000) / 1000)
         setCallDuration(`${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`)
-      }, 1000)
+      }, 1000) 
     } else {
       setCallDuration('00:00')
     }
@@ -298,13 +298,13 @@ const CallModal: React.FC<CallModalProps> = ({
         <div className="call-container">
           {/* Call Header */}
           <div className="call-header">
-            <div className="call-info">
+            {/* <div className="call-info">
               <div className="call-status">
                 {callState.callStatus === 'connected' && (
-                  <span>Connected </span>
+                  <span>Connected </span> 
                 )}
-              </div>
-            </div>
+              </div> 
+            </div> */} 
             <div className="name-aligns">
               <h5>{getCallerName()}</h5>
               <span className="call-duration">{getCallStatusText()}</span>
@@ -398,7 +398,7 @@ const CallModal: React.FC<CallModalProps> = ({
             ) : (
               /* Audio Call UI */
               <div className="audio-call-ui">
-                <div className="audio-participants">
+                <div className="audio-participants custom-scrollbar-side-panel">
                   <div className="participant-avatar local">
                     <div className="avatar-circle">{user?.name?.charAt(0)}</div>
                     <span className="participant-name">You</span>

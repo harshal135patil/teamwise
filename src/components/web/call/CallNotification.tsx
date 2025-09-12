@@ -79,9 +79,9 @@ const CallNotification: React.FC<CallNotificationProps> = ({
               </div>
               <div className="call-details">
                 <h6>{displayedName}</h6>
-                <small className="text-muted">
+                <span className="call-description">
                   {isBusyWithIncomingCall ? 'Incoming call while busy' : `Incoming ${callType} call`}
-                </small>
+                </span>
               </div>
             </div>
             <div className="call-actions">
@@ -92,13 +92,13 @@ const CallNotification: React.FC<CallNotificationProps> = ({
                     color="warning"
                     size="sm"
                     onClick={onEndAndAccept}
-                    className="me-2"
+                    className=""
                     title="End current call and accept new call"
                   >
                     <SvgIcon iconId="phone-call" />
                     <span className="ms-1">End & Accept</span>
                   </Button>
-                  <Button
+                  <Button 
                     color="danger"
                     size="sm"
                     onClick={onDecline}
@@ -111,7 +111,7 @@ const CallNotification: React.FC<CallNotificationProps> = ({
               ) : (
                 // Show normal "Accept" and "Decline" when user is not busy
                 <>
-                  <Button color="success" size="sm" onClick={onAccept} className="me-2">
+                  <Button color="success" size="sm" onClick={onAccept} className="">
                     <SvgIcon iconId="phone" />
                   </Button>
                   <Button color="danger" size="sm" onClick={onDecline}>

@@ -1,0 +1,88 @@
+import React from 'react'
+import TextMessage from './TextMessage'
+import SystemMessage from './SystemMessage'
+import ReminderMessage from './ReminderMessage'
+import ImageMessage from './ImageMessage'
+import VideoMessage from './VideoMessage'
+import { BaseMessageProps } from '../../../../../types/common'
+import { MessageType } from '../../../../../constants'
+import FileMessage from './FileMessage'
+import CallMessage from './CallMessage'
+
+interface MessageRendererProps extends BaseMessageProps {
+  allChatMessages?: any[]
+}
+
+const MessageRenderer: React.FC<MessageRendererProps> = React.memo((props) => {
+  const { message, allChatMessages } = props
+
+  if (!message) {
+    return (
+      <li className="error-message-container">
+        <span className="error-message">Invalid message</span>
+      </li>
+    )
+  }
+
+  try {
+    switch (message.message_type) {
+      case MessageType.Text:
+        return <TextMessage {...props} />
+
+      case MessageType.System:
+        return <SystemMessage message={message} />
+
+      case MessageType.Reminder:
+        return <ReminderMessage {...props} />
+
+      case MessageType.Image:
+        return <ImageMessage {...props} allChatMessages={allChatMessages} />
+
+      case MessageType.Video:
+        return <VideoMessage {...props} />
+
+      case MessageType.File:
+        return <FileMessage {...props} />
+
+      case MessageType.Call:
+        return <CallMessage {...props} />
+
+      default:
+        console.warn('Unknown message type:', message.message_type, message)
+        return (
+          <li className="unknown-message-container">
+            <div className="message-unknown">
+              <span className="unknown-type-indicator">❓</span>
+              <span>{message.content || 'Unsupported message type'}</span>
+            </div>
+          </li>
+        )
+    }
+  } catch (error) {
+    console.error('Error rendering message:', error, message)
+    return (
+      <li className="error-message-container">
+        <div className="error-message">⚠️ Error displaying message</div>
+      </li>
+    )
+  }
+}, (prevProps, nextProps) => {
+  return (
+    prevProps.message.id === nextProps.message.id &&
+    prevProps.message.content === nextProps.message.content &&
+    prevProps.message.file_url === nextProps.message.file_url &&
+    prevProps.isEditing === nextProps.isEditing &&
+    prevProps.message.isPinned === nextProps.message.isPinned &&
+    prevProps.message.pins?.[0] === nextProps.message.pins?.[0] &&
+    prevProps.message.reactions === nextProps.message.reactions &&
+    prevProps.message.isFavorite === nextProps.message.isFavorite &&
+    prevProps.message.statuses === nextProps.message.statuses &&
+    prevProps.message.sender_id === nextProps.message.sender_id &&
+    prevProps.message.recipient_id === nextProps.message.recipient_id &&
+    prevProps.allChatMessages === nextProps.allChatMessages
+  );
+});
+
+MessageRenderer.displayName = 'MessageRenderer';
+
+export default MessageRenderer
