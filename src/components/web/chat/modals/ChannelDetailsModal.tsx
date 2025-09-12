@@ -15,7 +15,7 @@ import {
 } from '../../../../store/slices/channelSlice'
 import { removeChannelFromChats, selectChat, togglePinChat, updateChatName } from '../../../../store/slices/chatSlice'
 import { ChannelMember, ChatItem, ExtendedChatItem } from '../../../../types'
-import ConfirmModal from '../widgets/ConfirmationModal'
+import { ConfirmModal } from '../../../../shared/modal'
 import UserItem from '../widgets/UserItem'
 import AddChannelMember from './AddChannelMember'
 

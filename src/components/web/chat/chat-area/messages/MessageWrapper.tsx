@@ -1,6 +1,5 @@
-// components/messages/MessageWrapper.tsx
 import { format } from 'date-fns'
-import React from 'react'
+import React, { memo, useMemo, useCallback } from 'react'
 import { Channel, MessageType, RoleType } from '../../../../../constants'
 import { SvgIcon } from '../../../../../shared/icons'
 import { Hint } from '../../../../../shared/tooltip'
@@ -11,9 +10,8 @@ import EditMessageInput from '../EditMessageInput'
 import ReplyMessagePreview from '../ReplyMessagePreview'
 import MessageActions from '../message-actions'
 import MessageReactions from '../message-reactions'
+import { SenderName, UserChatAvatar } from '../message-sender-info'
 import MessageStatus from '../message-status'
-import SenderName from '../message-user-info/SenderName'
-import UserChatAvatar from '../message-user-info/UserChatAvatar'
 
 interface MessageWrapperProps extends BaseMessageProps {
   children: React.ReactNode
@@ -25,7 +23,7 @@ interface MessageWrapperProps extends BaseMessageProps {
   hideStatus?: boolean
 }
 
-const MessageWrapper: React.FC<MessageWrapperProps> = ({
+const MessageWrapper: React.FC<MessageWrapperProps> = memo(({
   children,
   message,
   isEditing,
@@ -48,21 +46,31 @@ const MessageWrapper: React.FC<MessageWrapperProps> = ({
   const { user } = useAppSelector((store) => store.auth)
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { currentUserRole } = useAppSelector((store) => store.channel)
-  console.log('🚀 ~ MessageWrapper ~ currentUserRole:', currentUserRole)
-  const pinData = message?.pins?.[0]
-  const pinnedById = pinData?.pinned_by
-  const pinnedByLabel = pinnedById != null ? getUserNameForPin(pinnedById, pinData) : 'Unknown User'
-  const messageMetaData = getMetadata(message)
-  const isForwarded = (messageMetaData && messageMetaData?.forwarded) || false
-  const isEdited =
+  const pinData = useMemo(() => message?.pins?.[0], [message?.pins])
+  const pinnedById = useMemo(() => pinData?.pinned_by, [pinData])
+  const pinnedByLabel = useMemo(() => 
+    pinnedById != null ? getUserNameForPin(pinnedById, pinData) : 'Unknown User',
+    [pinnedById, getUserNameForPin, pinData]
+  )
+  
+  const messageMetaData = useMemo(() => getMetadata(message), [message])
+  const isForwarded = useMemo(() => 
+    (messageMetaData && messageMetaData?.forwarded) || false,
+    [messageMetaData]
+  )
+  
+  const isEdited = useMemo(() => 
+    message.message_type !== MessageType.Call &&
     message?.isEdited ||
     (message?.created_at &&
       message?.updated_at &&
-      new Date(message.updated_at).getTime() - new Date(message.created_at).getTime() > 1000)
+      new Date(message.updated_at).getTime() - new Date(message.created_at).getTime() > 1000),
+    [message?.isEdited, message?.created_at, message?.updated_at]
+  )
 
-  const isMyMessage = message.sender_id == user.id
+  const isMyMessage = useMemo(() => message.sender_id == user.id, [message.sender_id, user.id])
 
-  const canEdit = () => {
+  const canEdit = useCallback(() => {
     if (!isMyMessage) return false
     if (
       [
@@ -76,9 +84,9 @@ const MessageWrapper: React.FC<MessageWrapperProps> = ({
     )
       return false
     return true
-  }
+  }, [isMyMessage, message.message_type])
 
-  const canDelete = () => {
+  const canDelete = useCallback(() => {
     if ([MessageType.System, MessageType.Reminder].includes(message.message_type)) {
       return false
     }
@@ -90,23 +98,23 @@ const MessageWrapper: React.FC<MessageWrapperProps> = ({
     }
 
     return false
-  }
+  }, [message.message_type, isMyMessage, selectedChat.type, currentUserRole])
 
-  const canCopy = () => {
+  const canCopy = useCallback(() => {
     if (
-      [MessageType.File, MessageType.Image, MessageType.Audio, MessageType.Video, MessageType.Sticker].includes(
+      [MessageType.File, MessageType.Image, MessageType.Audio, MessageType.Video, MessageType.Sticker, MessageType.Call].includes(
         message.message_type,
       )
     )
       return false
     return true
-  }
+  }, [message.message_type])
 
-  const actionPermission = {
+  const actionPermission = useMemo(() => ({
     editMsg: canEdit(),
     deleteMsg: canDelete(),
     copyMsg: canCopy(),
-  }
+  }), [canEdit, canDelete, canCopy])
 
   return (
     <>
@@ -118,11 +126,9 @@ const MessageWrapper: React.FC<MessageWrapperProps> = ({
       )}
 
       <div
-        className={`${groupWithPrevious ? 'flex-items-start' : 'common-flex-start'} ${
-          message?.isPinned ? 'message-pinned' : ''
-        } ${message?.isFavorite ? 'message-favorite' : ''} ${!groupWithPrevious ? 'message-align' : ''} msg-hover chat-item ${
-          groupWithPrevious ? 'chat-content-list' : ''
-        }`}
+        className={`${groupWithPrevious ? 'flex-items-start' : 'common-flex-start'} ${message?.isPinned ? 'message-pinned' : ''
+          } ${message?.isFavorite ? 'message-favorite' : ''} ${!groupWithPrevious ? 'message-align' : ''} msg-hover chat-item ${groupWithPrevious ? 'chat-content-list' : ''
+          }`}
       >
         {!groupWithPrevious && !hideAvatar && <UserChatAvatar message={message} customIcon={customIcon} />}
 
@@ -186,6 +192,6 @@ const MessageWrapper: React.FC<MessageWrapperProps> = ({
       </div>
     </>
   )
-}
+})
 
 export default MessageWrapper

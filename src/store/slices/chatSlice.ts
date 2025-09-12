@@ -14,6 +14,8 @@ const initialState: ChatSliceType = {
   unreadCounts: {},
   lastReadTimestamps: {},
   targetMessageId: null,
+  hasUnreadMentions: {},
+  mutedChats: {},
 }
 
 const chatSlice = createSlice({
@@ -21,14 +23,40 @@ const chatSlice = createSlice({
   initialState,
   reducers: {
     setAllChats: (state, action: PayloadAction<ExtendedChatItem[]>) => {
-      state.allChats = action.payload.map((chat) => {
-        // Initialize unread counts from API response
+      // Only update if the data has actually changed
+      const newChats = action.payload
+      if (JSON.stringify(state.allChats) === JSON.stringify(newChats)) {
+        return
+      }
+      
+      state.allChats = newChats.map((chat) => {
         const chatKey = `${chat.type}_${chat.id}`
         if (typeof chat.unread_count !== 'undefined') {
           state.unreadCounts[chatKey] = chat.unread_count
         }
+        if (typeof chat.has_unread_mentions !== 'undefined') {
+          state.hasUnreadMentions[chatKey] = chat.has_unread_mentions
+        }
+        // Handle mute status from API
+        if (chat.is_muted && chat.muted_until && chat.mute_duration) {
+          state.mutedChats[chatKey] = {
+            muted_until: chat.muted_until,
+            duration: chat.mute_duration
+          }
+        }
         return chat
       })
+    },
+    setChatLastMessage: (
+      state,
+      action: PayloadAction<{ id: string | number; type: string; lastMessage: any | null }>,
+    ) => {
+      const { id, type, lastMessage } = action.payload
+      const chatIndex = state.allChats.findIndex((chat) => chat.id === id && chat.type === type)
+      if (chatIndex !== -1) {
+        state.allChats[chatIndex].last_message = lastMessage as any
+        state.allChats[chatIndex].latest_message_at = lastMessage?.created_at || null
+      }
     },
     setAllTeamMembers: (state, action: PayloadAction<any>) => {
       state.allTeamMembers = action.payload
@@ -42,7 +70,12 @@ const chatSlice = createSlice({
       }
     },
     setSelectedChatMessages: (state, action: PayloadAction<any[]>) => {
-      state.selectedChatMessages = action.payload
+      // Only update if messages have actually changed
+      const newMessages = action.payload
+      if (JSON.stringify(state.selectedChatMessages) === JSON.stringify(newMessages)) {
+        return
+      }
+      state.selectedChatMessages = newMessages
     },
     addNewChat: (state, action: PayloadAction<ExtendedChatItem>) => {
       const newChat = action.payload
@@ -60,6 +93,11 @@ const chatSlice = createSlice({
         } else {
           state.unreadCounts[chatKey] = 0
         }
+        if (typeof newChat.has_unread_mentions !== 'undefined') {
+          state.hasUnreadMentions[chatKey] = newChat.has_unread_mentions
+        } else {
+          state.hasUnreadMentions[chatKey] = false
+        }
       }
     },
     updateChatOnNewMessage: (state, action) => {
@@ -69,14 +107,18 @@ const chatSlice = createSlice({
 
       const isFromCurrentUser = newMessage.sender_id === currentUserId
 
-      // Don't count messages from current user as unread
       if (!isFromCurrentUser) {
         const chatKey = isChannel ? `channel_${newMessage.channel_id}` : `dm_${newMessage.sender_id}`
 
-        // Increment unread count regardless of whether the chat is selected
         state.unreadCounts[chatKey] = (state.unreadCounts[chatKey] || 0) + 1
 
-        // Update the unread_count in the chat object
+        const isCurrentUserMentioned =
+          newMessage.mentions?.includes(currentUserId) || newMessage.mentions?.includes(String(currentUserId)) || false
+
+        if (isCurrentUserMentioned) {
+          state.hasUnreadMentions[chatKey] = true
+        }
+
         const chatIndex = state.allChats.findIndex(
           (chat) =>
             chat.id === (isChannel ? newMessage.channel_id : newMessage.sender_id) &&
@@ -86,7 +128,6 @@ const chatSlice = createSlice({
           state.allChats[chatIndex].unread_count = state.unreadCounts[chatKey]
         }
       }
-      // Determine the chat ID based on message type and current user
       const chatId = isChannel
         ? newMessage.channel_id
         : newMessage.sender_id === currentUserId
@@ -112,11 +153,9 @@ const chatSlice = createSlice({
             }),
         }
 
-        // Remove from current position and add to top
         state.allChats.splice(chatIndex, 1)
         state.allChats.unshift(updatedChat)
       } else {
-        // Chat doesn't exist - create new chat
         if (isChannel) {
           const newChannelChat = {
             type: Channel,
@@ -128,13 +167,12 @@ const chatSlice = createSlice({
             pinned: false,
             last_message: newMessage,
             members: newMessage.channel?.members || [],
-            unread_count: 1, // Initialize with 1 for new channel
+            unread_count: 1,
           }
           state.allChats.unshift(newChannelChat)
           const chatKey = `channel_${newMessage.channel_id}`
           state.unreadCounts[chatKey] = 1
         } else {
-          // For DM messages, create new DM chat
           const isFromCurrentUser = newMessage.sender_id === currentUserId
           const newChat = {
             type: 'dm',
@@ -283,7 +321,7 @@ const chatSlice = createSlice({
 
       // Helper to update status for a message
       const updateMessageStatus = (message: any) => {
-        if (message.sender_id === readerId) return message // Don't mark own messages as seen by self
+        if (message.sender_id === readerId) return message
 
         const existingStatusIndex = message.statuses?.findIndex((s: any) => s.user_id === readerId) ?? -1
 
@@ -331,19 +369,22 @@ const chatSlice = createSlice({
       // Update unread count to 0
       state.unreadCounts[chatKey] = 0
 
+      // Clear mention flag when chat is marked as read
+      state.hasUnreadMentions[chatKey] = false
+
       // Update last read timestamp
       state.lastReadTimestamps[chatKey] = new Date().toISOString()
 
-      // If this is the currently selected chat, clear its unread count
+      // If this is the currently selected chat, clear its unread count and mention state
       const chatIndex = state.allChats.findIndex((c) => c.id === chatId && c.type === type)
       if (chatIndex !== -1) {
         state.allChats[chatIndex].unread_count = 0
+        state.allChats[chatIndex].has_unread_mentions = false
       }
     },
     editMessage: (state, action: PayloadAction<any>) => {
       const updatedMessage = action.payload
 
-      // 1. Update in selectedChatMessages
       state.selectedChatMessages = state.selectedChatMessages.map((section) => ({
         ...section,
         messages: section.messages.map((msg: Message) =>
@@ -351,7 +392,6 @@ const chatSlice = createSlice({
         ),
       }))
 
-      // 2. Update last_message in allChats if needed
       state.allChats = state.allChats.map((chat) => {
         if (chat.last_message?.id === updatedMessage.id) {
           return {
@@ -363,10 +403,18 @@ const chatSlice = createSlice({
       })
     },
 
-    deleteMessage: (state, action: PayloadAction<{ messageId: string | number }>) => {
-      const { messageId } = action.payload
+    deleteMessage: (
+      state,
+      action: PayloadAction<{
+        messageId: string | number
+        newPrevMessage?: any
+        deletedMessage?: any
+        hasUnreadMentions?: boolean
+        wasUnread?: boolean
+      }>,
+    ) => {
+      const { messageId, newPrevMessage, deletedMessage, hasUnreadMentions, wasUnread } = action.payload
 
-      // 1. Remove message and drop empty sections
       state.selectedChatMessages = state.selectedChatMessages
         .map((section) => {
           const filteredMessages = section.messages.filter((msg: Message) => msg.id !== messageId)
@@ -380,7 +428,6 @@ const chatSlice = createSlice({
         })
         .filter(Boolean)
 
-      // 2. Update last_message in allChats if needed
       const chatIndex = state.allChats.findIndex(
         (chat) => chat.id === state.selectedChat?.id && chat.type === state.selectedChat?.type,
       )
@@ -395,8 +442,61 @@ const chatSlice = createSlice({
         state.allChats[chatIndex].last_message = newLastMessage
         state.allChats[chatIndex].latest_message_at = newLastMessage?.created_at || null
       }
-    },
 
+      state.allChats = state.allChats.map((chat) => {
+        const chatKey = `${chat.type}_${chat.id}`
+        let shouldDecrementUnread = false
+        let shouldUpdateLastMessage = false
+
+        if (chat.last_message?.id === messageId) {
+          shouldUpdateLastMessage = true
+        }
+
+        if (deletedMessage) {
+          if (wasUnread !== undefined) {
+            shouldDecrementUnread = wasUnread
+          } else {
+            const isFromCurrentUser = deletedMessage.sender_id === state.selectedChat?.currentUserId || false
+            shouldDecrementUnread = !isFromCurrentUser
+          }
+        }
+
+        if (shouldDecrementUnread) {
+          const currentUnread = state.unreadCounts[chatKey] || 0
+          const nextUnread = Math.max(0, currentUnread - 1)
+
+          state.unreadCounts[chatKey] = nextUnread
+
+          if (nextUnread === 0) {
+            state.hasUnreadMentions[chatKey] = false
+          }
+
+          chat.unread_count = nextUnread
+        }
+
+        if (shouldUpdateLastMessage) {
+          return {
+            ...chat,
+            last_message: newPrevMessage || null,
+            latest_message_at: newPrevMessage?.created_at || null,
+          }
+        }
+
+        return chat
+      })
+
+      if (deletedMessage) {
+        const isChannel = !!deletedMessage.channel_id
+
+        const deletedMessageChatKey = isChannel
+          ? `channel_${deletedMessage.channel_id}`
+          : `dm_${deletedMessage.sender_id}`
+
+        if (hasUnreadMentions !== undefined) {
+          state.hasUnreadMentions[deletedMessageChatKey] = hasUnreadMentions
+        }
+      }
+    },
     updateMessagePinStateWithData: (
       state,
       action: PayloadAction<{ messageId: number; pinned: boolean; pins?: any[] }>,
@@ -435,13 +535,11 @@ const chatSlice = createSlice({
     updateMessagePinState: (state, action: PayloadAction<{ messageId: number; pinned: boolean }>) => {
       const { messageId, pinned } = action.payload
 
-      // Update in selectedChatMessages
       state.selectedChatMessages = state.selectedChatMessages.map((section) => ({
         ...section,
         messages: section.messages.map((msg: Message) => (msg.id === messageId ? { ...msg, isPinned: pinned } : msg)),
       }))
 
-      // Also update last_message if needed
       state.allChats = state.allChats.map((chat) => {
         if (chat.last_message?.id === messageId) {
           return { ...chat, last_message: { ...chat.last_message, isPinned: pinned } }
@@ -479,6 +577,22 @@ const chatSlice = createSlice({
     clearTargetMessageId: (state) => {
       state.targetMessageId = null
     },
+    muteChat: (
+      state,
+      action: PayloadAction<{ target_id: string | number; target_type: string; muted_until: string; duration: string }>,
+    ) => {
+      const { target_id, target_type, muted_until, duration } = action.payload
+      const chatKey = `${target_type}_${target_id}`
+      state.mutedChats[chatKey] = { muted_until, duration }
+    },
+    unmuteChat: (state, action: PayloadAction<{ target_id: string | number; target_type: string }>) => {
+      const { target_id, target_type } = action.payload
+      const chatKey = `${target_type}_${target_id}`
+      delete state.mutedChats[chatKey]
+    },
+    setMutedChats: (state, action: PayloadAction<Record<string, { muted_until: string; duration: string }>>) => {
+      state.mutedChats = action.payload
+    },
   },
 })
 
@@ -504,6 +618,9 @@ export const {
   updateChatName,
   setTargetMessageId,
   clearTargetMessageId,
+  muteChat,
+  unmuteChat,
+  setMutedChats,
 } = chatSlice.actions
 
 export default chatSlice.reducer

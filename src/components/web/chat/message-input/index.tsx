@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import { mutations, queries } from '../../../../api'
-import { Channel, CHAT_CONSTANTS, MessageType, SOCKET } from '../../../../constants'
+import { Channel, CHAT_CONSTANTS, ImageBaseUrl, ImagePath, MessageType, SOCKET } from '../../../../constants'
 import { socket } from '../../../../services/socket-setup'
 import { SvgIcon } from '../../../../shared/icons'
+import { Image } from '../../../../shared/image'
 import { useAppSelector } from '../../../../store/hooks'
 import { EditorRef } from '../../../../types'
 import { ReplyMessage } from '../../../../types/common'
@@ -16,9 +17,12 @@ interface MessageInputProps {
   onCancelReply?: () => void
   editingMessage?: () => void
   onCancelEdit?: () => void
+  scrollToBottomRef?: RefObject<() => void>
+  dragDropFiles?: File[]
+  onDragDropFilesCleared?: () => void
 }
 
-const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
+const MessageInput = ({ replyingTo, onCancelReply, scrollToBottomRef, dragDropFiles, onDragDropFilesCleared }: MessageInputProps) => {
   const { user } = useAppSelector((store) => store.auth)
   const { mutate } = mutations.useStartConversation()
   const { selectedChat } = useAppSelector((store) => store.chat)
@@ -28,6 +32,53 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const plainText = replyingTo?.content ? extractTextWithMentions(replyingTo.content) : ''
   const isMyMessage = user.id == replyingTo?.sender.id
+
+  // Helper function to get message preview based on type
+  const getMessagePreview = (message: ReplyMessage | null) => {
+    if (!message) return null
+
+    // Handle different message types
+    switch (message.message_type) {
+      case MessageType.Image:
+        return {
+          type: 'image',
+          content: message.file_url ? `${ImageBaseUrl}${message.file_url}` : null,
+          alt: message.file_name || 'Image',
+          text: plainText
+        }
+      case MessageType.Video:
+        return {
+          type: 'video',
+          content: message.file_url ? `${ImageBaseUrl}${message.file_url}` : null,
+          alt: message.file_name || 'Video',
+          text: plainText
+        }
+      case MessageType.Audio:
+        return {
+          type: 'audio',
+          content: message.file_url ? `${ImageBaseUrl}${message.file_url}` : null,
+          alt: message.file_name || 'Audio',
+          text: plainText
+        }
+      case MessageType.File:
+        return {
+          type: 'file',
+          content: message.file_url ? `${ImageBaseUrl}${message.file_url}` : null,
+          alt: message.file_name || 'File',
+          text: plainText
+        }
+      default:
+        return {
+          type: 'text',
+          content: null,
+          alt: null,
+          text: plainText
+        }
+    }
+  }
+
+  const messagePreview = getMessagePreview(replyingTo || null)
+
   const { data: channelData } = queries.useGetChannelById(
     { id: selectedChat?.id },
 
@@ -45,6 +96,18 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
       editorRef.current.focus()
     }
   }, [replyingTo])
+
+  // Handle drag drop files
+  useEffect(() => {
+    if (dragDropFiles && dragDropFiles.length > 0 && editorRef.current) {
+      // Pass the files to the TextEditor
+      editorRef.current.setDragDropFiles?.(dragDropFiles)
+      // Clear the drag drop files from parent
+      if (onDragDropFilesCleared) {
+        onDragDropFilesCleared()
+      }
+    }
+  }, [dragDropFiles, onDragDropFilesCleared])
 
   const handleSend = async ({ body, files }: { body: string; files?: File[] }) => {
     const hasTextContent = body && body.trim() && body !== '""' && body !== '{}'
@@ -136,6 +199,11 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
             if (replyingTo && onCancelReply) {
               onCancelReply()
             }
+            if (scrollToBottomRef?.current) {
+              setTimeout(() => {
+                scrollToBottomRef.current()
+              }, 100)
+            }
           },
           onError: (error) => {
             console.error('File upload failed:', error)
@@ -164,6 +232,11 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
             }
             if (replyingTo && onCancelReply) {
               onCancelReply()
+            }
+            if (scrollToBottomRef?.current) {
+              setTimeout(() => {
+                scrollToBottomRef.current()
+              }, 100)
             }
           },
           onError: (error) => {
@@ -263,7 +336,7 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
       </div>
       <div className="message-editor-chat-bg">
         <div className="message-editor-chat">
-          {replyingTo && (
+          {replyingTo && messagePreview && (
             <div className="reply-indicator-bar">
               <div className="reply-indicator-content">
                 <div className="reply-info">
@@ -271,12 +344,95 @@ const MessageInput = ({ replyingTo, onCancelReply }: MessageInputProps) => {
                     <span className="reply-sender-name">{`Replying to ${isMyMessage ? 'Yourself' : replyingTo.sender.name}`}</span>
                   </div>
                   <div className="message-reply">
-                    <span className="reply-preview-text">
-                      {plainText.length > CHAT_CONSTANTS.Trim_Reply_Length
-                        ? `${plainText.substring(0, CHAT_CONSTANTS.Trim_Reply_Length)}...`
-                        : plainText}
-                    </span>
-                    <span className="chat-time">12:33 PM</span>
+                    {/* Media Preview */}
+                    {messagePreview.type === 'image' && messagePreview.content && (
+                      <div className="reply-media-preview">
+                        <Image
+                          src={messagePreview.content}
+                          alt={messagePreview.alt}
+                          style={{
+                            width: '40px',
+                            height: '40px',
+                            objectFit: 'cover',
+                            borderRadius: '4px',
+                            marginRight: '8px'
+                          }}
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.src = `${ImagePath}/user/placeholder.png`;
+                          }}
+                        />
+                      </div>
+                    )}
+
+                    {messagePreview.type === 'video' && messagePreview.content && (
+                      <div className="reply-media-preview">
+                        <div style={{
+                          width: '40px',
+                          height: '40px',
+                          backgroundColor: '#f0f0f0',
+                          borderRadius: '4px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          marginRight: '8px'
+                        }}>
+                          <SvgIcon iconId="video" className="w-5 h-5" />
+                        </div>
+                      </div>
+                    )}
+
+                    {messagePreview.type === 'audio' && messagePreview.content && (
+                      <div className="reply-media-preview">
+                        <div style={{
+                          width: '40px',
+                          height: '40px',
+                          backgroundColor: '#f0f0f0',
+                          borderRadius: '4px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          marginRight: '8px'
+                        }}>
+                          <SvgIcon iconId="audio" className="w-5 h-5" />
+                        </div>
+                        <span className="reply-media-type">🎵 Audio</span>
+                      </div>
+                    )}
+
+                    {messagePreview.type === 'file' && messagePreview.content && (
+                      <div className="reply-media-preview">
+                        <div style={{
+                          width: '40px',
+                          height: '40px',
+                          backgroundColor: '#f0f0f0',
+                          borderRadius: '4px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          marginRight: '8px'
+                        }}>
+                          <SvgIcon iconId="file" className="w-5 h-5" />
+                        </div>
+                        <span className="reply-media-type">📄 File</span>
+                      </div>
+                    )}
+
+                    {/* Text Content */}
+                    {messagePreview.text && (
+                      <span className="reply-preview-text">
+                        {messagePreview.text.length > CHAT_CONSTANTS.Trim_Reply_Length
+                          ? `${messagePreview.text.substring(0, CHAT_CONSTANTS.Trim_Reply_Length)}...`
+                          : messagePreview.text}
+                      </span>
+                    )}
+
+                    {/* Fallback for messages without text or media */}
+                    {!messagePreview.text && !messagePreview.content && (
+                      <span className="reply-preview-text" style={{ fontStyle: 'italic', color: '#666' }}>
+                        {messagePreview.type === 'text' ? 'Empty message' : `${messagePreview.type} message`}
+                      </span>
+                    )}
                   </div>
                 </div>
                 <button className="reply-cancel-btn" onClick={onCancelReply}>

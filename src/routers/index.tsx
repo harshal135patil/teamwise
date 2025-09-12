@@ -1,15 +1,24 @@
 import { createBrowserRouter } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
 import { RoleType, ROUTES, STORAGE_KEYS } from '../constants'
-import AdminLayout from '../layout/admin'
-import Error403 from '../pages/ErrorPage403'
-import Error404 from '../pages/ErrorPage404'
 import { getStorage } from '../utils'
 import { AdminRoutes } from './AdminRoutes'
 import PrivateRoutes from './PrivateRoutes'
 
+const AdminLayout = lazy(() => import('../layout/admin'))
+const Error403 = lazy(() => import('../pages/ErrorPage403'))
+const Error404 = lazy(() => import('../pages/ErrorPage404'))
+
 const storage = getStorage()
 const userRole = storage.getItem(STORAGE_KEYS.Team_Member_Role)  || storage.getItem(STORAGE_KEYS.Team)?.teamRole|| RoleType.Member
 const isAdmin = userRole === RoleType.Admin
+
+// Loading component for Suspense
+const LoadingSpinner = () => (
+  <div className="flex items-center justify-center min-h-screen">
+    <div className="spinner" />
+  </div>
+)
 
 const Router = createBrowserRouter([
   {
@@ -17,12 +26,20 @@ const Router = createBrowserRouter([
     children: isAdmin
       ? [
           {
-            element: <AdminLayout />,
+            element: (
+              <Suspense fallback={<LoadingSpinner />}>
+                <AdminLayout />
+              </Suspense>
+            ),
             children: [
               ...AdminRoutes,
               {
                 path: ROUTES.ADMIN.ERROR_404,
-                element: <Error404 />,
+                element: (
+                  <Suspense fallback={<LoadingSpinner />}>
+                    <Error404 />
+                  </Suspense>
+                ),
               },
             ],
           },
@@ -30,17 +47,29 @@ const Router = createBrowserRouter([
       : [
           {
             path: '*',
-            element: <Error403 />, // Renders outside AdminLayout
+            element: (
+              <Suspense fallback={<LoadingSpinner />}>
+                <Error403 />
+              </Suspense>
+            ), // Renders outside AdminLayout
           },
         ],
   },
   {
     path: ROUTES.ADMIN.ERROR_403,
-    element: <Error403 />,
+    element: (
+      <Suspense fallback={<LoadingSpinner />}>
+        <Error403 />
+      </Suspense>
+    ),
   },
   {
     path: '*',
-    element: <Error404 />,
+    element: (
+      <Suspense fallback={<LoadingSpinner />}>
+        <Error404 />
+      </Suspense>
+    ),
   },
 ])
 

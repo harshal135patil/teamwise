@@ -44,6 +44,7 @@ const queries = {
 
   // Chat
   useGetConversations: () => useApiGet<any>([KEYS.GET_CONVERSATIONS], () => get(URL_KEYS.Chat.GetConversations)),
+  useGetMutedChats: () => useApiGet<any>([KEYS.GET_MUTED_CHATS], () => get(URL_KEYS.Chat.GetMutedChats)),
 
   useGetChannelsByTeam: (params?: Params, options?: any) =>
     useApiGet<FindTeamResponse, Params>(
@@ -101,9 +102,12 @@ const queries = {
         return lastPage.hasMore ? lastPage.nextOffset : undefined
       },
       enabled: !!chatParams?.id,
-      staleTime: 0,
-      refetchOnMount: true,
-      refetchOnWindowFocus: true,
+      staleTime: 5 * 60 * 1000,
+      refetchOnMount: false,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: true,
+      retry: 2,
+      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
     })
   },
 
@@ -111,6 +115,18 @@ const queries = {
     useApiGet<any>([KEYS.SEARCH_MESSAGES, params], () => get(URL_KEYS.Chat.SearchMessages, params), { ...options }),
 
   useGetReminders: () => useApiGet<Reminder[]>([KEYS.GET_REMINDERS], () => get(URL_KEYS.Reminders.GetReminder)),
+
+  useGetAllFiles: (params: Params, options?: any) =>
+    useApiGet<any>(
+      [KEYS.GET_ALL_FILES, params],
+      () =>
+        get(URL_KEYS.Chat.GetAllFiles, {
+          recipient_id: params?.type !== 'channel' ? params?.id : null,
+          channel_id: params?.type === 'channel' ? params?.id : null,
+          file_type: params?.file_type || null,
+        }),
+      { ...options },
+    ),
 }
 
 export default queries

@@ -258,7 +258,7 @@ const CallModal: React.FC<CallModalProps> = ({
               color="danger"
               size="sm"
               onClick={handleEndCall}
-              className="end-call-btn"
+              className="end-call-btns"
             >
               <SvgIcon iconId="phone-off" />
             </Button>
@@ -301,7 +301,7 @@ const CallModal: React.FC<CallModalProps> = ({
             <div className="call-info">
               <div className="call-status">
                 {callState.callStatus === 'connected' && (
-                  <span>Connected...</span>
+                  <span>Connected </span>
                 )}
               </div>
             </div>

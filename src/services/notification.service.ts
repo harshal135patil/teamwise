@@ -10,6 +10,8 @@ export class NotificationService {
   private static notificationClickHandlers: Map<number, () => void> = new Map()
   private static notificationCounter = 0
   private static isInitialized = false
+  private static isRinging = false // Track if currently ringing
+  private static ringingInterval?: NodeJS.Timeout // For looping ringtone
 
   static async initialize() {
     if (typeof window === 'undefined') return
@@ -37,12 +39,11 @@ export class NotificationService {
         this.isBrowserNotificationEnabled = Notification.permission === 'granted'
       }
 
-      // Configure and preload sound
+      // Configure and preload notification sound
       try {
-        this.notificationSound.volume = 0.5 // Set reasonable volume
+        this.notificationSound.volume = 0.5
         this.notificationSound.preload = 'auto'
 
-        // Create a promise to handle loading
         const loadPromise = new Promise((resolve, reject) => {
           this.notificationSound.addEventListener('canplaythrough', resolve, { once: true })
           this.notificationSound.addEventListener('error', reject, { once: true })
@@ -51,9 +52,27 @@ export class NotificationService {
         this.notificationSound.load()
         await loadPromise
       } catch (e) {
-        console.warn('Sound preload failed:', e)
-        // Create fallback sound if loading fails
+        console.warn('Notification sound preload failed:', e)
         this.createFallbackSound()
+      }
+
+      // Configure and preload call ringtone
+      try {
+        this.callSound.volume = 0.7
+        this.callSound.preload = 'auto'
+        this.callSound.loop = true // Enable looping for ringtone
+
+        const callLoadPromise = new Promise((resolve, reject) => {
+          this.callSound.addEventListener('canplaythrough', resolve, { once: true })
+          this.callSound.addEventListener('error', reject, { once: true })
+        })
+
+        this.callSound.load()
+        await callLoadPromise
+      } catch (e) {
+        console.warn('Call sound preload failed:', e)
+        // Create fallback call sound if loading fails
+        this.createFallbackCallSound()
       }
 
       this.isInitialized = true
@@ -66,27 +85,21 @@ export class NotificationService {
     // Create a simple beep sound using Web Audio API as fallback
     try {
       const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)()
-      const oscillator = audioContext.createOscillator()
-      const gainNode = audioContext.createGain()
-
-      oscillator.connect(gainNode)
-      gainNode.connect(audioContext.destination)
-
-      oscillator.frequency.setValueAtTime(800, audioContext.currentTime)
-      gainNode.gain.setValueAtTime(0.1, audioContext.currentTime)
-      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5)
 
       this.notificationSound = {
         play: () => {
-          const osc = audioContext.createOscillator()
-          const gain = audioContext.createGain()
-          osc.connect(gain)
-          gain.connect(audioContext.destination)
-          osc.frequency.setValueAtTime(800, audioContext.currentTime)
-          gain.gain.setValueAtTime(0.1, audioContext.currentTime)
-          gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5)
-          osc.start()
-          osc.stop(audioContext.currentTime + 0.5)
+          const oscillator = audioContext.createOscillator()
+          const gainNode = audioContext.createGain()
+
+          oscillator.connect(gainNode)
+          gainNode.connect(audioContext.destination)
+
+          oscillator.frequency.setValueAtTime(800, audioContext.currentTime)
+          gainNode.gain.setValueAtTime(0.1, audioContext.currentTime)
+          gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5)
+
+          oscillator.start()
+          oscillator.stop(audioContext.currentTime + 0.5)
           return Promise.resolve()
         },
         currentTime: 0,
@@ -94,6 +107,70 @@ export class NotificationService {
       } as any
     } catch (e) {
       console.warn('Fallback sound creation failed:', e)
+    }
+  }
+
+  private static createFallbackCallSound() {
+    // Create a looping ringtone using Web Audio API as fallback
+    try {
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)()
+
+      this.callSound = {
+        play: () => {
+          if (this.isRinging) return Promise.resolve()
+          this.isRinging = true
+
+          const playTone = () => {
+            if (!this.isRinging) return
+
+            const oscillator = audioContext.createOscillator()
+            const gainNode = audioContext.createGain()
+
+            oscillator.connect(gainNode)
+            gainNode.connect(audioContext.destination)
+
+            // Create a ringtone pattern (two quick beeps)
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime)
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime)
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3)
+
+            oscillator.start()
+            oscillator.stop(audioContext.currentTime + 0.3)
+
+            // Schedule next tone if still ringing
+            setTimeout(() => {
+              if (this.isRinging) {
+                const oscillator2 = audioContext.createOscillator()
+                const gainNode2 = audioContext.createGain()
+
+                oscillator2.connect(gainNode2)
+                gainNode2.connect(audioContext.destination)
+
+                oscillator2.frequency.setValueAtTime(600, audioContext.currentTime)
+                gainNode2.gain.setValueAtTime(0.1, audioContext.currentTime)
+                gainNode2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3)
+
+                oscillator2.start()
+                oscillator2.stop(audioContext.currentTime + 0.3)
+
+                // Continue looping
+                setTimeout(playTone, 1000)
+              }
+            }, 400)
+          }
+
+          playTone()
+          return Promise.resolve()
+        },
+        pause: () => {
+          this.isRinging = false
+        },
+        currentTime: 0,
+        load: () => {},
+        loop: true,
+      } as any
+    } catch (e) {
+      console.warn('Fallback call sound creation failed:', e)
     }
   }
 
@@ -125,35 +202,77 @@ export class NotificationService {
     }
   }
 
-  static playCallSound() {
-    if (!this.isSoundEnabled) return
+  static startCallRingtone() {
+    if (!this.isSoundEnabled || this.isRinging) return
 
     try {
+      this.isRinging = true
       this.callSound.currentTime = 0
+
       const playPromise = this.callSound.play()
 
       if (playPromise !== undefined) {
-        playPromise.catch(() => {
-          console.warn('Call sound play failed, waiting for user interaction')
-          this.addUserInteractionListenerFor(this.callSound)
-        })
+        playPromise
+          .then(() => {
+            console.log('✅ Call ringtone started successfully')
+          })
+          .catch((e) => {
+            console.warn('Call ringtone play failed, waiting for user interaction:', e)
+            this.addUserInteractionListenerForCall()
+          })
       }
+
+      // Fallback: If the audio doesn't loop properly, manually restart it
+      this.ringingInterval = setInterval(() => {
+        if (this.isRinging && this.callSound.ended) {
+          try {
+            this.callSound.currentTime = 0
+            this.callSound.play()
+          } catch (e) {
+            console.warn('Ringtone restart failed:', e)
+          }
+        }
+      }, 100)
     } catch (error) {
-      console.error('Call sound playback error:', error)
-      this.addUserInteractionListenerFor(this.callSound)
-    }
-  }
-  static stopCallSound() {
-    if (this.callSound) {
-      this.callSound.pause()
-      this.callSound.currentTime = 0
+      console.error('Call ringtone playback error:', error)
+      this.addUserInteractionListenerForCall()
     }
   }
 
-  private static addUserInteractionListenerFor(audio: HTMLAudioElement) {
+  static stopCallRingtone() {
+    this.isRinging = false
+
+    if (this.ringingInterval) {
+      clearInterval(this.ringingInterval)
+      this.ringingInterval = undefined
+    }
+
+    if (this.callSound) {
+      try {
+        this.callSound.pause()
+        this.callSound.currentTime = 0
+      } catch (e) {
+        console.warn('Error stopping call ringtone:', e)
+      }
+    }
+  }
+
+  // Legacy method for backward compatibility
+  static playCallSound() {
+    this.startCallRingtone()
+  }
+
+  // Legacy method for backward compatibility
+  static stopCallSound() {
+    this.stopCallRingtone()
+  }
+
+  private static addUserInteractionListenerForCall() {
     const playOnInteraction = () => {
-      audio.currentTime = 0
-      audio.play().catch((e) => console.warn('Sound play failed:', e))
+      if (this.isRinging) {
+        this.callSound.currentTime = 0
+        this.callSound.play().catch((e) => console.warn('Call sound play failed:', e))
+      }
     }
 
     ;['click', 'touchstart', 'keydown'].forEach((event) => {
@@ -189,7 +308,10 @@ export class NotificationService {
     addListeners()
   }
 
-  static async showBrowserNotification(title: string, options?: ExtendedNotificationOptions): Promise<Notification | null> {
+  static async showBrowserNotification(
+    title: string,
+    options?: ExtendedNotificationOptions,
+  ): Promise<Notification | null> {
     if (!this.isBrowserNotificationEnabled) {
       await this.initialize() // Try to initialize if not done
       if (!this.isBrowserNotificationEnabled) {
@@ -254,6 +376,12 @@ export class NotificationService {
 
   static toggleSound(enabled: boolean) {
     this.isSoundEnabled = enabled
+
+    // If disabling sound while ringing, stop the ringtone
+    if (!enabled && this.isRinging) {
+      this.stopCallRingtone()
+    }
+
     // Save preference to localStorage
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem('notificationSoundEnabled', String(enabled))
@@ -295,6 +423,7 @@ export class NotificationService {
       browserNotificationEnabled: this.isBrowserNotificationEnabled,
       notificationPermission: typeof Notification !== 'undefined' ? Notification.permission : 'unsupported',
       isInitialized: this.isInitialized,
+      isRinging: this.isRinging,
     }
   }
 }

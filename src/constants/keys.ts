@@ -45,6 +45,7 @@ export const KEYS = {
   REMOVE_REACTION: 'message/reaction/remove',
   PIN_CONVERSATION: 'message/conversation/pin',
   GET_TEAM_CHANNELS: 'channel/team',
+  GET_ALL_FILES: 'getAllFiles',
   // Channel
   GET_CHANNEL: 'channel/:id',
   REMOVE_CHANNEL_MEMBER: 'channel/members/remove',
@@ -56,4 +57,8 @@ export const KEYS = {
   SET_REMINDER: 'reminder/set',
   CANCEL_REMINDER: 'reminder/cancel',
   GET_REMINDERS: 'reminder/get',
+  // Mute Chat
+  MUTE_CHAT: 'mute-chat',
+  UNMUTE_CHAT: 'unmute-chat',
+  GET_MUTED_CHATS: 'get-muted-chats',
 } as const

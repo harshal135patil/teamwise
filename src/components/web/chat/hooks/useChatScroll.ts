@@ -1,12 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Channel, DM } from '../../../../constants'
 import { ChatItem, ScrollMessageSection, ScrollTypingUser, UseScrollManagerReturn } from '../../../../types'
+import { useAppDispatch } from '../../../../store/hooks'
+import { selectChat, setTargetMessageId, clearTargetMessageId } from '../../../../store/slices/chatSlice'
 
 const useChatScroll = (
   selectedChat: ChatItem | null,
   messages: ScrollMessageSection[] | null,
   typingUsers: ScrollTypingUser[],
-): UseScrollManagerReturn & { maintainScrollPosition: () => void } => {
+): UseScrollManagerReturn & { 
+  maintainScrollPosition: () => void
+  globalRedirectToMessage: (messageId: string, targetChat?: ChatItem) => void
+} => {
+  const dispatch = useAppDispatch()
   const containerRef = useRef<any>(null)
   const scrollPositions = useRef<Map<string, number>>(new Map())
   const [isUserScrolledUp, setIsUserScrolledUp] = useState<boolean>(false)
@@ -47,10 +53,14 @@ const useChatScroll = (
     isLoadingOlderMessages.current = false
   }, [])
 
-  const scrollToMessage = useCallback((messageId: string) => {
-    if (!containerRef.current) return
-    requestAnimationFrame(() => {
+  const scrollToMessage = useCallback((messageId: string, retries = 5, delay = 300) => {
+    if (!containerRef.current) {
+      return
+    }
+
+    const attemptScroll = () => {
       const messageElement = containerRef.current.querySelector(`[data-message-id="${messageId}"]`)
+
       if (messageElement) {
         const scrollPosition = messageElement.offsetTop - 100
         containerRef.current.scrollTo({
@@ -62,11 +72,45 @@ const useChatScroll = (
           chatContent.classList.add('highlight-message')
           setTimeout(() => {
             chatContent.classList.remove('highlight-message')
-          }, 1000)
+          }, 2000)
         }
+        return true // Success
       }
-    })
+      return false // Message not found
+    }
+
+    // Try immediately first
+    if (attemptScroll()) return
+
+    // If not found, retry with delay
+    if (retries > 0) {
+      setTimeout(() => {
+        scrollToMessage(messageId, retries - 1, delay)
+      }, delay)
+    }
   }, [])
+
+  const globalRedirectToMessage = useCallback((messageId: string, targetChat?: ChatItem) => {
+    // If targetChat is provided and different from current chat, switch to that chat first
+    if (targetChat && (!selectedChat || selectedChat.id !== targetChat.id || selectedChat.type !== targetChat.type)) {
+      dispatch(selectChat(targetChat))
+      // Add delay to allow chat to load before setting target message
+      setTimeout(() => {
+        dispatch(setTargetMessageId(messageId))
+        // Clear the target message ID after a delay to prevent re-triggering
+        setTimeout(() => {
+          dispatch(clearTargetMessageId())
+        }, 3000)
+      }, 500)
+    } else {
+      // Same chat, set target message immediately
+      dispatch(setTargetMessageId(messageId))
+      // Clear the target message ID after a delay to prevent re-triggering
+      setTimeout(() => {
+        dispatch(clearTargetMessageId())
+      }, 3000)
+    }
+  }, [selectedChat, dispatch])
 
   const saveScrollPosition = useCallback((): void => {
     const chatId = getChatId(selectedChat)
@@ -125,12 +169,12 @@ const useChatScroll = (
 
   const forceScrollToBottom = useCallback((): void => {
     setShouldAutoScroll(true)
-    requestAnimationFrame(() => {
-      scrollToBottom()
-    })
-  }, [scrollToBottom])
+    if (containerRef.current) {
+      containerRef.current.scrollTop = containerRef.current.scrollHeight
+      setIsUserScrolledUp(false)
+    }
+  }, [])
 
-  // Mark that we're about to load older messages
   const prepareForOlderMessages = useCallback(() => {
     if (containerRef.current) {
       isLoadingOlderMessages.current = true
@@ -193,6 +237,7 @@ const useChatScroll = (
     scrollToMessage,
     maintainScrollPosition,
     prepareForOlderMessages, // New method to prepare for loading older messages
+    globalRedirectToMessage, // Global redirect function for message navigation
   }
 }
 

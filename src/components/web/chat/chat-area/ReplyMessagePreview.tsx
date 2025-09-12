@@ -18,12 +18,10 @@ const ReplyMessagePreview: FC<ReplyMessagePreviewProps> = ({ parentMessage, onCl
   const { user } = useAppSelector((store) => store.auth)
   const isMe = user.id == parentMessage.sender_id
 
-  // Get the appropriate preview based on message type
   const renderPreviewContent = () => {
     const messageType = parentMessage.message_type as MessageType
     const fileName = getFileName(parentMessage)
 
-    // Handle messages without content (files, media, etc.)
     if (!parentMessage.content) {
       switch (messageType) {
         case MessageType.File:

@@ -13,7 +13,7 @@ const ToolSidebar = () => {
   const menuItems = [
     { icon: 'home', label: 'Home', key: 'home' },
     { icon: 'search-sidebar', label: 'Search', key: 'Search', actions: () => setSearchModal(!searchModal) },
-    { icon: 'folder-open', label: 'Folder', key: 'folders' },
+    { icon: 'folder-open', label: 'Files', key: 'files' },
     { icon: 'reminder', label: 'Reminder', key: 'reminder' },
     { icon: 'Notes', label: 'Notes', key: 'notes' },
     { icon: 'magic-star', label: 'Fav', key: 'favorite' },

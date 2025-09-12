@@ -1,9 +1,9 @@
-import { useState, useEffect, useCallback, RefObject } from "react"
+import { useState, useEffect, useCallback, RefObject } from 'react'
 
-export const useScrollActive =(
+export const useScrollActive = (
   containerRef: RefObject<HTMLUListElement | null>,
-  deps: any[] = [] // extra dependencies like messages etc.
-)=> {
+  deps: any[] = [],
+) => {
   const [isScrollActive, setIsScrollActive] = useState(false)
 
   const checkScrollActive = useCallback(() => {
@@ -20,8 +20,8 @@ export const useScrollActive =(
 
   // also run on window resize
   useEffect(() => {
-    window.addEventListener("resize", checkScrollActive)
-    return () => window.removeEventListener("resize", checkScrollActive)
+    window.addEventListener('resize', checkScrollActive)
+    return () => window.removeEventListener('resize', checkScrollActive)
   }, [checkScrollActive])
 
   return isScrollActive

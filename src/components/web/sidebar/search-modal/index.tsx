@@ -5,18 +5,18 @@ import { queries } from '../../../../api'
 import { Channel, DM } from '../../../../constants'
 import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
 import { SimpleModal } from '../../../../shared/modal'
-import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
-import { selectChat, setTargetMessageId } from '../../../../store/slices/chatSlice'
+import { useAppSelector } from '../../../../store/hooks'
 import { ExtendedChatItem } from '../../../../types'
 import { ID } from '../../../../types/common'
 import { getPlainTextFromMessage } from '../../../../utils'
+import { useGlobalRedirect } from '../../../../utils/hooks/useGlobalRedirect'
 
 type SearchParams = {
   query?: string
   channel_id?: string | number
   recipient_id?: string | number
-  fromDate?: string
-  toDate?: string
+  date_from?: string
+  date_to?: string
   sender_id?: string | number
   scope?: 'channel' | 'dm' | 'global'
 }
@@ -47,8 +47,6 @@ const SearchModal = ({
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
   const [hasSearched, setHasSearched] = useState(false)
   const { allTeamMembers } = useAppSelector((store) => store.chat)
-  const [selectedMessageId, setSelectedMessageId] = useState<string | null>(null)
-  const [selectedChat, setSelectedChat] = useState<ExtendedChatItem | null>(null)
 
   const maxDate = new Date()
 
@@ -60,14 +58,8 @@ const SearchModal = ({
     enabled: hasSearched && Object.keys(searchParams).length > 0,
   })
 
-  const {
-    data: messageData,
-    error: messageError,
-    isLoading: isMessageLoading,
-  } = queries.useGetMessageById({ id: selectedMessageId }, { enabled: !!selectedMessageId })
-
   const { user } = useAppSelector((store) => store.auth)
-  const dispatch = useAppDispatch()
+  const { redirectToMessage } = useGlobalRedirect()
 
   useEffect(() => {
     if (hasSearched && Object.keys(searchParams).length > 0) {
@@ -81,20 +73,6 @@ const SearchModal = ({
       setSearchParams({})
     }
   }, [searchTerm])
-
-  useEffect(() => {
-    if (selectedMessageId && messageData?.message && selectedChat && !isMessageLoading && !messageError) {
-      dispatch(selectChat(selectedChat))
-      dispatch(setTargetMessageId(String(selectedMessageId)))
-      setSearchModal(false)
-      // Reset states after redirection
-      setSelectedMessageId(null)
-      // setSelectedChat(null)
-    } else if (selectedMessageId && messageError) {
-      setSelectedMessageId(null)
-      // setSelectedChat(null)
-    }
-  }, [messageData, messageError, isMessageLoading, selectedMessageId, selectedChat, dispatch, setSearchModal])
 
   const handleFromDateChange = (date: Date | null) => {
     setFromDate(date)
@@ -115,8 +93,8 @@ const SearchModal = ({
       query: searchTerm,
       channel_id: searchedChat?.data?.type === 'channel' ? searchedChat?.data?.id : undefined,
       recipient_id: searchedChat?.data?.type !== 'channel' ? searchedChat?.data?.id : undefined,
-      fromDate: fromDate ? fromDate.toISOString().split('T')[0] : undefined,
-      toDate: toDate ? toDate.toISOString().split('T')[0] : undefined,
+      date_from: fromDate ? fromDate.toISOString().split('T')[0] : undefined,
+      date_to: toDate ? toDate.toISOString().split('T')[0] : undefined,
       sender_id: user?.id,
       scope: searchedChat ? (searchedChat?.data?.type === 'channel' ? 'channel' : 'dm') : 'global',
     }
@@ -188,9 +166,11 @@ const SearchModal = ({
       }
     }
 
-    // Set states to trigger message fetch and redirection
-    setSelectedMessageId(String(message?.id))
-    setSelectedChat(chat)
+    // Use the global redirect function
+    redirectToMessage(String(message?.id), chat)
+
+    // Close the search modal
+    setSearchModal(false)
   }
 
   return (

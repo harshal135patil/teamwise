@@ -1,32 +1,42 @@
 import { formatDistanceToNow } from 'date-fns' // Import date-fns for formatting
 import { useState } from 'react'
-import { queries } from '../../../../api'
+import { mutations, queries } from '../../../../api'
 import { Channel, DM } from '../../../../constants'
 import { webrtcService } from '../../../../services/webrtc.service'
 import { SvgIcon } from '../../../../shared/icons'
 import ChatAvatar from '../../../../shared/image/ChatAvatar'
 import DynamicPopover from '../../../../shared/popover'
-import { useAppSelector } from '../../../../store/hooks'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
+import { unmuteChat } from '../../../../store/slices/chatSlice'
+import { isChatMuted } from '../../../../utils/mute-utils'
 import ChannelDetailsModal from '../modals/ChannelDetailsModal'
+import MuteChatModal from '../modals/MuteChatModal'
 
 const ChatHeader = () => {
-  const { selectedChat } = useAppSelector((store) => store.chat)
-  const { userStatus } = useAppSelector((store) => store.userStatus) // Access userStatus slice
+  const { selectedChat, mutedChats } = useAppSelector((store) => store.chat)
+  const { userStatus } = useAppSelector((store) => store.userStatus)
   const { user } = useAppSelector((store) => store.auth)
+  const dispatch = useAppDispatch()
 
   const userStatusData = selectedChat?.id ? userStatus[selectedChat.id] : { status: 'offline', lastSeen: null }
   const status = userStatusData?.status || 'offline'
   const lastSeen = userStatusData?.lastSeen
 
   const [detailModal, setDetailModal] = useState(false)
+  const [muteModal, setMuteModal] = useState(false)
   const isMyChat = selectedChat?.id === user?.id && selectedChat?.type !== Channel
   const isInCall = webrtcService.isInCall()
-  const [isOpen, setIsOpen] = useState(false)
 
   const { data: channelData } = queries.useGetChannelById(
     { id: selectedChat?.id },
     { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
   )
+
+  const { mutate: unmuteChatMutate } = mutations.useUnmuteChat()
+
+  const isMuted = selectedChat ? isChatMuted(mutedChats, selectedChat.id, selectedChat.type) : false
+  const chatKey = selectedChat ? `${selectedChat.type}_${selectedChat.id}` : ''
+  const muteInfo = mutedChats[chatKey]
 
   const handleStartVideoCall = async () => {
     if (!selectedChat || !user || isInCall) return
@@ -45,7 +55,34 @@ const ChatHeader = () => {
     setDetailModal(true)
   }
 
+  const handleMuteClick = () => {
+    setMuteModal(true)
+  }
+
+  const handleUnmuteClick = () => {
+    if (!selectedChat) return
+
+    unmuteChatMutate(
+      {
+        target_id: selectedChat.id,
+        target_type: selectedChat.type,
+      },
+      {
+        onSuccess: () => {
+          dispatch(unmuteChat({ target_id: selectedChat.id, target_type: selectedChat.type }))
+        },
+      },
+    )
+  }
+
   const getStatusDisplay = () => {
+    if (isMuted && muteInfo) {
+      // const durationText = getMuteDurationText(muteInfo.duration)
+      // const remainingTime = getRemainingMuteTime(muteInfo.muted_until)
+      return `Muted `
+      // return `Muted (${durationText}${remainingTime ? ` - ${remainingTime} left` : ''})`
+    }
+
     if (selectedChat?.type === Channel) {
       return channelData?.channel?.description || `${channelData?.channel?.type} Channel`
     }
@@ -67,7 +104,7 @@ const ChatHeader = () => {
 
   const renderPopoverContent = () => {
     if (selectedChat?.type === Channel || isMyChat) {
-      return null // No popover for channels or self chat
+      return null
     }
 
     return (
@@ -77,7 +114,6 @@ const ChatHeader = () => {
           <div className="popover-user-info">
             <h3 className="popover-username">{selectedChat?.name}</h3>
             <div className="popover-status">
-              {/* <span className={`status-indicator ${status}`}></span> */}
               <span className="status-text">{getStatusDisplay()}</span>
             </div>
           </div>
@@ -190,7 +226,7 @@ const ChatHeader = () => {
         )}
 
         <div className="common-flex header-utilities">
-          <div className="header-right-wrapper">
+          {/* <div className="header-right-wrapper">
             <div className={`search-full ${isOpen ? 'active' : ''}`}>
               <div className="form-group w-100">
                 <div className="Typeahead">
@@ -214,7 +250,7 @@ const ChatHeader = () => {
             <span className="header-search" onClick={() => setIsOpen(true)}>
               <SvgIcon iconId="search" className="search-bar" />
             </span>
-          </div>
+          </div> */}
           {!isMyChat && (
             <button
               className={`settings ${isInCall ? 'disabled' : ''}`}
@@ -235,8 +271,26 @@ const ChatHeader = () => {
               <SvgIcon iconId="call" />
             </button>
           )}
+          {!isMyChat && (
+            <button
+              className="settings"
+              onClick={isMuted ? handleUnmuteClick : handleMuteClick}
+              title={isMuted ? 'Unmute chat' : 'Mute chat'}
+            >
+              <SvgIcon iconId={isMuted ? 'unmute' : 'mute'} />
+            </button>
+          )}
         </div>
         <ChannelDetailsModal detailsModal={detailModal} setDetailModal={setDetailModal} />
+        <MuteChatModal
+          isOpen={muteModal}
+          toggle={() => setMuteModal(false)}
+          targetId={selectedChat?.id || ''}
+          targetType={
+            selectedChat?.type === Channel ? 'channel' : selectedChat?.type === DM ? 'dm' : selectedChat?.type || ''
+          }
+          onMuteSuccess={() => setMuteModal(false)}
+        />
       </div>
     </>
   )

@@ -42,16 +42,7 @@ export const JumpToMenu = ({
   }
 
   return (
-    // <DropdownMenu>
-    //   <DropdownItem onClick={jumpToBeginning}>Very beginning</DropdownItem>
-    //   <DropdownItem onClick={jumpToLastWeek}>Last week</DropdownItem>
-    //   <DropdownItem onClick={jumpToToday}>Today</DropdownItem>
-    //   <DropdownItem onClick={() => jumpToSection(sectionLabel)}>This period</DropdownItem>
-    //   <DropdownItem onClick={onOpenDateModal} className="calendar-section">
-    //     Specific date...
-    //   </DropdownItem>
-    // </DropdownMenu>
-        <ul>
+    <ul>
       <li onClick={jumpToBeginning}>Very beginning</li>
       <li onClick={jumpToLastWeek}>Last week</li>
       <li onClick={jumpToToday}>Today</li>
@@ -60,6 +51,6 @@ export const JumpToMenu = ({
         Specific date...
       </li>
     </ul>
-    
+
   )
 }

@@ -35,7 +35,7 @@ const ChannelsTab = ({
                                 onSelect={() => onChannelSelect(channel)}
                                 hideDot={true}
                             />
-                        ))} 
+                        ))}
                     </ul>
                     {hasMoreChannels && (
                         <div className="view-more-container">
@@ -48,7 +48,7 @@ const ChannelsTab = ({
                         </div>
                     )}
                 </>
-            ) : searchTerm ? ( 
+            ) : searchTerm ? (
                 <div className="no-data">No channels found matching "{searchTerm}"</div>
             ) : (
                 <div className="no-data">No channels found</div>

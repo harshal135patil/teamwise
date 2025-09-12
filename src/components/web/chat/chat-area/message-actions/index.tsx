@@ -1,17 +1,17 @@
 import { useState } from 'react'
 import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from 'reactstrap'
 import { mutations, queries } from '../../../../../api'
+import { Channel, DM } from '../../../../../constants'
 import { SvgIcon } from '../../../../../shared/icons'
+import { ConfirmModal } from '../../../../../shared/modal'
 import { Hint } from '../../../../../shared/tooltip'
 import { useAppSelector } from '../../../../../store/hooks'
 import { MessageActionsProps, MessagePayload } from '../../../../../types'
-import { extractAsHTML, extractFormattedText } from '../../../utils/custom-functions'
-import ConfirmModal from '../../widgets/ConfirmationModal'
-import EmojiWrapper from '../../widgets/EmojiWrapper'
-import MessageInfoModal from '../ReadMessageModal'
 import { Message } from '../../../../../types/common'
-import { Channel, DM } from '../../../../../constants'
+import { extractAsHTML, extractFormattedText } from '../../../utils/custom-functions'
 import UserSelectionModal from '../../modals/UserSelectionModal'
+import EmojiWrapper from '../../widgets/EmojiWrapper'
+import MessageInfoModal from '../../modals/ReadMessageModal'
 
 const MessageActions = ({ message, onReply, onEdit, actionPermission }: MessageActionsProps) => {
   const { editMsg, deleteMsg, copyMsg } = actionPermission
@@ -99,10 +99,13 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission }: MessageA
             }
           }
 
+          // Trim message content to prevent sending whitespace-only messages
+          const trimmedContent = messageContent ? messageContent.trim() : ''
+
           const payload: MessagePayload = {
             channel_id: item.type === Channel ? Number(item.id) : null,
             recipient_id: item.type === DM ? Number(item.id) : null,
-            content: messageContent,
+            content: trimmedContent,
             message_type: selectedMessage.message_type || 'text',
             file_url: selectedMessage.file_url || null,
             file_type: selectedMessage.file_type || null,
@@ -254,7 +257,7 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission }: MessageA
         confirmText="Delete"
         cancelText="Cancel"
         variant="danger"
-        showIcon={false} // no icon
+        showIcon={false}
       />
       <UserSelectionModal
         isOpen={forwardModalOpen}
@@ -263,7 +266,7 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission }: MessageA
         submitButtonText="Forward"
         onSubmit={forwardMessage}
         isMulti={true}
-        excludeUsers={[user.id]} // Exclude current user
+        excludeUsers={[user.id]}
       />
       <MessageInfoModal
         isOpen={infoModalOpen}

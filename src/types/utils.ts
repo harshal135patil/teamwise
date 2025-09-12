@@ -1,6 +1,7 @@
 // File 6
 
 import { RefObject } from 'react'
+import { ChatItem } from './components/chat'
 
 export type ToastType = 'success' | 'error' | 'warn' | 'info' | 'default'
 export interface TableWrapperConfig {
@@ -62,4 +63,5 @@ export interface UseScrollManagerReturn {
   restoreScrollPosition: () => void
   scrollToMessage: (messageId: string) => void
   prepareForOlderMessages?: any
+  globalRedirectToMessage?: (messageId: string, targetChat?: ChatItem) => void
 }

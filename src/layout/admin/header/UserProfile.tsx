@@ -1,11 +1,13 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { queries } from '../../../api'
-import { useAppDispatch } from '../../../store/hooks'
-import { SvgIcon } from '../../../shared/icons'
-import { logout } from '../../../store/slices/authSlice'
-import { Avatar } from '../../../shared/image'
 import { ROUTES } from '../../../constants'
+import { SvgIcon } from '../../../shared/icons'
+import { Avatar } from '../../../shared/image'
+import { ConfirmModal } from '../../../shared/modal'
+import { useAppDispatch } from '../../../store/hooks'
+import { logout } from '../../../store/slices/authSlice'
 import { setScreen } from '../../../store/slices/screenSlice'
 
 const UserProfile = () => {
@@ -13,6 +15,7 @@ const UserProfile = () => {
   const { t } = useTranslation()
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
+  const [showLogoutModal, setShowLogoutModal] = useState(false)
 
   const handleLogout = () => {
     dispatch(logout())
@@ -20,10 +23,19 @@ const UserProfile = () => {
     window.location.href = ROUTES.ADMIN.HOME
   }
 
-  
+  const handleLogoutClick = () => {
+    setShowLogoutModal(true)
+  }
+
+  const handleLogoutConfirm = () => {
+    setShowLogoutModal(false)
+    handleLogout()
+  }
+
+
   const backToChat = () => {
     dispatch(setScreen('webScreen'))
-    window.location.href =  ROUTES.ADMIN.HOME
+    window.location.href = ROUTES.ADMIN.HOME
   }
 
   return (
@@ -43,13 +55,13 @@ const UserProfile = () => {
             </div>
             <a>{t('Account')}</a>
           </li>
-          <li onClick={handleLogout}>
+          <li onClick={handleLogoutClick}>
             <div className="profile-icon">
               <SvgIcon iconId="login" className="common-svg-md" />
             </div>
             <a> {t('Logout')}</a>
           </li>
-           <li onClick={backToChat}>
+          <li onClick={backToChat}>
             {/* <div className="profile-icon">
               <SvgIcon iconId="login" className="common-svg-md" />
             </div> */}
@@ -57,6 +69,18 @@ const UserProfile = () => {
           </li>
         </ul>
       </div>
+
+      <ConfirmModal
+        isOpen={showLogoutModal}
+        onClose={() => setShowLogoutModal(false)}
+        onConfirm={handleLogoutConfirm}
+        title={t('Logout')}
+        subtitle={t('Are you sure you want to logout?')}
+        confirmText={t('Logout')}
+        cancelText={t('Cancel')}
+        variant="danger"
+        iconId="login"
+      />
     </li>
   )
 }

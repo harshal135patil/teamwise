@@ -7,6 +7,7 @@ import VideoMessage from './VideoMessage'
 import { BaseMessageProps } from '../../../../../types/common'
 import { MessageType } from '../../../../../constants'
 import FileMessage from './FileMessage'
+import CallMessage from './CallMessage'
 
 interface MessageRendererProps extends BaseMessageProps {
   allChatMessages?: any[]
@@ -42,6 +43,9 @@ const MessageRenderer: React.FC<MessageRendererProps> = React.memo((props) => {
 
       case MessageType.File:
         return <FileMessage {...props} />
+
+      case MessageType.Call:
+        return <CallMessage {...props} />
 
       default:
         console.warn('Unknown message type:', message.message_type, message)

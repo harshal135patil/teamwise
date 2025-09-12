@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from 'reactstrap'
 import { ROUTES, STORAGE_KEYS } from '../../../../../../constants'
 import { SvgIcon } from '../../../../../../shared/icons'
@@ -6,21 +7,26 @@ import { useAppDispatch } from '../../../../../../store/hooks'
 import { logout } from '../../../../../../store/slices/authSlice'
 import { setScreen } from '../../../../../../store/slices/screenSlice'
 import { getStorage } from '../../../../../../utils'
-import EditProfileModal from '../../../../chat/chat-area/EditProfileModal'
+import EditProfileModal from '../../../../chat/modals/EditProfileModal'
 import CreateChannel from '../../../modals/CreateChannel'
+import { ConfirmModal } from '../../../../../../shared/modal'
+import InviteMembersModal from './InviteMembersModal'
 
 const SettingIcon = () => {
   const [createChannelModal, setCreateChannelModal] = useState(false)
   const [editProfileModal, setEditProfileModal] = useState(false)
+  const [inviteMembersModal, setInviteMembersModal] = useState(false)
   const [dropdownOpen, setDropdownOpen] = useState(false)
+  const [showLogoutModal, setShowLogoutModal] = useState(false)
   const toggleDropdown = () => setDropdownOpen((prev) => !prev)
   const dispatch = useAppDispatch()
   const storage = getStorage()
+  const { t } = useTranslation()
   useEffect(() => {
-    if (editProfileModal || createChannelModal) {
+    if (editProfileModal || createChannelModal || inviteMembersModal) {
       setDropdownOpen(false)
     }
-  }, [editProfileModal, createChannelModal])
+  }, [editProfileModal, createChannelModal, inviteMembersModal])
 
   const handleAddNewTeam = () => {
     // storage.removeItem(STORAGE_KEYS.Team_Member_Role)
@@ -39,9 +45,24 @@ const SettingIcon = () => {
     setCreateChannelModal(true)
     setDropdownOpen(false)
   }
+
+  const handleInviteMembersClick = () => {
+    setInviteMembersModal(true)
+    setDropdownOpen(false)
+  }
   const redirectToTeamAdmin = () => {
     window.open(ROUTES.ADMIN.PROFILE, '_blank', 'noopener,noreferrer')
     setDropdownOpen(false)
+  }
+
+  const handleLogoutClick = () => {
+    setShowLogoutModal(true)
+    setDropdownOpen(false)
+  }
+
+  const handleLogoutConfirm = () => {
+    setShowLogoutModal(false)
+    dispatch(logout())
   }
 
   return (
@@ -53,14 +74,9 @@ const SettingIcon = () => {
         <DropdownMenu>
           <DropdownItem onClick={handleCreateChannelClick}>Create Channel</DropdownItem>
 
-          {/* <DropdownItem>Invite Members</DropdownItem> */}
+          <DropdownItem onClick={handleInviteMembersClick}>Invite Members</DropdownItem>
 
-          <DropdownItem
-            onClick={() => {
-              dispatch(logout())
-              setDropdownOpen(false) 
-            }}
-          >
+          <DropdownItem onClick={handleLogoutClick}>
             Logout
           </DropdownItem>
 
@@ -73,7 +89,21 @@ const SettingIcon = () => {
 
       <CreateChannel createChannelModal={createChannelModal} setCreateChannelModal={setCreateChannelModal} />
 
+      <InviteMembersModal isOpen={inviteMembersModal} toggle={() => setInviteMembersModal(false)} />
+
       <EditProfileModal isOpen={editProfileModal} toggle={() => setEditProfileModal(false)} />
+
+      <ConfirmModal
+        isOpen={showLogoutModal}
+        onClose={() => setShowLogoutModal(false)}
+        onConfirm={handleLogoutConfirm}
+        title={t('Logout')}
+        subtitle={t('Are you sure you want to logout?')}
+        confirmText={t('Logout')}
+        cancelText={t('Cancel')}
+        variant="danger"
+        iconId="login"
+      />
     </>
   )
 }

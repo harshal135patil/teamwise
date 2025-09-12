@@ -24,6 +24,10 @@ export interface ChatItem {
   last_message?: LastMessage | null
   status?: string // Optional status field if you need it
   unread_count?: number
+  has_unread_mentions?: boolean
+  is_muted?: boolean
+  muted_until?: string | null
+  mute_duration?: string
 }
 
 export interface EditorProps {
@@ -50,6 +54,7 @@ export interface EditorRef {
   clearDraft: () => void
   saveDraft: () => void
   insertMention: () => void
+  setDragDropFiles?: (files: File[]) => void
 }
 
 export interface JumpToMenuProps {

@@ -10,6 +10,7 @@ import Reminders from './reminders'
 import ToolSidebar from './tools-sidebar'
 import UserChannelSidebar from './user-channel-sidebar'
 import UserProfile from './user-channel-sidebar/user-profile'
+import Files from './files'
 
 const ChatSidebar = () => {
   const location = useLocation()
@@ -27,8 +28,10 @@ const ChatSidebar = () => {
     notes: { label: 'Notes', icon: 'Notes' },
     favorite: { label: 'Fav', icon: 'magic-star' },
     todo: { label: 'To-do', icon: 'todo' },
+    files: { label: 'Files', icon: 'folder-open' },
   }
   const dispatch = useAppDispatch()
+  const navigate = useNavigate()
 
   const currentTabConfig = tabConfig[currentTab] || { label: 'Home', icon: 'home' }
 
@@ -37,29 +40,28 @@ const ChatSidebar = () => {
       case 'home':
         return <UserChannelSidebar />
       case 'reminder':
-        return <Reminders /> 
+        return <Reminders />
       case 'directory':
-        return <Directory /> 
+        return <Directory />
+      case 'files':
+        return <Files />
       default:
         return <UserChannelSidebar />
     }
   }
 
-  const navigate = useNavigate()
-
   const onToggle = () => {
     dispatch(setSidebarToggle(!sidebarToggle))
   }
 
-
   return (
-    <> 
-      <ToolSidebar /> 
-      <aside className={`messenger-left-sidebar`}> 
+    <>
+      <ToolSidebar />
+      <aside className={`messenger-left-sidebar`}>
         <div className={`apps-toggle ${!sidebarToggle ? 'close-toggle' : 'open-toggle'}`}>
           <div className="apps-toggle-icon" onClick={onToggle}>
             <SvgIcon iconId='drop-down-menu' className='apps-menu-icon' />
-          </div> 
+          </div>
         </div>
         <div className={`recent-default dynemic-sidebar custom-scrollbar ${!sidebarToggle ? 'close-sidebar' : 'open-sidebar'}`}>
           <UserProfile userData={userData} />
@@ -82,7 +84,6 @@ const ChatSidebar = () => {
             </div>
           )}
           {renderActiveComponent()}
-
         </div>
       </aside>
     </>

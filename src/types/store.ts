@@ -12,6 +12,8 @@ export interface ChatSliceType {
   unreadCounts: any
   lastReadTimestamps: Record<string, string>
   targetMessageId: null | string
+  hasUnreadMentions: Record<string, boolean>
+  mutedChats: Record<string, { muted_until: string | null; duration: string }>
 }
 
 export interface LoaderState {

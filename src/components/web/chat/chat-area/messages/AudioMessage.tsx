@@ -1,9 +1,13 @@
-import { FC } from 'react'
+import { FC, memo, useCallback } from 'react'
 import { BaseMessageProps } from '../../../../../types/common'
 import MessageWrapper from './MessageWrapper'
 
-const AudioMessage: FC<BaseMessageProps> = (props) => {
+const AudioMessage: FC<BaseMessageProps> = memo((props) => {
   const { message } = props
+
+  const handleAudioError = useCallback(() => {
+    console.warn('Audio failed to load:', message.file_url)
+  }, [message.file_url])
 
   return (
     <MessageWrapper {...props}>
@@ -11,7 +15,7 @@ const AudioMessage: FC<BaseMessageProps> = (props) => {
         <audio
           controls
           className="chat-media-audio"
-          onError={() => console.warn('Audio failed to load:', message.file_url)}
+          onError={handleAudioError}
         >
           <source src={message.file_url} type="audio/mpeg" />
           <source src={message.file_url} type="audio/wav" />
@@ -22,6 +26,6 @@ const AudioMessage: FC<BaseMessageProps> = (props) => {
       </div>
     </MessageWrapper>
   )
-}
+})
 
 export default AudioMessage

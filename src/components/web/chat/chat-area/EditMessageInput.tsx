@@ -14,14 +14,35 @@ const EditMessageInput: React.FC<EditMessageInputProps> = ({ message, onCancel, 
   const { mutate: editMessage, isPending } = mutations.useEditMessage()
 
   useEffect(() => {
-    // Focus the editor and set initial content
     if (editorRef.current) {
       editorRef.current.focus()
     }
   }, [])
 
   const handleSave = ({ body }: { body: string }) => {
-    if (!body.trim()) return
+    // Enhanced validation: check if body has meaningful content
+    const trimmedBody = body?.trim()
+    if (!trimmedBody || trimmedBody.length === 0) return
+
+    // Additional check for rich text content
+    try {
+      const parsedContent = JSON.parse(body)
+      const hasValidContent = parsedContent.ops?.some((op: any) => {
+        if (typeof op.insert === 'string') {
+          const trimmed = op.insert.trim()
+          return trimmed.length > 0 && trimmed !== '\n' && trimmed !== ' '
+        }
+        if (typeof op.insert === 'object') {
+          return op.insert.mention || op.insert.image || op.insert.video
+        }
+        return false
+      })
+      
+      if (!hasValidContent) return
+    } catch {
+      // If not JSON, check if it's meaningful text
+      if (trimmedBody.length === 0) return
+    }
 
     editMessage(
       { message_id: message.id, content: body },
@@ -36,12 +57,10 @@ const EditMessageInput: React.FC<EditMessageInputProps> = ({ message, onCancel, 
     )
   }
 
-  // Parse the existing message content for the editor
   const getInitialContent = () => {
     try {
       return JSON.parse(message.content)
     } catch {
-      // If content is not JSON, create a simple delta
       return [{ insert: message.content }, { insert: '\n' }]
     }
   }
@@ -56,7 +75,7 @@ const EditMessageInput: React.FC<EditMessageInputProps> = ({ message, onCancel, 
         placeholder="Edit your message..."
         defaultValue={getInitialContent()}
         disabled={isPending}
-        enableDraft={false} // Disable draft for editing
+        enableDraft={false}
       />
     </div>
   )

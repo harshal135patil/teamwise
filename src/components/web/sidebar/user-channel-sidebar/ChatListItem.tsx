@@ -21,12 +21,14 @@ const ChatListItem = memo(
   }) => {
     const { user } = useAppSelector((store) => store.auth)
     const { userStatus } = useAppSelector((state) => state.userStatus)
+    const { hasUnreadMentions } = useAppSelector((state) => state.chat)
     const userStatusData = chat?.id ? userStatus[chat.id] : { status: 'offline', lastSeen: null }
     const status = userStatusData?.status
     const isMe = user?.id == chat?.id && chat?.type != Channel
 
-    const isCurrentUserMentioned = chat.last_message?.mentions?.includes(user.id) || false
-    const shouldShowMentionBadge = (chat.unread_count ?? 0) > 0 && isCurrentUserMentioned
+    const chatKey = `${chat.type}_${chat.id}`
+    const hasUnreadMention = hasUnreadMentions[chatKey] || false
+    const shouldShowMentionBadge = (chat.unread_count ?? 0) > 0 && hasUnreadMention
 
     return (
       <li className={`chat-item ${isActive ? 'active' : ''}`} onClick={onSelect}>

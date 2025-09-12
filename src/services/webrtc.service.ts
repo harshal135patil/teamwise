@@ -1,45 +1,48 @@
-import { toast } from 'react-toastify'
-import { toaster } from '../utils/custom-functions'
-import { socket } from './socket-setup'
+import { toast } from 'react-toastify';
+import { toaster } from '../utils/custom-functions';
+import { socket } from './socket-setup';
+import { NotificationService } from './notification.service'
 
 export interface CallParticipant {
-  userId: string
-  socketId: string
-  name: string
-  avatar?: string
-  isVideoEnabled: boolean
-  isAudioEnabled: boolean
-  stream?: MediaStream
+  userId: string;
+  socketId: string;
+  name: string;
+  avatar?: string;
+  isVideoEnabled: boolean;
+  isAudioEnabled: boolean;
+  stream?: MediaStream | null; // Changed from undefined to null to match potential null values
+  joinedAt?: Date;
 }
 
 export interface CallState {
-  callId: string | null
-  isInCall: boolean
-  isInitiator: boolean
-  callType: 'audio' | 'video'
-  chatType: 'dm' | 'channel'
-  chatId: string | null
-  chatName: string | null
-  participants: Map<string, CallParticipant>
-  localStream: MediaStream | null
-  isVideoEnabled: boolean
-  isAudioEnabled: boolean
-  isScreenSharing: boolean
-  callStartTime: Date | null
-  callStatus: 'idle' | 'calling' | 'ringing' | 'connected' | 'ended'
-  targetBusy: boolean
+  callId: string | null;
+  isInCall: boolean;
+  isInitiator: boolean;
+  callType: 'audio' | 'video';
+  chatType: 'dm' | 'channel';
+  chatId: string | null;
+  chatName: string | null;
+  participants: Map<string, CallParticipant>;
+  localStream: MediaStream | null;
+  isVideoEnabled: boolean;
+  isAudioEnabled: boolean;
+  isScreenSharing: boolean;
+  callStartTime: Date | null;
+  individualJoinTime?: Date | null;
+  callStatus: 'idle' | 'calling' | 'ringing' | 'connected' | 'ended';
+  targetBusy: boolean;
   waitingIncoming: {
-    callId: string
-    chatId: string
-    chatType: 'dm' | 'channel'
-    callType: 'audio' | 'video'
-    chatName: string
+    callId: string;
+    chatId: string;
+    chatType: 'dm' | 'channel';
+    callType: 'audio' | 'video';
+    chatName: string;
     initiator: {
-      userId: string
-      name: string
-      avatar?: string
-    }
-  } | null
+      userId: string;
+      name: string;
+      avatar?: string;
+    };
+  } | null;
 }
 
 const initialCallState: CallState = {
@@ -65,13 +68,11 @@ class WebRTCService {
   private callState: CallState = { ...initialCallState }
   private peerConnections: Map<string, RTCPeerConnection> = new Map()
   private localStream: MediaStream | null = null
-
-  // Queue for ICE candidates received before remote description is set
   private pendingIceCandidates: Map<string, RTCIceCandidate[]> = new Map()
-
   private stateChangeCallbacks: Set<(state: CallState) => void> = new Set()
   private participantUpdateCallbacks: Set<(participants: Map<string, CallParticipant>) => void> = new Set()
-
+  private joinedCalls: Set<string> = new Set()
+  private declineNotifications: Set<string> = new Set()
   private rtcConfiguration: RTCConfiguration = {
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
@@ -81,7 +82,19 @@ class WebRTCService {
     iceCandidatePoolSize: 10,
   }
 
+  private ringingTimer?: NodeJS.Timeout
+  private callingTimer?: NodeJS.Timeout
+  private mediaPromise?: Promise<MediaStream | null>
+
   constructor() {
+    const storedJoined = localStorage.getItem('joinedCalls')
+    if (storedJoined) {
+      try {
+        this.joinedCalls = new Set(JSON.parse(storedJoined))
+      } catch (e) {
+        this.joinedCalls = new Set()
+      }
+    }
     this.setupSocketListeners()
   }
 
@@ -100,8 +113,33 @@ class WebRTCService {
     return { ...this.callState }
   }
 
+  wasInCall(callId: string): boolean {
+    return this.joinedCalls.has(callId)
+  }
+
   isInCall(): boolean {
     return this.callState.isInCall
+  }
+
+  attemptRejoin(currentUser: any) {
+    const stored = localStorage.getItem('activeCall')
+    if (stored) {
+      try {
+        const active = JSON.parse(stored)
+        if (active.callId && active.chatId) {
+          socket.emit('rejoin-call', {
+            callId: active.callId,
+            channelId: active.chatId,
+            user: {
+              userId: currentUser.id,
+              name: currentUser.name,
+              avatar: currentUser.avatar,
+              callType: active.callType,
+            },
+          })
+        }
+      } catch (e) {}
+    }
   }
 
   async initiateCall(
@@ -111,23 +149,16 @@ class WebRTCService {
     callType: 'audio' | 'video',
     currentUser: any,
   ): Promise<boolean> {
-    // ✅ More comprehensive busy check
     if (this.callState.isInCall || this.callState.callStatus !== 'idle') {
       console.warn('Already in a call or call in progress')
       toast.warn('You are already in a call')
       return false
     }
-
     try {
       const stream = await this.getUserMedia(callType === 'video')
       if (!stream) return false
-
       const callId = this.generateCallId()
-
-      // Set both local stream references
       this.localStream = stream
-
-      // Use initial as base for clean state
       this.callState = {
         ...initialCallState,
         callId,
@@ -140,13 +171,12 @@ class WebRTCService {
         localStream: stream,
         isVideoEnabled: callType === 'video',
         isAudioEnabled: true,
-        callStartTime: new Date(),
+        callStartTime: null,
+        individualJoinTime: new Date(),
         callStatus: 'calling',
         participants: new Map(),
         targetBusy: false,
       }
-
-      // Add self as participant
       this.callState.participants.set(currentUser.id, {
         userId: currentUser.id,
         socketId: socket.id!,
@@ -155,24 +185,33 @@ class WebRTCService {
         isVideoEnabled: this.callState.isVideoEnabled,
         isAudioEnabled: this.callState.isAudioEnabled,
         stream,
+        joinedAt: new Date(),
       })
-
-      // Emit call initiation
-      socket.emit('initiate-call', {
-        callId,
-        chatId,
-        chatType,
-        callType,
-        chatName,
-        initiator: {
-          userId: currentUser.id,
-          name: currentUser.name,
-          avatar: currentUser.avatar,
-          isAudioEnabled: this.callState.isAudioEnabled,
-          isVideoEnabled: this.callState.isVideoEnabled,
-        },
-      })
-
+      if (this.callState.callId) {
+        socket.emit('initiate-call', {
+          callId: this.callState.callId,
+          chatId,
+          chatType,
+          callType,
+          chatName,
+          initiator: {
+            userId: currentUser.id,
+            name: currentUser.name,
+            avatar: currentUser.avatar,
+            isAudioEnabled: this.callState.isAudioEnabled,
+            isVideoEnabled: this.callState.isVideoEnabled,
+          },
+        })
+      }
+      this.joinedCalls.add(callId)
+      this.saveJoinedCalls()
+      if (this.callingTimer) clearTimeout(this.callingTimer)
+      this.callingTimer = setTimeout(() => {
+        if (this.callState.callStatus === 'calling' && this.callState.callId) {
+          this.endCall()
+        }
+      }, 20000)
+      this.saveActiveCall()
       this.notifyStateChange()
       return true
     } catch (error) {
@@ -187,27 +226,22 @@ class WebRTCService {
       console.warn('Already in a call')
       return false
     }
-
     try {
+      NotificationService.stopCallSound()
       const stream = await this.getUserMedia(this.callState.callType === 'video')
       if (!stream) return false
-
-      // Set both local stream references
       this.localStream = stream
-
-      // Preserve incoming call data and update with accepted call state
       this.callState = {
-        ...this.callState, // Keep existing callId, chatId, etc.
+        ...this.callState,
         isInCall: true,
         isInitiator: false,
-        localStream: stream, // Keep in sync with this.localStream
+        localStream: stream,
         isVideoEnabled: this.callState.callType === 'video',
         isAudioEnabled: true,
         callStartTime: new Date(),
+        individualJoinTime: new Date(),
         callStatus: 'connected',
       }
-
-      // Add self as participant
       this.callState.participants.set(currentUser.id, {
         userId: currentUser.id,
         socketId: socket.id!,
@@ -217,18 +251,25 @@ class WebRTCService {
         isAudioEnabled: this.callState.isAudioEnabled,
         stream,
       })
-
-      socket.emit('accept-call', {
-        callId,
-        user: {
-          userId: currentUser.id,
-          name: currentUser.name,
-          avatar: currentUser.avatar,
-          isAudioEnabled: this.callState.isAudioEnabled,
-          isVideoEnabled: this.callState.isVideoEnabled,
-        },
-      })
-
+      if (this.callState.callId) {
+        socket.emit('accept-call', {
+          callId: this.callState.callId,
+          user: {
+            userId: currentUser.id,
+            name: currentUser.name,
+            avatar: currentUser.avatar,
+            isAudioEnabled: this.callState.isAudioEnabled,
+            isVideoEnabled: this.callState.isVideoEnabled,
+          },
+        })
+      }
+      this.joinedCalls.add(callId)
+      this.saveJoinedCalls()
+      if (this.ringingTimer) {
+        clearTimeout(this.ringingTimer)
+        this.ringingTimer = undefined
+      }
+      this.saveActiveCall()
       this.notifyStateChange()
       return true
     } catch (error) {
@@ -238,18 +279,93 @@ class WebRTCService {
     }
   }
 
+  async updateCallStateForRejoin(callId: string, user: any, participants: any[], chatName?: string) {
+    this.peerConnections.forEach((pc) => pc.close())
+    this.peerConnections.clear()
+    this.pendingIceCandidates.clear()
+    // Stop any existing local stream before rejoin
+    if (this.localStream) {
+      this.localStream.getTracks().forEach((track) => track.stop())
+      this.localStream = null
+    }
+    this.callState = {
+      ...initialCallState,
+      callId,
+      chatId: user.channelId,
+      chatType: 'channel',
+      callType: user.callType || 'audio',
+      chatName: chatName || user.chatName || '',
+      isInCall: true,
+      isInitiator: false,
+      localStream: null,
+      isVideoEnabled: user.callType === 'video',
+      isAudioEnabled: true,
+      callStartTime: new Date(user.callStartTime),
+      individualJoinTime: new Date(),
+      callStatus: 'connected',
+      participants: new Map(),
+    }
+    participants.forEach((p: any) => {
+      this.callState.participants.set(p.userId, {
+        userId: p.userId,
+        socketId: p.socketId || '',
+        name: p.name,
+        avatar: p.avatar,
+        isVideoEnabled: p.isVideoEnabled || false,
+        isAudioEnabled: p.isAudioEnabled !== undefined ? p.isAudioEnabled : true,
+        stream: null,
+        joinedAt: new Date(p.joinedAt),
+      })
+    })
+    this.callState.participants.set(user.userId, {
+      userId: user.userId,
+      socketId: socket.id!,
+      name: user.name,
+      avatar: user.avatar,
+      isVideoEnabled: this.callState.isVideoEnabled,
+      isAudioEnabled: this.callState.isAudioEnabled,
+      stream: null,
+      joinedAt: new Date(),
+    })
+    this.joinedCalls.add(callId)
+    this.saveJoinedCalls()
+    this.notifyStateChange()
+    this.notifyParticipantUpdate()
+    this.mediaPromise = this.getUserMedia(this.callState.callType === 'video')
+    this.mediaPromise
+      .then((stream) => {
+        if (stream) {
+          this.localStream = stream
+          this.callState.localStream = stream
+          const selfParticipant = this.callState.participants.get(user.userId)
+          if (selfParticipant) {
+            selfParticipant.stream = stream
+            this.callState.participants.set(user.userId, selfParticipant)
+          }
+          this.saveActiveCall()
+          this.notifyStateChange()
+          this.notifyParticipantUpdate()
+        } else {
+          // If stream fails, ensure localStream is null to avoid lingering tracks
+          this.localStream = null
+          this.callState.localStream = null
+        }
+        this.mediaPromise = undefined
+      })
+      .catch(() => {
+        this.localStream = null
+        this.callState.localStream = null
+        this.mediaPromise = undefined
+      })
+  }
+
   async acceptWaitingCall(currentUser: any): Promise<boolean> {
     if (!this.callState.waitingIncoming) return false
-
     const incoming = this.callState.waitingIncoming
     this.callState.waitingIncoming = null
     this.notifyStateChange()
-console.log('callState:::::', this.callState)
-
-    // End current call
+    console.log('callState:::::', this.callState)
     await this.endCall()
-
-    // Set new call state for the waiting call
     this.callState = {
       ...initialCallState,
       callId: incoming.callId,
@@ -263,8 +379,6 @@ console.log('callState:::::', this.callState)
       targetBusy: false,
       waitingIncoming: null,
     }
-
-    // Add initiator as participant
     this.callState.participants.set(incoming.initiator.userId, {
       userId: incoming.initiator.userId,
       socketId: '',
@@ -273,73 +387,112 @@ console.log('callState:::::', this.callState)
       isVideoEnabled: incoming.callType === 'video',
       isAudioEnabled: true,
     })
-
     this.notifyParticipantUpdate()
-
-    // Now accept the call
     return await this.acceptCall(incoming.callId, currentUser)
   }
 
   declineWaitingCall() {
     if (this.callState.waitingIncoming) {
-      socket.emit('decline-call', { callId: this.callState.waitingIncoming.callId })
+      if (this.callState.waitingIncoming.callId) {
+        socket.emit('decline-call', { callId: this.callState.waitingIncoming.callId })
+      }
+      NotificationService.stopCallSound() // Stop ringtone on decline
       this.callState.waitingIncoming = null
       this.notifyStateChange()
     }
   }
 
-  async endCall(): Promise<void> {
-    if (this.callState.callId) {
-      socket.emit('end-call', { callId: this.callState.callId })
+  private async cleanupMediaDevices(): Promise<void> {
+    try {
+      if (this.localStream) {
+        this.localStream.getTracks().forEach((track) => {
+          if (track.readyState === 'live') {
+            track.stop()
+          }
+        })
+      }
+      this.localStream = null
+      this.callState.localStream = null
+    } catch (error) {
+      console.error('Error cleaning up media devices:', error)
     }
+  }
 
-    // Clean up streams
+  async endCall(): Promise<void> {
+    if (this.callingTimer) {
+      clearTimeout(this.callingTimer)
+      this.callingTimer = undefined
+    }
+    if (this.ringingTimer) {
+      clearTimeout(this.ringingTimer)
+      this.ringingTimer = undefined
+    }
+    NotificationService.stopCallSound()
+    if (this.callState.callId) {
+      socket.emit('end-call', {
+        callId: this.callState.callId,
+        isInitiator: this.callState.isInitiator,
+        chatType: this.callState.chatType,
+      })
+    }
+    // Ensure all media tracks are stopped, even from rejoin scenarios
     if (this.localStream) {
-      this.localStream.getTracks().forEach((track) => track.stop())
+      this.localStream.getTracks().forEach((track) => {
+        if (track.readyState === 'live') {
+          track.stop()
+        }
+      })
       this.localStream = null
     }
-
-    // Clean up peer connections
+    // Clear any pending media promise from rejoin
+    if (this.mediaPromise) {
+      this.mediaPromise.then((stream) => {
+        if (stream) {
+          stream.getTracks().forEach((track) => track.stop())
+        }
+      })
+      this.mediaPromise = undefined
+    }
+    this.callState.localStream = null
     this.peerConnections.forEach((pc) => pc.close())
     this.peerConnections.clear()
-
-    // Clear pending ICE candidates
     this.pendingIceCandidates.clear()
-
-    // Reset to initial state
+    await this.cleanupMediaDevices()
+    localStorage.removeItem('activeCall')
     this.callState = { ...initialCallState }
-
     this.notifyStateChange()
     this.notifyParticipantUpdate()
   }
 
   async declineCall(callId: string): Promise<void> {
+    if (this.ringingTimer) {
+      clearTimeout(this.ringingTimer)
+      this.ringingTimer = undefined
+    }
+    NotificationService.stopCallSound()
     socket.emit('decline-call', { callId })
-    await this.endCall()
+    this.callState = { ...initialCallState }
+    this.notifyStateChange()
   }
 
   async toggleVideo(): Promise<boolean> {
     if (!this.localStream || !this.callState.isInCall) return false
-
     const videoTrack = this.localStream.getVideoTracks()[0]
     if (videoTrack) {
       videoTrack.enabled = !videoTrack.enabled
       this.callState.isVideoEnabled = videoTrack.enabled
-
-      // Update self in participants
       this.callState.participants.forEach((p, userId) => {
         if (p.socketId === socket.id) {
           p.isVideoEnabled = videoTrack.enabled
           this.callState.participants.set(userId, p)
         }
       })
-
-      // Notify other participants
-      socket.emit('toggle-video', {
-        callId: this.callState.callId,
-        isVideoEnabled: videoTrack.enabled,
-      })
-
+      if (this.callState.callId) {
+        socket.emit('toggle-video', {
+          callId: this.callState.callId,
+          isVideoEnabled: videoTrack.enabled,
+        })
+      }
       this.notifyStateChange()
       this.notifyParticipantUpdate()
       return videoTrack.enabled
@@ -349,26 +502,22 @@ console.log('callState:::::', this.callState)
 
   async toggleAudio(): Promise<boolean> {
     if (!this.localStream || !this.callState.isInCall) return false
-
     const audioTrack = this.localStream.getAudioTracks()[0]
     if (audioTrack) {
       audioTrack.enabled = !audioTrack.enabled
       this.callState.isAudioEnabled = audioTrack.enabled
-
-      // Update self in participants
       this.callState.participants.forEach((p, userId) => {
         if (p.socketId === socket.id) {
           p.isAudioEnabled = audioTrack.enabled
           this.callState.participants.set(userId, p)
         }
       })
-
-      // Notify other participants
-      socket.emit('toggle-audio', {
-        callId: this.callState.callId,
-        isAudioEnabled: audioTrack.enabled,
-      })
-
+      if (this.callState.callId) {
+        socket.emit('toggle-audio', {
+          callId: this.callState.callId,
+          isAudioEnabled: audioTrack.enabled,
+        })
+      }
       this.notifyStateChange()
       this.notifyParticipantUpdate()
       return audioTrack.enabled
@@ -378,17 +527,12 @@ console.log('callState:::::', this.callState)
 
   async startScreenShare(): Promise<boolean> {
     if (!this.callState.isInCall || this.callState.isScreenSharing) return false
-
     try {
       const screenStream = await navigator.mediaDevices.getDisplayMedia({
         video: true,
         audio: true,
       })
-
-      // Store original camera stream
       const originalStream = this.localStream
-
-      // Replace video track in all peer connections
       const videoTrack = screenStream.getVideoTracks()[0]
       if (videoTrack) {
         this.peerConnections.forEach(async (pc) => {
@@ -397,12 +541,9 @@ console.log('callState:::::', this.callState)
             await sender.replaceTrack(videoTrack)
           }
         })
-
-        // Handle screen share end
         videoTrack.onended = () => {
           this.stopScreenShare(originalStream)
         }
-
         this.callState.isScreenSharing = true
         this.notifyStateChange()
         return true
@@ -415,28 +556,21 @@ console.log('callState:::::', this.callState)
 
   async stopScreenShare(originalStream?: MediaStream | null): Promise<void> {
     if (!this.callState.isScreenSharing) return
-
     try {
-      // Get camera stream again if not provided
       const cameraStream = originalStream || (await this.getUserMedia(this.callState.callType === 'video'))
       if (!cameraStream) return
-
       const videoTrack = cameraStream.getVideoTracks()[0]
       if (videoTrack) {
-        // Replace screen share track with camera track
         this.peerConnections.forEach(async (pc) => {
           const sender = pc.getSenders().find((s) => s.track && s.track.kind === 'video')
           if (sender) {
             await sender.replaceTrack(videoTrack)
           }
         })
-
-        // Update local stream reference if we created a new one
         if (!originalStream) {
           this.localStream = cameraStream
           this.callState.localStream = cameraStream
         }
-
         this.callState.isScreenSharing = false
         this.notifyStateChange()
       }
@@ -462,14 +596,11 @@ console.log('callState:::::', this.callState)
             }
           : false,
       }
-
       const stream = await navigator.mediaDevices.getUserMedia(constraints)
       return stream
     } catch (error: any) {
       console.error('Error getting user media:', error)
-      toaster('error',error.message)
-
-      // Try with lower constraints
+      toaster('error', error.message)
       try {
         const fallbackConstraints: MediaStreamConstraints = {
           audio: true,
@@ -489,20 +620,22 @@ console.log('callState:::::', this.callState)
 
   private async createPeerConnection(userId: string): Promise<RTCPeerConnection> {
     const pc = new RTCPeerConnection(this.rtcConfiguration)
-console.log("pc::::::::", pc);
-
-    // IMPORTANT: Add local stream to peer connection
+    console.log('pc::::::::', pc)
+    if (!this.localStream && this.mediaPromise) {
+      const stream = await this.mediaPromise
+      if (stream) {
+        this.localStream = stream
+      } else {
+        console.error('Failed to get local stream')
+      }
+    }
     if (this.localStream) {
       this.localStream.getTracks().forEach((track) => {
-        if (this.localStream) {
-          pc.addTrack(track, this.localStream)
-        }
+        pc.addTrack(track, this.localStream!)
       })
     } else {
       console.error('No local stream available when creating peer connection')
     }
-
-    // Handle remote stream
     pc.ontrack = (event) => {
       const [remoteStream] = event.streams
       const participant = this.callState.participants.get(userId)
@@ -513,10 +646,8 @@ console.log("pc::::::::", pc);
         this.notifyStateChange()
       }
     }
-
-    // Handle ICE candidates
     pc.onicecandidate = (event) => {
-      if (event.candidate) {
+      if (event.candidate && this.callState.callId) {
         socket.emit('ice-candidate', {
           callId: this.callState.callId,
           targetUserId: userId,
@@ -524,22 +655,40 @@ console.log("pc::::::::", pc);
         })
       }
     }
-
-    // Handle connection state changes
     pc.onconnectionstatechange = () => {
-      if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
-        this.handleParticipantDisconnected(userId)
-      } else if (pc.connectionState === 'connected') {
-        console.log(`Successfully connected to ${userId}`)
+      const st = pc.connectionState
+      console.log(`PC ${userId} state:`, st)
+      if (st === 'failed') {
+        try {
+          pc.restartIce()
+        } catch (e) {
+          console.warn('restartIce failed', e)
+        }
+      }
+      if (st === 'closed') {
+        this.peerConnections.delete(userId)
       }
     }
-
+    pc.onnegotiationneeded = async () => {
+      try {
+        const offer = await pc.createOffer()
+        await pc.setLocalDescription(offer)
+        if (this.callState.callId) {
+          socket.emit('webrtc-offer', {
+            callId: this.callState.callId,
+            targetUserId: userId,
+            offer,
+          })
+        }
+      } catch (error) {
+        console.error('Negotiation needed error:', error)
+      }
+    }
     this.peerConnections.set(userId, pc)
     this.syncCurrentStateWithNewParticipant(userId)
     return pc
   }
 
-  // Helper method to process pending ICE candidates after remote description is set
   private async processPendingIceCandidates(userId: string): Promise<void> {
     const pendingCandidates = this.pendingIceCandidates.get(userId)
     if (pendingCandidates && pendingCandidates.length > 0) {
@@ -552,36 +701,20 @@ console.log("pc::::::::", pc);
             console.error(`Error adding pending ICE candidate for ${userId}:`, error)
           }
         }
-        
-        // Clear the processed candidates
         this.pendingIceCandidates.delete(userId)
       }
     }
   }
 
   private syncCurrentStateWithNewParticipant(userId: string) {
-    // Send current audio/video state to the new participant
-    socket.emit('sync-participant-state', {
-      callId: this.callState.callId,
-      targetUserId: userId,
-      audioState: this.callState.isAudioEnabled,
-      videoState: this.callState.isVideoEnabled,
-    })
-  }
-
-  private async handleParticipantDisconnected(userId: string) {
-    this.callState.participants.delete(userId)
-    const pc = this.peerConnections.get(userId)
-    if (pc) {
-      pc.close()
-      this.peerConnections.delete(userId)
+    if (this.callState.callId) {
+      socket.emit('sync-participant-state', {
+        callId: this.callState.callId,
+        targetUserId: userId,
+        audioState: this.callState.isAudioEnabled,
+        videoState: this.callState.isVideoEnabled,
+      })
     }
-    
-    // Clean up pending ICE candidates for this user
-    this.pendingIceCandidates.delete(userId)
-    
-    this.notifyParticipantUpdate()
-    this.notifyStateChange()
   }
 
   private notifyStateChange() {
@@ -592,12 +725,37 @@ console.log("pc::::::::", pc);
     this.participantUpdateCallbacks.forEach((callback) => callback(new Map(this.callState.participants)))
   }
 
+  private saveJoinedCalls() {
+    localStorage.setItem('joinedCalls', JSON.stringify([...this.joinedCalls]))
+  }
+
+  private saveActiveCall() {
+    if (
+      this.callState.isInCall &&
+      this.callState.chatType === 'channel' &&
+      this.callState.callId &&
+      this.callState.chatId &&
+      this.callState.callStatus !== 'ended'
+    ) {
+      localStorage.setItem(
+        'activeCall',
+        JSON.stringify({
+          callId: this.callState.callId,
+          chatId: this.callState.chatId,
+          chatType: this.callState.chatType,
+          callType: this.callState.callType,
+          chatName: this.callState.chatName,
+        }),
+      )
+    } else {
+      localStorage.removeItem('activeCall')
+    }
+  }
+
   private setupSocketListeners() {
     socket.on('incoming-call', async (data) => {
       const { callId, chatId, chatType, callType, chatName, initiator } = data
-
       this.callState.waitingIncoming = null
-
       if (this.callState.isInCall) {
         this.callState.waitingIncoming = {
           callId,
@@ -611,41 +769,43 @@ console.log("pc::::::::", pc);
             avatar: initiator.avatar,
           },
         }
-
         this.notifyStateChange()
       } else {
-      this.callState = {
-        ...initialCallState,
-        callId,
-        chatId,
-        chatType,
-        callType,
-        chatName,
-        callStatus: 'ringing',
-        isVideoEnabled: callType === 'video',
-        participants: new Map(),
-        targetBusy: false,
-        waitingIncoming: null,
+        this.callState = {
+          ...initialCallState,
+          callId,
+          chatId,
+          chatType,
+          callType,
+          chatName,
+          callStatus: 'ringing',
+          isVideoEnabled: callType === 'video',
+          participants: new Map(),
+          targetBusy: false,
+          waitingIncoming: null,
+        }
+        this.callState.participants.set(initiator.userId, {
+          userId: initiator.userId,
+          socketId: '',
+          name: initiator.name,
+          avatar: initiator.avatar,
+          isVideoEnabled: callType === 'video',
+          isAudioEnabled: true,
+        })
+        NotificationService.playCallSound() // Play ringtone on incoming call
+        if (this.ringingTimer) clearTimeout(this.ringingTimer)
+        this.ringingTimer = setTimeout(() => {
+          if (this.callState.callStatus === 'ringing' && this.callState.callId) {
+            this.declineCall(this.callState.callId)
+          }
+        }, 20000)
+        this.notifyStateChange()
+        this.notifyParticipantUpdate()
       }
-
-      // Add initiator as participant
-      this.callState.participants.set(initiator.userId, {
-        userId: initiator.userId,
-        socketId: '',
-        name: initiator.name,
-        avatar: initiator.avatar,
-        isVideoEnabled: callType === 'video',
-        isAudioEnabled: true,
-      })
-
-      this.notifyStateChange()
-      this.notifyParticipantUpdate()
-     }
     })
 
     socket.on('call-participants-sync', (data) => {
       const { callId, participants } = data
-
       if (this.callState.callId === callId) {
         participants.forEach((participant: any) => {
           this.callState.participants.set(participant.userId, {
@@ -666,10 +826,14 @@ console.log("pc::::::::", pc);
     socket.on('call-accepted', async (data) => {
       const { userId, user } = data
       const currentUserId = socket.id
-
       this.callState.callStatus = 'connected'
-
-      // Add participant if not already present
+      if (this.callingTimer) {
+        clearTimeout(this.callingTimer)
+        this.callingTimer = undefined
+      }
+      if (!this.callState.callStartTime) {
+        this.callState.callStartTime = new Date()
+      }
       if (!this.callState.participants.has(userId)) {
         this.callState.participants.set(userId, {
           userId: user.userId,
@@ -678,14 +842,11 @@ console.log("pc::::::::", pc);
           avatar: user.avatar,
           isVideoEnabled: this.callState.callType === 'video',
           isAudioEnabled: true,
+          joinedAt: new Date(),
         })
       }
-
-      if (this.callState.isInCall && userId !== currentUserId) {
-
+      if (this.callState.isInCall && userId !== currentUserId && this.callState.callId) {
         await this.createPeerConnection(userId)
-
-        // Create and send offer to the new user
         const pc = this.peerConnections.get(userId)
         if (pc) {
           try {
@@ -694,7 +855,6 @@ console.log("pc::::::::", pc);
               offerToReceiveVideo: this.callState.callType === 'video',
             })
             await pc.setLocalDescription(offer)
-
             socket.emit('webrtc-offer', {
               callId: this.callState.callId,
               targetUserId: userId,
@@ -705,13 +865,11 @@ console.log("pc::::::::", pc);
           }
         }
       }
-
       this.notifyStateChange()
     })
 
     socket.on('connect-with-participant', async (data) => {
       const { userId, user } = data
-      // Add participant to state if not already present
       if (!this.callState.participants.has(userId)) {
         this.callState.participants.set(userId, {
           userId: user.userId,
@@ -722,11 +880,8 @@ console.log("pc::::::::", pc);
           isAudioEnabled: true,
         })
       }
-
-      // Create peer connection and send offer
-      if (!this.peerConnections.has(userId)) {
+      if (!this.peerConnections.has(userId) && this.callState.callId) {
         await this.createPeerConnection(userId)
-
         const pc = this.peerConnections.get(userId)
         if (pc) {
           try {
@@ -735,7 +890,6 @@ console.log("pc::::::::", pc);
               offerToReceiveVideo: this.callState.callType === 'video',
             })
             await pc.setLocalDescription(offer)
-
             socket.emit('webrtc-offer', {
               callId: this.callState.callId,
               targetUserId: userId,
@@ -746,19 +900,26 @@ console.log("pc::::::::", pc);
           }
         }
       }
-
       this.notifyStateChange()
       this.notifyParticipantUpdate()
     })
 
     socket.on('call-declined', (data) => {
-      const { callId, } = data
-      if (this.callState.callId === callId) {
+      const { callId, userId } = data
+      if (this.callState.callId === callId && this.callState.chatType === 'channel') {
+        const participant = this.callState.participants.get(userId)
+        if (participant) {
+          // Debounce toaster notification using a simple check
+          const key = `${callId}-${userId}`
+          if (!this.declineNotifications.has(key)) {
+            toaster('info', `${participant.name} declined the call.`)
+            this.declineNotifications.add(key)
+            // Remove the key after a short delay to allow future notifications
+            setTimeout(() => this.declineNotifications.delete(key), 2000)
+          }
+        }
+      } else if (this.callState.callId === callId) {
         if (this.callState.chatType === 'dm') {
-          this.endCall()
-        } else if (this.callState.isInitiator) {
-          this.notifyStateChange()
-        } else {
           this.endCall()
         }
       }
@@ -777,17 +938,13 @@ console.log("pc::::::::", pc);
 
     socket.on('participant-left', (data) => {
       const { userId, callId } = data
-
       if (this.callState.callId === callId) {
         this.callState.participants.delete(userId)
-
         const pc = this.peerConnections.get(userId)
         if (pc) {
           pc.close()
           this.peerConnections.delete(userId)
         }
-
-        // Clean up pending ICE candidates for this user
         this.pendingIceCandidates.delete(userId)
         this.notifyParticipantUpdate()
         this.notifyStateChange()
@@ -796,27 +953,22 @@ console.log("pc::::::::", pc);
 
     socket.on('webrtc-offer', async (data) => {
       const { offer, fromUserId } = data
-
       try {
-        // Create peer connection if it doesn't exist
         let pc = this.peerConnections.get(fromUserId)
-        if (!pc) {
+        if (!pc && this.callState.callId) {
           pc = await this.createPeerConnection(fromUserId)
         }
-
-        await pc.setRemoteDescription(offer)
-
-        // Process any pending ICE candidates now that remote description is set
-        await this.processPendingIceCandidates(fromUserId)
-
-        const answer = await pc.createAnswer()
-        await pc.setLocalDescription(answer)
-
-        socket.emit('webrtc-answer', {
-          callId: this.callState.callId,
-          targetUserId: fromUserId,
-          answer,
-        })
+        if (pc) {
+          await pc.setRemoteDescription(offer)
+          await this.processPendingIceCandidates(fromUserId)
+          const answer = await pc.createAnswer()
+          await pc.setLocalDescription(answer)
+          socket.emit('webrtc-answer', {
+            callId: this.callState.callId,
+            targetUserId: fromUserId,
+            answer,
+          })
+        }
       } catch (error) {
         console.error('Error handling offer:', error)
       }
@@ -828,8 +980,6 @@ console.log("pc::::::::", pc);
       if (pc) {
         try {
           await pc.setRemoteDescription(answer)
-          
-          // Process any pending ICE candidates now that remote description is set
           await this.processPendingIceCandidates(fromUserId)
         } catch (error) {
           console.error('Error setting remote description:', error)
@@ -840,9 +990,7 @@ console.log("pc::::::::", pc);
     socket.on('ice-candidate', async (data) => {
       const { candidate, fromUserId } = data
       const pc = this.peerConnections.get(fromUserId)
-      
       if (pc) {
-        // Check if remote description is set
         if (pc.remoteDescription) {
           try {
             await pc.addIceCandidate(candidate)
@@ -850,11 +998,9 @@ console.log("pc::::::::", pc);
             console.error('Error adding ICE candidate:', error)
           }
         } else {
-          // Queue the candidate for later processing
           if (!this.pendingIceCandidates.has(fromUserId)) {
             this.pendingIceCandidates.set(fromUserId, [])
           }
-          
           this.pendingIceCandidates.get(fromUserId)!.push(candidate)
         }
       }
@@ -899,7 +1045,12 @@ console.log("pc::::::::", pc);
         this.notifyStateChange()
       }
     })
+
+    socket.on('rejoin-call-accepted', (data) => {
+      const { callId, user, participants, chatName } = data
+      this.updateCallStateForRejoin(callId, user, participants, chatName)
+    })
   }
 }
 
-export const webrtcService = new WebRTCService()
+export const webrtcService = new WebRTCService();

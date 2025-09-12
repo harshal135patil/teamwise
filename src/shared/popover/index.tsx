@@ -333,42 +333,6 @@ const DynamicPopover: FC<DynamicPopoverProps> = ({
   //     middleware.push(arrow({ element: arrowRef.current!, padding: 5 }));
   //   }
 
-  //   middleware.push(
-  //     hide({
-  //       strategy: 'referenceHidden'
-  //     })
-  //   );
-
-  //   computePosition(triggerRef.current, popoverRef.current, {
-  //     placement,
-  //     middleware,
-  //     strategy: 'fixed'
-  //   }).then(({ x, y, middlewareData, placement: computedPlacement }) => {
-  //     if (!popoverRef.current) return;
-
-  //     Object.assign(popoverRef.current.style, {
-  //       left: `${x}px`,
-  //       top: `${y}px`,
-  //       visibility: middlewareData.hide?.referenceHidden ? 'hidden' : 'visible'
-  //     });
-
-  //     // Arrow positioning
-  //     if (!hideArrow && arrowRef.current && middlewareData.arrow) {
-  //       const staticSide = {
-  //         top: 'bottom',
-  //         right: 'left',
-  //         bottom: 'top',
-  //         left: 'right'
-  //       }[computedPlacement.split('-')[0]] as string;
-
-  //       Object.assign(arrowRef.current.style, {
-  //         left: middlewareData.arrow.x != null ? `${middlewareData.arrow.x}px` : '',
-  //         top: middlewareData.arrow.y != null ? `${middlewareData.arrow.y}px` : '',
-  //         [staticSide]: '-4px'
-  //       });
-  //     }
-  //   });
-  // };
   const positionPopover = () => {
     if (!triggerRef.current || !popoverRef.current) return
 

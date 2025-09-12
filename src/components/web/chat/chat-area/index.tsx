@@ -14,11 +14,10 @@ import {
 } from '../../../../store/slices/chatSlice'
 import Store from '../../../../store/store'
 import { ExtendedChatAreaProps, Message, Status } from '../../../../types/common'
-import { useScrollActive } from '../../../../utils/hooks'
 import { shouldGroupWithPrevious } from '../../utils/custom-functions'
-import { useChatScroll, useTypingIndicator } from '../hooks'
+import { useChatScroll, useScrollActive, useTypingIndicator } from '../hooks'
 import DateLabel from './date-label'
-import MessageRenderer from './messages/MessageRenderer'
+import MessageRenderer from './messages'
 
 const ChatArea = ({
   onReply,
@@ -28,18 +27,27 @@ const ChatArea = ({
   isLoadingMore,
   isLoading,
   scrollToMessageRef,
+  scrollToBottomRef,
 }: ExtendedChatAreaProps) => {
-  const { selectedChatMessages, selectedChat, targetMessageId } = useAppSelector((store) => store.chat)
+  const { selectedChatMessages, selectedChat, targetMessageId, unreadCounts, hasUnreadMentions } = useAppSelector(
+    (store) => store.chat,
+  )
   const { typingUsers } = useTypingIndicator()
   const { user } = useAppSelector((store) => store.auth)
   const dispatch = useAppDispatch()
   const seenMessagesRef = useRef<Set<string>>(new Set())
   const [editingMessage, setEditingMessage] = useState<Message | null>(null)
-  const [seenMessagesCount, setSeenMessagesCount] = useState(0)
   const loadMoreTriggerRef = useRef<any>(null)
 
   const [isScrolling, setIsScrolling] = useState<boolean>(false)
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const loadLockRef = useRef<boolean>(false)
+  const requireUserScrollRef = useRef<boolean>(false)
+  const pendingPrependRef = useRef<boolean>(false)
+  const prevScrollTopRef = useRef<number>(0)
+  const prevScrollHeightRef = useRef<number>(0)
+  const anchorMessageIdRef = useRef<string | null>(null)
+  const anchorOffsetRef = useRef<number>(0)
 
   const {
     containerRef,
@@ -50,37 +58,30 @@ const ChatArea = ({
     maintainScrollPosition,
   } = useChatScroll(selectedChat, selectedChatMessages, typingUsers)
 
-  // Pass scrollToMessage to ChatSection via ref
+  useEffect(() => {
+    if (scrollToBottomRef) {
+      scrollToBottomRef.current = forceScrollToBottom
+    }
+  }, [forceScrollToBottom, scrollToBottomRef])
+
   useEffect(() => {
     if (scrollToMessageRef) {
       scrollToMessageRef.current = scrollToMessage
     }
-  }, [scrollToMessage, scrollToMessageRef]);
+  }, [scrollToMessage, scrollToMessageRef])
 
-  // Scroll to target message when targetMessageId changes
   useEffect(() => {
-    if (!targetMessageId || !selectedChatMessages) return;
-
-    const attemptScrollToMessage = (retries = 3, delay = 500) => {
-      const messageExists = selectedChatMessages.some((section) =>
-        section.messages.some((msg: any) => String(msg.id) === targetMessageId)
-      );
-
-      if (messageExists) {
-        scrollToMessage(targetMessageId);
-        dispatch(setTargetMessageId(null));
-      } else if (hasMore && !isLoadingMore && retries > 0) {
-        onLoadMore();
-        // Wait for messages to load and retry
-        setTimeout(() => attemptScrollToMessage(retries - 1, delay), delay);
-      } else {
-        // No more retries or no more messages to load, clear targetMessageId
-        dispatch(setTargetMessageId(null));
-      }
-    };
-
-    attemptScrollToMessage();
-  }, [targetMessageId, scrollToMessage, dispatch, selectedChatMessages, hasMore, isLoadingMore, onLoadMore]);
+    if (!targetMessageId || !selectedChatMessages) return
+    const messageExists = selectedChatMessages.some((section) =>
+      section.messages.some((msg: any) => String(msg.id) === targetMessageId),
+    )
+    if (messageExists) {
+      setTimeout(() => {
+        scrollToMessage(targetMessageId)
+      }, 100)
+      dispatch(setTargetMessageId(null))
+    }
+  }, [targetMessageId, scrollToMessage, dispatch, selectedChatMessages])
 
   const { data: channelData } = queries.useGetChannelById(
     { id: selectedChat?.id },
@@ -147,7 +148,43 @@ const ChatArea = ({
 
   const handleScroll = useCallback(() => {
     originalHandleScroll()
-  }, [originalHandleScroll])
+    const el = containerRef.current
+    if (!el) return
+
+    if (requireUserScrollRef.current) {
+      if (el.scrollTop > 300) {
+        requireUserScrollRef.current = false
+      }
+      return
+    }
+
+    const nearTop = el.scrollTop <= 80
+    if (nearTop && hasMore && !isLoadingMore && !loadLockRef.current) {
+      prevScrollTopRef.current = el.scrollTop
+      prevScrollHeightRef.current = el.scrollHeight
+
+      try {
+        const items = el.querySelectorAll('[data-message-id]')
+        let anchorId: string | null = null
+        let anchorOffset = 0
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i] as HTMLElement
+          const rect = item.getBoundingClientRect()
+          if (rect.bottom > el.getBoundingClientRect().top) {
+            anchorId = item.getAttribute('data-message-id')
+            anchorOffset = rect.top - el.getBoundingClientRect().top
+            break
+          }
+        }
+        anchorMessageIdRef.current = anchorId
+        anchorOffsetRef.current = anchorOffset
+      } catch {}
+
+      loadLockRef.current = true
+      pendingPrependRef.current = true
+      onLoadMore()
+    }
+  }, [originalHandleScroll, containerRef, hasMore, isLoadingMore, onLoadMore])
 
   useEffect(() => {
     const handleMessagePin = (data: { message_id: number; isPinned: boolean; pins?: any[] }) => {
@@ -179,26 +216,43 @@ const ChatArea = ({
   }, [dispatch])
 
   useEffect(() => {
-    if (!loadMoreTriggerRef.current || !hasMore || isLoadingMore) return
-
-    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && onLoadMore(), {
-      root: containerRef.current,
-      rootMargin: '20px',
-      threshold: 0.1,
-    })
-
-    observer.observe(loadMoreTriggerRef.current)
-    return () => observer.disconnect()
-  }, [hasMore, isLoadingMore, onLoadMore])
+    if (!pendingPrependRef.current) return
+    const id = setTimeout(() => {
+      const el = containerRef.current
+      if (el) {
+        const anchorId = anchorMessageIdRef.current
+        let restored = false
+        if (anchorId) {
+          const anchorEl = el.querySelector(`[data-message-id="${anchorId}"]`) as HTMLElement | null
+          if (anchorEl) {
+            const targetScrollTop = anchorEl.offsetTop - anchorOffsetRef.current
+            el.scrollTop = targetScrollTop
+            restored = true
+          }
+        }
+        if (!restored) {
+          const newScrollHeight = el.scrollHeight
+          const delta = newScrollHeight - prevScrollHeightRef.current
+          el.scrollTop = prevScrollTopRef.current + delta
+        }
+      }
+      pendingPrependRef.current = false
+      requireUserScrollRef.current = false
+      loadLockRef.current = false
+      anchorMessageIdRef.current = null
+      anchorOffsetRef.current = 0
+    }, 0)
+    return () => clearTimeout(id)
+  }, [selectedChatMessages, containerRef])
 
   useEffect(() => {
     isLoadingMore && maintainScrollPosition?.()
   }, [selectedChatMessages, isLoadingMore, maintainScrollPosition])
 
+  // Update message readers
   useEffect(() => {
     const handleMessageStatusUpdated = (data: { messageId: string; userId: string; status: string }) => {
       dispatch(updateMessageStatus(data))
-      setSeenMessagesCount((prev) => prev + 1)
     }
 
     const handleMessagesRead = (data: { readerId: string; channelId?: string }) => {
@@ -209,7 +263,6 @@ const ChatArea = ({
         dispatch(markAllAsSeenBy({ readerId: data.readerId }))
         dispatch(markChatAsRead({ chatId: selectedChat?.id, type: 'dm' }))
       }
-      setSeenMessagesCount((prev) => prev + 1)
     }
 
     socket.on('message-status-updated', handleMessageStatusUpdated)
@@ -274,8 +327,6 @@ const ChatArea = ({
               )
             }
           }
-
-          setSeenMessagesCount((prev) => prev + messageIdsToMark.length)
         }
       },
       { root: containerRef.current, threshold: 0.5, rootMargin: '0px' },
@@ -290,7 +341,6 @@ const ChatArea = ({
   // Clear seen messages on chat change
   useEffect(() => {
     seenMessagesRef.current.clear()
-    setSeenMessagesCount(0)
     setIsScrolling(false)
   }, [selectedChat?.id])
 
@@ -336,20 +386,21 @@ const ChatArea = ({
     [dispatch],
   )
 
-  const sentMessagesCount = useMemo(() => {
-    if (!user?.id || !selectedChatMessages) return 0
-    return selectedChatMessages.reduce(
-      (count, section) =>
-        count +
-        section.messages.filter(
-          (message: Message) =>
-            message.sender_id !== user.id &&
-            !seenMessagesRef.current.has(String(message.id)) &&
-            !message.statuses?.some((status) => status.user_id === user.id && status.status === 'seen'),
-        ).length,
-      0,
-    )
-  }, [selectedChatMessages, user?.id, seenMessagesCount])
+  const unreadMessagesCount = useMemo(() => {
+    if (!selectedChat) return 0
+    const chatKey = `${selectedChat.type}_${selectedChat.id}`
+    return unreadCounts[chatKey] || 0
+  }, [selectedChat, unreadCounts])
+
+  const hasUnreadMention = useMemo(() => {
+    if (!selectedChat) return false
+    const chatKey = `${selectedChat.type}_${selectedChat.id}`
+    return hasUnreadMentions[chatKey] || false
+  }, [selectedChat, hasUnreadMentions])
+
+  const shouldShowMentionBadge = useMemo(() => {
+    return unreadMessagesCount > 0 && hasUnreadMention
+  }, [unreadMessagesCount, hasUnreadMention])
 
   const renderMessageItem = (message: Message, sectionLabel: string, msgIndex: number, messages: Message[]) => {
     const prevMessage = messages[msgIndex - 1]
@@ -425,7 +476,7 @@ const ChatArea = ({
   const isScrollActive = useScrollActive(containerRef, [selectedChatMessages])
 
   return isLoading ? (
-    <div className='custom-loader-chat'>
+    <div className="custom-loader-chat">
       <span className="loader-main-chat"></span>
     </div>
   ) : (
@@ -465,10 +516,10 @@ const ChatArea = ({
           </ul>
           {isUserScrolledUp && (
             <div className={`tap-bottom ${isUserScrolledUp ? 'show' : ''}`} onClick={forceScrollToBottom}>
-              {sentMessagesCount > 0 && (
-                <div className="unread-badge">
-                  <span className="badge-btn" aria-label={`${sentMessagesCount} unread messages`}>
-                    {sentMessagesCount > 9 ? '9+' : sentMessagesCount}
+              {unreadMessagesCount > 0 && (
+                <div className={`unread-badge ${shouldShowMentionBadge ? 'mention-badge' : ''}`}>
+                  <span className="badge-btn" aria-label={`${unreadMessagesCount} unread messages`}>
+                    {unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}
                   </span>
                 </div>
               )}

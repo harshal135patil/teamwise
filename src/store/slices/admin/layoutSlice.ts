@@ -5,16 +5,20 @@ const layoutSlice = createSlice({
   initialState: {
     isSidebarOpen: false,
     sidebarToggle: true,
+    isFileModalOpen: false,
   },
   reducers: {
     toggleSidebar: (state) => {
       state.isSidebarOpen = !state.isSidebarOpen
     },
     setSidebarToggle: (state, action: PayloadAction<boolean | undefined>) => {
-      state.sidebarToggle = typeof action.payload === "boolean" ? action.payload : !state.sidebarToggle;
+      state.sidebarToggle = typeof action.payload === 'boolean' ? action.payload : !state.sidebarToggle
+    },
+    setFileModalOpen: (state, action: PayloadAction<boolean>) => {
+      state.isFileModalOpen = action.payload
     },
   },
 })
 
-export const { toggleSidebar ,setSidebarToggle} = layoutSlice.actions
+export const { toggleSidebar, setSidebarToggle, setFileModalOpen } = layoutSlice.actions
 export default layoutSlice.reducer

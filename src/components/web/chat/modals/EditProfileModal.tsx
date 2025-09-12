@@ -11,46 +11,45 @@ import { useTranslation } from 'react-i18next'
 import { EditProfileModalProps } from '../../../../types/common'
 import { EditProfileFormValues } from '../../../../types'
 import { SimpleModal } from '../../../../shared/modal'
+import { useImagePreview } from '../../../../utils/hooks'
 
 const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
   const { data, refetch } = queries.useGetUserDetails()
   const user = data?.user
   const { mutate: updateProfile, isPending } = mutations.useUpdateProfile()
   const [avatar, setAvatar] = useState<File | null>(null)
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
   const [removeAvatar, setRemoveAvatar] = useState<boolean>(false)
   const [submitForm, setSubmitForm] = useState<(() => void) | null>(null)
   const { t } = useTranslation()
+  const { previewUrl: avatarPreview, handleFileSelect, clearPreview, setPreviewUrl } = useImagePreview()
 
   useEffect(() => {
     if (isOpen && user) {
-      setAvatarPreview(user.avatar ? ImageBaseUrl + `${user.avatar}` : null)
+      setPreviewUrl(user.avatar ? ImageBaseUrl + `${user.avatar}` : null)
       setRemoveAvatar(false)
       setAvatar(null)
     }
-  }, [isOpen, user])
+  }, [isOpen, user, setPreviewUrl])
 
   const handleAvatarChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) {
       setAvatar(file)
       setRemoveAvatar(false)
-      const reader = new FileReader()
-      reader.onload = (ev) => setAvatarPreview(ev.target?.result as string)
-      reader.readAsDataURL(file)
+      handleFileSelect(file)
     }
-  }, [])
+  }, [handleFileSelect])
 
   const handleRemoveAvatar = useCallback(() => {
     setAvatar(null)
-    setAvatarPreview(null)
+    clearPreview()
     setRemoveAvatar(true)
     // Reset the file input
     const fileInput = document.getElementById('avatar-upload') as HTMLInputElement
     if (fileInput) {
       fileInput.value = ''
     }
-  }, [])
+  }, [clearPreview])
 
   const handleSubmit = useCallback(
     async (values: EditProfileFormValues) => {

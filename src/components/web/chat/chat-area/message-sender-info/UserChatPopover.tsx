@@ -1,8 +1,9 @@
 import { formatDistanceToNow } from 'date-fns'
-import { FC } from 'react'
-import { DM } from '../../../../../constants'
+import { FC, useState } from 'react'
+import { DM, ImageBaseUrl, ImagePath } from '../../../../../constants'
 import { SolidButton } from '../../../../../shared/button/SolidButton'
 import ChatAvatar from '../../../../../shared/image/ChatAvatar'
+import { ImageGallery, GalleryMedia } from '../../../../../shared/swiper'
 import { useAppDispatch, useAppSelector } from '../../../../../store/hooks'
 import { addNewChat, selectChat } from '../../../../../store/slices/chatSlice'
 import { ExtendedChatItem } from '../../../../../types'
@@ -15,10 +16,26 @@ interface UserChatPopoverProps {
 
 const UserChatPopover: FC<UserChatPopoverProps> = ({ message }) => {
   const { userStatus } = useAppSelector((store) => store.userStatus)
-  const { allChats } = useAppSelector((store) => store.chat)
+  const { allChats, selectedChat } = useAppSelector((store) => store.chat)
+  const { user } = useAppSelector((store) => store.auth)
   const dispatch = useAppDispatch()
+  const userStatusData = message?.sender_id ? userStatus[message?.sender_id] : { status: 'offline', lastSeen: null };
+  const [showAvatarModal, setShowAvatarModal] = useState(false);
 
-  const userStatusData = message?.sender_id ? userStatus[message?.sender_id] : { status: 'offline', lastSeen: null }
+  // Prepare gallery data for the avatar
+  const avatarSrc = message?.sender?.avatar || `${ImagePath}/user/placeholder.png`;
+  const isPlaceholder = avatarSrc === `${ImagePath}/user/placeholder.png`;
+  
+  const galleryImages: GalleryMedia[] = isPlaceholder ? [] : [{
+    src: ImageBaseUrl + avatarSrc,
+    alt: message?.sender?.name || 'User Avatar',
+    messageId: message?.sender?.id?.toString(),
+    fileName: 'profile-photo',
+    type: 'image'
+  }];
+
+  const isSelfMessage = message?.sender?.id === user?.id
+  const isSelectedChat = selectedChat?.id === message?.sender?.id
 
   const redirectToChat = () => {
     const sender = message.sender
@@ -58,12 +75,20 @@ const UserChatPopover: FC<UserChatPopoverProps> = ({ message }) => {
       default:
         return 'Offline'
     }
-  }
+  };
+
+  const handleAvatarClick = () => {
+    setShowAvatarModal(true);
+  };
+
+  const handleCloseAvatarModal = () => {
+    setShowAvatarModal(false);
+  };
 
   return (
     <div className="user-chat-popover-content">
       <div className="popover-user-info">
-        <div className="popover-avatar-container">
+        <div className="popover-avatar-container" onClick={handleAvatarClick} style={{ cursor: 'pointer' }}>
           <ChatAvatar
             data={message?.sender}
             name={message?.sender}
@@ -72,7 +97,6 @@ const UserChatPopover: FC<UserChatPopoverProps> = ({ message }) => {
             width={120}
           />
         </div>
-
         <div className="popover-user-details">
           <h4 className="user-name">{message?.sender?.name || message?.sender?.first_name || 'Unknown User'}</h4>
           <p className="user-status">
@@ -88,12 +112,43 @@ const UserChatPopover: FC<UserChatPopoverProps> = ({ message }) => {
           </p>
         </div>
       </div>
+      {!isSelfMessage && !isSelectedChat && (
+        <div className="popover-actions">
+          <SolidButton className="popover-btn message-btn" icon="message" onClick={redirectToChat} color="primary">
+            Message
+          </SolidButton>
+        </div>
+      )}
 
-      <div className="popover-actions">
-        <SolidButton className="popover-btn message-btn" icon="message" onClick={redirectToChat} color="primary">
-          Message
-        </SolidButton>
-      </div>
+      {showAvatarModal && !isPlaceholder && galleryImages.length > 0 && (
+        <ImageGallery
+          images={galleryImages}
+          initialIndex={0}
+          onClose={handleCloseAvatarModal}
+          className="image-modal-overlay fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
+        />
+      )}
+
+      {showAvatarModal && isPlaceholder && (
+        <div className="image-modal-overlay" onClick={handleCloseAvatarModal}>
+          <div className="image-container" onClick={(e) => e.stopPropagation()}>
+            <button className="image-close-button" onClick={handleCloseAvatarModal}>
+              ✕
+            </button>
+            <div style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center', 
+              height: '100%',
+              color: '#fff', 
+              fontSize: '24px', 
+              textAlign: 'center' 
+            }}>
+              No profile photo
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

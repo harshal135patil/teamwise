@@ -371,3 +371,15 @@ export interface Reminder {
   recipient_id?: number
   is_sent?: number
 }
+
+export interface MuteChatPayload {
+  target_id: string | number
+  target_type: string
+  duration?: '1h' | '8h' | '1w' | 'forever'
+  value?: boolean
+}
+
+export interface UnmuteChatPayload {
+  target_id: string | number
+  target_type: string
+}

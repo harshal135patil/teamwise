@@ -10,19 +10,22 @@ import {
 } from '../../../store/slices/chatSlice'
 import { Message, ReplyMessage } from '../../../types/common'
 import { mergeAndGroupMessages, mergeMessagesFromPages } from '../utils/custom-functions'
-import ChatArea from './chat-area'
 import ChatHeader from './chat-header'
+import ChatArea from './chat-area'
 import MessageInput from './message-input'
 import NoSelectedChat from './widgets/NoSelectedChat'
+import DragDropWrapper from './widgets/DragDropWrapper'
 
 const ChatSection = () => {
   const { data: conversationsData } = queries.useGetConversations()
   const { selectedChat, targetMessageId } = useAppSelector((store) => store.chat)
   const [editingMessage, setEditingMessage] = useState<any>(null)
   const [replyingTo, setReplyingTo] = useState<ReplyMessage | null>(null)
+  const [dragDropFiles, setDragDropFiles] = useState<File[]>([])
   const { data: teamMembers } = queries.useGetTeamMembersList()
   const { sidebarToggle } = useAppSelector((state) => state.admin_layout)
   const { currentChannel } = useAppSelector((store) => store.channel)
+  const { isFileModalOpen } = useAppSelector((state) => state.admin_layout);
   const {
     data: messagesData,
     fetchNextPage,
@@ -32,6 +35,7 @@ const ChatSection = () => {
   } = queries.useGetMessagesInfinite(selectedChat)
   const dispatch = useAppDispatch()
   const scrollToMessageRef = useRef<(messageId: string) => void>(() => {}) // Ref to hold scrollToMessage
+   const scrollToBottomRef = useRef<() => void>(() => {})
 
   const handleCancelReply = () => {
     setReplyingTo(null)
@@ -50,12 +54,20 @@ const ChatSection = () => {
     setReplyingTo({
       id: String(message.id),
       content: message.content,
+      message_type: message.message_type,
+      file_url: message.file_url,
+      file_name: message.file_name,
+      created_at: message.created_at,
       sender: {
         id: message.sender.id,
         name: message.sender.name,
         email: message.sender.email,
       },
     })
+  }
+
+  const handleDragDropFiles = (files: File[]) => {
+    setDragDropFiles(files)
   }
 
   useEffect(() => {
@@ -108,7 +120,7 @@ const ChatSection = () => {
   }, [targetMessageId, messagesData, hasNextPage, isFetchingNextPage, fetchNextPage, dispatch])
 
   return selectedChat?.id ? (
-    <div className={`messenger-right ${!sidebarToggle ? 'close-sidebar-messenger' : 'open-sidebar-messenger'}`}>
+    <div className={`messenger-right ${!sidebarToggle ? 'close-sidebar-messenger' : 'open-sidebar-messenger'} ${isFileModalOpen ? 'modal-open' : ''}`}>
       <ChatHeader />
       <ChatArea
         onEdit={handleEdit}
@@ -119,7 +131,8 @@ const ChatSection = () => {
         isLoadingMore={isFetchingNextPage}
         isLoading={isLoading}
         targetMessageId={targetMessageId}
-        scrollToMessageRef={scrollToMessageRef} // Pass ref to ChatArea
+        scrollToMessageRef={scrollToMessageRef}
+        scrollToBottomRef={scrollToBottomRef}
       />
       {(selectedChat.type === Channel && isMember) || selectedChat?.type == DM || !channelData ? (
         <MessageInput
@@ -127,10 +140,14 @@ const ChatSection = () => {
           onCancelEdit={handleCancelEdit}
           replyingTo={replyingTo}
           onCancelReply={handleCancelReply}
+          scrollToBottomRef={scrollToBottomRef}
+          dragDropFiles={dragDropFiles}
+          onDragDropFilesCleared={() => setDragDropFiles([])}
         />
       ) : (
-        <div className="p-3 text-center text-sm text-gray-500">You can’t send messages in this channel.</div>
+        <div className="p-3 text-center text-sm text-gray-500">You can't send messages in this channel.</div>
       )}
+      <DragDropWrapper onFilesSelected={handleDragDropFiles} />
     </div>
   ) : (
     <NoSelectedChat />

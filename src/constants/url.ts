@@ -54,6 +54,10 @@ const URL = {
     EditMessage: 'message/update',
     PinConversation: 'message/conversation/pin',
     GetTeamChannels: 'channel/team',
+    GetAllFiles: 'message/files',
+    MuteChat: 'message/mute',
+    UnmuteChat: 'message/unmute',
+    GetMutedChats: 'message/muted-chats',
   },
   Reminders: {
     SetReminder: 'reminder/set',
@@ -61,7 +65,7 @@ const URL = {
     GetReminder: 'reminder',
   },
   Channel: {
-    GetChannel: 'channel/:id',
+    GetChannel: 'channel/info/:id',
     LeaveChannel: 'channel/leave',
     RemoveChannelMember: 'channel/members/remove',
     UpdateChannelMemberRole: 'channel/members/update/role',

@@ -412,3 +412,64 @@ body,
         font-size: 13px;
     }
 }
+
+// No Internet Connection Page Styles
+.no-internet-page {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+    
+    .no-internet-icon {
+        opacity: 0.7;
+        animation: pulse 2s infinite;
+    }
+    
+    h2 {
+        font-weight: 600;
+        color: #495057;
+    }
+    
+    p {
+        font-size: 1.1rem;
+        line-height: 1.5;
+    }
+    
+    .btn {
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+        }
+    }
+}
+
+@keyframes pulse {
+    0% {
+        opacity: 0.7;
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0.7;
+    }
+}
+
+// Internet Connection Loading State
+.internet-connection-loading {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    min-height: 100vh;
+    
+    .spinner-border {
+        width: 3rem;
+        height: 3rem;
+        border-width: 0.3em;
+    }
+    
+    p {
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+}

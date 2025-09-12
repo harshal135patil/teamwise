@@ -38,9 +38,9 @@ interface MentionUser {
   id: string
   value: string
   name?: string
-  email?: string 
+  email?: string
   avatar?: string
-  special?: boolean 
+  special?: boolean
   className?: string
 }
 
@@ -53,7 +53,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       placeholder = 'Type a message...',
       defaultValue = [],
       disabled = false,
-      innerRef, 
+      innerRef,
       variant = 'create',
       maxLength = CHAT_CONSTANTS.MESSAGE_MAX_LENGTH,
       draftKey,
@@ -102,7 +102,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
             value: 'all',
             name: 'Notify everyone',
             special: true,
-            className: 'mention-special', 
+            className: 'mention-special',
           },
           ...members,
         ]
@@ -125,8 +125,8 @@ const Editor = forwardRef<EditorRef, EditorProps>(
         if (quillRef.current) {
           quillRef.current.setContents([])
           setText('')
-          setIsOverLimit(false) 
-          setSelectedFiles([]) 
+          setIsOverLimit(false)
+          setSelectedFiles([])
           clearDraft()
         }
       },
@@ -145,6 +145,9 @@ const Editor = forwardRef<EditorRef, EditorProps>(
           quillRef.current.insertText(index, '@', 'user')
           quillRef.current.setSelection(index + 1)
         }
+      },
+      setDragDropFiles: (files: File[]) => {
+        setSelectedFiles((prevFiles) => [...prevFiles, ...files])
       },
     }))
 
@@ -344,7 +347,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       }
     }, [draftKey, enableDraft, loadDraft])
 
-    useEffect(() => { 
+    useEffect(() => {
       if (!containerRef.current) return
 
       const container = containerRef.current
@@ -456,7 +459,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
         if (source === 'user' && onChange) {
           onChange()
         }
-        
+
         if (source === 'user') {
           setTimeout(() => {
             formatUrlsInEditor(quill);
@@ -549,7 +552,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
             )} */}
               {variant != 'update' && (
                 <Hint label="Record Audio">
-                  <Button disabled={disabled} size="iconSm" onClick={() => {}}>
+                  <Button disabled={disabled} size="iconSm" onClick={() => { }}>
                     <SvgIcon className="editor-svg-hw" iconId="mic-team" />
                   </Button>
                 </Hint>
@@ -582,10 +585,10 @@ const Editor = forwardRef<EditorRef, EditorProps>(
                   onClick={submitMessage}
                   size="iconSm"
                   className="ml-auto"
-                  title="Send message (Enter)"> 
+                  title="Send message (Enter)">
                   {isSubmitting ? (
                     <div className="spinner" />
-                  ) : ( 
+                  ) : (
                     <SvgIcon className="common-svg-hw" iconId="send-icon" />
                   )}
                 </Button>

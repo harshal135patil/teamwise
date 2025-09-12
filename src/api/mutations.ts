@@ -6,12 +6,14 @@ import {
   AddToChannelPayload,
   CancelReminderPayload,
   MessagePayload,
+  MuteChatPayload,
   PinConversationPayload,
   RemoveChannelMemberPayload,
   SetReminderPayload,
   SetupProfileResponse,
   TeamCreateResponse,
   TeamSettingResponse,
+  UnmuteChatPayload,
   UpdatePasswordPayload,
 } from '../types'
 import { ID } from '../types/common'
@@ -118,7 +120,7 @@ const mutations = {
 
   // Message
   useStartConversation: () =>
-    useApiPost<MessagePayload, void>([KEYS.SEND_MESSAGE], (input) => post(URL_KEYS.Chat.SendMessage, input)),
+    useApiPost<MessagePayload, void>([KEYS.SEND_MESSAGE, KEYS.GET_ALL_FILES], (input) => post(URL_KEYS.Chat.SendMessage, input)),
   useAddReaction: () =>
     useApiPost<{ message_id: ID; emoji: { emoji: string } }, void>([KEYS.ADD_REACTION], (input) =>
       post(URL_KEYS.Chat.MessageReaction, { message_id: input.message_id, emoji: input.emoji.emoji }),
@@ -132,7 +134,7 @@ const mutations = {
       post(URL_KEYS.Chat.EditMessage, input),
     ),
   useDeleteMessage: () =>
-    useApiPost<{ id: ID }, void>([KEYS.DELETE_MESSAGE], ({ id }) => del(`${URL_KEYS.Chat.DeleteMessage}/${id}`)),
+    useApiPost<{ id: ID }, void>([KEYS.DELETE_MESSAGE, KEYS.GET_ALL_FILES], ({ id }) => del(`${URL_KEYS.Chat.DeleteMessage}/${id}`)),
   //  useUnpinMessage: () =>
   //   useApiPost<{ id: ID }, void>([KEYS.UNPIN_MESSAGE], ({ id }) => del(`${URL_KEYS.Chat.UnpinMessage}/${id}`)),
   usePinMessage: () =>
@@ -193,6 +195,16 @@ const mutations = {
     useApiPost<AddMembersToChannelPayload, AddMembersToChannelResponse>(
       [KEYS.ADD_CHANNEL_MEMBER, KEYS.GET_TEAM_CHANNELS, KEYS.GET_CONVERSATIONS],
       (input) => post(URL_KEYS.Channel.AddMemberToChannel, input),
+    ),
+
+  // Mute Chat
+  useMuteChat: () =>
+    useApiPost<MuteChatPayload, void>([KEYS.MUTE_CHAT, KEYS.GET_CONVERSATIONS], (input) =>
+      post(URL_KEYS.Chat.MuteChat, input),
+    ),
+  useUnmuteChat: () =>
+    useApiPost<UnmuteChatPayload, void>([KEYS.UNMUTE_CHAT, KEYS.GET_CONVERSATIONS], (input) =>
+      post(URL_KEYS.Chat.UnmuteChat, input),
     ),
 }
 

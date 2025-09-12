@@ -8,28 +8,22 @@ import SvgIcon from '../../../../shared/icons/SvgIcon'
 import { Image } from '../../../../shared/image'
 import { getInitials } from '../../../../utils'
 import EditProfileForm from './EditProfile'
+import { useImagePreview } from '../../../../utils/hooks'
 
 const Profile = () => {
   const { t } = useTranslation()
   const { data: userData } = queries.useGetUserDetails()
 
   const [profileImageFile, setProfileImageFile] = useState<File | null>(null)
-  const [previewImage, setPreviewImage] = useState<string | null>(null)
   const [imageError, setImageError] = useState(false)
+  const { previewUrl: previewImage, handleFileSelect } = useImagePreview()
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
 
     setProfileImageFile(file)
-
-    const reader = new FileReader()
-    reader.onload = () => {
-      if (reader.readyState === 2) {
-        setPreviewImage(reader.result as string)
-      }
-    }
-    reader.readAsDataURL(file)
+    handleFileSelect(file)
   }
 
   return (

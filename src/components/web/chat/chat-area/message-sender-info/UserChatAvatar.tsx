@@ -17,15 +17,14 @@ const UserChatAvatar: FC<UserChatAvatarProps> = ({ message, customIcon, onMessag
     onMessageUser?.()
   }
 
-
   return (
     <div className="avatar">
       {customIcon ? (
         <SvgIcon iconId={customIcon} className="avtar-md" />
       ) : (
         <DynamicPopover
-          triggerType="hover"
-          delay={{ show: 500, hide: 200 }}
+          triggerType="click"
+          delay={{ show: 200, hide: 200 }}
           trigger={
             <span style={{ display: 'inline-block', cursor: 'pointer' }} className="avatar-trigger">
               <ChatAvatar data={message?.sender} name={message?.sender} customClass="avtar-md" />

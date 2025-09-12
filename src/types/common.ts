@@ -1,4 +1,5 @@
 import { RefObject } from 'react'
+import { Params } from './api'
 
 export type ID = string | number
 
@@ -37,6 +38,10 @@ export interface Message {
 export interface ReplyMessage {
   id: string
   content: string
+  message_type?: string
+  file_url?: string
+  file_name?: string
+  created_at?: string
   sender: {
     id: string
     name: string
@@ -56,7 +61,8 @@ export interface ExtendedChatAreaProps extends ChatAreaProps {
   isLoadingMore: boolean
   isLoading: boolean
   targetMessageId?: string | null
-  scrollToMessageRef?: RefObject<(messageId: string) => void>
+  scrollToMessageRef?: RefObject<(messageId: string) => void>,
+   scrollToBottomRef?: RefObject<() => void>
 }
 
 export interface MessageInfoModalProps {
@@ -104,4 +110,30 @@ export interface DeletedChannelPayload {
   channelId: string | number
   deletedBy?: string | number
   reason?: string
+}
+
+export interface FileItem {
+  id: string
+  type: 'image' | 'video' | 'file'
+  fileName: string
+  fileUrl: string
+  fileSize?: number
+  fileType?: string
+  createdAt: string
+  senderId: string
+  senderName: string
+  messageId: string
+}
+
+export interface GalleryItem {
+    src: string;
+    alt: string;
+    messageId: string;
+    fileName: string;
+    type?: string;
+}
+
+export interface ChatParams extends Params {
+    id: string | number;
+    type: string;
 }

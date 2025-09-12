@@ -1,5 +1,5 @@
 import CryptoJS from 'crypto-js'
-import { STORAGE_KEYS } from '../constants'
+import { Channel, DM, STORAGE_KEYS } from '../constants'
 
 export const stringify = (value: unknown): string => {
   try {
@@ -63,7 +63,7 @@ export const getInitials = (str?: string) => {
     ?.slice(0, 1)
     .map((word) => word[0].toUpperCase())
     .join('')
-} 
+}
 // Date/Time Formatters
 export const formatDate = (
   date: Date | string | number,
@@ -72,41 +72,41 @@ export const formatDate = (
     locale?: string
     timeZone?: string
     calendar?:
-      | 'gregory'
-      | 'buddhist'
-      | 'chinese'
-      | 'coptic'
-      | 'ethiopic'
-      | 'hebrew'
-      | 'indian'
-      | 'islamic'
-      | 'iso8601'
-      | 'japanese'
-      | 'persian'
-      | 'roc'
+    | 'gregory'
+    | 'buddhist'
+    | 'chinese'
+    | 'coptic'
+    | 'ethiopic'
+    | 'hebrew'
+    | 'indian'
+    | 'islamic'
+    | 'iso8601'
+    | 'japanese'
+    | 'persian'
+    | 'roc'
     numberingSystem?:
-      | 'arab'
-      | 'arabext'
-      | 'bali'
-      | 'beng'
-      | 'deva'
-      | 'fullwide'
-      | 'gujr'
-      | 'guru'
-      | 'hanidec'
-      | 'khmr'
-      | 'knda'
-      | 'laoo'
-      | 'latn'
-      | 'limb'
-      | 'mlym'
-      | 'mong'
-      | 'mymr'
-      | 'orya'
-      | 'tamldec'
-      | 'telu'
-      | 'thai'
-      | 'tibt'
+    | 'arab'
+    | 'arabext'
+    | 'bali'
+    | 'beng'
+    | 'deva'
+    | 'fullwide'
+    | 'gujr'
+    | 'guru'
+    | 'hanidec'
+    | 'khmr'
+    | 'knda'
+    | 'laoo'
+    | 'latn'
+    | 'limb'
+    | 'mlym'
+    | 'mong'
+    | 'mymr'
+    | 'orya'
+    | 'tamldec'
+    | 'telu'
+    | 'thai'
+    | 'tibt'
     customFormat?: Intl.DateTimeFormatOptions
   },
 ): string => {
@@ -140,10 +140,10 @@ export const formatDate = (
 
       const formatOptions = formatMap[format] ||
         options?.customFormat || {
-          year: 'numeric',
-          month: 'short',
-          day: 'numeric',
-        }
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      }
 
       return parsedDate.toLocaleDateString(locale, {
         ...formatOptions,
@@ -365,4 +365,55 @@ export const extractMentionIds = (deltaContent: any, channelMembers?: any[]): st
   }
 
   return [...new Set(mentionIds)]
+}
+
+export const isChatMuted = (
+  mutedChats: Record<string, { muted_until: string | null; duration: string }>,
+  chatId: string | number,
+  chatType: string
+): boolean => {
+  const chatKey = chatType === Channel ? `${Channel}_${chatId}` : `${DM}_${chatId}`
+  const muteInfo = mutedChats[chatKey]
+
+  if (!muteInfo) return false
+
+  // Check if mute has expired
+  const now = new Date()
+  const mutedUntil = new Date(muteInfo.muted_until || '')
+
+  return mutedUntil > now
+}
+
+export const getMuteDurationText = (duration: string): string => {
+  switch (duration) {
+    case '1h':
+      return '1 hour'
+    case '8h':
+      return '8 hours'
+    case '1w':
+      return '1 week'
+    case 'forever':
+      return 'Forever'
+    default:
+      return 'Unknown'
+  }
+}
+
+export const getRemainingMuteTime = (mutedUntil: string | null): string => {
+  if (!mutedUntil) return ''
+
+  const now = new Date()
+  const muteEnd = new Date(mutedUntil)
+
+  if (muteEnd <= now) return ''
+
+  const diffMs = muteEnd.getTime() - now.getTime()
+  const diffHours = Math.floor(diffMs / (1000 * 60 * 60))
+  const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60))
+
+  if (diffHours > 0) {
+    return `${diffHours}h ${diffMinutes}m`
+  } else {
+    return `${diffMinutes}m`
+  }
 }
