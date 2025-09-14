@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState, FC } from 'react'
 import { Button, Toast, ToastBody } from 'reactstrap'
 import { CallState, webrtcService } from '../../../services/webrtc.service'
 import { SvgIcon } from '../../../shared/icons'
@@ -10,7 +10,7 @@ interface CallNotificationProps {
   isVisible: boolean
 }
 
-const CallNotification: React.FC<CallNotificationProps> = ({
+const CallNotification: FC<CallNotificationProps> = ({
   isVisible,
   onAccept,
   onDecline,
@@ -88,16 +88,6 @@ const CallNotification: React.FC<CallNotificationProps> = ({
               {isBusyWithIncomingCall ? (
                 // Show "End & Accept" and "Decline" when user is busy
                 <>
-                  <Button
-                    color="warning"
-                    size="sm"
-                    onClick={onEndAndAccept}
-                    className=""
-                    title="End current call and accept new call"
-                  >
-                    <SvgIcon iconId="phone-call" />
-                    <span className="ms-1">End & Accept</span>
-                  </Button>
                   <Button 
                     color="danger"
                     size="sm"
@@ -107,8 +97,18 @@ const CallNotification: React.FC<CallNotificationProps> = ({
                     <SvgIcon iconId="phone-off" />
                     <span className="ms-1">Decline</span>
                   </Button>
+                  <Button
+                    color="warning" 
+                    size="sm"
+                    onClick={onEndAndAccept}
+                    className="" 
+                    title="End current call and accept new call"
+                  >
+                    <SvgIcon iconId="phone-call" />
+                    <span className="ms-1">End & Accept</span>
+                  </Button>
                 </>
-              ) : (
+              ) : ( 
                 // Show normal "Accept" and "Decline" when user is not busy
                 <>
                   <Button color="success" size="sm" onClick={onAccept} className="">

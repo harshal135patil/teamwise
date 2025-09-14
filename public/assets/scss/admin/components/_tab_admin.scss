@@ -74,6 +74,12 @@
         }
       }
     }
+    .channel-actions { 
+      .common-svg-hw {
+        fill: rgba(var(--text-color), 1);
+        stroke: unset;
+      }
+    }
   }
 
   .filterInputGroup {
@@ -299,6 +305,14 @@
     }
 
     .tab-pane {
+      .members-list {
+        .member-item {
+          .member-actions {
+            stroke: rgba(var(--text-color), 1);
+            fill: unset ;
+          }
+        }
+      }
       .input-error {
         > .row {
           > div {

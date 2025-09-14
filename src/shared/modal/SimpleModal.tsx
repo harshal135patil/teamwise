@@ -1,4 +1,4 @@
-import React, { FC, useCallback, useEffect, useRef } from 'react'
+import { FC, useCallback, useEffect, useRef, useState } from 'react'
 import { Modal, ModalBody, ModalFooter, ModalHeader, Spinner } from 'reactstrap'
 import { ModalAction, SimpleModalProps } from '../../types'
 import { SolidButton } from '../button' // Import your custom button
@@ -34,7 +34,7 @@ const SimpleModal: FC<SimpleModalProps> = ({
   modalTransition,
   modalClassName = ''
 }) => {
-  const [actionLoadingStates, setActionLoadingStates] = React.useState<Record<number, boolean>>({})
+  const [actionLoadingStates, setActionLoadingStates] = useState<Record<number, boolean>>({})
   const modalRef = useRef<HTMLDivElement>(null)
 
   // Handle escape key

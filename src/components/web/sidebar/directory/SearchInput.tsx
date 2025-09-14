@@ -1,8 +1,9 @@
 import { SvgIcon } from '../../../../shared/icons'
 import { SearchInputProps } from '../../../../types/common'
+import { ChangeEvent } from 'react'
 
 const SearchInput = ({ value, onChange, placeholder, onReset }: SearchInputProps) => {
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     onChange(e.target.value)
     if (onReset) {
       onReset()

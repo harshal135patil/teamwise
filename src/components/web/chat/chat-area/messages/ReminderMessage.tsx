@@ -4,11 +4,12 @@ import MessageWrapper from './MessageWrapper'
 
 const ReminderMessage: FC<BaseMessageProps> = (props) => {
   const { message } = props
+  const isChannel = !!message.channel_id
 
   return (
     <MessageWrapper hideStatus {...props} customIcon="reminder-svg" customSenderName="Reminder">
       <div className="reminder-message-content">
-        <span>{`${message?.sender?.name} wanted me to remind You`} </span>
+        <span>{`${message?.sender?.name} wanted me to remind ${isChannel ? 'you all' : 'you'}`} </span>
       </div>
       <div className="reply-preview">
         <div className="reply-line"></div>

@@ -1,4 +1,4 @@
-import React from 'react'
+import { FC, memo } from 'react'
 import TextMessage from './TextMessage'
 import SystemMessage from './SystemMessage'
 import ReminderMessage from './ReminderMessage'
@@ -13,7 +13,7 @@ interface MessageRendererProps extends BaseMessageProps {
   allChatMessages?: any[]
 }
 
-const MessageRenderer: React.FC<MessageRendererProps> = React.memo((props) => {
+const MessageRenderer: FC<MessageRendererProps> = memo((props) => {
   const { message, allChatMessages } = props
 
   if (!message) {

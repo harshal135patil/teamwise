@@ -9,7 +9,7 @@ import { SvgIcon } from '../../../../shared/icons'
 import { useAppDispatch } from '../../../../store/hooks'
 import { setScreen } from '../../../../store/slices/screenSlice'
 import { mailSchema } from '../../../../utils/validation-schemas'
-import { useCallback, useRef } from 'react'
+import { RefCallback, useCallback, useRef } from 'react'
 import { InviteTeamFormValues } from '../../../../types'
 
 const InviteTeamForm = () => {
@@ -65,7 +65,7 @@ const InviteTeamForm = () => {
                         name={`emails.${index}`}
                         placeholder="enter_member_email"
                         containerClass="flex-grow-1 custom-input"
-                        innerRef={setRef(index) as React.RefCallback<HTMLInputElement>}
+                        innerRef={setRef(index) as RefCallback<HTMLInputElement>}
                       />
                       {values.emails.length > 1 && (
                         <SolidButton

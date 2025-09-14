@@ -1,8 +1,9 @@
+import { FC } from 'react'
 import { SimpleModal } from '../../../../shared/modal'
 import { MessageInfoModalProps } from '../../../../types/common'
 import UserItem from '../widgets/UserItem'
 
-const ReactionInfoModal: React.FC<MessageInfoModalProps> = ({
+const ReactionInfoModal: FC<MessageInfoModalProps> = ({
   isOpen,
   onClose,
   selectedChat,

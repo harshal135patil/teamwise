@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState, Children, cloneElement, ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FormGroup, Input } from 'reactstrap'
 import { SolidButton } from '../../shared/button'
@@ -112,8 +112,8 @@ const TableWrapper = ({
         )}
       </div>
 
-      {React.Children.map(children, (child) => {
-        return React.cloneElement(child as React.ReactElement<any>, {
+      {Children.map(children, (child) => {
+        return cloneElement(child as ReactElement<any>, {
           setSelectedRowsCount,
           onSelectionChange: handleSelectionChange,
         });

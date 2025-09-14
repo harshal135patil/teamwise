@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { ChangeEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Col, Container, Row } from 'reactstrap'
 import { queries } from '../../../../api'
@@ -7,8 +7,8 @@ import CardWrapper from '../../../../shared/card/CardWrapper'
 import SvgIcon from '../../../../shared/icons/SvgIcon'
 import { Image } from '../../../../shared/image'
 import { getInitials } from '../../../../utils'
-import EditProfileForm from './EditProfile'
 import { useImagePreview } from '../../../../utils/hooks'
+import EditProfileForm from './EditProfile'
 
 const Profile = () => {
   const { t } = useTranslation()
@@ -18,7 +18,7 @@ const Profile = () => {
   const [imageError, setImageError] = useState(false)
   const { previewUrl: previewImage, handleFileSelect } = useImagePreview()
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
 

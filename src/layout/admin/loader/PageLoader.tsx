@@ -1,8 +1,8 @@
 import { useAppSelector } from '../../../store/hooks'
 import { useLocation } from 'react-router-dom'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, ReactNode } from 'react'
 
-const PageLoader = ({ children }: { children: React.ReactNode }) => {
+const PageLoader = ({ children }: { children: ReactNode }) => {
   const { pageLoading } = useAppSelector((state) => state.loader)
   const location = useLocation()
   const previousPath = useRef(location.pathname)

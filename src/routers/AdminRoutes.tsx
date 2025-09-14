@@ -1,4 +1,4 @@
-import React from 'react'
+import { ReactNode } from 'react'
 import { RouteObject } from 'react-router-dom'
 import CustomFields from '../components/admin/custom-fields'
 import TeamSetting from '../components/admin/team-setting'
@@ -17,7 +17,7 @@ type Role = 'admin' | 'user'
 export type AdminRoutes = RouteObject & {
   access: Role[]
   path: string
-  element?: React.ReactNode
+  element?: ReactNode
 }
 
 // Central route config with access control

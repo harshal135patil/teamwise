@@ -9,7 +9,7 @@ import { SvgIcon } from '../../../shared/icons'
 import { mutations } from '../../../api'
 import { toaster } from '../../../utils/custom-functions'
 import ModalFormWrapper from '../widgets/ModalFormWrapper'
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, FormEvent, RefCallback } from 'react'
 import { InviteTeamFormValues, InviteTeamMemberModalProps } from '../../../types'
 
 const InviteTeamMemberForm = ({ isOpen, toggle }: InviteTeamMemberModalProps) => {
@@ -76,7 +76,7 @@ const InviteTeamMemberForm = ({ isOpen, toggle }: InviteTeamMemberModalProps) =>
             isLoading={isPending}
             submitLabel={t('send_invite')} 
             cancelLabel={t('cancel')}
-            onSubmit={(e: React.FormEvent) => {
+            onSubmit={(e: FormEvent) => {
               e.preventDefault()
               handleSubmit()
             }}
@@ -94,7 +94,7 @@ const InviteTeamMemberForm = ({ isOpen, toggle }: InviteTeamMemberModalProps) =>
                           placeholder={t('enter_member_email')}
                           containerClass="flex-grow-1 w-100 custom-input"
                           formGroupClass="w-100"
-                          innerRef={setRef(index) as React.RefCallback<HTMLInputElement>}
+                          innerRef={setRef(index) as RefCallback<HTMLInputElement>}
                         />
                         {values.emails.length > 1 && (
                           <SolidButton

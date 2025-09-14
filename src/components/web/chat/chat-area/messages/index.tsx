@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import { FC, memo } from 'react'
 import { MessageType } from '../../../../../constants'
 import { BaseMessageProps } from '../../../../../types/common'
 import FileMessage from './FileMessage'
@@ -13,7 +13,7 @@ interface MessageRendererProps extends BaseMessageProps {
     allChatMessages?: any[]
 }
 
-const MessageRenderer: FC<MessageRendererProps> = React.memo((props) => {
+const MessageRenderer: FC<MessageRendererProps> = memo((props) => {
     const { message, allChatMessages } = props
 
     if (!message) {

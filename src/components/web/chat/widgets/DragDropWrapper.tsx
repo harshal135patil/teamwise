@@ -1,11 +1,11 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, FC } from 'react'
 import { useAppSelector } from '../../../../store/hooks'
 
 interface DragDropWrapperProps {
   onFilesSelected: (files: File[]) => void
 }
 
-const DragDropWrapper: React.FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
+const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { user } = useAppSelector((store) => store.auth)
   const [isDragOver, setIsDragOver] = useState(false)

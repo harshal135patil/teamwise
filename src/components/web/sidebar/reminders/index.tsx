@@ -31,16 +31,23 @@ const Reminders = () => {
   }
 
   const getReminderForDisplay = (reminder: any) => {
-    console.log("remind me: ", reminder);
-    if (reminder.channel_id && reminder.channel) {
-      return reminder.channel.name || `Channel ${reminder.channel_id}`
+    // Check if it's a channel reminder
+    if (reminder.channel_id) {
+      if (reminder.channel && reminder.channel.name) {
+        return reminder.channel.name
+      }
+      return `Channel ${reminder.channel_id}`
     }
-    if (reminder.recipient_id && reminder.recipient) {
-      return reminder.recipient.name || reminder.recipient.username || `User ${reminder.recipient_id}`
+    
+    // Check if it's a user reminder
+    if (reminder.recipient_id) {
+      if (reminder.recipient) {
+        return reminder.recipient.name || reminder.recipient.username || `User ${reminder.recipient_id}`
+      }
+      return `User ${reminder.recipient_id}`
     }
-    if (reminder.recipient_id && !reminder.recipient) {
-      return 'Remind Me'
-    }
+    
+    // Fallback for self-reminders or unknown type
     return 'Remind Me'
   }
 

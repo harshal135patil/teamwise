@@ -1,4 +1,4 @@
-import { FC, useMemo, useState, memo, useCallback } from 'react';
+import { FC, useMemo, useState, memo, useCallback, MouseEvent, SyntheticEvent } from 'react';
 import { ImageBaseUrl, ImagePath, MessageType } from '../../../../../constants';
 import { SvgIcon } from '../../../../../shared/icons';
 import { Image } from '../../../../../shared/image';
@@ -58,7 +58,7 @@ const ImageMessage: FC<ImageMessageProps> = memo((props) => {
     setShowModal(false);
   }, []);
 
-  const handleDownload = useCallback(async (e: React.MouseEvent) => {
+  const handleDownload = useCallback(async (e: MouseEvent) => {
     e.preventDefault();
     await downloadFile(message.file_url, fileName, message.file_type);
   }, [message.file_url, fileName, message.file_type]);
@@ -67,7 +67,7 @@ const ImageMessage: FC<ImageMessageProps> = memo((props) => {
     // Image loaded successfully
   }, []);
 
-  const handleImageError = useCallback((e: React.SyntheticEvent<HTMLImageElement>) => {
+  const handleImageError = useCallback((e: SyntheticEvent<HTMLImageElement>) => {
     const target = e.target as HTMLImageElement;
     target.src = `${ImagePath}/user/placeholder.png`;
   }, []);

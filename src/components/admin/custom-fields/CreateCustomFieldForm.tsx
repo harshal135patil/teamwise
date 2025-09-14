@@ -232,7 +232,7 @@
 //                           name="use_parent_condition"
 //                           labelClass="custom-form-label"
 //                           label="select_a_parent_for_this_field"
-//                           onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+//                           onChange={(e: ChangeEvent<HTMLInputElement>) => {
 //                             const checked = e.target.checked
 //                             setFieldValue('use_parent_condition', checked)
 //                             setShowParentConditions(checked)
@@ -356,7 +356,7 @@
 // CORRECTED CODE
 
 import { Formik, Form as FormikForm } from 'formik'
-import { useEffect, useMemo, useState } from 'react'
+import { ChangeEvent, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Col, Container, Label, Row } from 'reactstrap'
@@ -667,7 +667,7 @@ const CreateCustomFieldForm = () => {
                       name="use_parent_condition"
                       labelClass="custom-form-label"
                       label="select_a_parent_for_this_field"
-                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                      onChange={(e: ChangeEvent<HTMLInputElement>) => {
                         const checked = e.target.checked
                         setFieldValue('use_parent_condition', checked)
                         setShowParentConditions(checked)

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, FC } from 'react'
 import { Button, Modal, ModalBody } from 'reactstrap'
 import { CHAT_CONSTANTS } from '../../../../constants'
 import { CallParticipant, CallState, webrtcService } from '../../../../services/webrtc.service'
@@ -14,7 +14,7 @@ interface CallModalProps {
   onMaximize: () => void
 }
 
-const CallModal: React.FC<CallModalProps> = ({
+const CallModal: FC<CallModalProps> = ({
   isOpen,
   onClose,
   isMinimized,

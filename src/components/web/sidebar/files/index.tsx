@@ -1,4 +1,4 @@
-import { FC, useMemo, useState } from 'react';
+import { FC, useMemo, useState, MouseEvent } from 'react';
 import { queries } from '../../../../api';
 import { ImageBaseUrl } from '../../../../constants';
 import { SvgIcon } from '../../../../shared/icons';
@@ -70,7 +70,7 @@ const Files: FC<FilesProps> = () => {
         return [...images, ...videos];
     }, [filesByType.images, filesByType.videos]);
 
-    const handleDownload = async (file: FileItem, e: React.MouseEvent) => {
+    const handleDownload = async (file: FileItem, e: MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
         await downloadFile(file.fileUrl, file.fileName, file.fileType);

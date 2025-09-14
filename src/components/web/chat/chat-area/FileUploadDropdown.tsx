@@ -1,4 +1,4 @@
-import { ChangeEvent, FC, useEffect, useRef, useState } from 'react';
+import { ChangeEvent, FC, useEffect, useRef, useState, MouseEvent } from 'react';
 import { SvgIcon } from '../../../../shared/icons';
 
 interface FileUploadDropdownProps {
@@ -31,7 +31,7 @@ const FileUploadDropdown: FC<FileUploadDropdownProps> = ({
         }
     };
 
-    const handleToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const handleToggle = (e: MouseEvent<HTMLButtonElement>) => {
         e.stopPropagation();
         setIsOpen(!isOpen);
     };

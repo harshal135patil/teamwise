@@ -25,10 +25,11 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
         ?.filter((member) => member.id !== authUserId)
         .map((member) => ({
           label: member.name,
-          value: member.id, // Ensure value is a string to match UserChannelSelector
+          value: String(member.id),
           data: {
-            id: member.id,
+            id: String(member.id),
             type: 'user',
+            name: member.name,
             avatar: member.avatar || undefined,
             email: member.email || undefined,
           },
@@ -51,7 +52,9 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
   const validationSchema = Yup.object({
     name: dynamicNameSchema('Channel name'),
     description: dynamicNameSchema('Description'),
-    members: Yup.array().of(Yup.string()).min(1, 'At least one member is required').required('Members are required'),
+    selectedMembers: Yup.array()
+      .min(1, 'At least one member is required')
+      .required('Members are required'),
   })
 
   return (
@@ -62,7 +65,12 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
       size="md"
     >
       <Formik
-        initialValues={{ name: '', description: '', type: 'public', members: [] }}
+        initialValues={{
+          name: '',
+          description: '',
+          type: 'public',
+          selectedMembers: []
+        }}
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
       >
@@ -98,9 +106,14 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
               includeUsers={true}
               includeChannels={false}
               excludeIds={[authUserId]}
-              value={memberOptions.filter((opt) => values?.members?.includes(opt?.value))}
+              value={memberOptions.filter((opt) =>
+                values.members?.includes(Number(opt.value))
+              )}
               onSelectionChange={(selectedOptions) => {
-                const selectedIds = Array.isArray(selectedOptions) ? selectedOptions.map((opt) => opt.value) : []
+                // Extract member IDs and convert to numbers
+                const selectedIds = Array.isArray(selectedOptions)
+                  ? selectedOptions.map((opt) => Number(opt.value))
+                  : []
                 setFieldValue('members', selectedIds)
               }}
               touched={touched.members}

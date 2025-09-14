@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from 'reactstrap'
-import { ROUTES, STORAGE_KEYS } from '../../../../../../constants'
+import { ROUTES, STORAGE_KEYS, RoleType } from '../../../../../../constants'
 import { SvgIcon } from '../../../../../../shared/icons'
 import { useAppDispatch } from '../../../../../../store/hooks'
 import { logout } from '../../../../../../store/slices/authSlice'
@@ -22,6 +22,10 @@ const SettingIcon = () => {
   const dispatch = useAppDispatch()
   const storage = getStorage()
   const { t } = useTranslation()
+  
+  // Check if user has admin role
+  const userRole = storage.getItem(STORAGE_KEYS.Team_Member_Role) || storage.getItem(STORAGE_KEYS.Team)?.teamRole
+  const isAdmin = userRole === RoleType.Admin
   useEffect(() => {
     if (editProfileModal || createChannelModal || inviteMembersModal) {
       setDropdownOpen(false)
@@ -81,7 +85,9 @@ const SettingIcon = () => {
           </DropdownItem>
 
           <DropdownItem onClick={handleAddNewTeam}>Add new team</DropdownItem>
-          <DropdownItem onClick={redirectToTeamAdmin}>Team Administration</DropdownItem>
+          {isAdmin && (
+            <DropdownItem onClick={redirectToTeamAdmin}>Team Administration</DropdownItem>
+          )}
 
           <DropdownItem onClick={handleEditProfileClick}>Edit Profile</DropdownItem>
         </DropdownMenu>

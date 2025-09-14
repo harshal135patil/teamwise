@@ -235,7 +235,7 @@ const ReplyMessagePreview: FC<ReplyMessagePreviewProps> = ({ parentMessage, onCl
                 {message.statuses?.some((s: ExtendedChatItem) => s.status === 'seen') ? (
                   <div className="letter-box-light">R</div>
                 ) : message.statuses?.some((s: ExtendedChatItem) => s.status === 'delivered') ? (
-                  <div className="letter-box-secondary">D</div>
+                  <div className="letter-box-secondary">D</div> 
                 ) : null}
               </div>
             )}

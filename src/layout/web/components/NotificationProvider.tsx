@@ -1,11 +1,11 @@
-import { useEffect } from 'react'
+import { useEffect, ReactNode } from 'react'
 import { queries } from '../../../api'
 import { NotificationService } from '../../../services/notification.service'
 import { useAppDispatch } from '../../../store/hooks'
 import { setMutedChats } from '../../../store/slices/chatSlice'
 
 interface NotificationProviderProps {
-  children: React.ReactNode
+  children: ReactNode
 }
 
 const NotificationProvider = ({ children }: NotificationProviderProps) => {

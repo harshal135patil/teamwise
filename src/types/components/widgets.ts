@@ -1,3 +1,5 @@
+import { FormEvent, ReactNode } from 'react'
+
 export interface DeleteModalPros {
   isOpen: boolean
   toggle: () => void
@@ -11,10 +13,10 @@ export interface ModalFormWrapperProps {
   toggle: () => void
   title?: string
   iconId?: string
-  onSubmit?: (e: React.FormEvent) => void
+  onSubmit?: (e: FormEvent) => void
   isLoading?: boolean
   submitLabel?: string
   cancelLabel?: string
-  children: React.ReactNode
+  children: ReactNode
   disableFooter?: boolean
 }

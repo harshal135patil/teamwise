@@ -4,5 +4,6 @@ import post from './post'
 import put from './put'
 import queries from './queries'
 import del from './delete'
+import apiClient from './apiClient'
 
-export { get, mutations, post, put, queries, del }
+export { get, mutations, post, put, queries, del, apiClient }

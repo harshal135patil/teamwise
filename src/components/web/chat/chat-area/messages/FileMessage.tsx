@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import { FC, MouseEvent } from 'react'
 import { BaseMessageProps } from '../../../../../types/common'
 import { downloadFile, formatFileSize, getFileColor, getFileIcon, getMetadata } from '../../../utils/custom-functions'
 import MessageWrapper from './MessageWrapper'
@@ -24,7 +24,7 @@ const FileMessage: FC<BaseMessageProps> = (props) => {
   const fileSize = message.file_size ? formatFileSize(message.file_size) : ''
   const fileColor = getFileColor(message.file_type, fileName)
 
-  const handleFileClick = async (e: React.MouseEvent) => {
+  const handleFileClick = async (e: MouseEvent) => {
     e.preventDefault()
     await downloadFile(message.file_url, fileName, message.file_type)
   }

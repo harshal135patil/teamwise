@@ -1,5 +1,5 @@
 import { FormikContext, useField } from 'formik'
-import { useContext, useEffect, useRef } from 'react'
+import { useContext, useEffect, useRef, KeyboardEvent, ClipboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Input } from 'reactstrap'
 import { TextInputProps } from '../../types'
@@ -40,7 +40,7 @@ const TextInput = ({
   // Adjusted type to prevent unwanted number field behavior
   const inputType = isNumberType ? 'text' : props.type
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (onlyAlphabets) {
       const regex = /^[a-zA-Z\b]+$/
       if (!regex.test(e.key) && e.key.length === 1) {
@@ -56,7 +56,7 @@ const TextInput = ({
     }
   }
 
-  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+  const handlePaste = (e: ClipboardEvent<HTMLInputElement>) => {
     if (isNumberType) {
       const paste = e.clipboardData.getData('text')
       if (!/^\d+$/.test(paste)) {

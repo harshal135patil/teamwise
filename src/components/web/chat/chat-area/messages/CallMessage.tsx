@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, JSX } from 'react'
+import { useState, useEffect, useMemo, JSX, FC } from 'react'
 import { BaseMessageProps } from '../../../../../types/common'
 import { SvgIcon } from '../../../../../shared/icons'
 import { useAppSelector } from '../../../../../store/hooks'
@@ -8,7 +8,7 @@ import { CallState, webrtcService } from '../../../../../services/webrtc.service
 
 interface CallMessageProps extends BaseMessageProps { }
 
-const CallMessage: React.FC<CallMessageProps> = (props) => {
+const CallMessage: FC<CallMessageProps> = (props) => {
   const { message } = props;
   const { user } = useAppSelector((store) => store.auth)
   const [callState, setCallState] = useState<CallState>(webrtcService.getCallState())
@@ -29,7 +29,9 @@ const CallMessage: React.FC<CallMessageProps> = (props) => {
   }, [callState, callId])
 
   // Track if current user has ever joined this call
-  const hasUserEverJoinedThisCall = webrtcService.wasInCall(callId)
+  const hasUserEverJoinedThisCall = useMemo(() => {
+    return !!callMetadata.accepted_users?.includes(user?.id);
+  }, [callMetadata, user?.id])
 
   // Track individual duration for current user
   const [individualDuration, setIndividualDuration] = useState<number | null>(null)

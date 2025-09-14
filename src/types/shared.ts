@@ -7,6 +7,8 @@ import {
   MouseEventHandler,
   ReactElement,
   ReactNode,
+  ComponentProps,
+  ChangeEvent,
 } from 'react'
 import { InputActionMeta } from 'react-select'
 import { Card, CardBody, CardFooter, CardHeader, InputProps } from 'reactstrap'
@@ -34,18 +36,18 @@ export interface CardWrapperProps {
   heading?: {
     title?: string
     subtitle?: string
-    headerChildren?: React.ReactNode
-    customHeader?: React.ReactNode
+    headerChildren?: ReactNode
+    customHeader?: ReactNode
   }
   footer?: {
-    content: React.ReactNode
+    content: ReactNode
   }
   className?: string
-  children?: React.ReactNode
-  cardProps?: React.ComponentProps<typeof Card>
-  headerProps?: React.ComponentProps<typeof CardHeader>
-  bodyProps?: React.ComponentProps<typeof CardBody>
-  footerProps?: React.ComponentProps<typeof CardFooter>
+  children?: ReactNode
+  cardProps?: ComponentProps<typeof Card>
+  headerProps?: ComponentProps<typeof CardHeader>
+  bodyProps?: ComponentProps<typeof CardBody>
+  footerProps?: ComponentProps<typeof CardFooter>
   headerActions?: HeaderActionsConfig
   showAddNew?: AddNewConfig
 }
@@ -178,7 +180,7 @@ export interface CheckboxProps {
   containerClass?: string
   customClass?: boolean
   labelClass?: string
-  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void
+  onChange?: (e: ChangeEvent<HTMLInputElement>) => void
 }
 
 // ************ Images ***********
@@ -344,7 +346,7 @@ export interface ImportExportConfig {
 }
 
 export interface TableWrapperProps {
-  children: React.ReactNode
+  children: ReactNode
   // Table State Management
   pagination: TablePaginationProps
   search?: TableSearchProps
@@ -355,8 +357,8 @@ export interface TableWrapperProps {
   handleBulkActions?: (action: string, data: any[]) => void
   showDelete?: boolean
   // Customization
-  customTopControls?: React.ReactNode
-  customBottomControls?: React.ReactNode
+  customTopControls?: ReactNode
+  customBottomControls?: ReactNode
   // Selection
   onSelectionChange?: (selectedRows: any[]) => void
 }
@@ -498,7 +500,7 @@ export interface AccordionSectionProps {
   toggle: (id: string) => void
   title: string
   subtitle: string
-  children: React.ReactNode
+  children: ReactNode
 }
 
 // Modal
@@ -544,10 +546,10 @@ export interface ModalAction {
 export interface SimpleModalProps {
   isOpen: boolean
   onClose: () => void
-  subtitle?: string | React.ReactNode
+  subtitle?: string | ReactNode
   // Content
-  title?: string | React.ReactNode
-  children: React.ReactNode
+  title?: string | ReactNode
+  children: ReactNode
 
   // Actions
   actions?: ModalAction[]
@@ -627,7 +629,7 @@ export interface CommonModalProps {
 // Popover
 export interface DynamicPopoverProps {
   trigger?: ReactNode
-  children: React.ReactNode | ((opts: { closePopover: () => void }) => React.ReactNode)
+  children: ReactNode | ((opts: { closePopover: () => void }) => ReactNode)
   title?: string
   placement?: 'top' | 'bottom' | 'left' | 'right'
   className?: string

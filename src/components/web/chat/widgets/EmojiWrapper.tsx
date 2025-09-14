@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, FC } from 'react'
 import { Popover, PopoverBody, Tooltip } from 'reactstrap'
 import { EmojiWrapperProps } from '../../../../types'
 
@@ -7,7 +7,7 @@ interface EmojiMartPicker {
   [key: string]: any
 }
 
-const EmojiWrapper: React.FC<
+const EmojiWrapper: FC<
   EmojiWrapperProps & {
     onPickerStateChange?: (isOpen: boolean) => void
   }

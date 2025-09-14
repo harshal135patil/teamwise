@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, FC, ChangeEvent } from 'react'
 import { FormGroup, Label, Input, Row, Col } from 'reactstrap'
 import { Field, Formik, Form } from 'formik'
 import { toast } from 'react-toastify'
@@ -13,7 +13,7 @@ import { EditProfileFormValues } from '../../../../types'
 import { SimpleModal } from '../../../../shared/modal'
 import { useImagePreview } from '../../../../utils/hooks'
 
-const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
+const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
   const { data, refetch } = queries.useGetUserDetails()
   const user = data?.user
   const { mutate: updateProfile, isPending } = mutations.useUpdateProfile()
@@ -31,7 +31,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, toggle }) =
     }
   }, [isOpen, user, setPreviewUrl])
 
-  const handleAvatarChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) {
       setAvatar(file)

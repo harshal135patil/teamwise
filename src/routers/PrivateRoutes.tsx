@@ -3,15 +3,13 @@ import { getStorage, getToken } from '../utils'
 import { RoleType, ROUTES, STORAGE_KEYS } from '../constants'
 
 export const PrivateRoutes = () => {
-  const isAuthenticated = true
   const location = useLocation()
   const storage = getStorage()
   const role = storage.getItem(STORAGE_KEYS.Team_Member_Role) || storage.getItem(STORAGE_KEYS.Team)?.teamRole
 
   const token = getToken()
-  console.log('🚀 ~ PrivateRoutes ~ token:', token)
+  const isAuthenticated = !!token
   const isAdmin = role === RoleType.Admin && token
-  console.log('🚀 ~ PrivateRoutes ~ isAdmin:', isAdmin)
 
   const isAccessingAdminRoute = location.pathname.startsWith('/admin')
 

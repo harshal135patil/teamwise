@@ -1,11 +1,11 @@
-import { useEffect } from 'react'
+import { useEffect, ReactNode } from 'react'
 import { CHAT_CONSTANTS, SOCKET, STORAGE_KEYS } from '../../../constants'
 import { socket } from '../../../services/socket-setup'
 import { useAppSelector } from '../../../store/hooks'
 import { getStorage } from '../../../utils'
 
 interface SocketProviderProps {
-  children: React.ReactNode
+  children: ReactNode
 }
 
 const SocketProvider = ({ children }: SocketProviderProps) => {

@@ -1,5 +1,5 @@
 import { format } from 'date-fns'
-import React, { memo, useMemo, useCallback } from 'react'
+import { memo, useMemo, useCallback, ReactNode, FC } from 'react'
 import { Channel, MessageType, RoleType } from '../../../../../constants'
 import { SvgIcon } from '../../../../../shared/icons'
 import { Hint } from '../../../../../shared/tooltip'
@@ -14,7 +14,7 @@ import { SenderName, UserChatAvatar } from '../message-sender-info'
 import MessageStatus from '../message-status'
 
 interface MessageWrapperProps extends BaseMessageProps {
-  children: React.ReactNode
+  children: ReactNode
   customIcon?: string
   customSenderName?: string
   hideAvatar?: boolean
@@ -23,7 +23,7 @@ interface MessageWrapperProps extends BaseMessageProps {
   hideStatus?: boolean
 }
 
-const MessageWrapper: React.FC<MessageWrapperProps> = memo(({
+const MessageWrapper: FC<MessageWrapperProps> = memo(({
   children,
   message,
   isEditing,

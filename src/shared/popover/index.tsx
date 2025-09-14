@@ -197,21 +197,21 @@
 //   // Clone the trigger element and add our event handlers
 //   const triggerElement = React.cloneElement(trigger as any, {
 //     ref: triggerRef,
-//     onClick: (e: React.MouseEvent) => {
+//     onClick: (e: MouseEvent) => {
 //       // Call original onClick first if it exists
 //       if ((trigger as any).props?.onClick) {
 //         ;(trigger as any).props.onClick(e)
 //       }
 //       handleTriggerClick()
 //     },
-//     onMouseEnter: (e: React.MouseEvent) => {
+//     onMouseEnter: (e: MouseEvent) => {
 //       // Call original onMouseEnter first if it exists
 //       if ((trigger as any).props?.onMouseEnter) {
 //         ;(trigger as any).props.onMouseEnter(e)
 //       }
 //       handleTriggerMouseEnter()
 //     },
-//     onMouseLeave: (e: React.MouseEvent) => {
+//     onMouseLeave: (e: MouseEvent) => {
 //       // Call original onMouseLeave first if it exists
 //       if ((trigger as any).props?.onMouseLeave) {
 //         ;(trigger as any).props.onMouseLeave(e)

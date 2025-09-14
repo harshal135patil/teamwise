@@ -87,7 +87,7 @@ const ChatHeader = () => {
       return channelData?.channel?.description || `${channelData?.channel?.type} Channel`
     }
     if (isMyChat) {
-      return null
+      return null 
     }
 
     switch (status) {
@@ -273,10 +273,10 @@ const ChatHeader = () => {
           )}
           {!isMyChat && (
             <button
-              className="settings"
+              className="settings mute-chat"
               onClick={isMuted ? handleUnmuteClick : handleMuteClick}
               title={isMuted ? 'Unmute chat' : 'Mute chat'}
-            >
+            > 
               <SvgIcon iconId={isMuted ? 'unmute' : 'mute'} />
             </button>
           )}
@@ -284,7 +284,7 @@ const ChatHeader = () => {
         <ChannelDetailsModal detailsModal={detailModal} setDetailModal={setDetailModal} />
         <MuteChatModal
           isOpen={muteModal}
-          toggle={() => setMuteModal(false)}
+          toggle={() => setMuteModal(false)} 
           targetId={selectedChat?.id || ''}
           targetType={
             selectedChat?.type === Channel ? 'channel' : selectedChat?.type === DM ? 'dm' : selectedChat?.type || ''

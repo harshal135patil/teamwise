@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import { useEffect, useRef, FC } from 'react'
 import { EditorRef } from '../../../../types'
 import TextEditor from '../widgets/TextEditor'
 import { mutations } from '../../../../api'
@@ -9,7 +9,7 @@ interface EditMessageInputProps {
   onSave: (content: string) => void
 }
 
-const EditMessageInput: React.FC<EditMessageInputProps> = ({ message, onCancel, onSave }) => {
+const EditMessageInput: FC<EditMessageInputProps> = ({ message, onCancel, onSave }) => {
   const editorRef = useRef<EditorRef>(null)
   const { mutate: editMessage, isPending } = mutations.useEditMessage()
 
