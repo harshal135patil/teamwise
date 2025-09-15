@@ -14,7 +14,7 @@ import EmojiWrapper from '../../widgets/EmojiWrapper'
 import MessageInfoModal from '../../modals/ReadMessageModal'
 
 const MessageActions = ({ message, onReply, onEdit, actionPermission }: MessageActionsProps) => {
-  const { editMsg, deleteMsg, copyMsg } = actionPermission
+  const { editMsg, deleteMsg, copyMsg, forwardMsg } = actionPermission
   const [forwardModalOpen, setForwardModalOpen] = useState(false)
   const [infoModalOpen, setInfoModalOpen] = useState(false)
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null)
@@ -203,16 +203,19 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission }: MessageA
             </li>
           </Hint>
         )}
-        <Hint label="Forward Message">
-          <li
-            onClick={() => {
-              setSelectedMessage(message)
-              setForwardModalOpen(true)
-            }}
-          >
-            <SvgIcon className="common-svg-hw-btn" iconId="share" />
-          </li>
-        </Hint>
+
+        {forwardMsg && (
+          <Hint label="Forward Message">
+            <li
+              onClick={() => {
+                setSelectedMessage(message)
+                setForwardModalOpen(true)
+              }}
+            >
+              <SvgIcon className="common-svg-hw-btn" iconId="share" />
+            </li>
+          </Hint>
+        )}
 
         {selectedChat?.type === 'channel' && isMe && (
           <Hint label="Message Info">

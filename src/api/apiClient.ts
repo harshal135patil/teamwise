@@ -30,7 +30,7 @@ apiClient.interceptors.request.use(
   },
   (error) => {
     return Promise.reject(error)
-  },
+  }
 )
 
 apiClient.interceptors.response.use(
@@ -38,17 +38,14 @@ apiClient.interceptors.response.use(
     return response
   },
   (error: AxiosError) => {
-    if (
-      error.response?.status === 401 ||
-      (error.message == 'Token is invalid or expired' && error.response?.status == 403)
-    ) {
+    if (error.response?.status === 401) {
       // Clear storage and redirect to login
       const storage = getStorage()
       storage.clear()
-
+      
       // Redirect to login screen
       window.location.href = '/'
-
+      
       // Show notification
       console.warn('Session expired. Please login again.')
     }
@@ -57,7 +54,7 @@ apiClient.interceptors.response.use(
     const message = responseData?.message || error.message || 'Something went wrong'
 
     return Promise.reject(new Error(message))
-  },
+  }
 )
 
 export default apiClient

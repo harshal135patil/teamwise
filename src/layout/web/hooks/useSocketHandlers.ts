@@ -24,18 +24,19 @@ import { Reaction } from '../../../types/common'
 import { getSectionLabel } from '../../../components/web/utils/custom-functions'
 import { isChatMuted } from '../../../utils/mute-utils'
 import { getNotificationIcon, getPlainTextFromContent, DeletedMessagePayload, UpdatedMessagePayload, PinMessagePayload, FavoriteMessagePayload } from '../utils/notificationUtils'
+import { InfiniteData, useQueryClient } from '@tanstack/react-query'
 
 export const useSocketHandlers = () => {
   const dispatch = useAppDispatch()
   const { user } = useAppSelector((store) => store.auth)
   const { selectedChatMessages, selectedChat } = useAppSelector((store) => store.chat)
+  const queryClient = useQueryClient()
 
   useEffect(() => {
     if (!user) return
 
     // Message handling
     const handleReceiveMessage = (newMessage: any) => {
-      console.log("🚀 ~ handleReceiveMessage ~ newMessage:", newMessage)
       const currentState = Store.getState().chat
       const currentSections = currentState?.selectedChatMessages || []
       const currentSelectedChat = currentState?.selectedChat
@@ -46,6 +47,48 @@ export const useSocketHandlers = () => {
       let shouldNotify = false
       let isMessageForCurrentChat = false
       let isMessageForUser = false
+
+      let chatType: 'dm' | 'channel'
+      let chatId: string
+      if (newMessage.channel_id) {
+        chatType = Channel
+        chatId = newMessage.channel_id
+      } else {
+        chatType = DM
+        chatId = newMessage.recipient_id === currentUserId ? newMessage.sender_id : newMessage.recipient_id
+      }
+      const queryKey = ['messages', chatId, chatType]
+
+      queryClient.setQueryData(
+        queryKey,
+        (oldData: InfiniteData<{ messages: any[]; nextOffset: number; hasMore: boolean }> | undefined) => {
+          if (!oldData) return oldData
+
+          const newPages = oldData.pages.map((page, index) => {
+            if (index === oldData.pages.length - 1) {
+              return {
+                ...page,
+                messages: [
+                  ...page.messages,
+                  {
+                    ...newMessage,
+                    statuses: newMessage.statuses || [],
+                    reactions: newMessage.reactions || [],
+                    isPinned: newMessage.isPinned || false,
+                    isFavorite: newMessage.isFavorite || false,
+                  },
+                ],
+              }
+            }
+            return page
+          })
+
+          return {
+            ...oldData,
+            pages: newPages,
+          }
+        },
+      )
 
       if (newMessage.recipient_id === currentUserId) {
         socket.emit(SOCKET.Emitters.Message_Delivered, {
@@ -302,5 +345,5 @@ export const useSocketHandlers = () => {
       socket.off(SOCKET.Listeners.Message_Pin, handleMessagePinState)
       socket.off(SOCKET.Listeners.Message_Reaction_Updated, handleMessageReactionUpdated)
     }
-  }, [dispatch, user, selectedChatMessages, selectedChat])
+  }, [dispatch, user, selectedChatMessages, selectedChat, queryClient])
 }

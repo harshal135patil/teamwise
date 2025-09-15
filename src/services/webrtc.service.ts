@@ -200,7 +200,7 @@ class WebRTCService {
         if (this.callState.callStatus === 'calling' && this.callState.callId) {
           this.endCall()
         } 
-      }, 300000) 
+      }, 20000) 
       this.saveActiveCall()
       this.notifyStateChange()
       return true

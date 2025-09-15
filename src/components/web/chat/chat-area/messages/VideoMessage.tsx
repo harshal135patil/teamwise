@@ -15,12 +15,12 @@ const VideoMessage: FC<BaseMessageProps> = (props) => {
           className="chat-media-video"
           onError={() => console.warn('Video failed to load:', message.file_url)}
         >
-          <source src={ImageBaseUrl + message.file_url} type="video/mp4" />
-          <source src={ImageBaseUrl + message.file_url} type="video/webm" />
-          <source src={ImageBaseUrl + message.file_url} type="video/ogg" />
+          <source src={ImageBaseUrl + message?.file_url} type="video/mp4" />
+          <source src={ImageBaseUrl + message?.file_url} type="video/webm" />
+          <source src={ImageBaseUrl + message?.file_url} type="video/ogg" />
           Your browser does not support the video tag.
         </video>
-        {message.content && <Renderer value={message.content} />}
+        {message?.content && <Renderer value={message?.content} />}
       </div>
     </MessageWrapper>
   )

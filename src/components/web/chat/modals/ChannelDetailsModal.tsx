@@ -21,7 +21,7 @@ import AddChannelMember from './AddChannelMember'
 
 const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
   const { selectedChat } = useAppSelector((store) => store.chat)
-  const { currentChannel } = useAppSelector((store) => store.channel)
+  const { currentChannel ,currentUserRole} = useAppSelector((store) => store.channel)
   const [activeTab, setActiveTab] = useState('1') // Default to "About" tab
   const { user: userData } = useAppSelector((store) => store.auth)
   const { allTeamMembers } = useAppSelector((store) => store.chat)
@@ -507,7 +507,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
                     </div>
 
                     <div className="member-actions d-flex gap-2">
-                      {member.user_id !== userData.id ? (
+                      {currentUserRole == 'admin' ? (
                         <>
                           <button
                             className="btn btn-link btn-sm text-primary p-0"
@@ -523,7 +523,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
                           </button>
                         </>
                       ) : (
-                        member?.role !== RoleType.Admin && (
+                          member.user_id == userData.id && (
                           <Hint label="Leave channel">
                             <button className="btn btn-link btn-sm text-danger p-0" onClick={handleLeaveChannel}>
                               <SvgIcon iconId="log-out" className="common-svg-hw" />

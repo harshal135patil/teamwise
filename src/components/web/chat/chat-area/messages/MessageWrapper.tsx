@@ -110,10 +110,21 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(({
     return true
   }, [message.message_type])
 
+  const canForward = useCallback(() => {
+    if (
+      [MessageType.Call].includes(
+        message.message_type,
+      )
+    )
+      return false
+    return true
+  }, [message.message_type])
+
   const actionPermission = useMemo(() => ({
     editMsg: canEdit(),
     deleteMsg: canDelete(),
     copyMsg: canCopy(),
+    forwardMsg: canForward()
   }), [canEdit, canDelete, canCopy])
 
   return (
