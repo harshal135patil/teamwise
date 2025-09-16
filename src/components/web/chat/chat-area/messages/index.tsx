@@ -8,6 +8,7 @@ import SystemMessage from './SystemMessage'
 import TextMessage from './TextMessage'
 import VideoMessage from './VideoMessage'
 import CallMessage from './CallMessage'
+import AudioMessage from './AudioMessage'
 
 interface MessageRendererProps extends BaseMessageProps {
     allChatMessages?: any[]
@@ -46,6 +47,9 @@ const MessageRenderer: FC<MessageRendererProps> = memo((props) => {
 
             case MessageType.Call:
                 return <CallMessage {...props} />
+            
+            case MessageType.Audio: 
+                return <AudioMessage {...props} />
 
             default:
                 console.warn('Unknown message type:', message.message_type, message)

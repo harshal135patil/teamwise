@@ -6,6 +6,7 @@ import { SvgIcon } from '../../../../shared/icons'
 import { SimpleModal } from '../../../../shared/modal'
 import { Hint } from '../../../../shared/tooltip'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
+import { socket } from '../../../../services/socket-setup'
 import {
   dismissChannelAdmin,
   makeChannelAdmin,
@@ -21,11 +22,12 @@ import AddChannelMember from './AddChannelMember'
 
 const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
   const { selectedChat } = useAppSelector((store) => store.chat)
-  const { currentChannel ,currentUserRole} = useAppSelector((store) => store.channel)
+  const { currentChannel, currentUserRole } = useAppSelector((store) => store.channel)
   const [activeTab, setActiveTab] = useState('1') // Default to "About" tab
   const { user: userData } = useAppSelector((store) => store.auth)
   const { allTeamMembers } = useAppSelector((store) => store.chat)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
+  const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false)
   const [isEditingName, setIsEditingName] = useState(false)
   const [isEditingDescription, setIsEditingDescription] = useState(false)
   const [editedName, setEditedName] = useState('')
@@ -58,11 +60,103 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
     }
   }, [currentChannel])
 
-  const tabItems = [
-    { id: '1', label: 'About' },
-    { id: '2', label: 'Members' },
-    { id: '3', label: 'Settings' },
-  ]
+  useEffect(() => {
+    if (!selectedChat?.id || selectedChat.type !== 'channel') return
+
+    const handleMemberAddedToChannel = ({ channelId, channel }: {
+      channelId: string;
+      userIds?: string[];
+      channel?: any
+    }) => {
+      if (channelId === selectedChat.id && channel?.members && currentChannel?.id) {
+        const updatedChannel = {
+          ...currentChannel,
+          id: currentChannel.id,
+          members: channel.members
+        };
+
+        dispatch(setCurrentChannel(updatedChannel));
+      }
+    }
+
+    const handleMemberRemovedFromChannel = ({ channelId, userId }: {
+      channelId: string;
+      userId: string
+    }) => {
+      if (channelId === selectedChat.id) {
+        dispatch(removeChannelMember(userId))
+      }
+    }
+
+    const handleMemberRoleUpdated = ({ channelId, userId, newRole }: {
+      channelId: string;
+      userId: string;
+      newRole: string
+    }) => {
+      if (channelId === selectedChat.id) {
+        if (newRole === 'admin') {
+          dispatch(makeChannelAdmin(userId))
+        } else {
+          dispatch(dismissChannelAdmin(userId))
+        }
+      }
+    }
+
+    const handleMemberLeftChannel = ({ channelId, userId }: {
+      channelId: string;
+      userId: string
+    }) => {
+      if (channelId === selectedChat?.id && userId) {
+        dispatch(removeChannelMember(userId));
+      }
+    }
+
+    // Add a new handler for when the current user leaves a channel
+    const handleChannelLeft = ({ channelId, userId }: {
+      channelId: string;
+      userId: string
+    }) => {
+      if (userId === userData?.id && channelId === selectedChat?.id) {
+        // Close the modal when current user leaves
+        setDetailModal(false);
+      }
+    }
+
+    // Listen to socket events
+    socket.on('member-added-to-channel', handleMemberAddedToChannel)
+    socket.on('member-removed-from-channel', handleMemberRemovedFromChannel)
+    socket.on('member-role-updated', handleMemberRoleUpdated)
+    socket.on('member-left-channel', handleMemberLeftChannel)
+    socket.on('channel-left', handleChannelLeft)
+
+    // Cleanup
+    return () => {
+      socket.off('member-added-to-channel', handleMemberAddedToChannel)
+      socket.off('member-removed-from-channel', handleMemberRemovedFromChannel)
+      socket.off('member-role-updated', handleMemberRoleUpdated)
+      socket.off('member-left-channel', handleMemberLeftChannel)
+      socket.off('channel-left', handleChannelLeft)
+    }
+  }, [selectedChat?.id, currentChannel, dispatch])
+
+  const tabItems = useMemo(() => {
+    const baseItems = [
+      { id: '1', label: 'About' },
+      { id: '2', label: 'Members' },
+    ]
+    if (currentUserRole === 'admin') {
+      baseItems.push({ id: '3', label: 'Settings' })
+    }
+
+    return baseItems
+  }, [currentUserRole])
+
+  useEffect(() => {
+    const availableTabIds = tabItems.map(tab => tab.id)
+    if (!availableTabIds.includes(activeTab)) {
+      setActiveTab('1')
+    }
+  }, [tabItems, activeTab])
 
   const handleSaveName = () => {
     if (
@@ -197,6 +291,12 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
             dispatch(removeChannelFromChats({ channelId: selectedChat?.id }))
             dispatch(selectChat(null as unknown as ExtendedChatItem))
           }
+
+          // Emit socket event to notify other users
+          socket.emit('member-removed-from-channel', {
+            channelId: selectedChat?.id,
+            userId: user?.id,
+          })
         },
       },
     )
@@ -204,8 +304,10 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
 
   const updateChannelMemberRole = (user: ChannelMember) => {
     const isAdmin = user?.role === RoleType.Admin
+    const newRole = isAdmin ? 'member' : RoleType.Admin
+    
     updateRoleMutate(
-      { channel_id: selectedChat?.id, user_id: user?.user_id, new_role: isAdmin ? 'member' : RoleType.Admin },
+      { channel_id: selectedChat?.id, user_id: user?.user_id, new_role: newRole },
       {
         onSuccess: () => {
           if (isAdmin) {
@@ -213,6 +315,13 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
           } else {
             dispatch(makeChannelAdmin(user.user_id))
           }
+
+          // Emit socket event to notify other users
+          socket.emit('member-role-updated', {
+            channelId: selectedChat?.id,
+            userId: user?.user_id,
+            newRole: newRole,
+          })
         },
       },
     )
@@ -254,12 +363,26 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
   )
 
   const handleLeaveChannel = () => {
+    setConfirmLeaveOpen(true)
+  }
+
+  const confirmLeaveChannel = () => {
     leaveChannel(
       { channel_id: selectedChat?.id },
       {
         onSuccess: () => {
           dispatch(removeChannelMember(userData.id))
+          dispatch(removeChannelFromChats({ channelId: selectedChat?.id }))
+          dispatch(selectChat(null as unknown as ExtendedChatItem))
+          
+          // Emit socket event to notify other users
+          socket.emit('member-left-channel', {
+            channelId: selectedChat?.id,
+            userId: userData.id,
+          })
+          
           setDetailModal(false)
+          setConfirmLeaveOpen(false)
         },
       },
     )
@@ -523,7 +646,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
                           </button>
                         </>
                       ) : (
-                          member.user_id == userData.id && (
+                        member.user_id == userData.id && (
                           <Hint label="Leave channel">
                             <button className="btn btn-link btn-sm text-danger p-0" onClick={handleLeaveChannel}>
                               <SvgIcon iconId="log-out" className="common-svg-hw" />
@@ -537,58 +660,59 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
               </div>
             </TabPane>
 
-            {/* Settings Tab */}
-            <TabPane tabId="3">
-              <div className="settings-section">
-                <div className="setting-group mb-4">
-                  <h6 className="setting-group-title mb-3">Notifications</h6>
-                  <div className="setting-item d-flex align-items-center justify-content-between py-2">
-                    <div>
-                      <label className="mb-0">Message notifications</label>
-                      <div className="text-muted small">Get notifications for new messages</div>
-                    </div>
-                    <select className="form-select" style={{ width: 'auto' }}>
-                      <option>All messages</option>
-                      <option>Mentions only</option>
-                      <option>Mute</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="setting-group mb-4">
-                  <h6 className="setting-group-title mb-3">Channel Settings</h6>
-                  <div className="setting-item d-flex align-items-center justify-content-between py-2">
-                    <div>
-                      <label className="mb-0">Channel visibility</label>
-                      <div className="text-muted small">Control who can access this channel</div>
-                    </div>
-                    <select className="form-select" style={{ width: 'auto' }}>
-                      <option>Public</option>
-                      <option>Private</option>
-                    </select>
-                  </div>
-                </div>
-
-                {isCurrentUserAdmin && (
-                  <div className="d-flex align-items-center justify-content-between p-3 danger-zone">
-                    <div className="d-flex align-items-center">
-                      <SvgIcon iconId="trash-icon" className="common-svg-hw me-2 text-danger" />
+            {currentUserRole === 'admin' && (
+              <TabPane tabId="3">
+                <div className="settings-section">
+                  <div className="setting-group mb-4">
+                    <h6 className="setting-group-title mb-3">Notifications</h6>
+                    <div className="setting-item d-flex align-items-center justify-content-between py-2">
                       <div>
-                        <div className="text-danger fw-medium">Delete this channel</div>
-                        <small className="text-muted">This action cannot be undone. All messages will be lost.</small>
+                        <label className="mb-0">Message notifications</label>
+                        <div className="text-muted small">Get notifications for new messages</div>
                       </div>
+                      <select className="form-select" style={{ width: 'auto' }}>
+                        <option>All messages</option>
+                        <option>Mentions only</option>
+                        <option>Mute</option>
+                      </select>
                     </div>
-                    <button
-                      className="btn btn-outline-danger btn-sm"
-                      onClick={handleDeleteChannel}
-                      disabled={isDeleting}
-                    >
-                      {isDeleting ? 'Deleting...' : 'Delete Channel'}
-                    </button>
                   </div>
-                )}
-              </div>
-            </TabPane>
+
+                  <div className="setting-group mb-4">
+                    <h6 className="setting-group-title mb-3">Channel Settings</h6>
+                    <div className="setting-item d-flex align-items-center justify-content-between py-2">
+                      <div>
+                        <label className="mb-0">Channel visibility</label>
+                        <div className="text-muted small">Control who can access this channel</div>
+                      </div>
+                      <select className="form-select" style={{ width: 'auto' }}>
+                        <option>Public</option>
+                        <option>Private</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {isCurrentUserAdmin && (
+                    <div className="d-flex align-items-center justify-content-between p-3 danger-zone">
+                      <div className="d-flex align-items-center">
+                        <SvgIcon iconId="trash-icon" className="common-svg-hw me-2 text-danger" />
+                        <div>
+                          <div className="text-danger fw-medium">Delete this channel</div>
+                          <small className="text-muted">This action cannot be undone. All messages will be lost.</small>
+                        </div>
+                      </div>
+                      <button
+                        className="btn btn-outline-danger btn-sm"
+                        onClick={handleDeleteChannel}
+                        disabled={isDeleting}
+                      >
+                        {isDeleting ? 'Deleting...' : 'Delete Channel'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </TabPane>
+            )}
           </TabContent>
         </div>
       </SimpleModal>
@@ -617,6 +741,18 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
         variant="danger"
         showIcon={true}
         iconId="trash-icon"
+      />
+      <ConfirmModal
+        isOpen={confirmLeaveOpen}
+        onClose={() => setConfirmLeaveOpen(false)}
+        onConfirm={confirmLeaveChannel}
+        title="Leave Channel"
+        subtitle={`Are you sure you want to leave "${selectedChat?.name}"? You won't be able to see messages or participate in this channel anymore.`}
+        confirmText="Leave Channel"
+        cancelText="Cancel"
+        variant="danger"
+        showIcon={true}
+        iconId="exit-icon"
       />
     </>
   )

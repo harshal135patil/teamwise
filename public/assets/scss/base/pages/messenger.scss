@@ -2770,6 +2770,31 @@
   font-size: 26px !important;
 }
 
+.message-audio {
+  margin: 8px 0;
+}
+
+.audio-player {
+  width: 100%;
+  max-width: 300px;
+  height: 40px;
+  border-radius: 8px;
+  outline: none;
+}
+
+.recording-time {
+  margin-left: 10px;
+  font-size: 14px;
+  color: #ff0000;
+  font-weight: bold;
+}
+
+.editor-toolbar-box {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
 /**=====================
    Messenger SCSS Ends
 ==========================**/

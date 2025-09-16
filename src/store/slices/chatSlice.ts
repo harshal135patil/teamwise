@@ -240,6 +240,8 @@ const chatSlice = createSlice({
 
     updateChannelMembers: (state, action: PayloadAction<{ channelId: string; memberIds: string[] }>) => {
       const { channelId, memberIds } = action.payload
+      if (!Array.isArray(memberIds) || memberIds.length === 0) return
+
       const channel = state.allChats.find((chat) => chat.id === channelId && chat.type === Channel)
       if (channel) {
         if (!channel.members) {
@@ -253,7 +255,7 @@ const chatSlice = createSlice({
       state.allChats = state.allChats.filter((chat) => !(chat.id === channelId))
 
       if (state.selectedChat?.id === channelId) {
-        state.selectedChat = null
+        state.selectedChat = null 
         storage.removeItem(STORAGE_KEYS.SELECTED_CHAT)
       }
     },

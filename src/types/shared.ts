@@ -527,6 +527,19 @@ export interface ConfirmModalProps {
   loadingText?: string
 }
 
+export interface AcknowledgementModalProps {
+  isOpen: boolean
+  onClose: () => void
+  title?: string
+  content: string | React.ReactNode
+  okText?: string
+  variant?: 'default' | 'danger' | 'warning' | 'success' | 'info'
+  iconId?: string
+  showIcon?: boolean
+  isLoading?: boolean
+  loadingText?: string
+}
+
 export interface ModalAction {
   text?: string
   title?: string // For translation key

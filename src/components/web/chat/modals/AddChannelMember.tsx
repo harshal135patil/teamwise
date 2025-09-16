@@ -10,7 +10,6 @@ const AddChannelMember = ({ setAddMembersModal }: any) => {
   const [selectedMembers, setSelectedMembers] = useState<any>([])
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { mutate: addMembersToChannel } = mutations.useAddMemberToChannel()
-  const { user } = useAppSelector((store) => store.auth)
   const { currentChannel } = useAppSelector((store) => store.channel)
   const dispatch = useAppDispatch()
 
@@ -20,7 +19,7 @@ const AddChannelMember = ({ setAddMembersModal }: any) => {
     const membersPayload = selectedMembers.map((member: any) => ({
       user_id: member?.value,
       role: 'member',
-      User: user,
+      User: member?.data, // Use the actual member data instead of current user
     }))
 
     addMembersToChannel(
@@ -44,16 +43,8 @@ const AddChannelMember = ({ setAddMembersModal }: any) => {
               type: selectedChat?.type,
             },
           })
-          // dispatch(
-          //   updateChannelMembers({
-          //     channelId: selectedChat.id,
-          //     memberIds: selectedMembers?.map((member) => member.value),
-          //   }),
-          // )
-
           setSelectedMembers([])
           setAddMembersModal(false)
-          // setSelectedMembers([])
         },
       },
     )

@@ -75,6 +75,12 @@ const Editor = forwardRef<EditorRef, EditorProps>(
     const defaultValueRef = useRef(defaultValue)
     const containerRef = useRef<HTMLDivElement>(null)
     const draftSaveTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+    const [isRecording, setIsRecording] = useState(false);
+    const [, setAudioBlob] = useState<Blob | null>(null);
+    const [recordingTime, setRecordingTime] = useState(0); // Time in seconds
+    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+    const audioChunksRef = useRef<Blob[]>([]);
+    const timerRef = useRef<NodeJS.Timeout | null>(null);
 
     // Get channel data for mentions and current user
     const { selectedChat } = useAppSelector((store) => store.chat)
@@ -83,6 +89,69 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
     )
     const { user } = useAppSelector((store) => store.auth)
+
+    const startRecording = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorderRef.current = new MediaRecorder(stream);
+        audioChunksRef.current = [];
+
+        mediaRecorderRef.current.ondataavailable = (event) => {
+          if (event.data.size > 0) {
+            audioChunksRef.current.push(event.data);
+          }
+        };
+
+        mediaRecorderRef.current.onstop = () => {
+          const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/mp3' });
+          const audioFile = new File([audioBlob], `recording-${Date.now()}.mp3`, { type: 'audio/mp3' });
+          setAudioBlob(audioBlob);
+          setSelectedFiles((prevFiles) => [...prevFiles, audioFile]);
+          stream.getTracks().forEach((track) => track.stop());
+          if (timerRef.current) {
+            clearInterval(timerRef.current);
+            setRecordingTime(0);
+          }
+        };
+
+        mediaRecorderRef.current.start();
+        setIsRecording(true);
+
+        // Start timer
+        timerRef.current = setInterval(() => {
+          setRecordingTime((prevTime) => prevTime + 1);
+        }, 1000);
+      } catch (error) {
+        console.error('Error starting recording:', error);
+      }
+    };
+
+    // Stop audio recording
+    const stopRecording = () => {
+      if (mediaRecorderRef.current && isRecording) {
+        mediaRecorderRef.current.stop();
+        setIsRecording(false);
+        if (timerRef.current) {
+          clearInterval(timerRef.current);
+          setRecordingTime(0);
+        }
+      }
+    };
+
+    const handleRecordClick = () => {
+      if (!isRecording) {
+        startRecording();
+      } else if (isRecording) {
+        stopRecording();
+      }
+    };
+
+    const formatTime = (seconds: number) => {
+      const minutes = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+    };
+
     const getMentionUsers = useCallback((): MentionUser[] => {
       if (selectedChat?.type === 'channel' && channelData?.channel?.members) {
         const members = channelData.channel.members
@@ -543,19 +612,20 @@ const Editor = forwardRef<EditorRef, EditorProps>(
                   </Button>
                 </Hint>
               </EmojiWrapper>
-              {/* {variant != 'update' && (
-              <Hint label="Record Video">
-                <Button disabled={disabled} size="iconSm">
-                  <SvgIcon className="editor-svg-hw" iconId="team-screen" />
-                </Button>
-              </Hint>
-            )} */}
-              {variant != 'update' && (
-                <Hint label="Record Audio">
-                  <Button disabled={disabled} size="iconSm" onClick={() => { }}>
-                    <SvgIcon className="editor-svg-hw" iconId="mic-team" />
+              {variant !== 'update' && (
+                <Hint label={isRecording ? 'Stop Recording' : 'Record Audio'}>
+                  <Button disabled={disabled} size="iconSm" onClick={handleRecordClick}>
+                    <SvgIcon
+                      className="editor-svg-hw"
+                      iconId={isRecording ? 'mic-off' : 'mic'}
+                    />
                   </Button>
                 </Hint>
+              )}
+              {isRecording && (
+                <span className="recording-time">
+                  {formatTime(recordingTime)}
+                </span>
               )}
               {/* Character count indicator */}
               {maxLength && (

@@ -2,8 +2,8 @@ import { FC } from 'react'
 import { MessageType } from '../../../../constants'
 import { SvgIcon } from '../../../../shared/icons'
 import { Image } from '../../../../shared/image'
+import { ThreadPreview } from '../../../../shared/thread'
 import { useAppSelector } from '../../../../store/hooks'
-import { ExtendedChatItem } from '../../../../types'
 import { extractTextWithMentions, getPlainTextFromMessage } from '../../../../utils'
 import { getFileName } from '../../utils/custom-functions'
 
@@ -217,32 +217,15 @@ const ReplyMessagePreview: FC<ReplyMessagePreviewProps> = ({ parentMessage, onCl
   }
 
   return (
-    <div className="reply-preview" onClick={onClick}>
-      <div className="reply-line"></div>
-      <div className="reply-content">
-        <div className="reply-content-box">
-          <SvgIcon iconId="replay-msg" className="common-svg-md reply-icon" />
-          <span className="reply-sender">In reply to {isMe ? 'Yourself' : parentMessage.sender?.name}</span>
-        </div>
-        <div className="flex-between">
-          <div className="common-flex">{renderPreviewContent()}</div>
-          <div className="common-flex gap-2">
-            {message.isFavorite && (
-              <SvgIcon className={`common-svg-hw-btn ${message.isFavorite ? 'star-svg' : ''}`} iconId="star" />
-            )}{' '}
-            {isLastMessage && user?.id == message.sender_id && (
-              <div className="d-flex gap-2">
-                {message.statuses?.some((s: ExtendedChatItem) => s.status === 'seen') ? (
-                  <div className="letter-box-light">R</div>
-                ) : message.statuses?.some((s: ExtendedChatItem) => s.status === 'delivered') ? (
-                  <div className="letter-box-secondary">D</div> 
-                ) : null}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
+    <ThreadPreview
+      onClick={onClick}
+      headerText={`In reply to ${isMe ? 'Yourself' : parentMessage.sender?.name}`}
+      message={message}
+      isLastMessage={isLastMessage}
+      currentUserId={user?.id}
+    >
+      {renderPreviewContent()}
+    </ThreadPreview>
   )
 }
 

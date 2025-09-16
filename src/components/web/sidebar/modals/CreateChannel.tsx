@@ -39,7 +39,12 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
 
   const handleSubmit = async (values: CreateChannelFormValues) => {
     mutate(
-      { name: values.name, description: values.description, type: values.type, member_ids: values.members },
+      { 
+        name: values.name, 
+        description: values.description, 
+        type: values.type, 
+        member_ids: values.members || [] 
+      },
       {
         onSuccess: () => {
           setCreateChannelModal(false)
@@ -52,7 +57,7 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
   const validationSchema = Yup.object({
     name: dynamicNameSchema('Channel name'),
     description: dynamicNameSchema('Description'),
-    selectedMembers: Yup.array()
+    members: Yup.array()
       .min(1, 'At least one member is required')
       .required('Members are required'),
   })
@@ -69,7 +74,7 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
           name: '',
           description: '',
           type: 'public',
-          selectedMembers: []
+          members: []
         }}
         validationSchema={validationSchema}
         onSubmit={handleSubmit}

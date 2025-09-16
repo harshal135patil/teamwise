@@ -15,10 +15,10 @@ const ToolSidebar = () => {
     { icon: 'search-sidebar', label: 'Search', key: 'Search', actions: () => setSearchModal(!searchModal) },
     { icon: 'folder-open', label: 'Files', key: 'files' },
     { icon: 'reminder', label: 'Reminder', key: 'reminder' },
-    { icon: 'Notes', label: 'Notes', key: 'notes' },
+    // { icon: 'Notes', label: 'Notes', key: 'notes' },
     { icon: 'magic-star', label: 'Fav', key: 'favorite' },
-    { icon: 'todo', label: 'To-do', key: 'todo' },
     { icon: 'directory', label: 'Directory', key: 'directory' },
+    // { icon: 'todo', label: 'To-do', key: 'todo' },
   ]
 
   const handleItemClick = (key: string) => {
