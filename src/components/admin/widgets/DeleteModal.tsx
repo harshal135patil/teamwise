@@ -61,7 +61,7 @@ const DeleteModal = ({ isOpen, toggle, onConfirm, isLoading = false }: DeleteMod
     >
       <ul className="decoration common-flex p-0">
         <li className="loader-gif">
-          <span className="loader-1">
+          <span className="loader-1"> 
             <SvgIcon iconId="table-delete" className="danger-fill-stroke modal-common-svg-hw delete-icon" />
           </span>
         </li>

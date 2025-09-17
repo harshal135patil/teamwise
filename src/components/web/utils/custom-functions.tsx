@@ -475,3 +475,39 @@ export const getFileName = (message: Message) => {
   const metadata = getMetadata(message)
   return metadata?.original_filename || null
 }
+
+export const formatMessagesForCopy = (messages: Message[], getUserName: (userId: string) => string): string => {
+  return messages.map(message => {
+    const senderName = getUserName(message.sender_id);
+    const timestamp = format(new Date(message.created_at), 'MMM d, yyyy HH:mm');
+    let messageContent = '';
+
+    switch (message.message_type) {
+      case MessageType.Text:
+        messageContent = extractFormattedText(message.content);
+        break;
+      case MessageType.Image:
+        messageContent = message.content ? extractFormattedText(message.content) : '[Image]';
+        break;
+      case MessageType.Video:
+        messageContent = message.content ? extractFormattedText(message.content) : '[Video]';
+        break;
+      case MessageType.File:
+        messageContent = message.content ? extractFormattedText(message.content) : '[File]';
+        break;
+      case MessageType.Audio:
+        messageContent = message.content ? extractFormattedText(message.content) : '[Audio]';
+        break;
+      case MessageType.Call:
+        messageContent = '[Call]';
+        break;
+      case MessageType.System:
+        messageContent = extractFormattedText(message.content);
+        break;
+      default:
+        messageContent = message.content || '';
+    }
+
+    return `[${timestamp}] ${senderName}: ${messageContent}`;
+  }).join('\n');
+};

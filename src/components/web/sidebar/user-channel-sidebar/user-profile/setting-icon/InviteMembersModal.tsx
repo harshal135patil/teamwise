@@ -69,7 +69,6 @@ const InviteMembersModal = ({ isOpen, toggle }: InviteMembersModalProps) => {
                                         <FormGroup key={index}>
                                             <InputGroup className="gap-2 w-100 flex-nowrap">
                                                 <TextInput
-                                                    autoFocus
                                                     layout="vertical"
                                                     name={`emails.${index}`}
                                                     placeholder="enter_member_email"

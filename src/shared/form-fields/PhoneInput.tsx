@@ -35,7 +35,7 @@ const PhoneInput = ({ label, name, codeName, formGroupClass = '' }: PhoneInputGr
             onBlur={() => codeHelpers.setTouched(true)}
             isClearable={false}
             isSearchable 
-            classNamePrefix="react-select"
+            classNamePrefix="react-select" 
             placeholder={t('select')} 
             formatOptionLabel={(option) => (
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

@@ -122,7 +122,7 @@ const ChatHeader = () => {
         <div className="popover-details">
           {selectedChat?.email && (
             <div className="detail-item">
-              <SvgIcon iconId="mail" className="detail-icon" />
+              <SvgIcon iconId="mail-icon" className="detail-icon" />
               <span className="detail-text">{selectedChat.email}</span>
             </div>
           )}
@@ -180,7 +180,7 @@ const ChatHeader = () => {
         {shouldShowPopover ? (
           <DynamicPopover
             triggerType="click"
-            placement="bottom"
+            placement="bottom" 
             trigger={
               <div className="user-info avatar-container clickable">
                 <div className="user-profile">
@@ -191,13 +191,13 @@ const ChatHeader = () => {
                   />
                   {!isMyChat && selectedChat?.type !== Channel && <span className={`status-dot ${status}`} />}
 
-                  <div className="text-group">
-                    <div className="name">
+                  <div className="text-group"> 
+                    <div className="name"> 
                       {`${selectedChat?.name} ${isMyChat ? '(ME)' : ''}`}
                       <SvgIcon iconId="dropdown-arrow" className="dropdown-icon" />
                     </div>
                     <div className="status">{getStatusDisplay()}</div>
-                  </div>
+                  </div> 
                 </div>
               </div>
             }
@@ -254,11 +254,11 @@ const ChatHeader = () => {
           {!isMyChat && (
             <button
               className={`settings ${isInCall ? 'disabled' : ''}`}
-              onClick={handleStartVideoCall}
+              onClick={handleStartVideoCall} 
               disabled={isInCall}
-              title="Start video call"
+              title="Start video call" 
             >
-              <SvgIcon iconId="video-call" />
+              <SvgIcon className='call-icon' iconId="video-call" />
             </button>
           )}
           {!isMyChat && (
@@ -266,9 +266,8 @@ const ChatHeader = () => {
               className={`settings ${isInCall ? 'disabled' : ''}`}
               onClick={handleStartAudioCall}
               disabled={isInCall}
-              title="Start audio call"
-            >
-              <SvgIcon iconId="call" />
+              title="Start audio call">
+              <SvgIcon className='call-icon' iconId="call" />
             </button>
           )}
           {!isMyChat && (
@@ -277,7 +276,7 @@ const ChatHeader = () => {
               onClick={isMuted ? handleUnmuteClick : handleMuteClick}
               title={isMuted ? 'Unmute chat' : 'Mute chat'}
             > 
-              <SvgIcon iconId={isMuted ? 'unmute' : 'mute'} />
+              <SvgIcon iconId={isMuted ? 'unmute' : 'mute-chat'} />
             </button>
           )}
         </div>
@@ -285,11 +284,11 @@ const ChatHeader = () => {
         <MuteChatModal
           isOpen={muteModal}
           toggle={() => setMuteModal(false)} 
-          targetId={selectedChat?.id || ''}
+          targetId={selectedChat?.id || ''} 
           targetType={
             selectedChat?.type === Channel ? 'channel' : selectedChat?.type === DM ? 'dm' : selectedChat?.type || ''
           }
-          onMuteSuccess={() => setMuteModal(false)}
+          onMuteSuccess={() => setMuteModal(false)} 
         />
       </div>
     </>

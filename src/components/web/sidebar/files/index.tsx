@@ -140,6 +140,7 @@ const Files: FC<FilesProps> = () => {
                             }
                         }}
                     >
+                     
                         <div className="file-preview">
                             {file.type === 'image' ? (
                                 <img
@@ -174,7 +175,9 @@ const Files: FC<FilesProps> = () => {
                                 </h4>
                                 <p className="file-date">{formatDate(file.createdAt)}</p>
                             </div>
-                            <SvgIcon iconId="download" onClick={(e) => handleDownload(file, e)} className="download-icon" />
+                            <div className='download-icon-svg'> 
+                                <SvgIcon iconId="download-icon" onClick={(e) => handleDownload(file, e)} className="download-icon" />
+                            </div>
                         </div>
                     </div>
                 ))}
@@ -211,7 +214,7 @@ const Files: FC<FilesProps> = () => {
         {
             key: 'videos',
             label: 'Videos',
-            icon: 'video',
+            icon: 'video-img',
             count: filesByType.videos.length,
             files: filesByType.videos,
         },
@@ -225,7 +228,7 @@ const Files: FC<FilesProps> = () => {
     ];
 
     return (
-        <div className="files-accordion-container">
+        <div className="files-accordion-container cusotm-scrollbar">
             {accordionSections.map((section) => (
                 <div key={section.key} className="files-accordion-section">
                     <div
@@ -246,7 +249,7 @@ const Files: FC<FilesProps> = () => {
                     </div>
 
                     {expandedSection === section.key && (
-                        <div className="files-accordion-content">{renderFileGrid(section.files)}</div>
+                        <div className={`files-accordion-content ${section.files.length===0? 'no-data-found': ''} custom-scrollbar`}>{renderFileGrid(section.files)}</div>
                     )}
                 </div>
             ))}

@@ -12,7 +12,6 @@ const SocketProvider = ({ children }: SocketProviderProps) => {
   const { user, token } = useAppSelector((store) => store.auth)
   const storage = getStorage()
 
-  // Socket connection and heartbeat setup
   useEffect(() => {
     let heartbeatInterval: NodeJS.Timeout | null = null
 

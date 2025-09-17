@@ -22,7 +22,7 @@ const MembersTab = ({
                 value={searchTerm}
                 onChange={onSearchChange}
                 placeholder="Search for Contacts" 
-                onReset={onResetPagination} 
+                onReset={onResetPagination}
             />
 
             {isLoading ? (
@@ -43,7 +43,7 @@ const MembersTab = ({
                         <div className="view-more-container" >
                             <button
                                 onClick={onToggleViewMore}
-                                className="btn"> 
+                                className="btn">
                                 {viewMore ? 'View Less' : `View More (${(allMembers.length) - membersLimit} more)`}
                             </button>
                         </div>

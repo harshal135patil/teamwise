@@ -10,6 +10,7 @@ export const stringify = (value: unknown): string => {
   }
 }
 
+
 //get params
 export const getParam = (key: string): string | null => {
   const href = window.location.href
@@ -27,7 +28,11 @@ export const getStorage = () => ({
       const bytes = CryptoJS.AES.decrypt(encryptedValue, import.meta.env.VITE_STORAGE_SECRET_KEY)
       const decryptedValue = bytes.toString(CryptoJS.enc.Utf8)
       // Parse JSON if it's a JSON string
-      return JSON.parse(decryptedValue)
+      try {
+        return JSON.parse(decryptedValue)
+      } catch {
+        return decryptedValue
+      }
     } catch (e) {
       console.error('Decryption error:', e)
       return null

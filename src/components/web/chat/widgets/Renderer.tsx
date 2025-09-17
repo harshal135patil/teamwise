@@ -1,13 +1,24 @@
 import Quill from 'quill'
-import { memo, useCallback, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAppSelector } from '../../../../store/hooks'
 import { RendererProps } from '../../../../types'
+import { MessageType } from '../../../../constants'
 
-const Renderer = memo(({ value, mentions = [] }: RendererProps & { mentions?: string[] }) => {
+const Renderer = memo(({ value, mentions = [], message }: RendererProps) => {
   const [isEmpty, setIsEmpty] = useState(false)
   const [isEmojiOnly, setIsEmojiOnly] = useState(false)
   const rendererRef = useRef<HTMLDivElement>(null)
   const { user } = useAppSelector((store) => store.auth)
+
+  const isEdited = useMemo(
+    () =>
+      message?.message_type !== MessageType.Call &&
+      (message?.isEdited ||
+        (message?.created_at &&
+          message?.updated_at &&
+          new Date(message.updated_at).getTime() - new Date(message.created_at).getTime() > 1000)),
+    [message?.isEdited, message?.created_at, message?.updated_at],
+  )
 
   const isOnlyEmojis = useCallback((text: string): boolean => {
     if (!text || text.trim().length === 0) return false
@@ -15,11 +26,13 @@ const Renderer = memo(({ value, mentions = [] }: RendererProps & { mentions?: st
     // Remove all whitespace
     const cleanText = text.replace(/\s+/g, '')
     if (cleanText.length === 0) return false
-    const nonEmojiRegex = /[^\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F1E0}-\u{1F1FF}\u{1F900}-\u{1F9FF}\u{1F018}-\u{1F270}\u{238C}\u{2194}-\u{2199}\u{21A9}-\u{21AA}\u{231A}-\u{231B}\u{2328}\u{23CF}\u{23E9}-\u{23F3}\u{23F8}-\u{23FA}\u{24C2}\u{25AA}-\u{25AB}\u{25B6}\u{25C0}\u{25FB}-\u{25FE}\u{2934}-\u{2935}\u{2B05}-\u{2B07}\u{2B1B}-\u{2B1C}\u{2B50}\u{2B55}\u{3030}\u{303D}\u{3297}\u{3299}\u{FE0F}\u{200D}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F004}\u{1F0CF}\u{1F170}-\u{1F251}\u{1F1E6}-\u{1F1FF}\u{1FA70}-\u{1FAFF}\u{1F780}-\u{1F7FF}\u{1F3FB}-\u{1F3FF}]/u
+    const nonEmojiRegex =
+      /[^\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F1E0}-\u{1F1FF}\u{1F900}-\u{1F9FF}\u{1F018}-\u{1F270}\u{238C}\u{2194}-\u{2199}\u{21A9}-\u{21AA}\u{231A}-\u{231B}\u{2328}\u{23CF}\u{23E9}-\u{23F3}\u{23F8}-\u{23FA}\u{24C2}\u{25AA}-\u{25AB}\u{25B6}\u{25C0}\u{25FB}-\u{25FE}\u{2934}-\u{2935}\u{2B05}-\u{2B07}\u{2B1B}-\u{2B1C}\u{2B50}\u{2B55}\u{3030}\u{303D}\u{3297}\u{3299}\u{FE0F}\u{200D}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F004}\u{1F0CF}\u{1F170}-\u{1F251}\u{1F1E6}-\u{1F1FF}\u{1FA70}-\u{1FAFF}\u{1F780}-\u{1F7FF}\u{1F3FB}-\u{1F3FF}]/u
     return !nonEmojiRegex.test(cleanText)
   }, [])
 
   useEffect(() => {
+    console.log('isEdited:', isEdited, 'message:', value)
     if (!rendererRef.current || !value) {
       setIsEmpty(true)
       setIsEmojiOnly(false)
@@ -32,7 +45,7 @@ const Renderer = memo(({ value, mentions = [] }: RendererProps & { mentions?: st
       try {
         const quill = new Quill(document.createElement('div'), {
           theme: 'snow',
-          modules: { toolbar: false }
+          modules: { toolbar: false },
         })
 
         quill.enable(false)
@@ -40,8 +53,8 @@ const Renderer = memo(({ value, mentions = [] }: RendererProps & { mentions?: st
         quill.setContents(contents)
 
         const textContent = quill.getText().trim()
-        const hasMentions = contents.ops?.some((op: any) =>
-          op.insert && typeof op.insert === 'object' && op.insert.mention
+        const hasMentions = contents.ops?.some(
+          (op: any) => op.insert && typeof op.insert === 'object' && op.insert.mention,
         )
 
         setIsEmpty(textContent.length === 0 && !hasMentions)
@@ -58,6 +71,15 @@ const Renderer = memo(({ value, mentions = [] }: RendererProps & { mentions?: st
             html = highlightCurrentUserMentions(html, user.id, user.name, mentions)
           }
           container.innerHTML = html
+
+          if (isEdited) {
+            const pTag = container.querySelector('p')
+            const editedSpan = document.createElement('span')
+            editedSpan.className = 'edited-indicator'
+            editedSpan.textContent = '(edited)'
+            pTag?.appendChild(editedSpan)
+          }
+
           if (emojiOnly) {
             container.classList.add('emoji-only-message')
           } else {
@@ -117,16 +139,16 @@ const formatUrls = (html: string): string => {
   })
 }
 
-const highlightCurrentUserMentions = (html: string, currentUserId: string, currentUserName: string, mentions: string[] = []): string => {
+const highlightCurrentUserMentions = (
+  html: string,
+  currentUserId: string,
+  currentUserName: string,
+  mentions: string[] = [],
+): string => {
   const tempDiv = document.createElement('div')
   tempDiv.innerHTML = html
-  const allMentionSelectors = [
-    '[data-mention]',
-    '.mention',
-    '[data-id]',
-    'span[data-denotation-char="@"]'
-  ]
-  allMentionSelectors.forEach(selector => {
+  const allMentionSelectors = ['[data-mention]', '.mention', '[data-id]', 'span[data-denotation-char="@"]']
+  allMentionSelectors.forEach((selector) => {
     const mentionElements = tempDiv.querySelectorAll(selector)
     mentionElements.forEach((mention) => {
       let isCurrentUser = false
@@ -159,7 +181,7 @@ const highlightCurrentUserMentions = (html: string, currentUserId: string, curre
       if (dataValue && dataValue === currentUserName) {
         isCurrentUser = true
       }
-      if (dataValue && (dataValue === 'all')) {
+      if (dataValue && dataValue === 'all') {
         isSpecialMention = true
       }
 
@@ -195,7 +217,10 @@ const highlightCurrentUserMentions = (html: string, currentUserId: string, curre
   const existingMentions = tempDiv.querySelectorAll('.mention, [data-mention]')
   if (existingMentions.length === 0) {
     const mentionRegex = new RegExp(`@${currentUserName}\\b`, 'gi')
-    processedHtml = processedHtml.replace(mentionRegex, `<span class="mention mention-current-user">@${currentUserName}</span>`)
+    processedHtml = processedHtml.replace(
+      mentionRegex,
+      `<span class="mention mention-current-user">@${currentUserName}</span>`,
+    )
     processedHtml = processedHtml.replace(/@all\b/gi, `<span class="mention text-red-500">@all</span>`)
   }
 

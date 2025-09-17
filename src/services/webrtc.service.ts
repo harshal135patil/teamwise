@@ -74,12 +74,29 @@ class WebRTCService {
   private declineNotifications: Set<string> = new Set()
   private peerConnectionStates: Map<string, RTCPeerConnectionState> = new Map()
   private negotiationLocks: Map<string, boolean> = new Map()
+  // private rtcConfiguration: RTCConfiguration = {
+  //   iceServers: [
+  //     { urls: 'stun:stun.l.google.com:19302' },
+  //     { urls: 'stun:stun1.l.google.com:19302' },
+  //     { urls: 'stun:stun2.l.google.com:19302' },
+  //   ],
+  //   iceCandidatePoolSize: 10,
+  // }
+
   private rtcConfiguration: RTCConfiguration = {
     iceServers: [
-      { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun1.l.google.com:19302' },
-      { urls: 'stun:stun2.l.google.com:19302' },
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" },
+      { urls: "stun:stun2.l.google.com:19302" },
+      {
+        urls: ["turn:116.74.126.0:3478", "turn:116.74.126.0:3478?transport=tcp"],
+        username: "myuser",
+        credential: "mypassword",
+      },
     ],
+    iceTransportPolicy: "all",
+    bundlePolicy: "max-bundle",
+    rtcpMuxPolicy: "require",
     iceCandidatePoolSize: 10,
   }
 

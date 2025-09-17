@@ -37,7 +37,6 @@ const TextInput = ({
     }
   }, [autoFocus])
 
-  // Adjusted type to prevent unwanted number field behavior
   const inputType = isNumberType ? 'text' : props.type
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {

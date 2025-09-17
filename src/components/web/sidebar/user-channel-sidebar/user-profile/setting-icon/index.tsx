@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from 'reactstrap'
-import { ROUTES, STORAGE_KEYS, RoleType } from '../../../../../../constants'
+import { RoleType, ROUTES, STORAGE_KEYS } from '../../../../../../constants'
 import { SvgIcon } from '../../../../../../shared/icons'
+import { ConfirmModal } from '../../../../../../shared/modal'
 import { useAppDispatch } from '../../../../../../store/hooks'
 import { logout } from '../../../../../../store/slices/authSlice'
 import { setScreen } from '../../../../../../store/slices/screenSlice'
 import { getStorage } from '../../../../../../utils'
+import useTeamPermissions from '../../../../../../utils/hooks/useTeamPermissions'
 import EditProfileModal from '../../../../chat/modals/EditProfileModal'
 import CreateChannel from '../../../modals/CreateChannel'
-import { ConfirmModal } from '../../../../../../shared/modal'
 import InviteMembersModal from './InviteMembersModal'
 
 const SettingIcon = () => {
@@ -22,10 +23,13 @@ const SettingIcon = () => {
   const dispatch = useAppDispatch()
   const storage = getStorage()
   const { t } = useTranslation()
-  
+  const { checkPermission } = useTeamPermissions()
+
   // Check if user has admin role
   const userRole = storage.getItem(STORAGE_KEYS.Team_Member_Role) || storage.getItem(STORAGE_KEYS.Team)?.teamRole
   const isAdmin = userRole === RoleType.Admin
+
+
   useEffect(() => {
     if (editProfileModal || createChannelModal || inviteMembersModal) {
       setDropdownOpen(false)
@@ -46,13 +50,29 @@ const SettingIcon = () => {
   }
 
   const handleCreateChannelClick = () => {
-    setCreateChannelModal(true)
-    setDropdownOpen(false)
+    const hasPermission = checkPermission('create_public_channel', {
+      title: t('Permission Required'),
+      content: t('Only admins or specified members can create channels.'),
+      variant: 'warning'
+    })
+
+    if (hasPermission) {
+      setCreateChannelModal(true)
+      setDropdownOpen(false)
+    }
   }
 
   const handleInviteMembersClick = () => {
-    setInviteMembersModal(true)
-    setDropdownOpen(false)
+    const hasPermission = checkPermission('invite_member', {
+      title: t('Permission Required'),
+      content: t('Only admins can invite new members to the team.'),
+      variant: 'warning'
+    })
+
+    if (hasPermission) {
+      setInviteMembersModal(true)
+      setDropdownOpen(false)
+    }
   }
   const redirectToTeamAdmin = () => {
     window.open(ROUTES.ADMIN.PROFILE, '_blank', 'noopener,noreferrer')
@@ -76,9 +96,13 @@ const SettingIcon = () => {
           <SvgIcon iconId="sidebar-setting" className="dropdown-icon" />
         </DropdownToggle>
         <DropdownMenu>
-          <DropdownItem onClick={handleCreateChannelClick}>Create Channel</DropdownItem>
+          {(
+            <DropdownItem onClick={handleCreateChannelClick}>Create Channel</DropdownItem>
+          )}
 
-          <DropdownItem onClick={handleInviteMembersClick}>Invite Members</DropdownItem>
+          {(
+            <DropdownItem onClick={handleInviteMembersClick}>Invite Members</DropdownItem>
+          )}
 
           <DropdownItem onClick={handleLogoutClick}>
             Logout

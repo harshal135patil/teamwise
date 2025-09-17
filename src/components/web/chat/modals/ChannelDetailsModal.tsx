@@ -28,6 +28,8 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
   const { allTeamMembers } = useAppSelector((store) => store.chat)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false)
+  const [confirmRemoveMemberOpen, setConfirmRemoveMemberOpen] = useState(false)
+  const [memberToRemove, setMemberToRemove] = useState<ChatItem | null>(null)
   const [isEditingName, setIsEditingName] = useState(false)
   const [isEditingDescription, setIsEditingDescription] = useState(false)
   const [editedName, setEditedName] = useState('')
@@ -278,14 +280,21 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
     (member: ChannelMember) => member.user_id === userData?.id && member?.role === RoleType.Admin,
   )
 
-  const removeMemberFromChannel = (user: ChatItem) => {
-    const isSelfRemoval = user?.id === userData?.id
+  const handleRemoveMember = (user: ChatItem) => {
+    setMemberToRemove(user)
+    setConfirmRemoveMemberOpen(true)
+  }
+
+  const confirmRemoveMember = () => {
+    if (!memberToRemove) return
+
+    const isSelfRemoval = memberToRemove?.id === userData?.id
 
     removeMemberMutate(
-      { channel_id: selectedChat?.id, user_id: user?.id },
+      { channel_id: selectedChat?.id, user_id: memberToRemove?.id },
       {
         onSuccess: () => {
-          dispatch(removeChannelMember(user?.id))
+          dispatch(removeChannelMember(memberToRemove?.id))
 
           if (isSelfRemoval) {
             dispatch(removeChannelFromChats({ channelId: selectedChat?.id }))
@@ -295,8 +304,16 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
           // Emit socket event to notify other users
           socket.emit('member-removed-from-channel', {
             channelId: selectedChat?.id,
-            userId: user?.id,
+            userId: memberToRemove?.id,
           })
+
+          setConfirmRemoveMemberOpen(false)
+          setMemberToRemove(null)
+        },
+        onError: (error) => {
+          console.error('Failed to remove member:', error)
+          setConfirmRemoveMemberOpen(false)
+          setMemberToRemove(null)
         },
       },
     )
@@ -450,7 +467,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
                       onClick={() => setActiveTab(tab.id)}
                     >
                       {tab.label}
-                      {tab.id === '2' && (
+                      {tab.id === '2' && ( 
                         <span className="badge bg-light text-dark ms-2">{currentChannel?.members?.length || 0}</span>
                       )}
                     </NavLink>
@@ -618,7 +635,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
 
             {/* Members Tab */}
             <TabPane tabId="2">
-              <div className="members-list">
+              <div className="members-list custom-scrollbar">
                 {currentChannel?.members?.map((member: ChannelMember) => (
                   <div
                     className="member-item d-flex align-items-center justify-content-between py-2"
@@ -640,7 +657,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
                           </button>
                           <button
                             className="btn btn-link btn-sm text-danger p-0"
-                            onClick={() => removeMemberFromChannel(member?.User)}
+                            onClick={() => handleRemoveMember(member?.User)}
                           >
                             Remove
                           </button>
@@ -753,6 +770,21 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
         variant="danger"
         showIcon={true}
         iconId="exit-icon"
+      />
+      <ConfirmModal
+        isOpen={confirmRemoveMemberOpen}
+        onClose={() => {
+          setConfirmRemoveMemberOpen(false)
+          setMemberToRemove(null)
+        }}
+        onConfirm={confirmRemoveMember}
+        title="Remove Member"
+        subtitle={`Are you sure you want to remove "${memberToRemove?.name || 'this member'}" from "${selectedChat?.name}"? They will no longer have access to this channel.`}
+        confirmText="Remove Member"
+        cancelText="Cancel"
+        variant="danger"
+        showIcon={true}
+        iconId="user-remove"
       />
     </>
   )

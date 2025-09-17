@@ -1,5 +1,14 @@
 import Quill, { Delta, QuillOptions } from 'quill'
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { Button } from 'reactstrap'
 import { SvgIcon } from '../../../../shared/icons'
 import { Hint } from '../../../../shared/tooltip'
@@ -75,12 +84,12 @@ const Editor = forwardRef<EditorRef, EditorProps>(
     const defaultValueRef = useRef(defaultValue)
     const containerRef = useRef<HTMLDivElement>(null)
     const draftSaveTimeoutRef = useRef<NodeJS.Timeout | null>(null)
-    const [isRecording, setIsRecording] = useState(false);
-    const [, setAudioBlob] = useState<Blob | null>(null);
-    const [recordingTime, setRecordingTime] = useState(0); // Time in seconds
-    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-    const audioChunksRef = useRef<Blob[]>([]);
-    const timerRef = useRef<NodeJS.Timeout | null>(null);
+    const [isRecording, setIsRecording] = useState(false)
+    const [, setAudioBlob] = useState<Blob | null>(null)
+    const [recordingTime, setRecordingTime] = useState(0) // Time in seconds
+    const mediaRecorderRef = useRef<MediaRecorder | null>(null)
+    const audioChunksRef = useRef<Blob[]>([])
+    const timerRef = useRef<NodeJS.Timeout | null>(null)
 
     // Get channel data for mentions and current user
     const { selectedChat } = useAppSelector((store) => store.chat)
@@ -92,65 +101,65 @@ const Editor = forwardRef<EditorRef, EditorProps>(
 
     const startRecording = async () => {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        mediaRecorderRef.current = new MediaRecorder(stream);
-        audioChunksRef.current = [];
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+        mediaRecorderRef.current = new MediaRecorder(stream)
+        audioChunksRef.current = []
 
         mediaRecorderRef.current.ondataavailable = (event) => {
           if (event.data.size > 0) {
-            audioChunksRef.current.push(event.data);
+            audioChunksRef.current.push(event.data)
           }
-        };
+        }
 
         mediaRecorderRef.current.onstop = () => {
-          const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/mp3' });
-          const audioFile = new File([audioBlob], `recording-${Date.now()}.mp3`, { type: 'audio/mp3' });
-          setAudioBlob(audioBlob);
-          setSelectedFiles((prevFiles) => [...prevFiles, audioFile]);
-          stream.getTracks().forEach((track) => track.stop());
+          const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/mp3' })
+          const audioFile = new File([audioBlob], `recording-${Date.now()}.mp3`, { type: 'audio/mp3' })
+          setAudioBlob(audioBlob)
+          setSelectedFiles((prevFiles) => [...prevFiles, audioFile])
+          stream.getTracks().forEach((track) => track.stop())
           if (timerRef.current) {
-            clearInterval(timerRef.current);
-            setRecordingTime(0);
+            clearInterval(timerRef.current)
+            setRecordingTime(0)
           }
-        };
+        }
 
-        mediaRecorderRef.current.start();
-        setIsRecording(true);
+        mediaRecorderRef.current.start()
+        setIsRecording(true)
 
         // Start timer
         timerRef.current = setInterval(() => {
-          setRecordingTime((prevTime) => prevTime + 1);
-        }, 1000);
+          setRecordingTime((prevTime) => prevTime + 1)
+        }, 1000)
       } catch (error) {
-        console.error('Error starting recording:', error);
+        console.error('Error starting recording:', error)
       }
-    };
+    }
 
     // Stop audio recording
     const stopRecording = () => {
       if (mediaRecorderRef.current && isRecording) {
-        mediaRecorderRef.current.stop();
-        setIsRecording(false);
+        mediaRecorderRef.current.stop()
+        setIsRecording(false)
         if (timerRef.current) {
-          clearInterval(timerRef.current);
-          setRecordingTime(0);
+          clearInterval(timerRef.current)
+          setRecordingTime(0)
         }
       }
-    };
+    }
 
     const handleRecordClick = () => {
       if (!isRecording) {
-        startRecording();
+        startRecording()
       } else if (isRecording) {
-        stopRecording();
+        stopRecording()
       }
-    };
+    }
 
     const formatTime = (seconds: number) => {
-      const minutes = Math.floor(seconds / 60);
-      const secs = seconds % 60;
-      return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
-    };
+      const minutes = Math.floor(seconds / 60)
+      const secs = seconds % 60
+      return `${minutes}:${secs < 10 ? '0' : ''}${secs}`
+    }
 
     const getMentionUsers = useCallback((): MentionUser[] => {
       if (selectedChat?.type === 'channel' && channelData?.channel?.members) {
@@ -319,30 +328,30 @@ const Editor = forwardRef<EditorRef, EditorProps>(
     }
 
     const formatUrlsInEditor = useCallback((quill: Quill) => {
-      const text = quill.getText();
-      const urlRegex = /(https?:\/\/[^\s<>"]+)/gi;
-      let match;
+      const text = quill.getText()
+      const urlRegex = /(https?:\/\/[^\s<>"]+)/gi
+      let match
 
       while ((match = urlRegex.exec(text)) !== null) {
-        const url = match[0];
-        const index = match.index;
+        const url = match[0]
+        const index = match.index
 
         // Check if this text range is already formatted as a link
-        const format = quill.getFormat(index, url.length);
+        const format = quill.getFormat(index, url.length)
         if (!format.link) {
           // Store current selection
-          const selection = quill.getSelection();
+          const selection = quill.getSelection()
 
           // Apply link formatting
-          quill.formatText(index, url.length, 'link', url);
+          quill.formatText(index, url.length, 'link', url)
 
           // Restore selection if it existed
           if (selection) {
-            quill.setSelection(selection);
+            quill.setSelection(selection)
           }
         }
       }
-    }, []);
+    }, [])
 
     // Enhanced submit function with length validation
     const submitMessage = async () => {
@@ -435,12 +444,59 @@ const Editor = forwardRef<EditorRef, EditorProps>(
             allowedChars: /^[A-Za-z\sÅÄÖåäö]*$/,
             mentionDenotationChars: ['@'],
             source: function (searchTerm: string, renderList: (matches: MentionUser[], searchTerm: string) => void) {
+              const quill = quillRef.current
+              if (!quill) return
+
+              const selection = quill.getSelection()
+              if (!selection) return
+
+              const index = selection.index
+              const fullText = quill.getText(0, index) // Get text before cursor
+
+              // Find the last '@' before cursor
+              const lastAtIndex = fullText.lastIndexOf('@')
+
+              if (lastAtIndex === -1) {
+                renderList([], searchTerm)
+                return
+              }
+
+              // Check that @ is at start or preceded by space
+              const charBefore = lastAtIndex > 0 ? fullText[lastAtIndex - 1] : null
+              if (charBefore && charBefore !== ' ') {
+                renderList([], searchTerm)
+                return
+              }
+
+              // Count consecutive '@' before the cursor
+              let atCount = 0
+              for (let i = lastAtIndex; i >= 0; i--) {
+                if (fullText[i] === '@') {
+                  atCount++
+                } else {
+                  break
+                }
+              }
+              if (atCount !== 1) {
+                renderList([], searchTerm)
+                return
+              }
+
+              // Check if there's a space immediately after @
+              const textAfterAt = fullText.substring(lastAtIndex + 1)
+              if (textAfterAt.startsWith(' ')) {
+                renderList([], searchTerm)
+                return
+              }
+
+              // Passed all checks → show mentions
               let matches = mentionUsers.filter((user) => user.value.toLowerCase().includes(searchTerm.toLowerCase()))
               if (!searchTerm) {
                 matches = mentionUsers
               }
               renderList(matches, searchTerm)
             },
+
             renderItem: function (item: MentionUser) {
               return item.special ? item.value : item.name
             },
@@ -457,25 +513,64 @@ const Editor = forwardRef<EditorRef, EditorProps>(
               }
             },
           },
+       clipboard: {
+            matchers: [
+              ['p', (node: HTMLElement) => {
+                if (node.tagName === 'PRE' || node.tagName === 'CODE') {
+                  // Handle preformatted or code content, strip inline styles
+                  const text = node.textContent || ''
+                  const lines = text.split('\n').map((line) => ({ insert: line + '\n' }))
+                  return new Delta(lines)
+                } else if (node.tagName === 'P') {
+                  // Handle paragraphs, strip inline styles
+                  const text = node.textContent || ''
+                  return new Delta().insert(text + '\n')
+                }
+                // Fallback: preserve text with line breaks, strip styles
+                const text = node.textContent || ''
+                const lines = text.split('\n').map((line) => ({ insert: line + '\n' }))
+                return new Delta(lines)
+              }],
+              ['*', (node: HTMLElement) => {
+                // Strip all inline styles and attributes except allowed formats
+                const allowedFormats = ['bold', 'italic', 'underline', 'strike', 'color', 'background', 'link', 'mention']
+                const text = node.textContent || ''
+                const lines = text.split('\n').map((line) => ({ insert: line + '\n' }))
+                const ops = lines.map((op:any) => {
+                  if (op?.attributes) {
+                    const filteredAttributes: { [key: string]: any } = {}
+                    for (const key of allowedFormats) {
+                      if (op?.attributes[key]) {
+                        filteredAttributes[key] = op.attributes[key]
+                      }
+                    }
+                    return { ...op, attributes: filteredAttributes }
+                  }
+                  return op
+                })
+                return new Delta(ops)
+              }],
+            ],
+          },
           keyboard: {
             bindings: {
               enter: {
                 key: 'Enter',
                 handler: () => {
-                  if (!quillRef.current) return false;
+                  if (!quillRef.current) return false
 
                   const deltaContent = quillRef.current.getContents()
                   const hasFiles = selectedFiles.length > 0
 
                   const hasRealContent = deltaContent.ops?.some((op: any) => {
                     if (typeof op.insert === 'string') {
-                      return op.insert.trim().length > 0;
+                      return op.insert.trim().length > 0
                     }
                     if (typeof op.insert === 'object') {
-                      return op.insert.mention || op.insert.image || op.insert.video || op.insert.embed;
+                      return op.insert.mention || op.insert.image || op.insert.video || op.insert.embed
                     }
-                    return false;
-                  });
+                    return false
+                  })
 
                   if (hasRealContent || hasFiles) {
                     submitMessage()
@@ -531,8 +626,8 @@ const Editor = forwardRef<EditorRef, EditorProps>(
 
         if (source === 'user') {
           setTimeout(() => {
-            formatUrlsInEditor(quill);
-          }, 0);
+            formatUrlsInEditor(quill)
+          }, 0)
         }
 
         // Save draft on user input (debounced)
@@ -565,23 +660,23 @@ const Editor = forwardRef<EditorRef, EditorProps>(
     }, [maxLength, enableDraft, debouncedSaveDraft, getMentionUsers, user?.id, selectedFiles])
 
     const isEmpty = useMemo(() => {
-      if (!quillRef.current) return true;
+      if (!quillRef.current) return true
 
-      const deltaContent = quillRef.current.getContents();
+      const deltaContent = quillRef.current.getContents()
 
       // Check if there's any meaningful content (text or mentions/embeds)
       const hasContent = deltaContent.ops?.some((op: any) => {
         if (typeof op.insert === 'string') {
-          return op.insert.trim().length > 0;
+          return op.insert.trim().length > 0
         }
         if (typeof op.insert === 'object') {
-          return op.insert.mention || op.insert.image || op.insert.video || op.insert.embed;
+          return op.insert.mention || op.insert.image || op.insert.video || op.insert.embed
         }
-        return false;
-      });
+        return false
+      })
 
-      return !hasContent;
-    }, [text]);
+      return !hasContent
+    }, [text])
 
     return (
       <div className="editor-box">
@@ -590,9 +685,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
           <div ref={containerRef} className="editor-controls" />
           <div className="common-flex flex-between editor-toolbar-wrapper">
             <div className="editor-toolbar-box">
-              {variant != 'update' && (
-                <FileUploadDropdown onFilesSelected={handleFilesSelected} disabled={disabled} />
-              )}
+              {variant != 'update' && <FileUploadDropdown onFilesSelected={handleFilesSelected} disabled={disabled} />}
               <Hint label="Toggle Formatting">
                 <Button disabled={disabled} size="iconSm" onClick={toggleEditor}>
                   <SvgIcon className="editor-svg-hw" iconId="subsup-text" />
@@ -615,18 +708,11 @@ const Editor = forwardRef<EditorRef, EditorProps>(
               {variant !== 'update' && (
                 <Hint label={isRecording ? 'Stop Recording' : 'Record Audio'}>
                   <Button disabled={disabled} size="iconSm" onClick={handleRecordClick}>
-                    <SvgIcon
-                      className="editor-svg-hw"
-                      iconId={isRecording ? 'mic-off' : 'mic'}
-                    />
+                    <SvgIcon className="editor-svg-hw" iconId={isRecording ? 'mic-off' : 'mic'} />
                   </Button>
                 </Hint>
               )}
-              {isRecording && (
-                <span className="recording-time">
-                  {formatTime(recordingTime)}
-                </span>
-              )}
+              {isRecording && <span className="recording-time">{formatTime(recordingTime)}</span>}
               {/* Character count indicator */}
               {maxLength && (
                 <div>
@@ -655,7 +741,8 @@ const Editor = forwardRef<EditorRef, EditorProps>(
                   onClick={submitMessage}
                   size="iconSm"
                   className="ml-auto"
-                  title="Send message (Enter)">
+                  title="Send message (Enter)"
+                >
                   {isSubmitting ? (
                     <div className="spinner" />
                   ) : (

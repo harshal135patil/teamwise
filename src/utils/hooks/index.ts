@@ -5,6 +5,7 @@ import useGlobalRedirect from './useGlobalRedirect'
 import useImagePreview from './useImagePreview'
 import { useInternetConnection } from './useInternetConnection'
 import useToggle from './useToggle'
+import useTeamPermissions from './useTeamPermissions'
 
-export { useBasicTableFilterHelper, useDebounce, useDeleteConfirmation, useGlobalRedirect, useImagePreview, useInternetConnection, useToggle }
+export { useBasicTableFilterHelper, useDebounce, useDeleteConfirmation, useGlobalRedirect, useImagePreview, useInternetConnection, useToggle,useTeamPermissions }
 

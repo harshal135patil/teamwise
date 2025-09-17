@@ -1,30 +1,61 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useState } from 'react'
-import { Provider } from 'react-redux'
+import { useEffect, useState } from 'react'
+import { Provider, useDispatch } from 'react-redux'
 import { BrowserRouter, RouterProvider } from 'react-router-dom'
 import { ToastContainer } from 'react-toastify'
 import ComponentNavigation from './components/ComponentNavigation'
 import InternetConnectionWrapper from './layout/InternetConnectionWrapper'
 import Router from './routers'
 import Store from './store/store'
+import { AcknowledgementModal } from './shared/modal'
+import { queries } from './api'
+import { useAppSelector } from './store/hooks'
+import { setTeamSetting, hidePermissionModal } from './store/slices/teamSettingSlice'
+
+// Inner component that uses Redux hooks
+function AppContent() {
+  const isAdmin = window.location.pathname.startsWith('/admin')
+  const dispatch = useDispatch();
+  const { permissionModal } = useAppSelector((state) => state.teamSetting);
+  const { isAuthenticated } = useAppSelector((state) => state.auth);
+  
+  const { data: teamSettingData } = queries.useGetTeamSetting({ enabled: !!isAuthenticated });
+
+  useEffect(() => {
+    if (isAuthenticated && teamSettingData?.teamSetting) {
+      dispatch(setTeamSetting(teamSettingData.teamSetting as any));
+    }
+  }, [isAuthenticated, teamSettingData, dispatch]);
+
+  return (
+    <InternetConnectionWrapper>
+      {isAdmin ? (
+        <RouterProvider router={Router} />
+      ) : (
+        <BrowserRouter>
+          <ComponentNavigation />
+        </BrowserRouter>
+      )}
+      <ToastContainer />
+      <AcknowledgementModal
+        isOpen={permissionModal.isOpen}
+        onClose={() => dispatch(hidePermissionModal())}
+        title={permissionModal.title}
+        content={permissionModal.content}
+        variant={permissionModal.variant}
+        okText="Got it"
+      />
+    </InternetConnectionWrapper>
+  )
+}
 
 function App() {
   const [queryClient] = useState(() => new QueryClient())
-  const isAdmin = window.location.pathname.startsWith('/admin')
 
   return (
     <QueryClientProvider client={queryClient}>
       <Provider store={Store}>
-        <InternetConnectionWrapper>
-          {isAdmin ? (
-            <RouterProvider router={Router} />
-          ) : (
-            <BrowserRouter>
-              <ComponentNavigation />
-            </BrowserRouter>
-          )}
-        </InternetConnectionWrapper>
-        <ToastContainer/>
+        <AppContent />
       </Provider>
     </QueryClientProvider>
   )

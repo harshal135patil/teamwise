@@ -73,7 +73,9 @@ export interface EmojiWrapperProps {
 }
 
 export interface RendererProps {
-  value: string
+  value: string, 
+  message?:Message,
+  mentions?: string[]
 }
 
 export interface CreateChannelProps {

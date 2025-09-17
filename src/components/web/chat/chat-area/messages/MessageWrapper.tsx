@@ -23,186 +23,189 @@ interface MessageWrapperProps extends BaseMessageProps {
   hideStatus?: boolean
 }
 
-const MessageWrapper: FC<MessageWrapperProps> = memo(({
-  children,
-  message,
-  isEditing,
-  groupWithPrevious,
-  isLastMessage,
-  parentMessage,
-  onReply,
-  getUserNameForPin,
-  handleEditMessage,
-  handleCancelEdit,
-  redirectToParentMes,
-  findMessageById,
-  customIcon,
-  customSenderName,
-  hideAvatar = false,
-  hideSenderName = false,
-  hideActions = false,
-  hideStatus = false,
-}) => {
-  const { user } = useAppSelector((store) => store.auth)
-  const { selectedChat } = useAppSelector((store) => store.chat)
-  const { currentUserRole } = useAppSelector((store) => store.channel)
-  const pinData = useMemo(() => message?.pins?.[0], [message?.pins])
-  const pinnedById = useMemo(() => pinData?.pinned_by, [pinData])
-  const pinnedByLabel = useMemo(() => 
-    pinnedById != null ? getUserNameForPin(pinnedById, pinData) : 'Unknown User',
-    [pinnedById, getUserNameForPin, pinData]
-  )
-  
-  const messageMetaData = useMemo(() => getMetadata(message), [message])
-  const isForwarded = useMemo(() => 
-    (messageMetaData && messageMetaData?.forwarded) || false,
-    [messageMetaData]
-  )
-  
-  const isEdited = useMemo(() =>
-    message.message_type !== MessageType.Call &&
-    (message?.isEdited ||
-      (message?.created_at &&
-        message?.updated_at &&
-        new Date(message.updated_at).getTime() - new Date(message.created_at).getTime() > 1000)),
-    [message?.isEdited, message?.created_at, message?.updated_at]
-  )
-
-  const isMyMessage = useMemo(() => message.sender_id == user.id, [message.sender_id, user.id])
-
-  const canEdit = useCallback(() => {
-    if (!isMyMessage) return false
-    if (
-      [
-        MessageType.File,
-        MessageType.Image,
-        MessageType.System,
-        MessageType.Video,
-        MessageType.Call,
-        MessageType.Reminder,
-      ].includes(message.message_type)
+const MessageWrapper: FC<MessageWrapperProps> = memo(
+  ({
+    children,
+    message,
+    isEditing,
+    groupWithPrevious,
+    isLastMessage,
+    parentMessage,
+    onReply,
+    getUserNameForPin,
+    handleEditMessage,
+    handleCancelEdit,
+    redirectToParentMes,
+    findMessageById,
+    customIcon,
+    customSenderName,
+    hideAvatar = false,
+    hideSenderName = false,
+    hideActions = false,
+    hideStatus = false,
+  }) => {
+    const { user } = useAppSelector((store) => store.auth)
+    const { selectedChat } = useAppSelector((store) => store.chat)
+    const { currentUserRole } = useAppSelector((store) => store.channel)
+    const pinData = useMemo(() => message?.pins?.[0], [message?.pins])
+    const pinnedById = useMemo(() => pinData?.pinned_by, [pinData])
+    const pinnedByLabel = useMemo(
+      () => (pinnedById != null ? getUserNameForPin(pinnedById, pinData) : 'Unknown User'),
+      [pinnedById, getUserNameForPin, pinData],
     )
-      return false
-    return true
-  }, [isMyMessage, message.message_type])
 
-  const canDelete = useCallback(() => {
-    if ([MessageType.System, MessageType.Reminder].includes(message.message_type)) {
-      return false
-    }
-    if (isMyMessage) {
-      return true
-    }
-    if (selectedChat.type === Channel && currentUserRole === RoleType.Admin) {
-      return true
-    }
+    const messageMetaData = useMemo(() => getMetadata(message), [message])
+    const isForwarded = useMemo(() => (messageMetaData && messageMetaData?.forwarded) || false, [messageMetaData])
 
-    return false
-  }, [message.message_type, isMyMessage, selectedChat.type, currentUserRole])
+    const isEdited = useMemo(
+      () =>
+        message.message_type !== MessageType.Call &&
+        (message?.isEdited ||
+          (message?.created_at &&
+            message?.updated_at &&
+            new Date(message.updated_at).getTime() - new Date(message.created_at).getTime() > 1000)),
+      [message?.isEdited, message?.created_at, message?.updated_at],
+    )
 
-  const canCopy = useCallback(() => {
-    if (
-      [MessageType.File, MessageType.Image, MessageType.Audio, MessageType.Video, MessageType.Sticker, MessageType.Call].includes(
-        message.message_type,
+    const isMyMessage = useMemo(() => message.sender_id == user.id, [message.sender_id, user.id])
+
+    const canEdit = useCallback(() => {
+      if (!isMyMessage) return false
+      if (
+        [
+          MessageType.File,
+          MessageType.Image,
+          MessageType.System,
+          MessageType.Video,
+          MessageType.Call,
+          MessageType.Audio,
+          MessageType.Reminder,
+        ].includes(message.message_type)
       )
-    )
-      return false
-    return true
-  }, [message.message_type])
+        return false
+      return true
+    }, [isMyMessage, message.message_type])
 
-  const canForward = useCallback(() => {
-    if (
-      [MessageType.Call].includes(
-        message.message_type,
+    const canDelete = useCallback(() => {
+      if ([MessageType.System, MessageType.Reminder].includes(message.message_type)) {
+        return false
+      }
+      if (isMyMessage) {
+        return true
+      }
+      if (selectedChat.type === Channel && currentUserRole === RoleType.Admin) {
+        return true
+      }
+
+      return false
+    }, [message.message_type, isMyMessage, selectedChat.type, currentUserRole])
+
+    const canCopy = useCallback(() => {
+      if (
+        [
+          MessageType.File,
+          MessageType.Image,
+          MessageType.Audio,
+          MessageType.Video,
+          MessageType.Sticker,
+          MessageType.Call,
+        ].includes(message.message_type)
       )
+        return false
+      return true
+    }, [message.message_type])
+
+    const canForward = useCallback(() => {
+      if ([MessageType.Call].includes(message.message_type)) return false
+      return true
+    }, [message.message_type])
+
+    const actionPermission = useMemo(
+      () => ({
+        editMsg: canEdit(),
+        deleteMsg: canDelete(),
+        copyMsg: canCopy(),
+        forwardMsg: canForward(),
+      }),
+      [canEdit, canDelete, canCopy],
     )
-      return false
-    return true
-  }, [message.message_type])
 
-  const actionPermission = useMemo(() => ({
-    editMsg: canEdit(),
-    deleteMsg: canDelete(),
-    copyMsg: canCopy(),
-    forwardMsg: canForward()
-  }), [canEdit, canDelete, canCopy])
-
-  return (
-    <>
-      {message.isPinned && (
-        <div className="chat-content-pinned">
-          <SvgIcon iconId="pin" className="common-svg-hw-btn" />
-          <span>Pinned by {pinnedByLabel}</span>
-        </div>
-      )}
-
-      <div
-        className={`${groupWithPrevious ? 'flex-items-start' : 'common-flex-start'} ${message?.isPinned ? 'message-pinned' : ''
-          } ${message?.isFavorite ? 'message-favorite' : ''} ${!groupWithPrevious ? 'message-align' : ''} msg-hover chat-item ${groupWithPrevious ? 'chat-content-list' : ''
-          }`}
-      >
-        {!groupWithPrevious && !hideAvatar && <UserChatAvatar message={message} customIcon={customIcon} />}
-
-        {groupWithPrevious && (
-          <Hint label={format(new Date(message?.created_at), "d MMMM 'at' hh.mm.ss a")}>
-            <span className="chat-time">{format(new Date(message?.created_at), 'HH:mm')}</span>
-          </Hint>
+    return (
+      <>
+        {message.isPinned && (
+          <div className="chat-content-pinned">
+            <SvgIcon iconId="pin" className="common-svg-hw-btn" />
+            <span>Pinned by {pinnedByLabel}</span>
+          </div>
         )}
 
-        <div className="chat-content">
-          {!groupWithPrevious && !hideSenderName && (
-            <SenderName message={message} isLastMessage={isLastMessage} customSenderName={customSenderName} />
+        <div
+          className={`${groupWithPrevious ? 'flex-items-start' : 'common-flex-start'} ${
+            message?.isPinned ? 'message-pinned' : ''
+          } ${message?.isFavorite ? 'message-favorite' : ''} ${!groupWithPrevious ? 'message-align' : ''} msg-hover chat-item ${
+            groupWithPrevious ? 'chat-content-list' : ''
+          }`}
+        >
+          {!groupWithPrevious && !hideAvatar && <UserChatAvatar message={message} customIcon={customIcon} />}
+
+          {groupWithPrevious && (
+            <Hint label={format(new Date(message?.created_at), "d MMMM 'at' hh.mm.ss a")}>
+              <span className="chat-time">{format(new Date(message?.created_at), 'HH:mm')}</span>
+            </Hint>
           )}
 
-          {isForwarded && (
-            <div className="forwarded-indicator">
-              <SvgIcon iconId="forwarded-icon" className="common-svg-hw-btn" />
-              <span>Forwarded</span>
-            </div>
-          )}
-          <div className={`chat-messages ${!parentMessage ? 'flex-between' : 'replied-message'}`}>
-            {isEditing ? (
-              <EditMessageInput message={message} onCancel={handleCancelEdit} onSave={handleCancelEdit} />
-            ) : (
-              <>
-                {children}
-                {isEdited && <span className="edited-indicator">(edited)</span>}
-              </>
+          <div className="chat-content">
+            {!groupWithPrevious && !hideSenderName && (
+              <SenderName message={message} isLastMessage={isLastMessage} customSenderName={customSenderName} />
             )}
 
-            {parentMessage && !isEditing && (
-              <ReplyMessagePreview
-                parentMessage={parentMessage}
-                onClick={() => redirectToParentMes(parentMessage)}
-                isLastMessage={isLastMessage}
-                message={message}
-              />
-            )}
-
-            {!hideStatus && !parentMessage && (
-              <div className="common-flex gap-2">
-                {message?.isFavorite && (
-                  <SvgIcon className={`common-svg-hw-btn ${message?.isFavorite ? 'star-svg' : ''}`} iconId="star" />
-                )}
-                {user?.id == message?.sender_id && <MessageStatus message={message} isLastMessage={isLastMessage} />}
+            {isForwarded && (
+              <div className="forwarded-indicator">
+                <SvgIcon iconId="forwarded-icon" className="common-svg-hw-btn" />
+                <span>Forwarded</span>
               </div>
             )}
+            <div className={`chat-messages ${!parentMessage ? 'flex-between' : 'replied-message'}`}>
+              {isEditing ? (
+                <EditMessageInput message={message} onCancel={handleCancelEdit} onSave={handleCancelEdit} />
+              ) : (
+                <>{children}</>
+              )}
+
+              {parentMessage && !isEditing && (
+                <ReplyMessagePreview
+                  parentMessage={parentMessage}
+                  onClick={() => redirectToParentMes(parentMessage)}
+                  isLastMessage={isLastMessage}
+                  message={message}
+                />
+              )}
+
+              {!hideStatus && !parentMessage && (
+                <div className="common-flex gap-2">
+                  {message?.isFavorite && (
+                    <SvgIcon className={`common-svg-hw-btn ${message?.isFavorite ? 'star-svg' : ''}`} iconId="star" />
+                  )}
+                  {user?.id == message?.sender_id && <MessageStatus message={message} isLastMessage={isLastMessage} />}
+                </div>
+              )}
+            </div>
+
+            {message?.reactions?.length > 0 && <MessageReactions message={message} findMessageById={findMessageById} />}
           </div>
 
-          {message?.reactions?.length > 0 && <MessageReactions message={message} findMessageById={findMessageById} />}
+          {!isEditing && !hideActions && (
+            <MessageActions
+              actionPermission={actionPermission}
+              onReply={onReply}
+              onEdit={handleEditMessage}
+              message={message}
+            />
+          )}
         </div>
-
-        {!isEditing && !hideActions && (
-          <MessageActions
-            actionPermission={actionPermission}
-            onReply={onReply}
-            onEdit={handleEditMessage}
-            message={message}
-          />
-        )}
-      </div>
-    </>
-  )
-})
+      </>
+    )
+  },
+)
 
 export default MessageWrapper

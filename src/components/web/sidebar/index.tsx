@@ -74,9 +74,9 @@ const ChatSidebar = () => {
                 <h3 className="header-title">{currentTabConfig.label}</h3>
               </div>
               <div className="header-right d-flex">
-                <button className="back-button" onClick={() => navigate(`?tab=${'home'}`, { replace: true })}>
+                {/* <button className="back-button" onClick={() => navigate(`?tab=${'home'}`, { replace: true })}>
                   <SvgIcon iconId="left-btn" className="common-svg-hw" />
-                </button>
+                </button> */} 
                 <button className="close-button" onClick={() => navigate(`?tab=${'home'}`, { replace: true })}>
                   <SvgIcon iconId="close-icon" className="common-svg-hw" />
                 </button>

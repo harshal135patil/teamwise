@@ -22,9 +22,9 @@ const ConfirmModal = ({
     switch (variant) {
       case 'danger':
         return {
-          icon: iconId || 'warning-circle',
-          iconClass: 'danger-fill-stroke',
-          confirmColor: 'danger' as const,
+          icon: iconId || 'trash-icon',
+          iconClass: 'danger-fill-stroke', 
+          confirmColor: 'danger' as const, 
           loaderVariant: 'danger',
         }
       case 'warning':

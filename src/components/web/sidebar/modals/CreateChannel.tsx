@@ -90,7 +90,6 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
           return (
             <Form className="login-form">
               <TextInput
-                autoFocus
                 formGroupClass="margin-b-15"
                 layout="vertical"
                 label="Channel Name"

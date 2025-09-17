@@ -61,22 +61,19 @@ const CallModal: FC<CallModalProps> = ({
     }
   }, [participants, user?.id, callState.callType])
 
-  // New useEffect for audio streams (in audio mode)
   useEffect(() => {
-    if (callState.callType === 'audio') {
-      participants.forEach((participant, userId) => {
-        if (participant.stream && userId !== user?.id) {
-          const audioElement = remoteAudiosRef.current.get(userId)
-          if (audioElement) {
-            audioElement.srcObject = participant.stream
-            audioElement.onloadedmetadata = () => {
-              audioElement.play().catch((error) => console.warn('Audio play error:', error))
-            }
+    participants.forEach((participant, userId) => {
+      if (participant.stream && userId !== user?.id) {
+        const audioElement = remoteAudiosRef.current.get(userId)
+        if (audioElement && audioElement.srcObject !== participant.stream) {
+          audioElement.srcObject = participant.stream
+          audioElement.onloadedmetadata = () => {
+            audioElement.play().catch((error) => console.warn('Audio play error:', error))
           }
         }
-      })
-    }
-  }, [participants, user?.id, callState.callType])
+      }
+    })
+  }, [participants, user?.id, isMinimized])
 
   useEffect(() => {
     const unsubscribeState = webrtcService.onStateChange(setCallState)
@@ -127,7 +124,7 @@ const CallModal: FC<CallModalProps> = ({
 
     attachStream()
     return () => clearTimeout(timer)
-  }, [callState.localStream, callState.callType, isMinimized]) // Added isMinimized dependency
+  }, [callState.localStream, callState.callType, isMinimized])
 
   // Handle remote videos - Updated to reattach when minimized state changes
   useEffect(() => {
@@ -144,7 +141,7 @@ const CallModal: FC<CallModalProps> = ({
         }
       })
     }
-  }, [participants, user?.id, callState.callType, isMinimized]) // Added isMinimized dependency
+  }, [participants, user?.id, callState.callType, isMinimized])
 
   // Additional effect to ensure streams are reattached when maximizing
   useEffect(() => {
@@ -264,21 +261,20 @@ const CallModal: FC<CallModalProps> = ({
             </Button>
           </div>
         </div>
-
-        {/* Hidden audio elements for remote participants */}
-        {remoteParticipants.map((participant) => (
-          <audio
-            key={participant.userId}
-            ref={(el) => {
-              if (el) {
-                remoteAudiosRef.current.set(participant.userId, el)
-              }
-            }}
-            autoPlay
-            playsInline
-            style={{ display: 'none' }}
-          />
-        ))}
+        <div style={{ display: 'none' }}>
+          {remoteParticipants.map((participant) => (
+            <audio
+              key={participant.userId}
+              ref={(el) => {
+                if (el) {
+                  remoteAudiosRef.current.set(participant.userId, el)
+                }
+              }}
+              autoPlay
+              playsInline
+            />
+          ))}
+        </div>
       </div>
     )
   }
@@ -414,16 +410,6 @@ const CallModal: FC<CallModalProps> = ({
                         )}
                       </div>
                       <span className="participant-name">{participant.name}</span>
-                      <audio
-                        ref={(el) => {
-                          if (el) {
-                            remoteAudiosRef.current.set(participant.userId, el)
-                          }
-                        }}
-                        autoPlay
-                        playsInline
-                        style={{ display: 'none' }}
-                      />
                       {!participant.isAudioEnabled && <SvgIcon iconId="mic-off" className="muted-indicator" />}
                     </div>
                   ))}

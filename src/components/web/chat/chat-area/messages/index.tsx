@@ -83,7 +83,8 @@ const MessageRenderer: FC<MessageRendererProps> = memo((props) => {
         prevProps.message.statuses === nextProps.message.statuses &&
         prevProps.message.sender_id === nextProps.message.sender_id &&
         prevProps.message.recipient_id === nextProps.message.recipient_id &&
-        prevProps.allChatMessages === nextProps.allChatMessages
+        prevProps.allChatMessages === nextProps.allChatMessages &&
+        prevProps.message.metadata === nextProps.message.metadata
     );
 });
 

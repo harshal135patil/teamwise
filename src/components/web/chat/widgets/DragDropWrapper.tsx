@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useState, FC } from 'react'
-import { useAppSelector } from '../../../../store/hooks'
+import { FC, useCallback, useEffect, useState } from 'react'
+import { useAppSelector, useAppDispatch } from '../../../../store/hooks'
+import { useTeamPermissions } from '../../../../utils/hooks'
+import { showPermissionModal } from '../../../../store/slices/teamSettingSlice'
 
 interface DragDropWrapperProps {
   onFilesSelected: (files: File[]) => void
@@ -8,119 +10,162 @@ interface DragDropWrapperProps {
 const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { user } = useAppSelector((store) => store.auth)
+  const { teamSetting } = useAppSelector((store) => store.teamSetting)
+  const { hasPermission, checkPermission, checkFileSizeLimit } = useTeamPermissions()
+  const dispatch = useAppDispatch()
   const [isDragOver, setIsDragOver] = useState(false)
 
-  // Check if a chat is selected and user can send messages
-  const canAcceptFiles = selectedChat?.id && user?.id
+  const canAcceptFiles = selectedChat?.id && user?.id && hasPermission('upload_file_with_limit')
 
-  const handleDragEnter = useCallback((e: DragEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    
-    if (!canAcceptFiles) return
-    
-    if (e.dataTransfer?.items && e.dataTransfer.items.length > 0) {
-      setIsDragOver(true)
-    }
-  }, [canAcceptFiles])
+  const handleDragEnter = useCallback(
+    (e: DragEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
 
-  const handleDragLeave = useCallback((e: DragEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    
-    if (!canAcceptFiles) return
-    
-    // Only hide overlay if leaving the document
-    if (e.target === document) {
+      if (!canAcceptFiles) {
+        if (user?.id && selectedChat?.id) {
+          checkPermission('upload_file_with_limit', {
+            title: 'Permission Required',
+            content: "You don't have permission to upload files or have reached your file limit. Contact your team admin for access.",
+            variant: 'warning',
+          })
+        }
+        return
+      }
+
+      if (e.dataTransfer?.items && e.dataTransfer.items.length > 0) {
+        setIsDragOver(true)
+      }
+    },
+    [canAcceptFiles, checkPermission],
+  )
+
+  const handleDragLeave = useCallback(
+    (e: DragEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+
+      if (!canAcceptFiles) return
+
+      if (e.target === document) {
+        setIsDragOver(false)
+      }
+    },
+    [canAcceptFiles],
+  )
+
+  const handleDragOver = useCallback(
+    (e: DragEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+
+      if (!canAcceptFiles) return
+
+      if (e.dataTransfer) {
+        e.dataTransfer.dropEffect = 'copy'
+      }
+    },
+    [canAcceptFiles],
+  )
+
+  const handleDrop = useCallback(
+    (e: DragEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+
+      if (!canAcceptFiles) {
+        if (user?.id && selectedChat?.id) {
+          checkPermission('upload_file_with_limit', {
+            title: 'Permission Required',
+            content: "You don't have permission to upload files or have reached your file limit. Contact your team admin for access.",
+            variant: 'warning',
+          })
+        }
+        return
+      }
+
       setIsDragOver(false)
-    }
-  }, [canAcceptFiles])
 
-  const handleDragOver = useCallback((e: DragEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    
-    if (!canAcceptFiles) return
-    
-    // Set drop effect to copy
-    if (e.dataTransfer) {
-      e.dataTransfer.dropEffect = 'copy'
-    }
-  }, [canAcceptFiles])
+      const files = Array.from(e.dataTransfer?.files || [])
 
-  const handleDrop = useCallback((e: DragEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    
-    if (!canAcceptFiles) return
-    
-    setIsDragOver(false)
-    
-    const files = Array.from(e.dataTransfer?.files || [])
-    
-    if (files.length > 0) {
-      const maxSize = 50 * 1024 * 1024 // 50MB
-      const allowedTypes = [
-        'image/',
-        'video/',
-        'audio/',
-        'application/pdf',
-        'application/msword',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'application/vnd.ms-excel',
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'application/vnd.ms-powerpoint',
-        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-        'text/',
-        'application/json',
-        'application/zip',
-        'application/x-rar-compressed',
-        'application/x-7z-compressed'
-      ]
-      
-      // Validate files
-      const validFiles: File[] = []
-      const invalidFiles: { file: File; reason: string }[] = []
-      
-      files.forEach(file => {
-        // Check file size
-        if (file.size > maxSize) {
-          invalidFiles.push({
-            file,
-            reason: `File is too large (${(file.size / 1024 / 1024).toFixed(2)}MB). Maximum size is 50MB.`
-          })
-          return
+      if (files.length > 0) {
+        // Check file size limits using the new function
+        const { validFiles: sizeValidFiles, invalidFiles: sizeInvalidFiles } = checkFileSizeLimit(files)
+
+        // Check file types (keeping existing type validation)
+        const allowedTypes: any = [
+          'image/',
+          'video/',
+          'audio/',
+          'application/pdf',
+          'application/msword',
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          'application/vnd.ms-excel',
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          'application/vnd.ms-powerpoint',
+          'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+          'text/',
+          'application/json',
+          'application/zip',
+          'application/x-rar-compressed',
+          'application/x-7z-compressed',
+        ]
+
+        // Validate file types
+        const validFiles: File[] = []
+        const typeInvalidFiles: { file: File; reason: string }[] = []
+
+        sizeValidFiles.forEach((file) => {
+          // Check file type
+          const isValidType = allowedTypes?.some((type: any) => file.type.startsWith(type) || file.type === type)
+          if (!isValidType) {
+            typeInvalidFiles.push({
+              file,
+              reason: `File type ${file.type} is not supported.`,
+            })
+            return
+          }
+
+          validFiles.push(file)
+        })
+
+        // Combine all invalid files
+        const allInvalidFiles = [...sizeInvalidFiles, ...typeInvalidFiles]
+
+        // Show modal for invalid files
+        if (allInvalidFiles.length > 0) {
+          // Check if it's a size limit error (all files have same reason)
+          const isSizeLimitError = allInvalidFiles.length === sizeInvalidFiles.length &&
+            allInvalidFiles.every(f => f.reason.includes('Total file size'));
+
+          if (isSizeLimitError) {
+            dispatch(showPermissionModal({
+              title: 'File Size Limit Exceeded',
+              content: `${allInvalidFiles[0].reason} Please reduce the number of files or their sizes.`,
+              variant: 'warning',
+            }))
+          } else {
+            dispatch(showPermissionModal({
+              title: 'Invalid Files',
+              content: `Some files were rejected: ${allInvalidFiles.map((f) => `${f.file.name}: ${f.reason}`).join(', ')}`,
+              variant: 'warning',
+            }))
+          }
         }
-        
-        // Check file type
-        const isValidType = allowedTypes.some(type => file.type.startsWith(type))
-        if (!isValidType) {
-          invalidFiles.push({
-            file,
-            reason: `File type ${file.type} is not supported.`
-          })
-          return
+
+        // Process valid files
+        if (validFiles.length > 0) {
+          onFilesSelected(validFiles)
+        } else if (files.length > 0) {
+          console.warn('No valid files to upload. Please check file types and sizes.')
         }
-        
-        validFiles.push(file)
-      })
-      
-      // Log warnings for invalid files
-      if (invalidFiles.length > 0) {
-        console.warn('Some files were rejected:', invalidFiles.map(f => `${f.file.name}: ${f.reason}`).join(', '))
       }
-      
-      // Process valid files
-      if (validFiles.length > 0) {
-        onFilesSelected(validFiles)
-      } else if (files.length > 0) {
-        console.warn('No valid files to upload. Please check file types and sizes.')
-      }
-    }
-  }, [canAcceptFiles, onFilesSelected])
+    },
+    [canAcceptFiles, checkPermission, checkFileSizeLimit, dispatch, onFilesSelected, teamSetting],
+  )
 
   useEffect(() => {
-    if (!canAcceptFiles) return
+    if (!selectedChat?.id || !user?.id) return
 
     // Add event listeners to the document
     document.addEventListener('dragenter', handleDragEnter)
@@ -134,10 +179,10 @@ const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
       document.removeEventListener('dragover', handleDragOver)
       document.removeEventListener('drop', handleDrop)
     }
-  }, [handleDragEnter, handleDragLeave, handleDragOver, handleDrop, canAcceptFiles])
+  }, [handleDragEnter, handleDragLeave, handleDragOver, handleDrop, selectedChat, user])
 
-  // Don't render anything if no chat is selected
-  if (!canAcceptFiles) {
+  // Don't render anything if no chat is selected or no user
+  if (!selectedChat?.id || !user?.id) {
     return null
   }
 
@@ -145,7 +190,7 @@ const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
     <>
       {/* Drag overlay */}
       {isDragOver && (
-        <div 
+        <div
           style={{
             position: 'fixed',
             top: 0,
@@ -161,7 +206,7 @@ const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
             pointerEvents: 'none',
           }}
         >
-          <div 
+          <div
             style={{
               textAlign: 'center',
               color: 'white',
@@ -169,22 +214,24 @@ const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
               pointerEvents: 'auto',
             }}
           >
-            <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>
-              📁
-            </div>
+            <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>📁</div>
             <div>
-              <h3 style={{
-                margin: '0 0 0.5rem 0',
-                fontSize: '1.5rem',
-                fontWeight: 600,
-              }}>
+              <h3
+                style={{
+                  margin: '0 0 0.5rem 0',
+                  fontSize: '1.5rem',
+                  fontWeight: 600,
+                }}
+              >
                 Drop files here to upload
               </h3>
-              <p style={{
-                margin: 0,
-                fontSize: '1rem',
-                opacity: 0.8,
-              }}>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: '1rem',
+                  opacity: 0.8,
+                }}
+              >
                 Files will be sent to {selectedChat?.name}
               </p>
             </div>

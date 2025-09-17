@@ -8,16 +8,18 @@ import { Hint } from '../../../../../shared/tooltip'
 import { useAppSelector } from '../../../../../store/hooks'
 import { MessageActionsProps, MessagePayload } from '../../../../../types'
 import { Message } from '../../../../../types/common'
+import { toaster } from '../../../../../utils/custom-functions'
 import { extractAsHTML, extractFormattedText } from '../../../utils/custom-functions'
+import MessageInfoModal from '../../modals/ReadMessageModal'
 import UserSelectionModal from '../../modals/UserSelectionModal'
 import EmojiWrapper from '../../widgets/EmojiWrapper'
-import MessageInfoModal from '../../modals/ReadMessageModal'
 
 const MessageActions = ({ message, onReply, onEdit, actionPermission }: MessageActionsProps) => {
   const { editMsg, deleteMsg, copyMsg, forwardMsg } = actionPermission
   const [forwardModalOpen, setForwardModalOpen] = useState(false)
   const [infoModalOpen, setInfoModalOpen] = useState(false)
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null)
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied'>('idle') // New state for copy feedback
   const { user } = useAppSelector((store) => store.auth)
   const { mutate: deleteMutate, isPending } = mutations.useDeleteMessage()
   const { mutate: pinMessage } = mutations.usePinMessage()
@@ -52,11 +54,15 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission }: MessageA
       } else {
         await navigator.clipboard.writeText(plainText)
       }
+      setCopyStatus('copied')
+      setTimeout(() => setCopyStatus('idle'), 2000)
     } catch (error) {
       console.error('Failed to copy message:', error)
       try {
         const plainText = extractFormattedText(message.content)
         await navigator.clipboard.writeText(plainText)
+        setCopyStatus('copied')
+        setTimeout(() => setCopyStatus('idle'), 2000)
       } catch (fallbackError) {
         console.error('Fallback copy also failed:', fallbackError)
       }
@@ -137,8 +143,14 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission }: MessageA
 
   const confirmDelete = () => {
     if (!message?.id) return
-    deleteMutate({ id: message.id })
-    setConfirmDeleteOpen(false)
+    deleteMutate({ id: message.id }, {
+      onSuccess: () => {
+        setConfirmDeleteOpen(false)
+      },
+      onError: () => {
+        toaster('error', 'This message cannot be deleted')
+      }
+    })
   }
   const handleEdit = () => {
     onEdit(message)
@@ -189,11 +201,14 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission }: MessageA
         </li>
 
         {copyMsg && (
-          <Hint label="Copy">
+          <Hint label={copyStatus === 'copied' ? 'Copied!' : 'Copy'}>
             <li onClick={handleCopyMessage}>
-              <SvgIcon className="common-svg-hw-btn" iconId="copy-icon" />
+              <SvgIcon
+                className={`common-svg-hw-btn copied-success ${copyStatus === 'copied' ? 'copied-success' : ''}`}
+                iconId={copyStatus === 'copied' ? 'copied-icon' : 'copy-icon'}
+              />
             </li>
-          </Hint>
+          </Hint> 
         )}
 
         {deleteMsg && (
@@ -212,10 +227,10 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission }: MessageA
                 setForwardModalOpen(true)
               }}
             >
-              <SvgIcon className="common-svg-hw-btn" iconId="share" />
+              <SvgIcon className="common-svg-hw-btn" iconId="forward-icon" />
             </li>
           </Hint>
-        )}
+        )} 
 
         {selectedChat?.type === 'channel' && isMe && (
           <Hint label="Message Info">
@@ -224,6 +239,7 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission }: MessageA
             </li>
           </Hint>
         )}
+
         <Dropdown isOpen={dropdownOpen} toggle={toggleDropdown} direction="start">
           <DropdownToggle tag="li" className="list-unstyled" caret={false}>
             <Hint label="More actions">
@@ -250,6 +266,7 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission }: MessageA
           </DropdownMenu>
         </Dropdown>
       </ul>
+
       <ConfirmModal
         isLoading={isPending}
         isOpen={confirmDeleteOpen}
@@ -260,14 +277,14 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission }: MessageA
         confirmText="Delete"
         cancelText="Cancel"
         variant="danger"
-        showIcon={false}
+        // showIcon={false}
       />
       <UserSelectionModal
         isOpen={forwardModalOpen}
         onClose={() => setForwardModalOpen(false)}
-        title="Forward to..."
+        title="Forward to..." 
         submitButtonText="Forward"
-        onSubmit={forwardMessage}
+        onSubmit={forwardMessage} 
         isMulti={true}
         excludeUsers={[user.id]}
       />

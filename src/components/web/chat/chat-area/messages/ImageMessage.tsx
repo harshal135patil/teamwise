@@ -1,86 +1,87 @@
-import { FC, useMemo, useState, memo, useCallback, MouseEvent, SyntheticEvent } from 'react';
-import { ImageBaseUrl, ImagePath, MessageType } from '../../../../../constants';
-import { SvgIcon } from '../../../../../shared/icons';
-import { Image } from '../../../../../shared/image';
-import { ImageGallery } from '../../../../../shared/swiper';
-import { BaseMessageProps } from '../../../../../types/common';
-import { downloadFile } from '../../../utils/custom-functions';
-import Renderer from '../../widgets/Renderer';
-import MessageWrapper from './MessageWrapper';
+import { FC, useMemo, useState, memo, useCallback, MouseEvent, SyntheticEvent } from 'react'
+import { ImageBaseUrl, ImagePath, MessageType } from '../../../../../constants'
+import { SvgIcon } from '../../../../../shared/icons'
+import { Image } from '../../../../../shared/image'
+import { ImageGallery } from '../../../../../shared/swiper'
+import { BaseMessageProps } from '../../../../../types/common'
+import { downloadFile } from '../../../utils/custom-functions'
+import Renderer from '../../widgets/Renderer'
+import MessageWrapper from './MessageWrapper'
 
 interface ImageMessageProps extends BaseMessageProps {
-  allChatMessages?: any[];
+  allChatMessages?: any[]
 }
 
 const ImageMessage: FC<ImageMessageProps> = memo((props) => {
-  const { message, allChatMessages } = props;
-  const [showModal, setShowModal] = useState(false);
-  const [showDownload, setShowDownload] = useState(false);
+  const { message, allChatMessages } = props
+  const [showModal, setShowModal] = useState(false)
+  const [showDownload, setShowDownload] = useState(false)
 
-  const fileName = useMemo(() => message.file_name || 'image', [message.file_name]);
+  const fileName = useMemo(() => message.file_name || 'image', [message.file_name])
   const galleryImages = useMemo(() => {
-    if (!allChatMessages) return [];
+    if (!allChatMessages) return []
 
     const images: Array<{
-      src: string;
-      alt: string;
-      messageId: string;
-      fileName?: string;
-    }> = [];
+      src: string
+      alt: string
+      messageId: string
+      fileName?: string
+    }> = []
 
     allChatMessages.forEach((section: any) => {
       section.messages?.forEach((msg: any) => {
         if (msg.message_type === MessageType.Image && msg.file_url) {
-          const imageSrc = ImageBaseUrl + msg.file_url;
+          const imageSrc = ImageBaseUrl + msg.file_url
           images.push({
             src: imageSrc,
             alt: msg.file_name || 'image',
             messageId: msg.id,
             fileName: msg.file_name,
-          });
+          })
         }
-      });
-    });
+      })
+    })
 
-    return images;
-  }, [allChatMessages]);
+    return images
+  }, [allChatMessages])
 
   const initialImageIndex = useMemo(() => {
-    return galleryImages.findIndex((img) => img.messageId === message.id);
-  }, [galleryImages, message.id]);
-
+    return galleryImages.findIndex((img) => img.messageId === message.id)
+  }, [galleryImages, message.id])
 
   const handleImageClick = useCallback(() => {
-    setShowModal(true);
-  }, []);
+    setShowModal(true)
+  }, [])
 
   const handleCloseModal = useCallback(() => {
-    setShowModal(false);
-  }, []);
+    setShowModal(false)
+  }, [])
 
-  const handleDownload = useCallback(async (e: MouseEvent) => {
-    e.preventDefault();
-    await downloadFile(message.file_url, fileName, message.file_type);
-  }, [message.file_url, fileName, message.file_type]);
+  const handleDownload = useCallback(
+    async (e: MouseEvent) => {
+      e.preventDefault()
+      await downloadFile(message.file_url, fileName, message.file_type)
+    },
+    [message.file_url, fileName, message.file_type],
+  )
 
   const handleImageLoad = useCallback(() => {
     // Image loaded successfully
-  }, []);
+  }, [])
 
   const handleImageError = useCallback((e: SyntheticEvent<HTMLImageElement>) => {
-    const target = e.target as HTMLImageElement;
-    target.src = `${ImagePath}/user/placeholder.png`;
-  }, []);
-
+    const target = e.target as HTMLImageElement
+    target.src = `${ImagePath}/user/placeholder.png`
+  }, [])
 
   return (
     <MessageWrapper {...props}>
       <div
         className="message-image"
-        style={{ 
-          position: 'relative', 
+        style={{
+          position: 'relative',
           display: 'inline-block',
-          maxWidth: '100%'
+          maxWidth: '100%',
         }}
         onMouseEnter={() => setShowDownload(true)}
         onMouseLeave={() => setShowDownload(false)}
@@ -88,7 +89,7 @@ const ImageMessage: FC<ImageMessageProps> = memo((props) => {
         <Image
           src={ImageBaseUrl + message.file_url}
           alt={message.file_name || 'image'}
-          className="chat-media-image"
+          className="chat-media-image" 
           onClick={handleImageClick}
           onLoad={handleImageLoad}
           onError={handleImageError}
@@ -98,10 +99,10 @@ const ImageMessage: FC<ImageMessageProps> = memo((props) => {
             maxHeight: '300px',
             width: 'auto',
             height: 'auto',
-            objectFit: 'contain'
+            objectFit: 'contain',
           }}
-        />
-        {showDownload && <SvgIcon iconId="download" onClick={handleDownload} className="image-download-icon" />}
+        /> 
+        {showDownload && <SvgIcon iconId="download-icon" onClick={handleDownload} className="image-download-icon" />}
         {message.content && <Renderer value={message.content} />}
       </div>
 
@@ -115,7 +116,7 @@ const ImageMessage: FC<ImageMessageProps> = memo((props) => {
         />
       )}
     </MessageWrapper>
-  );
-});
+  )
+})
 
-export default ImageMessage;
+export default ImageMessage

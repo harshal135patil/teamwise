@@ -14,7 +14,7 @@ import {
 } from '../../../../store/slices/chatSlice'
 import Store from '../../../../store/store'
 import { ExtendedChatAreaProps, Message, Status } from '../../../../types/common'
-import { shouldGroupWithPrevious } from '../../utils/custom-functions'
+import { formatMessagesForCopy, shouldGroupWithPrevious } from '../../utils/custom-functions'
 import { useChatScroll, useScrollActive, useTypingIndicator } from '../hooks'
 import DateLabel from './date-label'
 import MessageRenderer from './messages'
@@ -474,6 +474,48 @@ const ChatArea = ({
 
   const isMyChat = user?.id == selectedChat?.id && selectedChat?.type != Channel
   const isScrollActive = useScrollActive(containerRef, [selectedChatMessages])
+
+  useEffect(() => {
+    const handleCopy = (e: ClipboardEvent) => {
+      const selection = window.getSelection();
+      if (!selection || selection.rangeCount === 0) return;
+
+      const range = selection.getRangeAt(0);
+      const selectedMessages: Message[] = [];
+      const messageElements = containerRef.current?.querySelectorAll('[data-message-id]');
+
+      if (messageElements) {
+        messageElements.forEach((el) => {
+          if (range.intersectsNode(el)) {
+            const id = el.getAttribute('data-message-id');
+            if (id) {
+              const msg = findMessageById(id);
+              if (msg) selectedMessages.push(msg);
+            }
+          }
+        });
+      }
+
+      if (selectedMessages.length > 0) {
+        e.preventDefault();
+        const formatted = formatMessagesForCopy(selectedMessages, getUserNameForPin);
+        navigator.clipboard.writeText(formatted).catch((err) => {
+          console.error('Failed to copy formatted messages:', err);
+        });
+      }
+    };
+
+    const container = containerRef.current;
+    if (container) {
+      container.addEventListener('copy', handleCopy);
+    }
+
+    return () => {
+      if (container) {
+        container.removeEventListener('copy', handleCopy);
+      }
+    };
+  }, [containerRef, findMessageById, getUserNameForPin, selectedChatMessages]);
 
   return isLoading ? (
     <div className="custom-loader-chat">

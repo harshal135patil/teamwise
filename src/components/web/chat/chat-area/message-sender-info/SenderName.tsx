@@ -1,8 +1,7 @@
+import { format } from 'date-fns'
 import { DM } from '../../../../../constants'
-import { Hint } from '../../../../../shared/tooltip'
 import { useAppDispatch, useAppSelector } from '../../../../../store/hooks'
 import { addNewChat, selectChat } from '../../../../../store/slices/chatSlice'
-import { format } from 'date-fns'
 import { Message } from '../../../../../types/common'
 
 import { ExtendedChatItem } from '../../../../../types'
@@ -45,9 +44,9 @@ const SenderName = ({ message, customSenderName }: SenderNameProps) => {
       <span className="message-title" onClick={() => redirectToChat(message)}>
         {customSenderName || senderName}
       </span>
-      <Hint label={format(new Date(message.created_at), "d MMMM 'at' hh.mm.ss a")}>
-        <span className="visible-chat-time">{format(new Date(message.created_at), 'HH:mm')}</span>
-      </Hint>
+      {/* // <Hint label={format(new Date(message.created_at), "d MMMM 'at' hh.mm.ss a")}> */}
+      <span className="visible-chat-time">{format(new Date(message.created_at), 'HH:mm')}</span>
+      {/* // </Hint> */}
     </>
   )
 }

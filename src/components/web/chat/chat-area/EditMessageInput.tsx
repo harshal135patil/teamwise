@@ -2,6 +2,7 @@ import { useEffect, useRef, FC } from 'react'
 import { EditorRef } from '../../../../types'
 import TextEditor from '../widgets/TextEditor'
 import { mutations } from '../../../../api'
+import { safeJsonParse } from '../../utils/custom-functions'
 
 interface EditMessageInputProps {
   message: any
@@ -26,7 +27,7 @@ const EditMessageInput: FC<EditMessageInputProps> = ({ message, onCancel, onSave
 
     // Additional check for rich text content
     try {
-      const parsedContent = JSON.parse(body)
+      const parsedContent = safeJsonParse(body)
       const hasValidContent = parsedContent.ops?.some((op: any) => {
         if (typeof op.insert === 'string') {
           const trimmed = op.insert.trim()
@@ -59,7 +60,7 @@ const EditMessageInput: FC<EditMessageInputProps> = ({ message, onCancel, onSave
 
   const getInitialContent = () => {
     try {
-      return JSON.parse(message.content)
+      return safeJsonParse(message.content)
     } catch {
       return [{ insert: message.content }, { insert: '\n' }]
     }

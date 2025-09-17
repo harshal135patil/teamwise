@@ -7,21 +7,22 @@ import { socket } from '../../../../../services/socket-setup'
 import { CallState, webrtcService } from '../../../../../services/webrtc.service'
 
 interface CallMessageProps extends BaseMessageProps { }
+interface CallMessageProps extends BaseMessageProps { }
 
 const CallMessage: FC<CallMessageProps> = (props) => {
   const { message } = props;
   const { user } = useAppSelector((store) => store.auth)
   const [callState, setCallState] = useState<CallState>(webrtcService.getCallState())
+  const [localMetadata, setLocalMetadata] = useState(message.metadata || {})
 
-  const callMetadata = message.metadata || {}
-  const callKind = callMetadata.call_kind || 'audio'
-  const callStatus = callMetadata.call_status || 'ended'
-  const durationSec = callMetadata.duration_sec || null
-  const recipientView = callMetadata.recipient_view || null
+  const callKind = localMetadata.call_kind || 'audio'
+  const callStatus = localMetadata.call_status || 'ended'
+  const durationSec = localMetadata.duration_sec || null
+  const recipientView = localMetadata.recipient_view || null
   const isChannelCall = !!message.channel_id
-  const callId = callMetadata.call_id
-  const participantCount = callMetadata.participant_count || 1
-  const callAcceptedTime = callMetadata.call_accepted_time // When call was actually accepted
+  const callId = localMetadata.call_id
+  const participantCount = localMetadata.participant_count || 1
+  const callAcceptedTime = localMetadata.call_accepted_time // When call was actually accepted
 
   // Track if current user is in this specific call
   const isCurrentUserInCall = useMemo(() => {
@@ -30,13 +31,12 @@ const CallMessage: FC<CallMessageProps> = (props) => {
 
   // Track if current user has ever joined this call
   const hasUserEverJoinedThisCall = useMemo(() => {
-    return !!callMetadata.accepted_users?.includes(user?.id);
-  }, [callMetadata, user?.id])
+    return !!localMetadata.accepted_users?.includes(user?.id);
+  }, [localMetadata, user?.id])
 
   // Track individual duration for current user
   const [individualDuration, setIndividualDuration] = useState<number | null>(null)
   const [callDuration, setCallDuration] = useState<number | null>(null)
-  const [, setIsCallActive] = useState<boolean>(callStatus === 'ongoing')
 
   useEffect(() => {
     const unsubscribe = webrtcService.onStateChange((newState) => {
@@ -100,8 +100,7 @@ const CallMessage: FC<CallMessageProps> = (props) => {
   useEffect(() => {
     const handleCallUpdate = (updatedMessage: any) => {
       if (updatedMessage.id === message.id) {
-        // Update local state based on message metadata
-        setIsCallActive(updatedMessage.metadata?.call_status === 'ongoing')
+        setLocalMetadata(updatedMessage.metadata || {})
       }
     }
 
@@ -114,10 +113,14 @@ const CallMessage: FC<CallMessageProps> = (props) => {
   useEffect(() => {
     const handleCallEnded = (data: { callId: string }) => {
       if (data.callId === callId) {
-        setIsCallActive(false);
-        setCallDuration(null);
-        setIndividualDuration(null);
-        webrtcService.endCall();
+        setLocalMetadata((prev: any) => ({
+          ...prev,
+          call_status: 'ended',
+          duration_sec: callDuration ?? prev.duration_sec ?? 0,
+        }))
+        setCallDuration(null)
+        setIndividualDuration(null)
+        webrtcService.endCall()
       }
     };
 
@@ -125,7 +128,7 @@ const CallMessage: FC<CallMessageProps> = (props) => {
     return () => {
       socket.off('call-ended', handleCallEnded);
     };
-  }, [callId]);
+  }, [callId, callDuration])
 
   const isCurrentUserSender = message.sender_id === user?.id
 
@@ -226,7 +229,7 @@ const CallMessage: FC<CallMessageProps> = (props) => {
 
     if (isMissedCall) return 'missed-call'
 
-    return callKind === 'video' ? 'video-call' : 'voice-call' 
+    return callKind === 'video' ? 'video-call' : 'voice-call'
   }
 
   const getCallStatusClass = (): string => {
@@ -280,7 +283,7 @@ const CallMessage: FC<CallMessageProps> = (props) => {
     <button
       className="join-now-button"
       onClick={handleJoinCall}
-    > 
+    >
       Join Now ({participantCount} in call)
     </button>
   ) : (
@@ -297,9 +300,9 @@ const CallMessage: FC<CallMessageProps> = (props) => {
         <div className="call-message-content">
           <div className="call-icon-wrapper">
             <SvgIcon iconId={getCallIcon()} className="call-icon" />
-          </div> 
+          </div>
           <div className="call-details">
-            <div className="call-type"> 
+            <div className="call-type">
               {getCallTypeText()}
             </div>
             <div className="call-status">

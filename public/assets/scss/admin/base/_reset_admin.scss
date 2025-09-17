@@ -18,7 +18,7 @@
 
 .form-control {
   border-color: rgba(var(--search-input-color), 1);
-  background-color: variables.$page-body-color;
+  background-color: variables.$page-body-color; 
 
   &:focus {
     box-shadow: none;
@@ -46,7 +46,7 @@
 }
 
 .custom-input {
-  padding: 8px 12px;
+  padding: 8px 12px !important;
   color: rgba(var(--title-color), 1);
   background-color: variables.$input-bg;
 
@@ -1012,11 +1012,12 @@ $page-colors: (
 }
 
 /*====== custom scrollbar css start ======*/
-
-.react-select__menu-list,
+.files-accordion-container,
+.files-accordion-content,
+.react-select__menu-list, 
 .custom-scrollbar {
   &::-webkit-scrollbar-track {
-    -webkit-box-shadow: inset 0 0 6px variables.$light-gray;
+    -webkit-box-shadow: inset 0 0 6px variables.$light-gray; 
   }
 
   &::-webkit-scrollbar {
@@ -1268,7 +1269,7 @@ li {
             width: 35px !important; 
           }
           .fw-medium {
-            font-weight: 600 !important; 
+            font-weight: 600 !important;
             font-size: 12px !important;
             text-transform: capitalize;
           }
@@ -1468,9 +1469,9 @@ li {
 
     @media (max-width: 375px) {
       .password-box {
-        top: 42px !important;
+        top: 42px !important; 
         cursor: pointer;
-      }
+      } 
     }
   }
 }
@@ -1650,7 +1651,7 @@ li {
       letter-spacing: 0.5px;
       margin-bottom: 16px;
       padding: 0 4px;
-        justify-items: center;
+      justify-items: center;
     }
 
     .reminder-item {
@@ -1661,7 +1662,7 @@ li {
       margin-bottom: 8px;
       position: relative;
       transition: all 0.2s ease;
-        justify-items: center;
+      justify-items: center;
     }
 
     .reminder-item:hover {
@@ -1707,9 +1708,8 @@ li {
 
   .reminder-icon {
     margin-bottom: 16px;
-    opacity: 0.6;
-      justify-items: center;
-      justify-content: center;
+    justify-items: center;  
+    justify-content: center;
   }
 
   .reminder-text h6 {

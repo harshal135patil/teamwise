@@ -8,7 +8,7 @@ const TextMessage: FC<BaseMessageProps> = memo((props) => {
 
   return (
     <MessageWrapper {...props}>
-      <Renderer value={message.content} />
+      <Renderer value={message.content} message={message} />
     </MessageWrapper>
   )
 })

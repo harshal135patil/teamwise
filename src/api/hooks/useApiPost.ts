@@ -26,7 +26,7 @@ function useApiPost<TInput, TResponse>(
       }
       options?.onSuccess?.(data, variables, context)
     },
-    onError: (error: CombinedErrorResponse) => {
+    onError: options?.onError ? ((error: CombinedErrorResponse) => {
       switch (error.status) {
         case HTTP_STATUS.UNAUTHORIZED:
           break
@@ -34,7 +34,7 @@ function useApiPost<TInput, TResponse>(
           toaster('error', errorMessage(error))
           break
       }
-    },
+    }) : options?.onError,
   })
 }
 

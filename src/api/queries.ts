@@ -39,8 +39,8 @@ const queries = {
     useApiGet<CustomFieldListResponse>([KEYS.GET_CUSTOM_FIELD, params], () =>
       get(URL_KEYS.Team.GetAllCustomFieldList, params),
     ),
-  useGetTeamSetting: () =>
-    useApiGet<TeamSettingResponse>([KEYS.TEAM_SETTING], () => get(URL_KEYS.Team.GetAllTeamSetting)),
+  useGetTeamSetting: (options?: any) =>
+    useApiGet<TeamSettingResponse>([KEYS.TEAM_SETTING], () => get(URL_KEYS.Team.GetAllTeamSetting), options),
 
   // Chat
   useGetConversations: () => useApiGet<any>([KEYS.GET_CONVERSATIONS], () => get(URL_KEYS.Chat.GetConversations)),
