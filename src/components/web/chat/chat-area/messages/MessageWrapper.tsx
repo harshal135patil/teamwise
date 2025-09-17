@@ -57,15 +57,15 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
     const messageMetaData = useMemo(() => getMetadata(message), [message])
     const isForwarded = useMemo(() => (messageMetaData && messageMetaData?.forwarded) || false, [messageMetaData])
 
-    const isEdited = useMemo(
-      () =>
-        message.message_type !== MessageType.Call &&
-        (message?.isEdited ||
-          (message?.created_at &&
-            message?.updated_at &&
-            new Date(message.updated_at).getTime() - new Date(message.created_at).getTime() > 1000)),
-      [message?.isEdited, message?.created_at, message?.updated_at],
-    )
+    // const isEdited = useMemo(
+    //   () =>
+    //     message.message_type !== MessageType.Call &&
+    //     (message?.isEdited ||
+    //       (message?.created_at &&
+    //         message?.updated_at &&
+    //         new Date(message.updated_at).getTime() - new Date(message.created_at).getTime() > 1000)),
+    //   [message?.isEdited, message?.created_at, message?.updated_at],
+    // )
 
     const isMyMessage = useMemo(() => message.sender_id == user.id, [message.sender_id, user.id])
 
