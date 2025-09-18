@@ -102,7 +102,8 @@ const queries = {
         return lastPage.hasMore ? lastPage.nextOffset : undefined
       },
       enabled: !!chatParams?.id,
-      staleTime: 5 * 60 * 1000,
+      staleTime: 0,
+      // staleTime: 5 * 60 * 1000,
       refetchOnMount: false,
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,

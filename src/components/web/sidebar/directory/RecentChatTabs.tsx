@@ -13,7 +13,7 @@ const RecentChatsTab = ({ recentDMs, recentChannels, onChatSelect }: RecentChats
             <div className="recent-dms-section">
                 <h6 className="section-title">Direct Messages</h6>
                 {recentDMs.length > 0 ? (
-                    <ul className="chat-list">
+                    <ul className="chat-list custom-scrollbar">
                         {recentDMs.map((chat) => (
                             <UserItem
                                 key={`${chat.type}_${chat.id}`}

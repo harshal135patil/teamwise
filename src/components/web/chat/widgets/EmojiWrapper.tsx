@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, FC } from 'react'
-import { Popover, PopoverBody, Tooltip } from 'reactstrap'
+import { FC, useEffect, useRef, useState } from 'react'
+import DynamicPopover from '../../../../shared/popover'
 import { EmojiWrapperProps } from '../../../../types'
 
 interface EmojiMartPicker {
@@ -7,38 +7,37 @@ interface EmojiMartPicker {
   [key: string]: any
 }
 
-const EmojiWrapper: FC<
-  EmojiWrapperProps & {
-    onPickerStateChange?: (isOpen: boolean) => void
-  }
-> = ({ children, hint, onEmojiSelect, id, reactionPicker, onPickerStateChange }) => {
+const EmojiWrapper: FC<EmojiWrapperProps> = ({
+  children,
+  onEmojiSelect,
+  id,
+  onPickerStateChange,
+  onParentHoverChange,
+}) => {
   const [popoverOpen, setPopoverOpen] = useState(false)
-  const [tooltipOpen, setTooltipOpen] = useState(false)
   const [isLoaded, setIsLoaded] = useState(false)
   const [pickerReady, setPickerReady] = useState(false)
   const pickerContainerRef = useRef<HTMLDivElement>(null)
   const pickerInstanceRef = useRef<EmojiMartPicker | null>(null)
   const cleanupRef = useRef<(() => void) | null>(null)
 
-  const togglePopover = () => {
-    const newState = !popoverOpen
-    setPopoverOpen(newState)
+  const togglePopover = (newState?: boolean) => {
+    const nextState = newState !== undefined ? newState : !popoverOpen
+    setPopoverOpen(nextState)
 
     // Notify parent component about picker state change
     if (onPickerStateChange) {
-      onPickerStateChange(newState)
+      onPickerStateChange(nextState)
     }
 
-    if (!isLoaded) {
+    if (!isLoaded && nextState) {
       setIsLoaded(true)
     }
   }
 
-  const toggleTooltip = () => setTooltipOpen((prev) => !prev)
-
   const handleEmojiSelect = (emoji: any) => {
     const emojiData = {
-      emoji: emoji.native, 
+      emoji: emoji.native,
       unified: emoji.unified,
       names: emoji.names || [emoji.name],
       originalUnified: emoji.unified,
@@ -47,7 +46,6 @@ const EmojiWrapper: FC<
 
     onEmojiSelect(emojiData)
     setPopoverOpen(false)
-    setTooltipOpen(false)
 
     // Notify parent that picker is closed
     if (onPickerStateChange) {
@@ -196,40 +194,46 @@ const EmojiWrapper: FC<
     }
   }, [onPickerStateChange])
 
+  useEffect(() => {
+    if (onParentHoverChange) {
+      // When parent hover ends, close the popover
+      if (!popoverOpen) return
+      onParentHoverChange((isHovered: boolean) => {
+        if (!isHovered) {
+          setPopoverOpen(false)
+          if (onPickerStateChange) {
+            onPickerStateChange(false)
+          }
+        }
+      })
+    }
+  }, [popoverOpen, onParentHoverChange, onPickerStateChange])
+
   return (
-    <>
-      <div id={id} onClick={togglePopover}>
-        {children}
-      </div>
-
-      <Tooltip
-        placement="top"
-        isOpen={tooltipOpen && !popoverOpen}
-        target={id}
-        toggle={toggleTooltip}
-        delay={{ show: 500, hide: 50 }}>
-        {hint}
-      </Tooltip>
-
-      <Popover
+    <DynamicPopover
+      placement="left"
+      trigger={
+        <div>
+          {children}
+        </div>
+      }
+      isOpen={popoverOpen} 
+      toggle={() => togglePopover()} 
+    >
+      {/* <Popover
         className={`${reactionPicker ? 'custom-emoji-warraper' : ''}`}
         placement="top"
         isOpen={popoverOpen}
         target={id}
         toggle={togglePopover}
         trigger="legacy"
+        
       >
-        <PopoverBody style={{ padding: 0 }}>
-          <div ref={pickerContainerRef}>
-            {popoverOpen && !pickerReady && ( 
-              <div> 
-                Loading emojis... 
-              </div>
-            )}
-          </div>
-        </PopoverBody>
-      </Popover>
-    </>
+        <PopoverBody style={{ padding: 0 }}> */}
+      <div ref={pickerContainerRef}>{popoverOpen && !pickerReady && <div>Loading emojis...</div>}</div>
+      {/* </PopoverBody> */}
+      {/* </Popover> */}
+    </DynamicPopover>
   )
 }
 

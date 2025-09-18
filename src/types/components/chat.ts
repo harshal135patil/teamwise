@@ -66,10 +66,12 @@ export interface JumpToMenuProps {
 
 export interface EmojiWrapperProps {
   children: ReactNode
-  hint: string
+  hint?: string
   onEmojiSelect: (emoji: any) => void
   id: string
-  reactionPicker: boolean
+  reactionPicker: boolean,
+   onPickerStateChange?: (isOpen: boolean) => void,
+   onParentHoverChange?: any
 }
 
 export interface RendererProps {
@@ -108,17 +110,14 @@ export interface MessageActionsProps {
   message: Message
   onReply: (message: Message) => void
   onEdit: (message: Message) => void,
-  actionPermission?:any
+  actionPermission?:any,
+  onMessageHoverChange?: (isHovered: boolean) => void
 }
 
 export interface ChannelsTabProps {
   filteredChannels: ChatItem[]
-  allChannels: ChatItem[]
   searchTerm: string
-  viewMore: boolean
-  channelsLimit: number
   onSearchChange: (value: string) => void
-  onToggleViewMore: () => void
   onChannelSelect: (channel: ChatItem) => void
   onResetPagination: () => void
 }
@@ -132,13 +131,9 @@ export interface ViewMoreButtonProps {
 
 export interface MembersTabProps {
   filteredMembers: ChatItem[]
-  allMembers: ChatItem[]
   searchTerm: string
-  viewMore: boolean
   isLoading: boolean
-  membersLimit: number
   onSearchChange: (value: string) => void
-  onToggleViewMore: () => void
   onMemberSelect: (member: ChatItem) => void
   onResetPagination: () => void
 }

@@ -11,7 +11,7 @@ const ChatAvatar: FC<AvatarProps> = ({ data, placeHolder, name, customClass = ''
 
   const renderInitial = () => (
     <div
-      className={`user-info img-fluid  user-placeholder-secondary d-flex align-items-center justify-content-center ${customClass}`}
+      className={`user-info img-fluid  user-placeholder-primary d-flex align-items-center justify-content-center ${customClass}`}
     >
       <span>{firstLetter}</span>
     </div>

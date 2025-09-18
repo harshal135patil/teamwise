@@ -1,12 +1,21 @@
-import { KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useMemo, useState } from 'react'
-import { Nav, NavItem, NavLink, TabContent, TabPane } from 'reactstrap'
+import { KeyboardEvent as ReactKeyboardEvent, useEffect, useMemo, useState } from 'react'
+import {
+  DropdownItem,
+  DropdownMenu,
+  DropdownToggle,
+  Nav,
+  NavItem,
+  NavLink,
+  TabContent,
+  TabPane,
+  UncontrolledDropdown,
+} from 'reactstrap'
 import { mutations, queries } from '../../../../api'
 import { RoleType } from '../../../../constants'
-import { SvgIcon } from '../../../../shared/icons'
-import { SimpleModal } from '../../../../shared/modal'
-import { Hint } from '../../../../shared/tooltip'
-import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { socket } from '../../../../services/socket-setup'
+import { SvgIcon } from '../../../../shared/icons'
+import { ConfirmModal, SimpleModal } from '../../../../shared/modal'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import {
   dismissChannelAdmin,
   makeChannelAdmin,
@@ -14,9 +23,8 @@ import {
   setCurrentChannel,
   setCurrentUserRoleInChannel,
 } from '../../../../store/slices/channelSlice'
-import { removeChannelFromChats, selectChat, togglePinChat, updateChatName } from '../../../../store/slices/chatSlice'
+import { removeChannelFromChats, selectChat, updateChatName } from '../../../../store/slices/chatSlice'
 import { ChannelMember, ChatItem, ExtendedChatItem } from '../../../../types'
-import { ConfirmModal } from '../../../../shared/modal'
 import UserItem from '../widgets/UserItem'
 import AddChannelMember from './AddChannelMember'
 
@@ -42,11 +50,12 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
   const { mutate: removeMemberMutate } = mutations.useRemoveMemberFromChannel()
   const { mutate: updateRoleMutate } = mutations.useUpdateChannelMemberRole()
   const { mutate: leaveChannel } = mutations.useLeaveChannel()
-  const { mutate: pinUnpinChat } = mutations.usePinUnpinChat()
+  // const { mutate: pinUnpinChat } = mutations.usePinUnpinChat()
   const { mutate: updateChannelMutate } = mutations.useUpdateChannel()
   const { mutate: deleteChannelMutate, isPending: isDeleting } = mutations.useDeleteChannel()
   const { mutate: addMembersToChannelMutate, isPending: isAddingMembers } = mutations.useAddMembersToChannel()
   const dispatch = useAppDispatch()
+  const owner = currentChannel?.members.find((member) => currentChannel?.created_by === member.user_id)
 
   useEffect(() => {
     if (channelData?.channel) {
@@ -65,34 +74,38 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
   useEffect(() => {
     if (!selectedChat?.id || selectedChat.type !== 'channel') return
 
-    const handleMemberAddedToChannel = ({ channelId, channel }: {
-      channelId: string;
-      userIds?: string[];
+    const handleMemberAddedToChannel = ({
+      channelId,
+      channel,
+    }: {
+      channelId: string
+      userIds?: string[]
       channel?: any
     }) => {
       if (channelId === selectedChat.id && channel?.members && currentChannel?.id) {
         const updatedChannel = {
           ...currentChannel,
           id: currentChannel.id,
-          members: channel.members
-        };
+          members: channel.members,
+        }
 
-        dispatch(setCurrentChannel(updatedChannel));
+        dispatch(setCurrentChannel(updatedChannel))
       }
     }
 
-    const handleMemberRemovedFromChannel = ({ channelId, userId }: {
-      channelId: string;
-      userId: string
-    }) => {
+    const handleMemberRemovedFromChannel = ({ channelId, userId }: { channelId: string; userId: string }) => {
       if (channelId === selectedChat.id) {
         dispatch(removeChannelMember(userId))
       }
     }
 
-    const handleMemberRoleUpdated = ({ channelId, userId, newRole }: {
-      channelId: string;
-      userId: string;
+    const handleMemberRoleUpdated = ({
+      channelId,
+      userId,
+      newRole,
+    }: {
+      channelId: string
+      userId: string
       newRole: string
     }) => {
       if (channelId === selectedChat.id) {
@@ -104,23 +117,17 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
       }
     }
 
-    const handleMemberLeftChannel = ({ channelId, userId }: {
-      channelId: string;
-      userId: string
-    }) => {
+    const handleMemberLeftChannel = ({ channelId, userId }: { channelId: string; userId: string }) => {
       if (channelId === selectedChat?.id && userId) {
-        dispatch(removeChannelMember(userId));
+        dispatch(removeChannelMember(userId))
       }
     }
 
     // Add a new handler for when the current user leaves a channel
-    const handleChannelLeft = ({ channelId, userId }: {
-      channelId: string;
-      userId: string
-    }) => {
+    const handleChannelLeft = ({ channelId, userId }: { channelId: string; userId: string }) => {
       if (userId === userData?.id && channelId === selectedChat?.id) {
         // Close the modal when current user leaves
-        setDetailModal(false);
+        setDetailModal(false)
       }
     }
 
@@ -154,7 +161,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
   }, [currentUserRole])
 
   useEffect(() => {
-    const availableTabIds = tabItems.map(tab => tab.id)
+    const availableTabIds = tabItems.map((tab) => tab.id)
     if (!availableTabIds.includes(activeTab)) {
       setActiveTab('1')
     }
@@ -322,7 +329,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
   const updateChannelMemberRole = (user: ChannelMember) => {
     const isAdmin = user?.role === RoleType.Admin
     const newRole = isAdmin ? 'member' : RoleType.Admin
-    
+
     updateRoleMutate(
       { channel_id: selectedChat?.id, user_id: user?.user_id, new_role: newRole },
       {
@@ -344,40 +351,40 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
     )
   }
 
-  const handlePinUnpinChat = useCallback(
-    (e: MouseEvent, chat: ChatItem) => {
-      e.stopPropagation()
-      const updatedPinStatus = !chat.pinned
-      dispatch(
-        togglePinChat({
-          id: chat.id,
-          type: chat.type,
-          pinned: updatedPinStatus,
-        }),
-      )
+  // const handlePinUnpinChat = useCallback(
+  //   (e: MouseEvent, chat: ChatItem) => {
+  //     e.stopPropagation()
+  //     const updatedPinStatus = !chat.pinned
+  //     dispatch(
+  //       togglePinChat({
+  //         id: chat.id,
+  //         type: chat.type,
+  //         pinned: updatedPinStatus,
+  //       }),
+  //     )
 
-      pinUnpinChat(
-        {
-          type: chat.type,
-          target_id: chat.id,
-          pin: updatedPinStatus,
-        },
-        {
-          onError: (error) => {
-            dispatch(
-              togglePinChat({
-                id: chat.id,
-                type: chat.type,
-                pinned: !updatedPinStatus,
-              }),
-            )
-            console.error('Failed to update pin status:', error)
-          },
-        },
-      )
-    },
-    [dispatch, pinUnpinChat],
-  )
+  //     pinUnpinChat(
+  //       {
+  //         type: chat.type,
+  //         target_id: chat.id,
+  //         pin: updatedPinStatus,
+  //       },
+  //       {
+  //         onError: (error) => {
+  //           dispatch(
+  //             togglePinChat({
+  //               id: chat.id,
+  //               type: chat.type,
+  //               pinned: !updatedPinStatus,
+  //             }),
+  //           )
+  //           console.error('Failed to update pin status:', error)
+  //         },
+  //       },
+  //     )
+  //   },
+  //   [dispatch, pinUnpinChat],
+  // )
 
   const handleLeaveChannel = () => {
     setConfirmLeaveOpen(true)
@@ -391,13 +398,13 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
           dispatch(removeChannelMember(userData.id))
           dispatch(removeChannelFromChats({ channelId: selectedChat?.id }))
           dispatch(selectChat(null as unknown as ExtendedChatItem))
-          
+
           // Emit socket event to notify other users
           socket.emit('member-left-channel', {
             channelId: selectedChat?.id,
             userId: userData.id,
           })
-          
+
           setDetailModal(false)
           setConfirmLeaveOpen(false)
         },
@@ -467,7 +474,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
                       onClick={() => setActiveTab(tab.id)}
                     >
                       {tab.label}
-                      {tab.id === '2' && ( 
+                      {tab.id === '2' && (
                         <span className="badge bg-light text-dark ms-2">{currentChannel?.members?.length || 0}</span>
                       )}
                     </NavLink>
@@ -476,16 +483,15 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
               </Nav>
               {/* Action Buttons - Now inline with tabs */}
               <div className="channel-actions d-flex gap-2">
-                <Hint label={selectedChat?.pinned ? 'Unpin chat' : 'Pin chat'}>
+                {/* <Hint label={selectedChat?.pinned ? 'Unpin chat' : 'Pin chat'}>
                   <SvgIcon
                     onClick={(e) => handlePinUnpinChat(e, selectedChat)}
                     iconId={selectedChat?.pinned ? 'pinned' : 'pin'}
                     className="common-svg-hw"
                   />
-                </Hint>
-                <Hint label="Add members">
-                  <SvgIcon iconId="user-add" className="common-svg-hw" onClick={() => setAddMembersModal(true)} />
-                </Hint>
+                </Hint> */}
+                {/* <Hint label="Add members"> */}
+                <SvgIcon iconId="user-add" className="common-svg-hw" onClick={() => setAddMembersModal(true)} />
               </div>
             </div>
           </div>
@@ -561,11 +567,14 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
                       onKeyDown={isEditingDescription ? handleDescriptionKeyPress : undefined}
                       readOnly={!isEditingDescription}
                       placeholder="Add a description"
-                      rows={isEditingDescription ? 3 : 1}
+                      rows={3}
                       style={{
                         paddingRight: isEditingDescription ? '80px' : '60px',
                         cursor: !isEditingDescription ? 'default' : 'text',
                         resize: 'none',
+                        overflowY: 'scroll',
+                        msOverflowStyle: 'none',
+                        scrollbarWidth: 'none',
                       }}
                     />
                     {isCurrentUserAdmin && (
@@ -641,34 +650,36 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
                     className="member-item d-flex align-items-center justify-content-between py-2"
                     key={member.user_id}
                   >
-                    <div className="member-info d-flex align-items-center flex-grow-1">
+                    <div className={`member-info d-flex align-items-center flex-grow-1`}>
                       <UserItem chat={member?.User} />
                       {member?.role === RoleType.Admin && <span className="badge bg-light text-dark ms-2">Admin</span>}
                     </div>
 
                     <div className="member-actions d-flex gap-2">
-                      {currentUserRole == 'admin' ? (
+                      {member.user_id !== owner?.user_id && currentUserRole == RoleType.Admin ? (
                         <>
-                          <button
-                            className="btn btn-link btn-sm text-primary p-0"
-                            onClick={() => updateChannelMemberRole(member)}
-                          >
-                            {member?.role === RoleType.Admin ? 'Dismiss admin' : 'Make admin'}
-                          </button>
-                          <button
-                            className="btn btn-link btn-sm text-danger p-0"
-                            onClick={() => handleRemoveMember(member?.User)}
-                          >
-                            Remove
-                          </button>
+                          {member.user_id !== owner?.user_id && (
+                            <UncontrolledDropdown direction="start">
+                              <DropdownToggle tag="li" className="list-unstyled" caret={false}>
+                                <SvgIcon className="common-svg-hw-btn" iconId="more-horizontal" />
+                              </DropdownToggle>
+
+                              <DropdownMenu>
+                                <DropdownItem onClick={() => updateChannelMemberRole(member)}>
+                                  {member.role !== RoleType.Admin ? 'Make admin' : 'Remove as admin'}
+                                </DropdownItem>
+                                <DropdownItem onClick={() => handleRemoveMember(member?.User)}>
+                                  Remove from channel
+                                </DropdownItem>
+                              </DropdownMenu>
+                            </UncontrolledDropdown>
+                          )}
                         </>
                       ) : (
                         member.user_id == userData.id && (
-                          <Hint label="Leave channel">
-                            <button className="btn btn-link btn-sm text-danger p-0" onClick={handleLeaveChannel}>
-                              <SvgIcon iconId="log-out" className="common-svg-hw" />
-                            </button>
-                          </Hint>
+                          <button className="btn btn-link btn-sm text-danger p-0" onClick={handleLeaveChannel}>
+                            <SvgIcon iconId="log-out" className="common-svg-hw" />
+                          </button>
                         )
                       )}
                     </div>

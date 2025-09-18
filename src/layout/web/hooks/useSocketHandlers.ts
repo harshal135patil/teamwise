@@ -26,7 +26,14 @@ import { Reaction } from '../../../types/common'
 import { ExtendedChatItem } from '../../../types'
 import { getSectionLabel } from '../../../components/web/utils/custom-functions'
 import { isChatMuted } from '../../../utils/mute-utils'
-import { getNotificationIcon, getPlainTextFromContent, DeletedMessagePayload, UpdatedMessagePayload, PinMessagePayload, FavoriteMessagePayload } from '../utils/notificationUtils'
+import {
+  getNotificationIcon,
+  getPlainTextFromContent,
+  DeletedMessagePayload,
+  UpdatedMessagePayload,
+  PinMessagePayload,
+  FavoriteMessagePayload,
+} from '../utils/notificationUtils'
 import { InfiniteData, useQueryClient } from '@tanstack/react-query'
 
 export const useSocketHandlers = () => {
@@ -38,7 +45,182 @@ export const useSocketHandlers = () => {
   useEffect(() => {
     if (!user) return
 
-    // Message handling
+    // const handleReceiveMessage = (newMessage: any) => {
+    //   const currentState = Store.getState().chat
+    //   const currentSections = currentState?.selectedChatMessages || []
+    //   const currentSelectedChat = currentState?.selectedChat
+    //   const currentUserId = user?.id
+
+    //   if (!currentUserId) return
+
+    //   let shouldNotify = false
+    //   let isMessageForCurrentChat = false
+    //   let isMessageForUser = false
+
+    //   let chatType: 'dm' | 'channel'
+    //   let chatId: string
+    //   if (newMessage.channel_id) {
+    //     chatType = Channel
+    //     chatId = newMessage.channel_id
+    //   } else {
+    //     chatType = DM
+    //     chatId = newMessage.recipient_id === currentUserId ? newMessage.sender_id : newMessage.recipient_id
+    //   }
+    //   const queryKey = ['messages', chatId, chatType]
+    //   queryClient.setQueryData(
+    //     queryKey,
+    //     (oldData: InfiniteData<{ messages: any[]; nextOffset: number; hasMore: boolean }> | undefined) => {
+    //       if (!oldData) return oldData
+
+    //       const newPages = oldData.pages.map((page, index) => {
+    //         if (index === oldData.pages.length - 1) {
+    //           const currentMessages = currentSections.flatMap((section) => section.messages)
+    //           const currentMessageMap = new Map(currentMessages.map((msg) => [msg.id.toString(), msg]))
+    //           const validMessages = page.messages
+    //             .filter(
+    //               (msg) => currentMessageMap.has(msg.id.toString()) || msg.id === newMessage.id,
+    //             )
+    //             .map((msg) => {
+    //               const reduxMessage = currentMessageMap.get(msg.id.toString())
+    //               if (reduxMessage) {
+    //                 return {
+    //                   ...msg,
+    //                   ...reduxMessage,
+    //                   id: msg.id,
+    //                   created_at: msg.created_at,
+    //                   updated_at: reduxMessage.updated_at || msg.updated_at,
+    //                 }
+    //               }
+    //               return msg
+    //             })
+
+    //           return {
+    //             ...page,
+    //             messages: [
+    //               ...validMessages,
+    //               {
+    //                 ...newMessage,
+    //                 statuses: newMessage.statuses || [],
+    //                 reactions: newMessage.reactions || [],
+    //                 isPinned: newMessage.isPinned || false,
+    //                 isFavorite: newMessage.isFavorite || false,
+    //               },
+    //             ],
+    //           }
+    //         }
+    //         return page
+    //       })
+
+    //       return {
+    //         ...oldData,
+    //         pages: newPages,
+    //       }
+    //     },
+    //   )
+
+    //   if (newMessage.recipient_id === currentUserId) {
+    //     socket.emit(SOCKET.Emitters.Message_Delivered, {
+    //       messageId: newMessage.id,
+    //       senderId: newMessage.sender_id,
+    //     })
+    //   } else if (newMessage.channel_id && newMessage.sender_id !== currentUserId) {
+    //     socket.emit(SOCKET.Emitters.Message_Delivered, {
+    //       messageId: newMessage.id,
+    //       senderId: newMessage.sender_id,
+    //     })
+    //   }
+
+    //   if (newMessage.channel_id && currentSelectedChat?.type === Channel) {
+    //     isMessageForCurrentChat = newMessage.channel_id === currentSelectedChat.id
+    //     isMessageForUser = true
+    //   } else if (!newMessage.channel_id || newMessage?.type === DM) {
+    //     isMessageForCurrentChat =
+    //       currentSelectedChat?.type === DM &&
+    //       ((newMessage.sender_id === currentSelectedChat.id && newMessage.recipient_id === currentUserId) ||
+    //         (newMessage.sender_id === currentUserId && newMessage.recipient_id === currentSelectedChat.id))
+    //     isMessageForUser = newMessage.recipient_id === currentUserId
+    //   }
+
+    //   shouldNotify = isMessageForUser && newMessage.sender_id !== currentUserId
+
+    //   if (shouldNotify) {
+    //     const chatId = newMessage.channel_id || newMessage.sender_id
+    //     const chatType = newMessage.channel_id ? Channel : DM
+    //     const mutedChats = currentState?.mutedChats || {}
+
+    //     if (isChatMuted(mutedChats, chatId, chatType)) {
+    //       shouldNotify = false
+    //     }
+    //   }
+
+    //   if (isMessageForCurrentChat) {
+    //     const messageWithCompleteData = {
+    //       ...newMessage,
+    //       statuses: newMessage.statuses || [],
+    //       reactions: newMessage.reactions || [],
+    //       isPinned: newMessage.isPinned || false,
+    //       isFavorite: newMessage.isFavorite || false,
+    //     }
+
+    //     const messageDate = new Date(messageWithCompleteData.created_at)
+    //     const lastSection = currentSections[currentSections.length - 1]
+    //     const lastMessageDate = lastSection?.messages?.length
+    //       ? new Date(lastSection.messages[lastSection.messages.length - 1].created_at)
+    //       : null
+
+    //     const shouldCreateNewSection = !lastMessageDate || !isSameDay(messageDate, lastMessageDate)
+
+    //     let updatedSections = [...currentSections]
+
+    //     if (shouldCreateNewSection) {
+    //       const sectionLabel = getSectionLabel(messageDate)
+    //       updatedSections = [
+    //         ...currentSections,
+    //         {
+    //           label: sectionLabel,
+    //           messages: [messageWithCompleteData],
+    //         },
+    //       ]
+    //     } else {
+    //       updatedSections = updatedSections.map((section, index) => {
+    //         if (index === updatedSections.length - 1) {
+    //           return {
+    //             ...section,
+    //             messages: [...section.messages, messageWithCompleteData],
+    //           }
+    //         }
+    //         return section
+    //       })
+    //     }
+
+    //     dispatch(setSelectedChatMessages(updatedSections))
+    //   }
+
+    //   if (shouldNotify) {
+    //     const isWindowVisible = document.visibilityState === 'visible'
+    //     if (!isWindowVisible) {
+    //       NotificationService.playSound()
+    //       const senderName = newMessage.sender?.name || 'Someone'
+    //       const notificationIcon = getNotificationIcon(newMessage.sender)
+    //       const notificationTitle = newMessage.channel_id
+    //         ? `New message in ${currentSelectedChat?.name || 'Channel'}`
+    //         : `${senderName} sent a message`
+    //       const plainPreview = getPlainTextFromContent(newMessage.content).substring(0, 30) + '...'
+    //       NotificationService.showBrowserNotification(notificationTitle, {
+    //         body: plainPreview,
+    //         icon: notificationIcon,
+    //       })
+    //     }
+    //   }
+
+    //   dispatch(
+    //     updateChatOnNewMessage({
+    //       ...newMessage,
+    //       currentUserId,
+    //     }),
+    //   )
+    // }
+
     const handleReceiveMessage = (newMessage: any) => {
       const currentState = Store.getState().chat
       const currentSections = currentState?.selectedChatMessages || []
@@ -69,18 +251,48 @@ export const useSocketHandlers = () => {
 
           const newPages = oldData.pages.map((page, index) => {
             if (index === oldData.pages.length - 1) {
-              return {
-                ...page,
-                messages: [
-                  ...page.messages,
-                  {
-                    ...newMessage,
-                    statuses: newMessage.statuses || [],
-                    reactions: newMessage.reactions || [],
-                    isPinned: newMessage.isPinned || false,
-                    isFavorite: newMessage.isFavorite || false,
-                  },
-                ],
+              // Only update message states if they exist in Redux, don't filter out messages
+              const currentMessages = currentSections.flatMap((section) => section.messages)
+              const currentMessageMap = new Map(currentMessages.map((msg) => [msg.id.toString(), msg]))
+
+              // Don't filter out messages - preserve all existing messages and update their states
+              const updatedMessages = page.messages.map((msg) => {
+                const reduxMessage = currentMessageMap.get(msg.id.toString())
+                if (reduxMessage) {
+                  // Update with Redux state if it exists (preserves edited, pinned, favorite states)
+                  return {
+                    ...msg,
+                    ...reduxMessage,
+                    // Keep original server data for critical fields
+                    id: msg.id,
+                    created_at: msg.created_at,
+                    updated_at: reduxMessage.updated_at || msg.updated_at,
+                  }
+                }
+                return msg
+              })
+
+              const messageExists = updatedMessages.some((msg) => msg.id.toString() === newMessage.id.toString())
+
+              if (messageExists) {
+                return {
+                  ...page,
+                  messages: updatedMessages,
+                }
+              } else {
+                return {
+                  ...page,
+                  messages: [
+                    ...updatedMessages,
+                    {
+                      ...newMessage,
+                      statuses: newMessage.statuses || [],
+                      reactions: newMessage.reactions || [],
+                      isPinned: newMessage.isPinned || false,
+                      isFavorite: newMessage.isFavorite || false,
+                    },
+                  ],
+                }
               }
             }
             return page
@@ -196,7 +408,6 @@ export const useSocketHandlers = () => {
       )
     }
 
-    // User status handling
     const handleUserStatusUpdate = ({
       userId,
       status,
@@ -363,15 +574,65 @@ export const useSocketHandlers = () => {
       }
     }
 
-    const handleMessageDeleted = (data: DeletedMessagePayload & { newPrevMessage?: any; hasUnreadMentions?: boolean; wasUnread?: boolean }) => {
-      dispatch(deleteMessage({
-        messageId: data.messageId || data.id,
-        newPrevMessage: data.newPrevMessage,
-        deletedMessage: data.deletedMessage,
-        hasUnreadMentions: data.hasUnreadMentions,
-        wasUnread: data.wasUnread,
-      }));
+    const handleMessageDeleted = (
+      data: DeletedMessagePayload & { newPrevMessage?: any; hasUnreadMentions?: boolean; wasUnread?: boolean },
+    ) => {
+      dispatch(
+        deleteMessage({
+          messageId: data.messageId || data.id,
+          newPrevMessage: data.newPrevMessage,
+          deletedMessage: data.deletedMessage,
+          hasUnreadMentions: data.hasUnreadMentions,
+          wasUnread: data.wasUnread,
+        }),
+      )
+
+      // NEW: Sync React Query cache by removing the message from all pages
+      const currentUserId = user?.id
+      if (!currentUserId) return
+
+      let chatType: 'dm' | 'channel'
+      let chatId: string | number | undefined
+      if (data.channel_id) {
+        chatType = Channel
+        chatId = data.channel_id
+      } else {
+        chatType = DM
+        chatId = data.recipient_id === currentUserId ? data.sender_id : data.recipient_id
+      }
+      const queryKey = ['messages', chatId, chatType]
+      const messageIdStr = (data.messageId || data.id).toString()
+
+      queryClient.setQueryData(
+        queryKey,
+        (oldData: InfiniteData<{ messages: any[]; nextOffset: number; hasMore: boolean }> | undefined) => {
+          if (!oldData) return oldData
+
+          const newPages = oldData.pages.map((page) => {
+            const updatedMessages = page.messages.filter((msg) => msg.id.toString() !== messageIdStr)
+            return {
+              ...page,
+              messages: updatedMessages,
+            }
+          })
+
+          return {
+            ...oldData,
+            pages: newPages,
+          }
+        },
+      )
     }
+
+    // const handleMessageDeleted = (data: DeletedMessagePayload & { newPrevMessage?: any; hasUnreadMentions?: boolean; wasUnread?: boolean }) => {
+    //   dispatch(deleteMessage({
+    //     messageId: data.messageId || data.id,
+    //     newPrevMessage: data.newPrevMessage,
+    //     deletedMessage: data.deletedMessage,
+    //     hasUnreadMentions: data.hasUnreadMentions,
+    //     wasUnread: data.wasUnread,
+    //   }));
+    // }
 
     const handleMessageUpdated = (updatedMessage: UpdatedMessagePayload) => {
       dispatch(editMessage(updatedMessage))

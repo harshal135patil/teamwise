@@ -32,7 +32,6 @@ const Renderer = memo(({ value, mentions = [], message }: RendererProps) => {
   }, [])
 
   useEffect(() => {
-    console.log('isEdited:', isEdited, 'message:', value)
     if (!rendererRef.current || !value) {
       setIsEmpty(true)
       setIsEmojiOnly(false)
@@ -71,6 +70,7 @@ const Renderer = memo(({ value, mentions = [], message }: RendererProps) => {
             html = highlightCurrentUserMentions(html, user.id, user.name, mentions)
           }
           container.innerHTML = html
+
           if (isEdited) {
             const pTags = Array.from(container.querySelectorAll('p'))
 

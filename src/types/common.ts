@@ -114,7 +114,8 @@ export interface DeletedChannelPayload {
 
 export interface FileItem {
   id: string
-  type: 'image' | 'video' | 'file'
+  content:string
+  type: 'image' | 'video' | 'file'| 'link'
   fileName: string
   fileUrl: string
   fileSize?: number

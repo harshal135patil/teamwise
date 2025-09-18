@@ -4,7 +4,6 @@ import { mutations, queries } from '../../../../../api'
 import { Channel, DM } from '../../../../../constants'
 import { SvgIcon } from '../../../../../shared/icons'
 import { ConfirmModal } from '../../../../../shared/modal'
-import { Hint } from '../../../../../shared/tooltip'
 import { useAppSelector } from '../../../../../store/hooks'
 import { MessageActionsProps, MessagePayload } from '../../../../../types'
 import { Message } from '../../../../../types/common'
@@ -14,12 +13,12 @@ import MessageInfoModal from '../../modals/ReadMessageModal'
 import UserSelectionModal from '../../modals/UserSelectionModal'
 import EmojiWrapper from '../../widgets/EmojiWrapper'
 
-const MessageActions = ({ message, onReply, onEdit, actionPermission }: MessageActionsProps) => {
+const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageHoverChange }: MessageActionsProps) => {
   const { editMsg, deleteMsg, copyMsg, forwardMsg } = actionPermission
   const [forwardModalOpen, setForwardModalOpen] = useState(false)
   const [infoModalOpen, setInfoModalOpen] = useState(false)
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null)
-  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied'>('idle') // New state for copy feedback
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied'>('idle')
   const { user } = useAppSelector((store) => store.auth)
   const { mutate: deleteMutate, isPending } = mutations.useDeleteMessage()
   const { mutate: pinMessage } = mutations.usePinMessage()
@@ -143,14 +142,17 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission }: MessageA
 
   const confirmDelete = () => {
     if (!message?.id) return
-    deleteMutate({ id: message.id }, {
-      onSuccess: () => {
-        setConfirmDeleteOpen(false)
+    deleteMutate(
+      { id: message.id },
+      {
+        onSuccess: () => {
+          setConfirmDeleteOpen(false)
+        },
+        onError: () => {
+          toaster('error', 'This message cannot be deleted')
+        },
       },
-      onError: () => {
-        toaster('error', 'This message cannot be deleted')
-      }
-    })
+    )
   }
   const handleEdit = () => {
     onEdit(message)
@@ -184,67 +186,55 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission }: MessageA
   return (
     <>
       <ul className="chat-messages-icon">
-        <Hint label="Reply Message">
-          <li>
-            <SvgIcon className="common-svg-hw-btn" iconId="reply" onClick={() => onReply(message)} />
-          </li>
-        </Hint>
+        <li>
+          <SvgIcon className="common-svg-hw-btn" iconId="reply" onClick={() => onReply(message)} />
+        </li>
         <li>
           <EmojiWrapper
             id={`emoji-reaction-${message?.id}`}
-            hint="Add Reaction"
             onEmojiSelect={handleEmojiReaction}
             reactionPicker={true}
+            onPickerStateChange={onMessageHoverChange}
           >
             <SvgIcon className="common-svg-hw-btn" iconId="emoji-round-plus" />
           </EmojiWrapper>
         </li>
 
         {copyMsg && (
-          <Hint label={copyStatus === 'copied' ? 'Copied!' : 'Copy'}>
-            <li onClick={handleCopyMessage}>
-              <SvgIcon
-                className={`common-svg-hw-btn copied-success ${copyStatus === 'copied' ? 'copied-success' : ''}`}
-                iconId={copyStatus === 'copied' ? 'copied-icon' : 'copy-icon'}
-              />
-            </li>
-          </Hint> 
+          <li onClick={handleCopyMessage}>
+            <SvgIcon
+              className={`common-svg-hw-btn copied-success ${copyStatus === 'copied' ? 'copied-success' : ''}`}
+              iconId={copyStatus === 'copied' ? 'copied-icon' : 'copy-icon'}
+            />
+          </li>
         )}
 
         {deleteMsg && (
-          <Hint label="Delete Message">
-            <li onClick={() => setConfirmDeleteOpen(true)}>
-              <SvgIcon className="common-svg-hw-btn delete" iconId="trash-icon" />
-            </li>
-          </Hint>
+          <li onClick={() => setConfirmDeleteOpen(true)}>
+            <SvgIcon className="common-svg-hw-btn delete" iconId="trash-icon" />
+          </li>
         )}
 
         {forwardMsg && (
-          <Hint label="Forward Message">
-            <li
-              onClick={() => {
-                setSelectedMessage(message)
-                setForwardModalOpen(true)
-              }}
-            >
-              <SvgIcon className="common-svg-hw-btn" iconId="forward-icon" />
-            </li>
-          </Hint>
-        )} 
+          <li
+            onClick={() => {
+              setSelectedMessage(message)
+              setForwardModalOpen(true)
+            }}
+          >
+            <SvgIcon className="common-svg-hw-btn" iconId="forward-icon" />
+          </li>
+        )}
 
         {selectedChat?.type === 'channel' && isMe && (
-          <Hint label="Message Info">
-            <li onClick={handleShowInfo}>
-              <SvgIcon className="common-svg-hw-btn" iconId="read-by-close" />
-            </li>
-          </Hint>
+          <li onClick={handleShowInfo}>
+            <SvgIcon className="common-svg-hw-btn" iconId="read-by-close" />
+          </li>
         )}
 
         <Dropdown isOpen={dropdownOpen} toggle={toggleDropdown} direction="start">
           <DropdownToggle tag="li" className="list-unstyled" caret={false}>
-            <Hint label="More actions">
-              <SvgIcon className="common-svg-hw-btn" iconId="more-horizontal" />
-            </Hint>
+            <SvgIcon className="common-svg-hw-btn" iconId="more-horizontal" />
           </DropdownToggle>
 
           <DropdownMenu>
@@ -282,9 +272,9 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission }: MessageA
       <UserSelectionModal
         isOpen={forwardModalOpen}
         onClose={() => setForwardModalOpen(false)}
-        title="Forward to..." 
+        title="Forward to..."
         submitButtonText="Forward"
-        onSubmit={forwardMessage} 
+        onSubmit={forwardMessage}
         isMulti={true}
         excludeUsers={[user.id]}
       />

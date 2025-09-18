@@ -267,6 +267,42 @@ body,
     line-height: 1;
     font-size: 14px;
   }
+
+  .system-message-group {
+    .system-message {
+      color: rgba(var(--gray-medium), 1);
+      line-height: 1.4;
+      font-size: 14px;
+      margin-bottom: 4px;
+      
+      &:last-of-type {
+        margin-bottom: 8px;
+      }
+    }
+
+    .system-message-toggle-btn {
+      background: rgba(var(--primary-color), 0.1);
+      color: rgba(var(--primary-color), 1);
+      border: 1px solid rgba(var(--primary-color), 0.2);
+      border-radius: 12px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 4px;
+      
+      &:hover {
+        background: rgba(var(--primary-color), 0.15);
+        border-color: rgba(var(--primary-color), 0.3);
+        transform: translateY(-1px);
+      }
+      
+      &:active {
+        transform: translateY(0);
+      }
+    }
+  }
 }
 .mention {
   background-color: rgba(var(--light-gray-color), 1);

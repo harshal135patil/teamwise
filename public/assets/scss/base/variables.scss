@@ -2,18 +2,25 @@
     Variables Scss start
 ==========================**/
 :root {
-  --primary-color: 0, 69, 103; //#004567
-  --dark-primary-color: 0, 57, 85; // #003955
+  // --- old--color
+  // --primary-color: 0, 69, 103; //#004567
+  // --dark-primary-color: 0, 57, 85; // #003955
+  // --secondary-color: 25, 158, 224; //#199ee0
+  --primary-color: 85, 121, 248; // #5579F8
+  --dark-primary-color: 0, 57, 85; // #5579F8
   --secondary-color: 25, 158, 224; //#199ee0
+  --sidbar-text-color: 114, 114, 114; // #727272
   --gray-light-color: 243, 243, 243; //#f3f3f3
   --light-yellow-color: 255, 201, 0; //#ffc900
-  --gray-medium: 136, 136, 136; //#888888 
+  --header-bg-color: 241, 241, 241; //#F1F1F1 
+  --search-text-color: 0, 0, 0, 0.631 ; // #000000A1
+  --gray-medium: 136, 136, 136; //#888888
   --bs-emphasis-color-rgb: #f4f4f4;
   --bs-table-hover-bg: #fafafa;
   --btn-disabled-bg: #6c757d;
   --pagination-disable: 221, 219, 219; //#dddbdb 
   --toastify-color-success: #0daf7c;
-  --success-color: 13, 175, 124; //#0daf7c
+  --success-color: 13, 175, 124; //#0daf7c 
   --warning-color: 233, 135, 36; //#e98724 
   --toastify-icon-color-success: #0daf7c;
   --toastify-icon-color-warning: #e98724;
@@ -24,7 +31,7 @@
   --toastify-color-error: #e23625;
   --toastify-icon-color-error: #e23625;
   --toastify-color-primary: #004567;
-  --toastify-color-secondary: #0894d9;
+  --toastify-color-secondary: #0894d9; 
   --data-table-icon-tb-hw: 20px;
   --svg-stroke-color: 102, 102, 102; //#666666
   --icon-header-stroke: 41, 45, 50; //#292d32
@@ -67,7 +74,9 @@
 // }
 
 /*=========== Theme Colors Variables ===========*/
-$primary-color: #004567;
+// $primary-color: #004567;
+// $secondary-color: #0894d9;
+$primary-color: #5579F8;
 $secondary-color: #0894d9;
 $danger-color: #e23625;
 $success-color: #0daf7c;

@@ -925,17 +925,51 @@ $page-colors: (
     color: rgba(var(--white), 1);
   }
 }
+.user-placeholder-primary {
+  padding: 14px;
+  background-color: rgba(var(--primary-color), 1);
+  // border-radius: 100%;
+  cursor: pointer;
+  text-align: center;
+
+  span {
+    font-weight: 500;
+    color: rgba(var(--white), 1);
+  }
+}
+
+.user-placeholder-primary-light {
+  padding: 14px;
+  background-color: rgba(var(--primary-color), 0.22);
+  text-align: center;
+
+  span {
+    font-weight: 500;
+    color: rgba(var(--primary-color), 1);
+  }
+}
+
+.user-placeholder-primary-text {
+  padding: 14px;
+  background-color: rgba(var(--primary-color), 0.22);
+  text-align: center;
+
+  span {
+    font-weight: 500;
+    color: rgba(var(--white), 1);
+  }
+}
 
 .letter-box-secondary {
   color: rgba(var(--white), 1);
   border-radius: 3.2px;
-  font-size: 10px;
+  font-size: 10px; 
   display: flex;
   align-items: center;
   justify-content: center;
   height: 14px;
   width: 14px;
-  background-color: rgba(var(--secondary-color), 1);
+  background-color: rgba(var(--primary-color), 1);
   font-weight: 500;
 }
 
@@ -1150,7 +1184,7 @@ li {
           align-items: center;
           .chat-meta {
             .unread-badge {
-              background-color: rgba(var(--secondary-color), 0.1);
+              background-color: rgba(var(--secondary-color), 0.1); 
             }
           }
         }
@@ -1331,7 +1365,7 @@ li {
 
         .btn-primary {
           margin-top: auto;
-          background-color: rgba(var(--dark-primary-color), 1) !important;
+          background-color: rgba(var(--primary-color), 1) !important;
           color: rgba(var(--white), 1);
           border: unset;
 
@@ -1606,7 +1640,7 @@ li {
     margin-top: 30px;
     position: absolute;
     top: 0;
-    background-color: rgba(var(--dark-primary-color), 1);
+    background-color: rgba(var(--primary-color), 1);
     justify-items: center;
     .reminder-content {
       .reminder-icon {
@@ -1942,7 +1976,7 @@ li {
 //   }
 
 //   .react-select__menu {
-//     background-color: rgba(var(--dark-primary-color), 1);
+//     background-color: rgba(var(--primary-color), 1);
 //     border: 1px solid rgba(var(--white), 15%);
 //     border-radius: 6px;
 //     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
@@ -2173,7 +2207,7 @@ li {
 }
 
 .custom-reminder-calendar {
-  background-color: rgba(var(--dark-primary-color), 1);
+  background-color: rgba(var(--primary-color), 1);
   border: 1px solid rgba(var(--white), 15%);
   border-radius: 8px;
   padding: 8px;
@@ -2291,7 +2325,7 @@ li {
 
   .react-datepicker__month-dropdown,
   .react-datepicker__year-dropdown {
-    background-color: rgba(var(--dark-primary-color), 1);
+    background-color: rgba(var(--primary-color), 1);
     border: 1px solid rgba(var(--white), 15%);
     border-radius: 4px;
 
@@ -2340,7 +2374,7 @@ li {
   }
 
   option {
-    background-color: rgba(var(--dark-primary-color), 1);
+    background-color: rgba(var(--primary-color), 1);
     color: rgba(var(--white), 1);
   }
 }

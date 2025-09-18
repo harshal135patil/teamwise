@@ -2,7 +2,6 @@ import { memo } from 'react'
 import { Channel } from '../../../../constants'
 import { SvgIcon } from '../../../../shared/icons'
 import ChatAvatar from '../../../../shared/image/ChatAvatar'
-import { Hint } from '../../../../shared/tooltip'
 import { useAppSelector } from '../../../../store/hooks'
 import { ChatItem } from '../../../../types'
 import { getMessagePreview } from '../../utils/custom-functions'
@@ -53,9 +52,7 @@ const ChatListItem = memo(
             </div>
           )}
           <div className={`pin-icon ${chat.pinned ? 'pinned' : ''}`} onClick={onPin}>
-            <Hint label={chat.pinned ? 'Unpin chat' : 'Pin chat'} placement="right">
-              <SvgIcon iconId={chat.pinned ? 'pinned' : 'pin'} />
-            </Hint>
+            <SvgIcon iconId={chat.pinned ? 'pinned' : 'pin'} />
           </div>
         </div>
       </li>

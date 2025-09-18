@@ -9,6 +9,7 @@ import { useDebounce } from '../../../../utils/hooks'
 import ChatListItem from './ChatListItem'
 import SearchBox from './search/SearchBox'
 import SearchResultItem from './search/SearchResultItem'
+import { SvgIcon } from '../../../../shared/icons'
 
 const UserChannelSidebar = () => {
   const { allChats, selectedChat, unreadCounts } = useAppSelector((store) => store.chat)
@@ -310,7 +311,7 @@ const UserChannelSidebar = () => {
                 {filterChats(unpinnedChats)?.length ? (
                   <div className="sidebar-header">
                     <span>Chats & Channels </span>
-                    {/* <SvgIcon iconId="vertical-dots" className="vertical-dots-icon" /> */}
+                    <SvgIcon iconId="vertical-dots" className="vertical-dots-icon" />
                   </div>
                 ) : null}
                 <ul className="chat-list custom-scrollbar">

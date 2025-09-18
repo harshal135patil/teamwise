@@ -16,7 +16,7 @@ const ConfirmModal = ({
   iconId,
   showIcon = true,
   showCancelButton = true,
-  loadingText,
+  loadingText, 
 }: ConfirmModalProps) => {
   const getVariantConfig = () => {
     switch (variant) {
@@ -44,7 +44,7 @@ const ConfirmModal = ({
       case 'info':
         return {
           icon: iconId || 'confirmation',
-          iconClass: 'info-fill-stroke',
+          iconClass: 'info-fill-stroke', 
           confirmColor: 'primary' as const,
           loaderVariant: 'info',
         }

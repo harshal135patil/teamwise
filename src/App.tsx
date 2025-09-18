@@ -19,6 +19,7 @@ function AppContent() {
   const { permissionModal } = useAppSelector((state) => state.teamSetting);
   const { isAuthenticated } = useAppSelector((state) => state.auth);
   
+  // Only fetch team settings when user is authenticated
   const { data: teamSettingData } = queries.useGetTeamSetting({ enabled: !!isAuthenticated });
 
   useEffect(() => {

@@ -255,7 +255,7 @@ const chatSlice = createSlice({
       state.allChats = state.allChats.filter((chat) => !(chat.id === channelId))
 
       if (state.selectedChat?.id === channelId) {
-        state.selectedChat = null 
+        state.selectedChat = null
         storage.removeItem(STORAGE_KEYS.SELECTED_CHAT)
       }
     },
@@ -390,21 +390,31 @@ const chatSlice = createSlice({
       state.selectedChatMessages = state.selectedChatMessages.map((section) => ({
         ...section,
         messages: section.messages.map((msg: Message) =>
-          msg.id === updatedMessage.id ? { ...msg, ...updatedMessage } : msg,
+          String(msg.id) === String(updatedMessage.id)
+            ? {
+                ...msg,
+                ...updatedMessage,
+                isEdited: updatedMessage.isEdited !== undefined ? updatedMessage.isEdited : true,
+                updated_at: updatedMessage.updated_at || new Date().toISOString(),
+              }
+            : msg,
         ),
       }))
-
       state.allChats = state.allChats.map((chat) => {
-        if (chat.last_message?.id === updatedMessage.id) {
+        if (chat.last_message?.id && String(chat.last_message.id) === String(updatedMessage.id)) {
           return {
             ...chat,
-            last_message: { ...chat.last_message, ...updatedMessage },
+            last_message: {
+              ...chat.last_message,
+              ...updatedMessage,
+              isEdited: updatedMessage.isEdited !== undefined ? updatedMessage.isEdited : true,
+              updated_at: updatedMessage.updated_at || new Date().toISOString(),
+            },
           }
         }
         return chat
       })
     },
-
     deleteMessage: (
       state,
       action: PayloadAction<{
@@ -419,9 +429,10 @@ const chatSlice = createSlice({
 
       state.selectedChatMessages = state.selectedChatMessages
         .map((section) => {
-          const filteredMessages = section.messages.filter((msg: Message) => msg.id !== messageId)
+          const filteredMessages = section.messages.filter((msg: Message) => String(msg.id) !== String(messageId))
+
           if (section.label && filteredMessages.length === 0) {
-            return null // remove section entirely
+            return null
           }
           return {
             ...section,
@@ -435,14 +446,15 @@ const chatSlice = createSlice({
       )
 
       if (chatIndex !== -1) {
-        const allRemainingMessages = state.selectedChatMessages.flatMap((section) => section.messages)
+        if (state.allChats[chatIndex].last_message?.id?.toString() === messageId.toString()) {
+          const allRemainingMessages = state.selectedChatMessages.flatMap((section) => section.messages)
+          const newLastMessage = allRemainingMessages.length
+            ? allRemainingMessages[allRemainingMessages.length - 1]
+            : newPrevMessage
 
-        const newLastMessage = allRemainingMessages.length
-          ? allRemainingMessages[allRemainingMessages.length - 1]
-          : null
-
-        state.allChats[chatIndex].last_message = newLastMessage
-        state.allChats[chatIndex].latest_message_at = newLastMessage?.created_at || null
+          state.allChats[chatIndex].last_message = newLastMessage
+          state.allChats[chatIndex].latest_message_at = newLastMessage?.created_at || null
+        }
       }
 
       state.allChats = state.allChats.map((chat) => {
@@ -450,7 +462,7 @@ const chatSlice = createSlice({
         let shouldDecrementUnread = false
         let shouldUpdateLastMessage = false
 
-        if (chat.last_message?.id === messageId) {
+        if (chat.last_message?.id?.toString() === messageId.toString()) {
           shouldUpdateLastMessage = true
         }
 
@@ -458,7 +470,8 @@ const chatSlice = createSlice({
           if (wasUnread !== undefined) {
             shouldDecrementUnread = wasUnread
           } else {
-            const isFromCurrentUser = deletedMessage.sender_id === state.selectedChat?.currentUserId || false
+            const currentUserId = state.selectedChat?.id
+            const isFromCurrentUser = deletedMessage.sender_id === currentUserId
             shouldDecrementUnread = !isFromCurrentUser
           }
         }
@@ -473,7 +486,17 @@ const chatSlice = createSlice({
             state.hasUnreadMentions[chatKey] = false
           }
 
-          chat.unread_count = nextUnread
+          const updatedChat = { ...chat, unread_count: nextUnread }
+
+          if (shouldUpdateLastMessage) {
+            return {
+              ...updatedChat,
+              last_message: newPrevMessage || null,
+              latest_message_at: newPrevMessage?.created_at || null,
+            }
+          }
+
+          return updatedChat
         }
 
         if (shouldUpdateLastMessage) {
@@ -487,16 +510,13 @@ const chatSlice = createSlice({
         return chat
       })
 
-      if (deletedMessage) {
+      if (deletedMessage && hasUnreadMentions !== undefined) {
         const isChannel = !!deletedMessage.channel_id
-
         const deletedMessageChatKey = isChannel
           ? `channel_${deletedMessage.channel_id}`
           : `dm_${deletedMessage.sender_id}`
 
-        if (hasUnreadMentions !== undefined) {
-          state.hasUnreadMentions[deletedMessageChatKey] = hasUnreadMentions
-        }
+        state.hasUnreadMentions[deletedMessageChatKey] = hasUnreadMentions
       }
     },
     updateMessagePinStateWithData: (

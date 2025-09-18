@@ -5,6 +5,10 @@ import { ChangeEvent } from 'react'
 const SearchInput = ({ value, onChange, placeholder, onReset }: SearchInputProps) => {
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     onChange(e.target.value)
+  }
+
+  const handleClear = () => {
+    onChange('')
     if (onReset) {
       onReset()
     }
@@ -14,7 +18,13 @@ const SearchInput = ({ value, onChange, placeholder, onReset }: SearchInputProps
     <div className="search-box">
       <input type="text" placeholder={placeholder} value={value} onChange={handleChange} />
       <div className="search-icon">
-        <SvgIcon iconId="search-bar" />
+        {value ? (
+          <button type="button" onClick={handleClear} className="clear-search">
+            <SvgIcon iconId="close" />
+          </button>
+        ) : (
+          <SvgIcon iconId="search-bar" />
+        )}
       </div>
     </div>
   )

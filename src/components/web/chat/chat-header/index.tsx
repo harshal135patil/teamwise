@@ -217,11 +217,11 @@ const ChatHeader = () => {
               <div className="text-group" onClick={handleOpenDetailsModal}>
                 <div className="name">
                   {`${selectedChat?.name} ${isMyChat ? '(ME)' : ''}`}
-                  {selectedChat?.type !== DM && <SvgIcon iconId="dropdown-arrow" className="dropdown-icon" />}
+                  {selectedChat?.type !== DM && <SvgIcon iconId="drop-down-menu" className="dropdown-icon" />}
                 </div>
                 <div className="status">{getStatusDisplay()}</div>
               </div>
-            </div>
+            </div> 
           </div>
         )}
 

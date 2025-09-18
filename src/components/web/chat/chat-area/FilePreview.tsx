@@ -14,7 +14,6 @@ const isImage = (file: File): boolean => {
 
 const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile }) => {
   const [showModal, setShowModal] = useState(false)
-  console.log(files)
 
   const galleryImages = useMemo(() => {
     if (!files) return []

@@ -32,10 +32,21 @@ const SimpleModal: FC<SimpleModalProps> = ({
   fade = true,
   backdropTransition,
   modalTransition,
-  modalClassName = ''
+  modalClassName = '',
 }) => {
   const [actionLoadingStates, setActionLoadingStates] = useState<Record<number, boolean>>({})
   const modalRef = useRef<HTMLDivElement>(null)
+
+  const [isExpanded, setIsExpanded] = useState(false)
+
+  const maxLength = 150
+
+  // Check if subtitle is a string
+  const isStringSubtitle = typeof subtitle === 'string'
+
+  const shouldTruncate = isStringSubtitle && subtitle.length > maxLength
+
+  const displayedText = shouldTruncate && !isExpanded ? (subtitle as string).slice(0, maxLength) + '...' : subtitle
 
   // Handle escape key
   const handleKeyDown = useCallback(
@@ -129,9 +140,25 @@ const SimpleModal: FC<SimpleModalProps> = ({
         >
           <div className="modal-title-container">
             {title && <h4 className="modal-title mb-0">{title}</h4>}
+
             {subtitle && (
               <p className="modal-subtitle text-muted mb-0 mt-1" style={{ fontSize: '0.875rem' }}>
-                {subtitle}
+                {displayedText}
+                {shouldTruncate && (
+                  <button
+                    onClick={() => setIsExpanded((prev) => !prev)}
+                    style={{
+                      border: 'none',
+                      background: 'none',
+                      color: '#007bff',
+                      cursor: 'pointer',
+                      fontSize: '0.875rem',
+                      padding: 0,
+                    }}
+                  >
+                    {isExpanded ? 'View less' : 'View more'}
+                  </button>
+                )}
               </p>
             )}
           </div>

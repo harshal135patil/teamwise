@@ -14,6 +14,7 @@ function useApiPost<TInput, TResponse>(
   callback: (input: TInput) => Promise<TResponse>,
   options?: UseMutationOptions<TResponse, CombinedErrorResponse, TInput>,
 ) {
+
   const q = useQueryClient()
 
   return useMutation<TResponse, CombinedErrorResponse, TInput>({
@@ -26,15 +27,19 @@ function useApiPost<TInput, TResponse>(
       }
       options?.onSuccess?.(data, variables, context)
     },
-    onError: options?.onError ? ((error: CombinedErrorResponse) => {
-      switch (error.status) {
-        case HTTP_STATUS.UNAUTHORIZED:
-          break
-        default:
-          toaster('error', errorMessage(error))
-          break
+    onError: (error: CombinedErrorResponse, variables, context) => {
+      if (options?.onError) {
+        options.onError(error, variables, context)
+      } else {
+        switch (error.status) {
+          case HTTP_STATUS.UNAUTHORIZED:
+            break
+          default:
+            toaster('error', errorMessage(error))
+            break
+        }
       }
-    }) : options?.onError,
+    },
   })
 }
 

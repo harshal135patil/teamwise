@@ -408,6 +408,7 @@ const ChatArea = ({
     const parentMessage = message.parent_id ? message?.parent : null
     const isLastMessage = msgIndex === messages.length - 1
     const isEditing = editingMessage?.id === message.id
+    const isMyMessage = message.sender_id == user.id
 
     const messageContent = (
       <MessageRenderer
@@ -428,6 +429,7 @@ const ChatArea = ({
         handleEditMessage={handleEditMessage}
         handleCancelEdit={handleCancelEdit}
         allChatMessages={selectedChatMessages}
+        sectionMessages={messages}
       />
     )
 
@@ -456,18 +458,20 @@ const ChatArea = ({
       <li
         key={`message-${message.id}-${sectionLabel}-${msgIndex}`}
         data-message-id={message.id}
-        className={`chat-item-data flex-items-end msg-hover ${message.message_type == 'reminder' ? 'reminder-message' : ''} ${
+        className={`chat-item-data flex-items-end msg-hover ${isMyMessage ?'sent':'received'} ${message.message_type == 'reminder' ? 'reminder-message' : ''} ${
           message.isPinned ? 'message-pinned' : ''
         } chat-content-list`}
       >
-        {messageContent}
-        {children.length > 0 && (
-          <ul className="grouped-messages ps-0">
-            {children.map((child, childIdx) =>
-              renderMessageItem(child, sectionLabel, msgIndex + 1 + childIdx, messages),
-            )}
-          </ul>
-        )}
+        {/* <div> */}
+          {messageContent}
+          {children.length > 0 && (
+            <ul className="grouped-messages ps-0">
+              {children.map((child, childIdx) =>
+                renderMessageItem(child, sectionLabel, msgIndex + 1 + childIdx, messages),
+              )}
+            </ul>
+          )}
+        {/* </div> */}
       </li>
     )
   }
@@ -477,45 +481,45 @@ const ChatArea = ({
 
   useEffect(() => {
     const handleCopy = (e: ClipboardEvent) => {
-      const selection = window.getSelection();
-      if (!selection || selection.rangeCount === 0) return;
+      const selection = window.getSelection()
+      if (!selection || selection.rangeCount === 0) return
 
-      const range = selection.getRangeAt(0);
-      const selectedMessages: Message[] = [];
-      const messageElements = containerRef.current?.querySelectorAll('[data-message-id]');
+      const range = selection.getRangeAt(0)
+      const selectedMessages: Message[] = []
+      const messageElements = containerRef.current?.querySelectorAll('[data-message-id]')
 
       if (messageElements) {
         messageElements.forEach((el) => {
           if (range.intersectsNode(el)) {
-            const id = el.getAttribute('data-message-id');
+            const id = el.getAttribute('data-message-id')
             if (id) {
-              const msg = findMessageById(id);
-              if (msg) selectedMessages.push(msg);
+              const msg = findMessageById(id)
+              if (msg) selectedMessages.push(msg)
             }
           }
-        });
+        })
       }
 
       if (selectedMessages.length > 0) {
-        e.preventDefault();
-        const formatted = formatMessagesForCopy(selectedMessages, getUserNameForPin);
+        e.preventDefault()
+        const formatted = formatMessagesForCopy(selectedMessages, getUserNameForPin)
         navigator.clipboard.writeText(formatted).catch((err) => {
-          console.error('Failed to copy formatted messages:', err);
-        });
+          console.error('Failed to copy formatted messages:', err)
+        })
       }
-    };
+    }
 
-    const container = containerRef.current;
+    const container = containerRef.current
     if (container) {
-      container.addEventListener('copy', handleCopy);
+      container.addEventListener('copy', handleCopy)
     }
 
     return () => {
       if (container) {
-        container.removeEventListener('copy', handleCopy);
+        container.removeEventListener('copy', handleCopy)
       }
-    };
-  }, [containerRef, findMessageById, getUserNameForPin, selectedChatMessages]);
+    }
+  }, [containerRef, findMessageById, getUserNameForPin, selectedChatMessages])
 
   return isLoading ? (
     <div className="custom-loader-chat">

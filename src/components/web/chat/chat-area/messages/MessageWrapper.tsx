@@ -1,8 +1,7 @@
 import { format } from 'date-fns'
-import { memo, useMemo, useCallback, ReactNode, FC } from 'react'
+import { FC, memo, ReactNode, useCallback, useMemo, useState } from 'react'
 import { Channel, MessageType, RoleType } from '../../../../../constants'
 import { SvgIcon } from '../../../../../shared/icons'
-import { Hint } from '../../../../../shared/tooltip'
 import { useAppSelector } from '../../../../../store/hooks'
 import { BaseMessageProps } from '../../../../../types/common'
 import { getMetadata } from '../../../utils/custom-functions'
@@ -53,19 +52,10 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
       () => (pinnedById != null ? getUserNameForPin(pinnedById, pinData) : 'Unknown User'),
       [pinnedById, getUserNameForPin, pinData],
     )
+    const [isHovered, setIsHovered] = useState(false)
 
     const messageMetaData = useMemo(() => getMetadata(message), [message])
     const isForwarded = useMemo(() => (messageMetaData && messageMetaData?.forwarded) || false, [messageMetaData])
-
-    // const isEdited = useMemo(
-    //   () =>
-    //     message.message_type !== MessageType.Call &&
-    //     (message?.isEdited ||
-    //       (message?.created_at &&
-    //         message?.updated_at &&
-    //         new Date(message.updated_at).getTime() - new Date(message.created_at).getTime() > 1000)),
-    //   [message?.isEdited, message?.created_at, message?.updated_at],
-    // )
 
     const isMyMessage = useMemo(() => message.sender_id == user.id, [message.sender_id, user.id])
 
@@ -144,14 +134,16 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
             message?.isPinned ? 'message-pinned' : ''
           } ${message?.isFavorite ? 'message-favorite' : ''} ${!groupWithPrevious ? 'message-align' : ''} msg-hover chat-item ${
             groupWithPrevious ? 'chat-content-list' : ''
-          }`}
+          } ${isEditing ? 'message-editor' : ''}`}
+          onMouseEnter={() => setIsHovered(true)} // Set hover state
+          onMouseLeave={() => setIsHovered(false)}
         >
           {!groupWithPrevious && !hideAvatar && <UserChatAvatar message={message} customIcon={customIcon} />}
 
           {groupWithPrevious && (
-            <Hint label={format(new Date(message?.created_at), "d MMMM 'at' hh.mm.ss a")}>
-              <span className="chat-time">{format(new Date(message?.created_at), 'HH:mm')}</span>
-            </Hint>
+            // <Hint label={format(new Date(message?.created_at), "d MMMM 'at' hh.mm.ss a")}>
+            <span className="chat-time">{format(new Date(message?.created_at), 'HH:mm')}</span>
+            // </Hint>
           )}
 
           <div className="chat-content">
@@ -183,6 +175,7 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
 
               {!hideStatus && !parentMessage && (
                 <div className="common-flex gap-2">
+                  {/* <span className="visible-chat-time">{format(new Date(message.created_at), 'HH:mm')}</span> */}
                   {message?.isFavorite && (
                     <SvgIcon className={`common-svg-hw-btn ${message?.isFavorite ? 'star-svg' : ''}`} iconId="star" />
                   )}
@@ -194,12 +187,13 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
             {message?.reactions?.length > 0 && <MessageReactions message={message} findMessageById={findMessageById} />}
           </div>
 
-          {!isEditing && !hideActions && (
+          {!isEditing && !hideActions && isHovered && (
             <MessageActions
               actionPermission={actionPermission}
               onReply={onReply}
               onEdit={handleEditMessage}
               message={message}
+              onMessageHoverChange={setIsHovered}
             />
           )}
         </div>

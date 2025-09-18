@@ -1,23 +1,21 @@
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { queries } from '../../api'
 import { useAppDispatch, useAppSelector } from '../../store/hooks'
 import { selectChat, setAllTeamMembers } from '../../store/slices/chatSlice'
-import { queries } from '../../api'
 import { ChatItem, SingleTeam } from '../../types'
 
-export const useDirectoryData = (activeTab: string, membersLimit: number, channelsLimit: number) => {
+export const useDirectoryData = (activeTab: string) => {
   // State
   const [searchTerm, setSearchTerm] = useState('')
-  const [viewMore, setViewMore] = useState(false)
   const [channelSearchTerm, setChannelSearchTerm] = useState('')
-  const [viewMoreChannels, setViewMoreChannels] = useState(false)
 
   const { allChats, allTeamMembers } = useAppSelector((store) => store.chat)
   const dispatch = useAppDispatch()
 
   // API call
   const { data: teamMembersData, isLoading: isLoadingMembers } = queries.useGetTeamMembersList(
-    {},
-    { enabled: activeTab === '2' },
+    { all: true },
+    { enabled: activeTab == '2' },
   )
 
   // Effects
@@ -29,9 +27,7 @@ export const useDirectoryData = (activeTab: string, membersLimit: number, channe
 
   useEffect(() => {
     setSearchTerm('')
-    setViewMore(false)
     setChannelSearchTerm('')
-    setViewMoreChannels(false)
   }, [activeTab])
 
   // Data processing functions
@@ -70,22 +66,19 @@ export const useDirectoryData = (activeTab: string, membersLimit: number, channe
     )
   }, [allTeamMembers])
 
-  // Filtered data with pagination
+  // Filtered data
   const getFilteredTeamMembers = useMemo(() => {
     const allMembers: ChatItem[] = getTeamMembers()
     const filteredMembers: ChatItem[] = searchTerm
       ? allMembers.filter(
-          (member: ChatItem) =>
-            member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            member.email?.toLowerCase().includes(searchTerm.toLowerCase()),
-        )
+        (member: ChatItem) =>
+          member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          member.email?.toLowerCase().includes(searchTerm.toLowerCase()),
+      )
       : allMembers
 
-    if (!searchTerm && !viewMore && filteredMembers.length > membersLimit) {
-      return filteredMembers.slice(0, membersLimit)
-    }
     return filteredMembers
-  }, [getTeamMembers, searchTerm, viewMore, membersLimit])
+  }, [getTeamMembers, searchTerm])
 
   const getFilteredChannels = useMemo(() => {
     const allChannelList = getChannels()
@@ -93,20 +86,10 @@ export const useDirectoryData = (activeTab: string, membersLimit: number, channe
       ? allChannelList.filter((c) => c.name && c.name.toLowerCase().includes(channelSearchTerm.toLowerCase()))
       : allChannelList
 
-    if (!channelSearchTerm && !viewMoreChannels && filtered.length > channelsLimit) {
-      return filtered.slice(0, channelsLimit)
-    }
     return filtered
-  }, [getChannels, channelSearchTerm, viewMoreChannels, channelsLimit])
+  }, [getChannels, channelSearchTerm])
 
   // Action handlers
-  const toggleViewMore = useCallback(() => {
-    setViewMore((prev) => !prev)
-  }, [])
-
-  const toggleViewMoreChannels = useCallback(() => {
-    setViewMoreChannels((prev) => !prev)
-  }, [])
 
   const handleChatSelect = useCallback(
     (selectedItem: ChatItem) => {
@@ -137,12 +120,8 @@ export const useDirectoryData = (activeTab: string, membersLimit: number, channe
     // State
     searchTerm,
     setSearchTerm,
-    viewMore,
-    setViewMore,
     channelSearchTerm,
     setChannelSearchTerm,
-    viewMoreChannels,
-    setViewMoreChannels,
     isLoadingMembers,
 
     // Data
@@ -154,8 +133,6 @@ export const useDirectoryData = (activeTab: string, membersLimit: number, channe
     filteredChannels: getFilteredChannels,
 
     // Actions
-    toggleViewMore,
-    toggleViewMoreChannels,
     handleChatSelect,
   }
 }

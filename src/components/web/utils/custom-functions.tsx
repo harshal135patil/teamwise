@@ -511,3 +511,51 @@ export const formatMessagesForCopy = (messages: Message[], getUserName: (userId:
     return `[${timestamp}] ${senderName}: ${messageContent}`;
   }).join('\n');
 };
+
+export const getConsecutiveSystemMessages = (messages: Message[], currentIndex: number): Message[] => {
+  const consecutiveMessages: Message[] = []
+  
+  // Safety check for valid index and message array
+  if (!messages || currentIndex < 0 || currentIndex >= messages.length) {
+    return consecutiveMessages
+  }
+  
+  const currentMessage = messages[currentIndex]
+  
+  if (currentMessage.message_type !== MessageType.System) {
+    return [currentMessage]
+  }
+
+  // Look backward for consecutive system messages
+  let backwardIndex = currentIndex
+  while (backwardIndex >= 0 && messages[backwardIndex].message_type === MessageType.System) {
+    consecutiveMessages.unshift(messages[backwardIndex])
+    backwardIndex--
+  }
+
+  // Look forward for consecutive system messages
+  let forwardIndex = currentIndex + 1
+  while (forwardIndex < messages.length && messages[forwardIndex].message_type === MessageType.System) {
+    consecutiveMessages.push(messages[forwardIndex])
+    forwardIndex++
+  }
+
+  return consecutiveMessages
+}
+
+export const isFirstInSystemMessageGroup = (messages: Message[], currentIndex: number): boolean => {
+  // Safety check for valid index and message array
+  if (!messages || currentIndex < 0 || currentIndex >= messages.length) {
+    return false
+  }
+  
+  const currentMessage = messages[currentIndex]
+  
+  if (currentMessage.message_type !== MessageType.System) {
+    return false
+  }
+
+  // Check if the previous message is also a system message
+  const prevMessage = messages[currentIndex - 1]
+  return !prevMessage || prevMessage.message_type !== MessageType.System
+}

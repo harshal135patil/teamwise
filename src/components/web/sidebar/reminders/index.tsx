@@ -10,7 +10,7 @@ const Reminders = () => {
   const [showCompleted, setShowCompleted] = useState(false)
   const { data: reminders = [], isLoading } = queries.useGetReminders()
 
-  const handleBackToNoReminder = () => {
+  const handleBackToReminder = () => {
     setReminderState('reminder')
   }
 
@@ -38,7 +38,7 @@ const Reminders = () => {
       }
       return `Channel ${reminder.channel_id}`
     }
-    
+
     // Check if it's a user reminder
     if (reminder.recipient_id) {
       if (reminder.recipient) {
@@ -46,30 +46,26 @@ const Reminders = () => {
       }
       return `User ${reminder.recipient_id}`
     }
-    
+
     // Fallback for self-reminders or unknown type
     return 'Remind Me'
   }
 
   const now = new Date()
-  const upcomingReminders = reminders.filter(reminder =>
-    !reminder.is_sent && new Date(reminder.remind_at) > now
-  )
-  const completedReminders = reminders.filter(reminder =>
-    reminder.is_sent || new Date(reminder.remind_at) <= now
-  )
+  const upcomingReminders = reminders.filter((reminder) => !reminder.is_sent && new Date(reminder.remind_at) > now)
+  const completedReminders = reminders.filter((reminder) => reminder.is_sent || new Date(reminder.remind_at) <= now)
 
-  if (isLoading && reminderState === 'reminder') {
+  if (isLoading) {
     return <div className="reminder-section custom-scrollbar">Loading reminders...</div>
   }
 
   return (
     <div className="reminder-section custom-scrollbar">
-      {reminderState === 'reminder' ? (
+      {isLoading ? (
+        'Loading Reminders...'
+      ) : reminderState === 'reminder' ? (
         <div className="custom-reminder-section">
-          <div className="reminder-header">
-            UPCOMING REMINDERS
-          </div>
+          <div className="reminder-header">UPCOMING REMINDERS</div>
 
           {upcomingReminders.length > 0 ? (
             upcomingReminders.map((rem) => (
@@ -93,13 +89,8 @@ const Reminders = () => {
 
           {completedReminders.length > 0 && (
             <div className="hide-completed-toggle" onClick={toggleShowCompleted}>
-              <span className="toggle-text">
-                {showCompleted ? 'Hide completed' : 'Show completed'}
-              </span>
-              <SvgIcon
-                iconId={showCompleted ? "arrow-top" : "arrow-bottom"}
-                className="common-svg-hw"
-              />
+              <span className="toggle-text">{showCompleted ? 'Hide completed' : 'Show completed'}</span>
+              <SvgIcon iconId={showCompleted ? 'arrow-top' : 'arrow-bottom'} className="common-svg-hw" />
             </div>
           )}
 
@@ -116,17 +107,13 @@ const Reminders = () => {
           )}
 
           <div className="reminder-action">
-            <SolidButton
-              color='secondary'
-              className="w-100"
-              onClick={() => setReminderState('create-reminder')}
-            >
+            <SolidButton color="secondary" className="w-100" onClick={() => setReminderState('create-reminder')}>
               <SvgIcon iconId="plus" className="common-svg-btn" /> Create a Reminder
             </SolidButton>
           </div>
         </div>
       ) : (
-        <CreateReminder onBack={handleBackToNoReminder} />
+        <CreateReminder onBack={handleBackToReminder} />
       )}
     </div>
   )

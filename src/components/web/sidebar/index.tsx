@@ -1,16 +1,16 @@
 import { useSelector } from 'react-redux'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { queries } from '../../../api'
 import { SvgIcon } from '../../../shared/icons'
 import { useAppDispatch } from '../../../store/hooks'
 import { setSidebarToggle } from '../../../store/slices/admin/layoutSlice'
 import { RootState } from '../../../store/store'
 import Directory from './directory'
+import Files from './files'
 import Reminders from './reminders'
 import ToolSidebar from './tools-sidebar'
 import UserChannelSidebar from './user-channel-sidebar'
 import UserProfile from './user-channel-sidebar/user-profile'
-import Files from './files'
 
 const ChatSidebar = () => {
   const location = useLocation()
@@ -31,7 +31,6 @@ const ChatSidebar = () => {
     files: { label: 'Files', icon: 'folder-open' },
   }
   const dispatch = useAppDispatch()
-  const navigate = useNavigate()
 
   const currentTabConfig = tabConfig[currentTab] || { label: 'Home', icon: 'home' }
 
@@ -73,14 +72,14 @@ const ChatSidebar = () => {
                 </button>
                 <h3 className="header-title">{currentTabConfig.label}</h3>
               </div>
-              <div className="header-right d-flex">
-                {/* <button className="back-button" onClick={() => navigate(`?tab=${'home'}`, { replace: true })}>
+              {/* <div className="header-right d-flex">
+                <button className="back-button" onClick={() => navigate(`?tab=${'home'}`, { replace: true })}>
                   <SvgIcon iconId="left-btn" className="common-svg-hw" />
-                </button> */} 
+                </button> 
                 <button className="close-button" onClick={() => navigate(`?tab=${'home'}`, { replace: true })}>
                   <SvgIcon iconId="close-icon" className="common-svg-hw" />
                 </button>
-              </div>
+              </div> */}
             </div>
           )}
           {renderActiveComponent()}

@@ -19,16 +19,16 @@ interface ThreadPreviewProps {
   currentUserId?: string
 }
 
-const ThreadPreview: FC<ThreadPreviewProps> = ({ 
-  onClick, 
-  children, 
-  showHeaderIcon = true, 
+const ThreadPreview: FC<ThreadPreviewProps> = ({
+  onClick,
+  children,
+  showHeaderIcon = true,
   headerText,
-  headerIconId = "replay-msg",
+  headerIconId = 'replay-msg',
   className = '',
   message,
   isLastMessage = false,
-  currentUserId
+  currentUserId,
 }) => {
   const showStatus = isLastMessage && currentUserId && message?.sender_id === currentUserId
 
@@ -53,7 +53,7 @@ const ThreadPreview: FC<ThreadPreviewProps> = ({
                   {message?.statuses?.some((s: ExtendedChatItem) => s.status === 'seen') ? (
                     <div className="letter-box-light">R</div>
                   ) : message?.statuses?.some((s: ExtendedChatItem) => s.status === 'delivered') ? (
-                    <div className="letter-box-secondary">D</div> 
+                    <div className="letter-box-secondary">D</div>
                   ) : null}
                 </div>
               )}

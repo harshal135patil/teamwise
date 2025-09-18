@@ -22,7 +22,13 @@ interface MessageInputProps {
   onDragDropFilesCleared?: () => void
 }
 
-const MessageInput = ({ replyingTo, onCancelReply, scrollToBottomRef, dragDropFiles, onDragDropFilesCleared }: MessageInputProps) => {
+const MessageInput = ({
+  replyingTo,
+  onCancelReply,
+  scrollToBottomRef,
+  dragDropFiles,
+  onDragDropFilesCleared,
+}: MessageInputProps) => {
   const { user } = useAppSelector((store) => store.auth)
   const { mutate } = mutations.useStartConversation()
   const { selectedChat } = useAppSelector((store) => store.chat)
@@ -44,35 +50,35 @@ const MessageInput = ({ replyingTo, onCancelReply, scrollToBottomRef, dragDropFi
           type: 'image',
           content: message.file_url ? `${ImageBaseUrl}${message.file_url}` : null,
           alt: message.file_name || 'Image',
-          text: plainText
+          text: plainText,
         }
       case MessageType.Video:
         return {
           type: 'video',
           content: message.file_url ? `${ImageBaseUrl}${message.file_url}` : null,
           alt: message.file_name || 'Video',
-          text: plainText
+          text: plainText,
         }
       case MessageType.Audio:
         return {
           type: 'audio',
           content: message.file_url ? `${ImageBaseUrl}${message.file_url}` : null,
           alt: message.file_name || 'Audio',
-          text: plainText
+          text: plainText,
         }
       case MessageType.File:
         return {
           type: 'file',
           content: message.file_url ? `${ImageBaseUrl}${message.file_url}` : null,
           alt: message.file_name || 'File',
-          text: plainText
+          text: plainText,
         }
       default:
         return {
           type: 'text',
           content: null,
           alt: null,
-          text: plainText
+          text: plainText,
         }
     }
   }
@@ -141,20 +147,28 @@ const MessageInput = ({ replyingTo, onCancelReply, scrollToBottomRef, dragDropFi
 
     try {
       let mentionIds: string[] = []
-      try {
-        if (hasTextContent) {
-          const deltaContent = safeJsonParse(body)
-          const members = channelData?.channel?.members || []
-          mentionIds = extractMentionIds(deltaContent, members)
+      let messageType = MessageType.Text // Default to text
+      let metadata: any = null
+
+      // Detect URLs in the body
+      const urlRegex = /(https?:\/\/[^\s]+)/g
+      const urls = hasTextContent ? body.match(urlRegex) : null
+
+      if (hasTextContent) {
+        const deltaContent = safeJsonParse(body)
+        const members = channelData?.channel?.members || []
+        mentionIds = extractMentionIds(deltaContent, members)
+
+        // If URLs are found and no files are attached, set message type to 'link'
+        if (urls && urls.length > 0 && !hasFiles) {
+          messageType = MessageType.Link // Assuming MessageType.Link exists
+          metadata = { urls } // Optionally include URLs in metadata
         }
-      } catch (error) {
-        console.error('Error parsing message content for mentions:', error)
       }
 
-      // Handle file uploads
       if (hasFiles) {
         // Determine message_type based on files
-        let messageType = MessageType.File
+        messageType = MessageType.File
         if (files.length === 1) {
           const file = files[0]
           const mime = file.type.toLowerCase()
@@ -168,12 +182,10 @@ const MessageInput = ({ replyingTo, onCancelReply, scrollToBottomRef, dragDropFi
         }
 
         const formData = new FormData()
-
         files.forEach((file) => {
           formData.append('files', file)
         })
 
-        // Add other message data
         formData.append('channel_id', selectedChat?.type === Channel ? selectedChat?.id : '')
         formData.append('recipient_id', selectedChat?.type !== Channel ? selectedChat?.id : '')
 
@@ -209,15 +221,16 @@ const MessageInput = ({ replyingTo, onCancelReply, scrollToBottomRef, dragDropFi
             console.error('File upload failed:', error)
           },
         })
-      } else if (hasTextContent) {
+      } else {
+        // Handle text or link messages
         const payload: any = {
           channel_id: selectedChat?.type === Channel ? selectedChat?.id : null,
           recipient_id: selectedChat?.type !== Channel ? selectedChat?.id : null,
           content: body,
-          message_type: 'text',
+          message_type: messageType, // Use dynamically determined messageType
           file_url: null,
           file_type: null,
-          metadata: null,
+          metadata: metadata, // Include metadata if needed
           parent_id: replyingTo?.id || null,
           sender: data?.user,
           sender_id: user?.id,
@@ -355,11 +368,11 @@ const MessageInput = ({ replyingTo, onCancelReply, scrollToBottomRef, dragDropFi
                             height: '40px',
                             objectFit: 'cover',
                             borderRadius: '4px',
-                            marginRight: '8px'
+                            marginRight: '8px',
                           }}
                           onError={(e) => {
-                            const target = e.target as HTMLImageElement;
-                            target.src = `${ImagePath}/user/placeholder.png`;
+                            const target = e.target as HTMLImageElement
+                            target.src = `${ImagePath}/user/placeholder.png`
                           }}
                         />
                       </div>
@@ -367,16 +380,18 @@ const MessageInput = ({ replyingTo, onCancelReply, scrollToBottomRef, dragDropFi
 
                     {messagePreview.type === 'video' && messagePreview.content && (
                       <div className="reply-media-preview">
-                        <div style={{
-                          width: '40px',
-                          height: '40px',
-                          backgroundColor: '#f0f0f0',
-                          borderRadius: '4px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          marginRight: '8px'
-                        }}>
+                        <div
+                          style={{
+                            width: '40px',
+                            height: '40px',
+                            backgroundColor: '#f0f0f0',
+                            borderRadius: '4px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            marginRight: '8px',
+                          }}
+                        >
                           <SvgIcon iconId="video" className="w-5 h-5" />
                         </div>
                       </div>
@@ -384,16 +399,18 @@ const MessageInput = ({ replyingTo, onCancelReply, scrollToBottomRef, dragDropFi
 
                     {messagePreview.type === 'audio' && messagePreview.content && (
                       <div className="reply-media-preview">
-                        <div style={{
-                          width: '40px',
-                          height: '40px',
-                          backgroundColor: '#f0f0f0',
-                          borderRadius: '4px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          marginRight: '8px'
-                        }}>
+                        <div
+                          style={{
+                            width: '40px',
+                            height: '40px',
+                            backgroundColor: '#f0f0f0',
+                            borderRadius: '4px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            marginRight: '8px',
+                          }}
+                        >
                           <SvgIcon iconId="audio" className="w-5 h-5" />
                         </div>
                         <span className="reply-media-type">🎵 Audio</span>
@@ -402,16 +419,18 @@ const MessageInput = ({ replyingTo, onCancelReply, scrollToBottomRef, dragDropFi
 
                     {messagePreview.type === 'file' && messagePreview.content && (
                       <div className="reply-media-preview">
-                        <div style={{
-                          width: '40px',
-                          height: '40px',
-                          backgroundColor: '#f0f0f0',
-                          borderRadius: '4px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          marginRight: '8px'
-                        }}>
+                        <div
+                          style={{
+                            width: '40px',
+                            height: '40px',
+                            backgroundColor: '#f0f0f0',
+                            borderRadius: '4px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            marginRight: '8px',
+                          }}
+                        >
                           <SvgIcon iconId="file" className="w-5 h-5" />
                         </div>
                         <span className="reply-media-type">📄 File</span>

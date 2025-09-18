@@ -52,8 +52,8 @@ const InviteMembersModal = ({ isOpen, toggle }: InviteMembersModalProps) => {
             onClose={toggle}
             title={t('invite_your_team')}
             subtitle={t('invite_team_subtitle')}
-            size="md"
-        >
+            size="md" 
+        > 
             <Formik<InviteTeamFormValues>
                 initialValues={{ emails: [''] }}
                 validationSchema={validationSchema}

@@ -1422,7 +1422,7 @@ $btn-color in ((primary, variables.$primary-color),
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-block: 4px;
+  margin: 0 7px;
 }
 
 .editor-toolbar {
@@ -2472,6 +2472,25 @@ $btn-color in ((primary, variables.$primary-color),
   }
 }
 
+.reminder-section {
+  color: rgba(var(--white), 1) !important;
+}
+
+.reminder-loader {
+  color: rgba(var(--white), 1) !important;
+}
+.modal-dialog-centered {
+  .modal-content {
+    .input-group {
+      .form-group {
+        width: 100% !important;
+      }
+    }
+  }
+  .modal-header {
+    align-items: start;
+  }
+}
 .chat-messages {
   &:has(.reminder-message-content) {
     &.flex-between {
@@ -2841,7 +2860,7 @@ $btn-color in ((primary, variables.$primary-color),
 
 .participant-avatar .avatar-circle {
   border-radius: 30px;
-  background-color: rgba(var(--dark-primary-color), 1);
+  background-color: rgba(var(--primary-color), 1);
 }
 
 .participant-avatar.local .avatar-circle {
@@ -3329,7 +3348,7 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   .react-select__menu {
-    background-color: rgba(var(--dark-primary-color), 1);
+    background-color: rgba(var(--primary-color), 1);
     border: 1px solid rgba(var(--white), 15%);
     border-radius: 6px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
@@ -4080,8 +4099,8 @@ $btn-color in ((primary, variables.$primary-color),
 
   button {
     border-radius: 0 8px 8px 0;
-    background-color: rgba(var(--dark-primary-color), 1) !important;
-    border-color: rgba(var(--dark-primary-color), 1) !important;
+    background-color: rgba(var(--primary-color), 1) !important;
+    border-color: rgba(var(--primary-color), 1) !important;
   }
 }
 
@@ -5084,7 +5103,7 @@ $btn-color in ((primary, variables.$primary-color),
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(var(--dark-primary-color), 1);
+  background: rgba(var(--primary-color), 1);
   overflow: hidden;
   height: 100px;
 }
@@ -5149,7 +5168,7 @@ $btn-color in ((primary, variables.$primary-color),
   justify-content: space-between;
   align-items: center;
   padding: 10px;
-  background: rgba(var(--dark-primary-color), 1);
+  background: rgba(var(--primary-color), 1);
   border-top: 1px solid rgba(var(--white), 27%);
 
   .download-icon-svg {
@@ -5732,8 +5751,8 @@ $btn-color in ((primary, variables.$primary-color),
       .modal-title {
         .modal-title-container {
           .modal-subtitle {
-            text-overflow:ellipsis;
-            overflow:hidden;
+            text-overflow: ellipsis;
+            overflow: hidden;
             display: -webkit-box !important;
             -webkit-line-clamp: 3;
             -webkit-box-orient: vertical;

@@ -22,6 +22,7 @@ export interface UpdatedMessagePayload {
   content: string
   sender_id: string | number
   created_at: string
+  isEdited:boolean
 }
 
 export interface PinMessagePayload {

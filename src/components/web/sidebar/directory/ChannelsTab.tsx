@@ -4,17 +4,11 @@ import { ChannelsTabProps } from '../../../../types'
 
 const ChannelsTab = ({
     filteredChannels,
-    allChannels,
     searchTerm,
-    viewMore,
-    channelsLimit,
     onSearchChange,
-    onToggleViewMore,
     onChannelSelect,
     onResetPagination
 }: ChannelsTabProps) => {
-
-    const hasMoreChannels = allChannels.length > channelsLimit && !searchTerm
 
     return (
         <div className="channels">
@@ -26,28 +20,16 @@ const ChannelsTab = ({
             />
 
             {filteredChannels.length > 0 ? (
-                <>
-                    <ul className="chat-list">
-                        {filteredChannels.map((channel) => (
-                            <UserItem
-                                key={`channel_${channel.id}`}
-                                chat={channel}
-                                onSelect={() => onChannelSelect(channel)}
-                                hideDot={true}
-                            />
-                        ))}
-                    </ul>
-                    {hasMoreChannels && (
-                        <div className="view-more-container">
-                            <button
-                                onClick={onToggleViewMore}
-                                className="btn"
-                            >
-                                {viewMore ? 'View Less' : `View More (${(allChannels.length) - channelsLimit} more)`}
-                            </button>
-                        </div>
-                    )}
-                </>
+                <ul className="chat-list custom-scrollbar">
+                    {filteredChannels.map((channel) => (
+                        <UserItem
+                            key={`channel_${channel.id}`}
+                            chat={channel}
+                            onSelect={() => onChannelSelect(channel)}
+                            hideDot={true}
+                        />
+                    ))}
+                </ul>
             ) : searchTerm ? (
                 <div className="no-data">No channels found matching "{searchTerm}"</div>
             ) : (

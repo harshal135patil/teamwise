@@ -3,7 +3,7 @@ body {
         .main-page {
             .messenger-box {
                 .messenger-right {
-                    background-color: rgba(var(--dark-primary-color), 1);
+                    background-color: rgba(var(--primary-color), 1);
                     .user-profile-header {
                         background-color: rgba(var(--primary-color), 1);
                         border-bottom: unset !important;
@@ -28,7 +28,7 @@ body {
                     }
 
                     .message-editor-chat-bg {
-                        background-color: rgba(var(--dark-primary-color), 1);
+                        background-color: rgba(var(--primary-color), 1);
                     }
 
                     .editor-toolbar {
@@ -39,15 +39,15 @@ body {
                             }
 
                             .ql-container {
-                                background-color: rgba(var(--dark-primary-color), 1)
+                                background-color: rgba(var(--primary-color), 1)
                             }
                         }
 
                         .editor-toolbar-wrapper {
-                            background-color: rgba(var(--dark-primary-color), 1);
+                            background-color: rgba(var(--primary-color), 1);
 
                             .editor-toolbar-box {
-                                background-color: rgba(var(--dark-primary-color), 1) !important;
+                                background-color: rgba(var(--primary-color), 1) !important;
                             }
                         }
                     }
@@ -65,7 +65,7 @@ body {
         .contact-chat {
             .contact-talk-section {
                 .chat-date-divider {
-                    background-color: rgba(var(--dark-primary-color), 1);
+                    background-color: rgba(var(--primary-color), 1);
 
                     &::before {
                         background-color: rgba(var(--dark-primary-color), 17%);
@@ -81,7 +81,7 @@ body {
                         .chat-item-data {
                             .msg-hover {
                                 &:hover {
-                                    background-color: rgba(var(--dark-primary-color), 1);
+                                    background-color: rgba(var(--primary-color), 1);
                                 }
                             }
                         }
