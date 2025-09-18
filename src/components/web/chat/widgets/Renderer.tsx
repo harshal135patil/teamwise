@@ -71,13 +71,20 @@ const Renderer = memo(({ value, mentions = [], message }: RendererProps) => {
             html = highlightCurrentUserMentions(html, user.id, user.name, mentions)
           }
           container.innerHTML = html
-
           if (isEdited) {
-            const pTag = container.querySelector('p')
-            const editedSpan = document.createElement('span')
-            editedSpan.className = 'edited-indicator'
-            editedSpan.textContent = '(edited)'
-            pTag?.appendChild(editedSpan)
+            const pTags = Array.from(container.querySelectorAll('p'))
+
+            const lastValidP = [...pTags].reverse().find((p) => {
+              const text = p.textContent?.trim()
+              return text && text !== ''
+            })
+
+            if (lastValidP) {
+              const editedSpan = document.createElement('span')
+              editedSpan.className = 'edited-indicator'
+              editedSpan.textContent = '(edited)'
+              lastValidP.appendChild(editedSpan)
+            }
           }
 
           if (emojiOnly) {
