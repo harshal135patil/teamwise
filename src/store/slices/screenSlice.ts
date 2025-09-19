@@ -3,6 +3,7 @@ import { Screen, ScreenState } from '../../types'
 
 const initialState: ScreenState = {
   screen: 'email',
+  currentTab: "home"
 }
 
 const screenSlice = createSlice({
@@ -12,8 +13,11 @@ const screenSlice = createSlice({
     setScreen(state, action: PayloadAction<Screen>) {
       state.screen = action.payload
     },
+     setCurrentTab(state, action) {
+      state.currentTab = action.payload
+    },
   },
 })
 
-export const { setScreen } = screenSlice.actions
+export const { setScreen,setCurrentTab } = screenSlice.actions
 export default screenSlice.reducer

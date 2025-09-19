@@ -14,7 +14,7 @@ interface SenderNameProps {
 
 const SenderName = ({ message, customSenderName }: SenderNameProps) => {
   const dispatch = useAppDispatch()
-  const { allChats } = useAppSelector((store) => store.chat)
+  const { allChats, selectedChat } = useAppSelector((store) => store.chat)
   const { user } = useAppSelector((store) => store.auth)
 
   const redirectToChat = (message: Message) => {
@@ -38,12 +38,15 @@ const SenderName = ({ message, customSenderName }: SenderNameProps) => {
       dispatch(selectChat(newChat))
     }
   }
+
   const senderName = message?.sender_id === user?.id ? 'Me' : message?.sender?.name
   return (
     <>
-      <span className="message-title" onClick={() => redirectToChat(message)}>
-        {customSenderName || senderName}
-      </span>
+      {selectedChat?.type !== DM && message?.sender_id !== user?.id && (
+        <span className="message-title" onClick={() => redirectToChat(message)}>
+          {customSenderName || senderName}
+        </span>
+      )}
       {/* // <Hint label={format(new Date(message.created_at), "d MMMM 'at' hh.mm.ss a")}> */}
       <span className="visible-chat-time">{format(new Date(message.created_at), 'HH:mm')}</span>
       {/* // </Hint> */}

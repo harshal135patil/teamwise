@@ -961,29 +961,16 @@ $page-colors: (
 }
 
 .letter-box-secondary {
-  color: rgba(var(--white), 1);
-  border-radius: 3.2px;
-  font-size: 10px; 
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 14px;
-  width: 14px;
-  background-color: rgba(var(--primary-color), 1);
-  font-weight: 500;
+  svg{
+    fill: rgba(var(--deliver-msg), 1);
+  }
 }
 
 .letter-box-light {
-  color: rgba(var(--title-color), 1);
-  border-radius: 3.2px;
-  font-size: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-evenly;
-  height: 14px;
-  width: 14px;
-  background-color: #e3e3e3;
-  font-weight: 500;
+  color: rgba(var(--deliver-msg), 1);
+  svg{
+    fill: rgba(var(--primary-color), 1);
+  }
 }
 
 .user-img {

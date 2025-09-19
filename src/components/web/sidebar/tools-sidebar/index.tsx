@@ -1,14 +1,15 @@
-import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import { SvgIcon } from '../../../../shared/icons'
 import AppLogo from './AppLogo'
 import { useState } from 'react'
 import SearchModal from '../search-modal'
+import Mode from '../user-channel-sidebar/user-profile/mode-icon'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
+import { setCurrentTab } from '../../../../store/slices/screenSlice'
 
 const ToolSidebar = () => {
-  const location = useLocation()
-  const navigate = useNavigate()
-  const searchParams = new URLSearchParams(location.search)
-  const currentTab = searchParams.get('tab') || 'home'
+  const { currentTab } = useAppSelector((state) => state.screen)
+  const dispatch = useAppDispatch()
   const [searchModal, setSearchModal] = useState(false)
   const menuItems = [
     { icon: 'home', label: 'Home', key: 'home' },
@@ -20,11 +21,6 @@ const ToolSidebar = () => {
     { icon: 'directory', label: 'Directory', key: 'directory' },
     // { icon: 'todo', label: 'To-do', key: 'todo' },
   ]
-
-  const handleItemClick = (key: string) => {
-    navigate(`?tab=${key}`, { replace: true })
-    // onItemClick(key)
-  }
 
   return (
     <>
@@ -41,17 +37,18 @@ const ToolSidebar = () => {
                   }
                   onClick={(e) => {
                     e.preventDefault()
-                    item?.actions ? item.actions() : handleItemClick(item.key)
+                    item?.actions ? item.actions() : dispatch(setCurrentTab(item.key))
                   }}
                 >
                   <div className="header-symbol btn-effect">
                     <SvgIcon iconId={item.icon} />
-                  </div> 
+                  </div>
                   <span className="text-title">{item.label}</span>
                 </NavLink>
               </li>
             ))}
           </ul>
+          <Mode />
         </div>
       </nav>
       <SearchModal searchModal={searchModal} setSearchModal={setSearchModal} />

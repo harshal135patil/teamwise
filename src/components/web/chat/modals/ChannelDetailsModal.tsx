@@ -28,7 +28,7 @@ import { ChannelMember, ChatItem, ExtendedChatItem } from '../../../../types'
 import UserItem from '../widgets/UserItem'
 import AddChannelMember from './AddChannelMember'
 
-const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
+const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, setAddMembersModal }: any) => {
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { currentChannel, currentUserRole } = useAppSelector((store) => store.channel)
   const [activeTab, setActiveTab] = useState('1') // Default to "About" tab
@@ -56,6 +56,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
   const { mutate: addMembersToChannelMutate, isPending: isAddingMembers } = mutations.useAddMembersToChannel()
   const dispatch = useAppDispatch()
   const owner = currentChannel?.members.find((member) => currentChannel?.created_by === member.user_id)
+  const { user } = useAppSelector((store) => store.auth)
 
   useEffect(() => {
     if (channelData?.channel) {
@@ -444,8 +445,6 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
     return creator?.name || `User ${createdBy}`
   }
 
-  const [addMembersModal, setAddMembersModal] = useState(false)
-
   const modalActions = useMemo(() => [], [setDetailModal])
 
   return (
@@ -645,46 +644,57 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal }: any) => {
             {/* Members Tab */}
             <TabPane tabId="2">
               <div className="members-list custom-scrollbar">
-                {currentChannel?.members?.map((member: ChannelMember) => (
-                  <div
-                    className="member-item d-flex align-items-center justify-content-between py-2"
-                    key={member.user_id}
-                  >
-                    <div className={`member-info d-flex align-items-center flex-grow-1`}>
-                      <UserItem chat={member?.User} />
-                      {member?.role === RoleType.Admin && <span className="badge bg-light text-dark ms-2">Admin</span>}
-                    </div>
+                {currentChannel?.members
+                  ?.slice()
+                  .sort((a, b) => {
+                    if (a.user_id === user.id) return -1
+                    if (b.user_id === user.id) return 1
+                    if (a.role === RoleType.Admin && b.role !== RoleType.Admin) return -1
+                    if (b.role === RoleType.Admin && a.role !== RoleType.Admin) return 1
+                    return a.User.name.localeCompare(b.User.name)
+                  })
+                  .map((member: ChannelMember) => (
+                    <div
+                      className="member-item d-flex align-items-center justify-content-between py-2"
+                      key={member.user_id}
+                    >
+                      <div className={`member-info d-flex align-items-center flex-grow-1`}>
+                        <UserItem chat={member?.User} />
+                        {member?.role === RoleType.Admin && (
+                          <span className="badge bg-light text-dark ms-2">Admin</span>
+                        )}
+                      </div>
 
-                    <div className="member-actions d-flex gap-2">
-                      {member.user_id !== owner?.user_id && currentUserRole == RoleType.Admin ? (
-                        <>
-                          {member.user_id !== owner?.user_id && (
-                            <UncontrolledDropdown direction="start">
-                              <DropdownToggle tag="li" className="list-unstyled" caret={false}>
-                                <SvgIcon className="common-svg-hw-btn" iconId="more-horizontal" />
-                              </DropdownToggle>
+                      <div className="member-actions d-flex gap-2">
+                        {member.user_id !== owner?.user_id && currentUserRole == RoleType.Admin ? (
+                          <>
+                            {member.user_id !== owner?.user_id && (
+                              <UncontrolledDropdown direction="start">
+                                <DropdownToggle tag="li" className="list-unstyled" caret={false}>
+                                  <SvgIcon className="common-svg-hw-btn" iconId="more-horizontal" />
+                                </DropdownToggle>
 
-                              <DropdownMenu>
-                                <DropdownItem onClick={() => updateChannelMemberRole(member)}>
-                                  {member.role !== RoleType.Admin ? 'Make admin' : 'Remove as admin'}
-                                </DropdownItem>
-                                <DropdownItem onClick={() => handleRemoveMember(member?.User)}>
-                                  Remove from channel
-                                </DropdownItem>
-                              </DropdownMenu>
-                            </UncontrolledDropdown>
-                          )}
-                        </>
-                      ) : (
-                        member.user_id == userData.id && (
-                          <button className="btn btn-link btn-sm text-danger p-0" onClick={handleLeaveChannel}>
-                            <SvgIcon iconId="log-out" className="common-svg-hw" />
-                          </button>
-                        )
-                      )}
+                                <DropdownMenu>
+                                  <DropdownItem onClick={() => updateChannelMemberRole(member)}>
+                                    {member.role !== RoleType.Admin ? 'Make admin' : 'Remove as admin'}
+                                  </DropdownItem>
+                                  <DropdownItem onClick={() => handleRemoveMember(member?.User)}>
+                                    Remove from channel
+                                  </DropdownItem>
+                                </DropdownMenu>
+                              </UncontrolledDropdown>
+                            )}
+                          </>
+                        ) : (
+                          member.user_id == userData.id && (
+                            <button className="btn btn-link btn-sm text-danger p-0" onClick={handleLeaveChannel}>
+                              <SvgIcon iconId="log-out" className="common-svg-hw" />
+                            </button>
+                          )
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
               </div>
             </TabPane>
 

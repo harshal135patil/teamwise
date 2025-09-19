@@ -1,6 +1,6 @@
 import { isSameDay } from 'date-fns'
 import { useEffect } from 'react'
-import { Channel, DM, SOCKET } from '../../../constants'
+import { Channel, DM, MessageType, SOCKET } from '../../../constants'
 import { NotificationService } from '../../../services/notification.service'
 import { socket } from '../../../services/socket-setup'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
@@ -251,19 +251,15 @@ export const useSocketHandlers = () => {
 
           const newPages = oldData.pages.map((page, index) => {
             if (index === oldData.pages.length - 1) {
-              // Only update message states if they exist in Redux, don't filter out messages
               const currentMessages = currentSections.flatMap((section) => section.messages)
               const currentMessageMap = new Map(currentMessages.map((msg) => [msg.id.toString(), msg]))
 
-              // Don't filter out messages - preserve all existing messages and update their states
               const updatedMessages = page.messages.map((msg) => {
                 const reduxMessage = currentMessageMap.get(msg.id.toString())
                 if (reduxMessage) {
-                  // Update with Redux state if it exists (preserves edited, pinned, favorite states)
                   return {
                     ...msg,
                     ...reduxMessage,
-                    // Keep original server data for critical fields
                     id: msg.id,
                     created_at: msg.created_at,
                     updated_at: reduxMessage.updated_at || msg.updated_at,
@@ -329,6 +325,10 @@ export const useSocketHandlers = () => {
       }
 
       shouldNotify = isMessageForUser && newMessage.sender_id !== currentUserId
+
+      if (newMessage.message_type === MessageType.Call) {
+        shouldNotify = false
+      }
 
       if (shouldNotify) {
         const chatId = newMessage.channel_id || newMessage.sender_id

@@ -229,7 +229,7 @@ export const formatFileSize = (bytes: number = 0): string => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i]
 }
 export const getMessagePreview = (message: any): string => {
-  if (!message) return 'No messages yet'
+  if (!message) return ''
   try {
     // Handle different message types
     switch (message.message_type) {

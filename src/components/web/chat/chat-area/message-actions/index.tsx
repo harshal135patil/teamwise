@@ -199,7 +199,7 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
             <SvgIcon className="common-svg-hw-btn" iconId="emoji-round-plus" />
           </EmojiWrapper>
         </li>
-
+        {/* 
         {copyMsg && (
           <li onClick={handleCopyMessage}>
             <SvgIcon
@@ -207,9 +207,9 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
               iconId={copyStatus === 'copied' ? 'copied-icon' : 'copy-icon'}
             />
           </li>
-        )}
+        )} */}
 
-        {deleteMsg && (
+        {/* {deleteMsg && (
           <li onClick={() => setConfirmDeleteOpen(true)}>
             <SvgIcon className="common-svg-hw-btn delete" iconId="trash-icon" />
           </li>
@@ -230,9 +230,9 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
           <li onClick={handleShowInfo}>
             <SvgIcon className="common-svg-hw-btn" iconId="read-by-close" />
           </li>
-        )}
+        )} */}
 
-        <Dropdown isOpen={dropdownOpen} toggle={toggleDropdown} direction="start">
+        <Dropdown isOpen={dropdownOpen} toggle={toggleDropdown} direction="up">
           <DropdownToggle tag="li" className="list-unstyled" caret={false}>
             <SvgIcon className="common-svg-hw-btn" iconId="more-horizontal" />
           </DropdownToggle>
@@ -240,19 +240,50 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
           <DropdownMenu>
             {editMsg && (
               <DropdownItem onClick={handleEdit}>
-                <SvgIcon className="common-svg-hw-btn" iconId="edit" /> Edit Message
+                <SvgIcon className="common-svg-hw-btn" iconId="edit" /> Edit 
               </DropdownItem>
             )}
 
             <DropdownItem onClick={pinUnpinMessage}>
-              <SvgIcon className="common-svg-hw-btn" iconId="pin" />
-              {`${message.isPinned ? 'Unpin' : 'Pin'} this Message`}
+              <SvgIcon className="common-svg-hw-btn" iconId="dropdown-pin" />
+              {`${message.isPinned ? 'Unpin' : 'Pin'}`}
             </DropdownItem>
 
             <DropdownItem onClick={handleFavoriteMessage}>
-              <SvgIcon className={`common-svg-hw-btn ${message.isFavorite ? 'star-svg' : ''}`} iconId="star" />{' '}
-              {`${message.isFavorite ? 'Remove from' : 'Add to'} favorites`}
+              <SvgIcon className={`common-svg-hw-btn ${message.isFavorite ? 'star-svg' : ''}`} iconId="dropdown-star" />{' '}
+              {`${message.isFavorite ? 'Unfavorite' : 'favorite'}`}
             </DropdownItem>
+            {copyMsg && (
+              <DropdownItem onClick={handleCopyMessage}>
+                <SvgIcon
+                  className={`common-svg-hw-btn copied-success ${copyStatus === 'copied' ? 'copied-success' : ''}`}
+                  iconId={copyStatus === 'copied' ? 'copied-icon' : 'copy-icon'}
+                /> Copy 
+              </DropdownItem>
+            )}
+
+            {deleteMsg && (
+              <DropdownItem onClick={() => setConfirmDeleteOpen(true)}>
+                <SvgIcon className="common-svg-hw-btn delete" iconId="trash-icon" />Delete
+              </DropdownItem>
+            )}
+
+            {forwardMsg && (
+              <DropdownItem
+                onClick={() => {
+                  setSelectedMessage(message)
+                  setForwardModalOpen(true)
+                }}
+              >
+                <SvgIcon className="common-svg-hw-btn" iconId="forward-icon" />Forward
+              </DropdownItem>
+            )}
+
+            {selectedChat?.type === 'channel' && isMe && (
+              <DropdownItem onClick={handleShowInfo}>
+                <SvgIcon className="common-svg-hw-btn" iconId="read-by-close" /> Ready By
+              </DropdownItem>
+            )}
           </DropdownMenu>
         </Dropdown>
       </ul>

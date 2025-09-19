@@ -161,7 +161,25 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
               {isEditing ? (
                 <EditMessageInput message={message} onCancel={handleCancelEdit} onSave={handleCancelEdit} />
               ) : (
-                <>{children}</>
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    justifyContent: 'end',
+                    position: 'relative',
+                    maxWidth: '50%',
+                  }}
+                >
+                  {children}{' '}
+                  {!isEditing && !hideActions && isHovered && (
+                    <MessageActions
+                      actionPermission={actionPermission}
+                      onReply={onReply}
+                      onEdit={handleEditMessage}
+                      message={message}
+                      onMessageHoverChange={setIsHovered}
+                    />
+                  )}
+                </div>
               )}
 
               {parentMessage && !isEditing && (
@@ -187,7 +205,7 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
             {message?.reactions?.length > 0 && <MessageReactions message={message} findMessageById={findMessageById} />}
           </div>
 
-          {!isEditing && !hideActions && isHovered && (
+          {/* {!isEditing && !hideActions && isHovered && (
             <MessageActions
               actionPermission={actionPermission}
               onReply={onReply}
@@ -195,7 +213,7 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
               message={message}
               onMessageHoverChange={setIsHovered}
             />
-          )}
+          )} */}
         </div>
       </>
     )

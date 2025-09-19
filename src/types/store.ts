@@ -23,6 +23,7 @@ export interface LoaderState {
 
 export interface ScreenState {
   screen: Screen
+  currentTab:string
 }
 
 export interface UserStatus {

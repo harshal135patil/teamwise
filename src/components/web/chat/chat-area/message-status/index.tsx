@@ -2,6 +2,7 @@ import { FC, useCallback } from 'react'
 import { queries } from '../../../../../api'
 import { useAppSelector } from '../../../../../store/hooks'
 import { Message, Status } from '../../../../../types/common'
+import { SvgIcon } from '../../../../../shared/icons'
 
 interface MessageStatusProps {
   message: Message
@@ -18,9 +19,8 @@ const MessageStatus: FC<MessageStatusProps> = ({ message, isLastMessage }) => {
   )
 
   const renderMessageStatus = useCallback(
-    (message: Message, isLastSentMessage: boolean) => {
+    (message: Message) => {
       if (message.sender_id !== user?.id) return null
-      if (!isLastSentMessage) return null
 
       const recipientStatuses = message.statuses?.filter((s: Status) => s.user_id !== user.id) || []
 
@@ -36,9 +36,17 @@ const MessageStatus: FC<MessageStatusProps> = ({ message, isLastMessage }) => {
         const deliveredCount = recipientStatuses.filter((s) => s.status === 'delivered').length
 
         if (seenCount >= expectedRecipients) {
-          return <div className="letter-box-light">R</div>
+          return (
+            <div className="letter-box-light">
+              <SvgIcon iconId="double-click" className="common-svg-hw-btn seen" />
+            </div>
+          )
         } else if (deliveredCount > 0 || seenCount > 0) {
-          return <div className="letter-box-secondary">D</div>
+          return (
+            <div className="letter-box-secondary">
+              <SvgIcon iconId="double-click" className="common-svg-hw-btn" />
+            </div>
+          )
         } else {
           return <div className="letter-box-light">✓</div>
         }
@@ -46,22 +54,34 @@ const MessageStatus: FC<MessageStatusProps> = ({ message, isLastMessage }) => {
         const hasSeenStatus = recipientStatuses.some((s) => s.status === 'seen')
         const hasDeliveredStatus = recipientStatuses.some((s) => s.status === 'delivered')
 
-        if (hasSeenStatus) {
-          return <div className="letter-box-light">R</div>
+        if (hasSeenStatus && isLastMessage) {
+          return (
+            <div className="letter-box-light">
+              <SvgIcon iconId="double-click" className="common-svg-hw-btn seen" />
+            </div>
+          )
         } else if (hasDeliveredStatus) {
-          return <div className="letter-box-secondary">D</div>
-        } else {
+          return (
+            <div className="letter-box-secondary">
+              <SvgIcon iconId="double-click" className="common-svg-hw-btn" />
+            </div>
+          )
+        } else if (!hasSeenStatus) {
           return <div className="letter-box-light">✓</div>
         }
+        // if (hasDeliveredStatus) {
+        //   return <div className="letter-box-secondary">D</div>
+        // } else if (hasSeenStatus && isLastMessage) {
+        //   return <div className="letter-box-light">R</div>
+        // } else if (!hasSeenStatus) {
+        //   return <div className="letter-box-light">✓</div>
+        // }
       }
     },
-    [selectedChat, user?.id, channelData],
+    [selectedChat, user?.id, channelData, isLastMessage],
   )
 
-  return (
-    isLastMessage &&
-    user.id == message.sender_id && <div className="d-flex gap-2">{renderMessageStatus(message, isLastMessage)}</div>
-  )
+  return user.id == message.sender_id && <div className="d-flex gap-2">{renderMessageStatus(message)}</div>
 }
 
 export default MessageStatus

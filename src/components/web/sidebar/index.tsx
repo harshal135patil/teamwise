@@ -1,8 +1,7 @@
 import { useSelector } from 'react-redux'
-import { useLocation } from 'react-router-dom'
 import { queries } from '../../../api'
 import { SvgIcon } from '../../../shared/icons'
-import { useAppDispatch } from '../../../store/hooks'
+import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import { setSidebarToggle } from '../../../store/slices/admin/layoutSlice'
 import { RootState } from '../../../store/store'
 import Directory from './directory'
@@ -13,11 +12,9 @@ import UserChannelSidebar from './user-channel-sidebar'
 import UserProfile from './user-channel-sidebar/user-profile'
 
 const ChatSidebar = () => {
-  const location = useLocation()
-  const searchParams = new URLSearchParams(location.search)
-  const currentTab = searchParams.get('tab') || 'home'
+  const { currentTab } = useAppSelector((state) => state.screen)
   const { data: userData } = queries.useGetUserDetails()
-  const { sidebarToggle } = useSelector((state: RootState) => state.admin_layout);
+  const { sidebarToggle } = useSelector((state: RootState) => state.admin_layout)
 
   const tabConfig: { [key: string]: { label: string; icon: string } } = {
     home: { label: 'Home', icon: 'home' },
@@ -59,10 +56,12 @@ const ChatSidebar = () => {
       <aside className={`messenger-left-sidebar`}>
         <div className={`apps-toggle ${!sidebarToggle ? 'close-toggle' : 'open-toggle'}`}>
           <div className="apps-toggle-icon" onClick={onToggle}>
-            <SvgIcon iconId='drop-down-menu' className='apps-menu-icon' />
+            <SvgIcon iconId="drop-down-menu" className="apps-menu-icon" />
           </div>
         </div>
-        <div className={`recent-default dynemic-sidebar custom-scrollbar ${!sidebarToggle ? 'close-sidebar' : 'open-sidebar'}`}>
+        <div
+          className={`recent-default dynemic-sidebar custom-scrollbar ${!sidebarToggle ? 'close-sidebar' : 'open-sidebar'}`}
+        >
           <UserProfile userData={userData} />
           {currentTabConfig.label !== 'Home' && (
             <div className="default-common-header">

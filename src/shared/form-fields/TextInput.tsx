@@ -1,5 +1,5 @@
 import { FormikContext, useField } from 'formik'
-import { useContext, useEffect, useRef, KeyboardEvent, ClipboardEvent } from 'react'
+import { useContext, useEffect, useRef, KeyboardEvent, ClipboardEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Input } from 'reactstrap'
 import { TextInputProps } from '../../types'
@@ -28,8 +28,11 @@ const TextInput = ({
   const inputId = props.id || props.name
   const hasError = meta.touched && !!meta.error
   const isNumberType = props.type === 'number'
+  const isPassword = props.type === 'password'
   
-    const inputRef = useRef<HTMLInputElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [show, setShow] = useState(false)
+  const toggleVisibility = () => setShow((prev) => !prev)
 
   useEffect(() => {
     if (autoFocus && inputRef.current) {
@@ -37,7 +40,7 @@ const TextInput = ({
     }
   }, [autoFocus])
 
-  const inputType = isNumberType ? 'text' : props.type
+  const inputType = isNumberType ? 'text' : (isPassword ? (show ? 'text' : 'password') : props.type)
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (onlyAlphabets) {
@@ -94,7 +97,14 @@ const TextInput = ({
       labelClass={labelClass}
       formGroupClass={formGroupClass}
     >
-      {inputElement}
+      <div className="position-relative">
+        {inputElement}
+        {isPassword && (
+          <div className="password-wrap" onClick={toggleVisibility} style={{ cursor: 'pointer' }}>
+            <SvgIcon className="icon-eye" iconId={show ? 'show-eye' : 'hide-eye'} />
+          </div>
+        )}
+      </div>
       {children}
     </FormFieldWrapper>
   )
