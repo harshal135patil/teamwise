@@ -73,10 +73,10 @@ const Editor = forwardRef<EditorRef, EditorProps>(
     },
     ref,
   ) => {
-    const [editorVisible, setEditorVisible] = useState(true)
+    const [, setEditorVisible] = useState(true)
     const [text, setText] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
-    const [hasDraft, setHasDraft] = useState(false)
+    const [, setHasDraft] = useState(false)
     const [isOverLimit, setIsOverLimit] = useState(false)
     const [selectedFiles, setSelectedFiles] = useState<File[]>([])
     const [showAudioRecorder, setShowAudioRecorder] = useState(false)

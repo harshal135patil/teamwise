@@ -101,7 +101,7 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                                                 invalid={!!(errors.first_name && touched.first_name)}
                                             />
                                             {errors.first_name && touched.first_name && (
-                                                <div className="text-danger small">{errors.first_name}</div>
+                                                <div className="text-danger small">{errors.first_name as string}</div>
                                             )}
                                         </FormGroup>
                                     </Col>
@@ -115,7 +115,7 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                                                 invalid={!!(errors.last_name && touched.last_name)}
                                             />
                                             {errors.last_name && touched.last_name && (
-                                                <div className="text-danger small">{errors.last_name}</div>
+                                                <div className="text-danger small">{errors.last_name as string}</div>
                                             )}
                                         </FormGroup>
                                     </Col>
@@ -130,7 +130,7 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                                                 placeholder="Phone Number"
                                                 invalid={!!(errors.phone && touched.phone)}
                                             />
-                                            {errors.phone && touched.phone && <div className="text-danger small">{errors.phone}</div>}
+                                            {errors.phone && touched.phone && <div className="text-danger small">{errors.phone as string}</div>}
                                         </FormGroup>
                                     </Col>
                                 </Row>
@@ -154,3 +154,4 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
 }
 
 export default PersonalDetails
+
