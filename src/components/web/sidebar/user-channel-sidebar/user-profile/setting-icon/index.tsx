@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from 'reactstrap'
-import { RoleType, ROUTES, STORAGE_KEYS } from '../../../../../../constants'
+import { FormGroup, Input } from 'reactstrap'
+import { ROUTES } from '../../../../../../constants'
+import ConfigDB from '../../../../../../data/theme'
 import { SvgIcon } from '../../../../../../shared/icons'
 import { ConfirmModal } from '../../../../../../shared/modal'
-import { useAppDispatch } from '../../../../../../store/hooks'
+import { useAppDispatch, useAppSelector } from '../../../../../../store/hooks'
 import { logout } from '../../../../../../store/slices/authSlice'
-import { setScreen } from '../../../../../../store/slices/screenSlice'
-import { getStorage } from '../../../../../../utils'
+import { addSideBarBackGround } from '../../../../../../store/slices/themeCustomizerSlice'
 import useTeamPermissions from '../../../../../../utils/hooks/useTeamPermissions'
 import EditProfileModal from '../../../../chat/modals/EditProfileModal'
 import CreateChannel from '../../../modals/CreateChannel'
@@ -17,18 +17,15 @@ const SettingIcon = () => {
   const [createChannelModal, setCreateChannelModal] = useState(false)
   const [editProfileModal, setEditProfileModal] = useState(false)
   const [inviteMembersModal, setInviteMembersModal] = useState(false)
-  const [dropdownOpen, setDropdownOpen] = useState(false)
+  const [, setDropdownOpen] = useState(false)
   const [showLogoutModal, setShowLogoutModal] = useState(false)
-  const toggleDropdown = () => setDropdownOpen((prev) => !prev)
+  // const toggleDropdown = () => setDropdownOpen((prev) => !prev)
   const dispatch = useAppDispatch()
-  const storage = getStorage()
   const { t } = useTranslation()
   const { checkPermission } = useTeamPermissions()
-
-  // Check if user has admin role
-  const userRole = storage.getItem(STORAGE_KEYS.Team_Member_Role) || storage.getItem(STORAGE_KEYS.Team)?.teamRole
-  const isAdmin = userRole === RoleType.Admin
-
+  const { isTeamAdmin } = useAppSelector((store) => store.team)
+  const { mixBackgroundLayout } = useAppSelector((store) => store.theme)
+  const darkModeHandler = (data: string) => dispatch(addSideBarBackGround(data))
 
   useEffect(() => {
     if (editProfileModal || createChannelModal || inviteMembersModal) {
@@ -36,37 +33,35 @@ const SettingIcon = () => {
     }
   }, [editProfileModal, createChannelModal, inviteMembersModal])
 
-  const handleAddNewTeam = () => {
-    // storage.removeItem(STORAGE_KEYS.Team_Member_Role)
-    // storage.removeItem(STORAGE_KEYS.Team)
-    storage.setItem(STORAGE_KEYS.ADDING_TEAM, true)
-    dispatch(setScreen('discoverTeam'))
-    setDropdownOpen(false)
-  }
+  // const handleAddNewTeam = () => {
+  //   storage.setItem(STORAGE_KEYS.ADDING_TEAM, true)
+  //   dispatch(setScreen('discoverTeam'))
+  //   setDropdownOpen(false)
+  // }
 
   const handleEditProfileClick = () => {
     setEditProfileModal(true)
     setDropdownOpen(false)
   }
 
-  const handleCreateChannelClick = () => {
-    const hasPermission = checkPermission('create_public_channel', {
-      title: t('Permission Required'),
-      content: t('Only admins or specified members can create channels.'),
-      variant: 'warning'
-    })
+  // const handleCreateChannelClick = () => {
+  //   const hasPermission = checkPermission('create_public_channel', {
+  //     title: t('Permission Required'),
+  //     content: t('Only admins or specified members can create channels.'),
+  //     variant: 'warning',
+  //   })
 
-    if (hasPermission) {
-      setCreateChannelModal(true)
-      setDropdownOpen(false)
-    }
-  }
+  //   if (hasPermission) {
+  //     setCreateChannelModal(true)
+  //     setDropdownOpen(false)
+  //   }
+  // }
 
   const handleInviteMembersClick = () => {
     const hasPermission = checkPermission('invite_member', {
       title: t('Permission Required'),
       content: t('Only admins can invite new members to the team.'),
-      variant: 'warning'
+      variant: 'warning',
     })
 
     if (hasPermission) {
@@ -91,31 +86,92 @@ const SettingIcon = () => {
 
   return (
     <>
-      <Dropdown isOpen={dropdownOpen} toggle={toggleDropdown} direction="down">
+      {/* <Dropdown isOpen={dropdownOpen} toggle={toggleDropdown} direction="down">
         <DropdownToggle tag="div" className="settings" caret={false}>
           <SvgIcon iconId="sidebar-setting" className="dropdown-icon" />
         </DropdownToggle>
         <DropdownMenu>
-          {(
-            <DropdownItem onClick={handleCreateChannelClick}>Create Channel</DropdownItem>
-          )}
+          {<DropdownItem onClick={handleCreateChannelClick}>Create Channel</DropdownItem>}
 
-          {(
-            <DropdownItem onClick={handleInviteMembersClick}>Invite Members</DropdownItem>
-          )}
+          {<DropdownItem onClick={handleInviteMembersClick}>Invite Members</DropdownItem>}
 
-          <DropdownItem onClick={handleLogoutClick}>
-            Logout
-          </DropdownItem>
+          <DropdownItem onClick={handleLogoutClick}>Logout</DropdownItem>
 
           <DropdownItem onClick={handleAddNewTeam}>Add new team</DropdownItem>
-          {isAdmin && (
-            <DropdownItem onClick={redirectToTeamAdmin}>Team Administration</DropdownItem>
-          )}
+          {isTeamAdmin && <DropdownItem onClick={redirectToTeamAdmin}>Team Administration</DropdownItem>}
 
           <DropdownItem onClick={handleEditProfileClick}>Edit Profile</DropdownItem>
         </DropdownMenu>
-      </Dropdown>
+      </Dropdown> */}
+
+      <div className="setting-list">
+        <h6>Settings</h6>
+        <ul className="chat-list">
+          {/* <li className="chat-item" onClick={handleCreateChannelClick}>
+          <SvgIcon className='common-svg-hw' iconId='create-channel' />
+            Create Channel
+          </li>
+
+          <li className="chat-item" onClick={handleInviteMembersClick}>
+          <SvgIcon className='common-svg-hw' iconId='inivite-members' />
+            Invite Members
+          </li>
+
+          <li className="chat-item" onClick={handleAddNewTeam}>
+          <SvgIcon className='common-svg-hw' iconId='new-team' />
+            Add new team
+          </li> */}
+
+          {isTeamAdmin && (
+            <li className="chat-item" onClick={redirectToTeamAdmin}>
+              <SvgIcon className="common-svg-hw" iconId="administration" />
+              Team Administration
+            </li>
+          )}
+
+          <li className="chat-item" onClick={handleEditProfileClick}>
+            <SvgIcon className="common-svg-hw" iconId="edit-profile" />
+            Edit Profile
+          </li>
+
+          <li
+            className="chat-item"
+            onClick={() => darkModeHandler(ConfigDB.color.mixBackgroundLayout !== 'light' ? 'light' : 'dark')}
+          >
+            <div className={`mode ${ConfigDB.color.mixBackgroundLayout !== 'light' ? 'active' : ''}`}>
+              <SvgIcon className="common-svg-hw for-dark" iconId="moon" />
+              {/* <SvgIcon className="common-svg-hw for-light" iconId="sun" /> */}
+            </div>
+            Dark-Mode
+            <FormGroup switch>
+              <Input type="switch" checked={mixBackgroundLayout !== 'light'} />
+            </FormGroup>
+          </li>
+
+          <li className="chat-item" onClick={handleInviteMembersClick}>
+            <SvgIcon className="common-svg-hw dnd" iconId="dnd" />
+            Do Not Disturb
+            <FormGroup switch>
+              <Input type="switch" checked={true} />
+            </FormGroup>
+          </li>
+
+          <li className="chat-item" onClick={handleInviteMembersClick}>
+            <SvgIcon className="common-svg-hw shortcut" iconId="shortcuts" />
+            Shortcuts
+          </li>
+
+          <li className="chat-item" onClick={handleInviteMembersClick}>
+            <SvgIcon className="common-svg-hw version" iconId="version" />
+            Version
+          </li>
+
+          <li className="chat-item" onClick={handleLogoutClick}>
+            <SvgIcon className="common-svg-hw" iconId="logout" />
+            Sign Out
+          </li>
+        </ul>
+      </div>
 
       <CreateChannel createChannelModal={createChannelModal} setCreateChannelModal={setCreateChannelModal} />
 

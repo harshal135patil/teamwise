@@ -2,20 +2,18 @@ import { Form, Formik } from 'formik'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Col, Row } from 'reactstrap'
-import { STORAGE_KEYS } from '../../../../constants'
 import { SolidButton } from '../../../../shared/button'
 import { SearchableSelectInput } from '../../../../shared/form-fields'
 import { useAppDispatch } from '../../../../store/hooks'
 import { setScreen } from '../../../../store/slices/screenSlice'
+import { setTeamName } from '../../../../store/slices/teamSlice'
 import { OptionType } from '../../../../types'
-import { getStorage } from '../../../../utils'
 import { toaster } from '../../../../utils/custom-functions'
 import { nameSchema } from '../../../../utils/validation-schemas'
 import OnboardingWrapper from '../../widgets/OnboardingWrapper'
 
 const TeamInfo = () => {
   const dispatch = useAppDispatch()
-  const storage = getStorage()
   const { t } = useTranslation()
   const [selectedOption, setSelectedOption] = useState<OptionType | null>(null)
 
@@ -32,7 +30,7 @@ const TeamInfo = () => {
 
   const handleCreateTeam = async ({ name }: { name: string }) => {
     try {
-      storage.setItem(STORAGE_KEYS.TEAM_NAME, name)
+      dispatch(setTeamName(name))
       dispatch(setScreen('termsAndConditions'))
     } catch (error: any) {
       toaster('error', error?.message)

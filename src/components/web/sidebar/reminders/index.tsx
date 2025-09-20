@@ -79,7 +79,7 @@ const Reminders = () => {
             <div className="reminder-content">
               <div className="reminder-icon">
                 <SvgIcon iconId="remider" className="common-svg-lg" />
-              </div>
+              </div> 
               <div className="reminder-text">
                 <h6>All done!</h6>
                 <span>You do not have any upcoming reminders.</span>
@@ -107,7 +107,7 @@ const Reminders = () => {
           )}
 
           <div className="reminder-action">
-            <SolidButton color="secondary" className="w-100" onClick={() => setReminderState('create-reminder')}>
+            <SolidButton color="primary" className="w-100" onClick={() => setReminderState('create-reminder')}>
               <SvgIcon iconId="plus" className="common-svg-btn" /> Create a Reminder
             </SolidButton>
           </div>

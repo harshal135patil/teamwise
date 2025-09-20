@@ -6,10 +6,11 @@ import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setScreen } from '../../../../store/slices/screenSlice'
 import { getStorage } from '../../../../utils'
 import { toaster } from '../../../../utils/custom-functions'
-import { nameSchema } from '../../../../utils/validation-schemas'
+import { nameSchema, yupObject } from '../../../../utils/validation-schemas'
 import { hideLoader, showLoader } from '../../../../store/slices/loaderSlice'
 import { useTranslation } from 'react-i18next'
 import { useEffect } from 'react'
+import { setTeamName } from '../../../../store/slices/teamSlice'
 
 const CreateTeamForm = () => {
   const dispatch = useAppDispatch()
@@ -21,7 +22,8 @@ const CreateTeamForm = () => {
     try {
       dispatch(showLoader())
       setTimeout(() => {
-        storage.setItem(STORAGE_KEYS.TEAM_NAME, name)
+        dispatch(setTeamName(name))
+        // storage.setItem(STORAGE_KEYS.TEAM_NAME, name)
         dispatch(setScreen('termsAndConditions'))
         dispatch(hideLoader())
       }, 1000)
@@ -35,7 +37,11 @@ const CreateTeamForm = () => {
   }, [])
 
   return (
-    <Formik initialValues={{ name: '' }} validationSchema={nameSchema} onSubmit={handleCreateTeam}>
+    <Formik
+      initialValues={{ name: '' }}
+      validationSchema={yupObject({ name: nameSchema('Team name') })}
+      onSubmit={handleCreateTeam}
+    >
       {() => (
         <Form className="login-form">
           <div className="login-input margin-b-15">

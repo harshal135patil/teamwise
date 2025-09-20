@@ -2,13 +2,14 @@ import { Form, Formik } from 'formik'
 import { useState } from 'react'
 import { Col, Row } from 'reactstrap'
 import { mutations, queries } from '../../../../api'
-import { RoleType, STORAGE_KEYS } from '../../../../constants'
+import { STORAGE_KEYS, TeamRole } from '../../../../constants'
 import { SolidButton } from '../../../../shared/button'
 import { PhoneInput, TextInput } from '../../../../shared/form-fields'
 import { SvgIcon } from '../../../../shared/icons'
-import { useAppDispatch } from '../../../../store/hooks'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { createTeamSuccess, loginSuccess } from '../../../../store/slices/authSlice'
 import { setScreen } from '../../../../store/slices/screenSlice'
+import { removeTeamName, setTeam, setTeamRole } from '../../../../store/slices/teamSlice'
 import { getStorage } from '../../../../utils'
 import { toaster } from '../../../../utils/custom-functions'
 import {
@@ -22,11 +23,12 @@ import {
 const SetupProfileForm = () => {
   const dispatch = useAppDispatch()
   const storage = getStorage()
+  const { teamName } = useAppSelector((store) => store.team)
   const { mutate: setProfile, isPending: setupProfileLoading } = mutations.useSetupProfile()
   const { mutate: createTeam, isPending: createTeamLoading } = mutations.useTeamCreate()
   const showProfileScreenRaw = storage.getItem(STORAGE_KEYS.SHOW_PROFILE_SCREEN)
   const showProfileScreen = showProfileScreenRaw === 'true'
-  const teamName = storage.getItem(STORAGE_KEYS.TEAM_NAME) || null
+  // const teamName = storage.getItem(STORAGE_KEYS.TEAM_NAME) || null
   const checkEmail = storage.getItem(STORAGE_KEYS.CHECK_EMAIL) || null
   const { data: teamList, refetch: fetchTeams } = queries.useGetTeamList()
 
@@ -58,10 +60,13 @@ const SetupProfileForm = () => {
           },
           {
             onSuccess: (response) => {
-              if (response?.teamMember?.role == RoleType.Admin) {
+              if (response?.teamMember?.role == TeamRole.Admin) {
                 dispatch(createTeamSuccess(response))
+                dispatch(setTeamRole(response.teamMember?.role))
+                dispatch(setTeam(response.team))
                 dispatch(setScreen('inviteTeam'))
-                storage.removeItem(STORAGE_KEYS.TEAM_NAME)
+                dispatch(removeTeamName())
+                // storage.removeItem(STORAGE_KEYS.TEAM_NAME)
               }
             },
           },
@@ -78,13 +83,14 @@ const SetupProfileForm = () => {
           {
             onSuccess: (res) => {
               if (res.token) {
-                // storage.setItem(STORAGE_KEYS.TOKEN, res.token)
+                dispatch(setTeam(res))
+                dispatch(setTeamRole(res.teamMemberRole))
                 dispatch(loginSuccess(res))
                 fetchTeams().then(() => {
                   if (teamList?.teams?.length && teamList?.teams?.length > 1) {
                     dispatch(setScreen('welcome'))
                   } else {
-                    storage.setItem(STORAGE_KEYS.Team_Member_Role, res.teamMemberRole)
+                    dispatch(setTeamRole(res.teamMemberRole))
                     dispatch(setScreen('webScreen'))
                   }
                 })

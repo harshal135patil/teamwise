@@ -10,6 +10,7 @@ import Reminders from './reminders'
 import ToolSidebar from './tools-sidebar'
 import UserChannelSidebar from './user-channel-sidebar'
 import UserProfile from './user-channel-sidebar/user-profile'
+import SettingIcon from './user-channel-sidebar/user-profile/setting-icon'
 
 const ChatSidebar = () => {
   const { currentTab } = useAppSelector((state) => state.screen)
@@ -23,8 +24,8 @@ const ChatSidebar = () => {
     activity: { label: 'Activity', icon: 'notification-bing' },
     folders: { label: 'Folder', icon: 'folder-open' },
     notes: { label: 'Notes', icon: 'Notes' },
-    favorite: { label: 'Fav', icon: 'magic-star' },
-    todo: { label: 'To-do', icon: 'todo' },
+    favorite: { label: 'Favorite', icon: 'magic-star' },
+    todo: { label: 'To-do', icon: 'todo' },  
     files: { label: 'Files', icon: 'folder-open' },
   }
   const dispatch = useAppDispatch()
@@ -41,6 +42,8 @@ const ChatSidebar = () => {
         return <Directory />
       case 'files':
         return <Files />
+      case 'setting':
+        return <SettingIcon />
       default:
         return <UserChannelSidebar />
     }
@@ -64,22 +67,23 @@ const ChatSidebar = () => {
         >
           <UserProfile userData={userData} />
           {currentTabConfig.label !== 'Home' && (
-            <div className="default-common-header">
-              <div className="common-flex gap-2">
-                <button className="back-button" aria-label="Back to home">
-                  <SvgIcon iconId={currentTabConfig.icon} className="common-svg-hw" />
-                </button>
-                <h3 className="header-title">{currentTabConfig.label}</h3>
-              </div>
-              {/* <div className="header-right d-flex">
-                <button className="back-button" onClick={() => navigate(`?tab=${'home'}`, { replace: true })}>
-                  <SvgIcon iconId="left-btn" className="common-svg-hw" />
-                </button> 
-                <button className="close-button" onClick={() => navigate(`?tab=${'home'}`, { replace: true })}>
-                  <SvgIcon iconId="close-icon" className="common-svg-hw" />
-                </button>
-              </div> */}
-            </div>
+            <></>
+            // <div className="default-common-header">
+            //   <div className="common-flex gap-2">
+            //     <button className="back-button" aria-label="Back to home">
+            //       <SvgIcon iconId={currentTabConfig.icon} className="common-svg-hw" />
+            //     </button>
+            //     <h3 className="header-title">{currentTabConfig.label}</h3>
+            //   </div>
+            //   {/* <div className="header-right d-flex">
+            //     <button className="back-button" onClick={() => navigate(`?tab=${'home'}`, { replace: true })}>
+            //       <SvgIcon iconId="left-btn" className="common-svg-hw" />
+            //     </button> 
+            //     <button className="close-button" onClick={() => navigate(`?tab=${'home'}`, { replace: true })}>
+            //       <SvgIcon iconId="close-icon" className="common-svg-hw" />
+            //     </button>
+            //   </div> */}
+            // </div>
           )}
           {renderActiveComponent()}
         </div>

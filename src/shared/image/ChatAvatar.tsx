@@ -11,6 +11,7 @@ const ChatAvatar: FC<AvatarProps> = ({ data, placeHolder, name, customClass = ''
 
   const renderInitial = () => (
     <div
+    style={{backgroundColor:data?.profile_color?data?.profile_color: "#5579F8"}}
       className={`user-info img-fluid  user-placeholder-primary d-flex align-items-center justify-content-center ${customClass}`}
     >
       <span>{firstLetter}</span>

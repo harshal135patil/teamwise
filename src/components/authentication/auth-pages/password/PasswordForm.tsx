@@ -14,6 +14,7 @@ import { LoginPayload, LoginResponse } from '../../../../types'
 import { getStorage } from '../../../../utils'
 import { errorMessage, toaster } from '../../../../utils/custom-functions'
 import { emailSchema } from '../../../../utils/validation-schemas'
+import { setTeam, setTeamRole } from '../../../../store/slices/teamSlice'
 
 const PasswordForm = () => {
   const dispatch = useAppDispatch()
@@ -53,6 +54,8 @@ const PasswordForm = () => {
     try {
       dispatch(showLoader())
       const result: LoginResponse = await post(URL_KEYS.Auth.Login, values)
+      dispatch(setTeam(result))
+      dispatch(setTeamRole(result.teamMemberRole))
       dispatch(loginSuccess(result))
 
       if (result.showTeamsScreen) {

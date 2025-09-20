@@ -50,7 +50,13 @@ const EmailForm = () => {
   }
 
   return (
-    <Formik initialValues={{ email: checkEmail || '' }} validationSchema={emailSchema} onSubmit={handleEmailCheck}>
+    <Formik
+      initialValues={{ email: checkEmail || '' }}
+      validationSchema={emailSchema}
+      onSubmit={handleEmailCheck}
+      validateOnBlur={false}
+      validateOnChange={false}
+    >
       {() => (
         <Form className="login-form" autoComplete="off">
           <div className="login-input">
@@ -63,9 +69,9 @@ const EmailForm = () => {
                 className: 'form-icon form-mark',
               }}
               label="email_address"
-              name="email"
+              name="email" 
               type="email"
-              placeholder="email_placeholder"
+              placeholder="email_placeholder" 
             />
           </div>
 

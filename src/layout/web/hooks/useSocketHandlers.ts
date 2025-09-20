@@ -1,9 +1,12 @@
+import { InfiniteData, useQueryClient } from '@tanstack/react-query'
 import { isSameDay } from 'date-fns'
 import { useEffect } from 'react'
+import { getSectionLabel } from '../../../components/web/utils/custom-functions'
 import { Channel, DM, MessageType, SOCKET } from '../../../constants'
 import { NotificationService } from '../../../services/notification.service'
 import { socket } from '../../../services/socket-setup'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
+import { removeChannelMember, updateMemberRole } from '../../../store/slices/channelSlice'
 import {
   addNewChat,
   deleteMessage,
@@ -19,22 +22,20 @@ import {
   updateMessageReactions,
   updateMessageStatus,
 } from '../../../store/slices/chatSlice'
-import { updateMemberRole, removeChannelMember } from '../../../store/slices/channelSlice'
 import { updateMultipleUserStatus, updateUserStatus } from '../../../store/slices/userStatusSlice'
 import Store from '../../../store/store'
-import { Reaction } from '../../../types/common'
 import { ExtendedChatItem } from '../../../types'
-import { getSectionLabel } from '../../../components/web/utils/custom-functions'
+import { Reaction } from '../../../types/common'
 import { isChatMuted } from '../../../utils/mute-utils'
 import {
+  DeletedMessagePayload,
+  FavoriteMessagePayload,
   getNotificationIcon,
   getPlainTextFromContent,
-  DeletedMessagePayload,
-  UpdatedMessagePayload,
   PinMessagePayload,
-  FavoriteMessagePayload,
+  UpdatedMessagePayload,
 } from '../utils/notificationUtils'
-import { InfiniteData, useQueryClient } from '@tanstack/react-query'
+import { logout } from '../../../store/slices/authSlice'
 
 export const useSocketHandlers = () => {
   const dispatch = useAppDispatch()
@@ -220,6 +221,10 @@ export const useSocketHandlers = () => {
     //     }),
     //   )
     // }
+
+    const handleAccountDeactivation = () => {
+      Store.dispatch(logout())
+    }
 
     const handleReceiveMessage = (newMessage: any) => {
       const currentState = Store.getState().chat
@@ -674,6 +679,7 @@ export const useSocketHandlers = () => {
     socket.on('member-added-to-channel', handleMemberAddedToChannel)
     socket.on('member-role-updated', handleMemberRoleUpdated)
     socket.on(SOCKET.Listeners.Message_Reaction_Updated, handleMessageReactionUpdated)
+    socket.on('account-deactivated', handleAccountDeactivation)
 
     return () => {
       socket.off('message-favorite', handleMessageFavoriteState)
@@ -694,6 +700,7 @@ export const useSocketHandlers = () => {
       socket.off(SOCKET.Listeners.Message_Updated, handleMessageUpdated)
       socket.off(SOCKET.Listeners.Message_Pin, handleMessagePinState)
       socket.off(SOCKET.Listeners.Message_Reaction_Updated, handleMessageReactionUpdated)
+      socket.on('account-deactivated', handleAccountDeactivation)
     }
   }, [dispatch, user, selectedChatMessages, selectedChat, queryClient])
 }

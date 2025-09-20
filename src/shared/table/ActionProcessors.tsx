@@ -1,4 +1,4 @@
-import { RoleType } from '../../constants'
+import { TeamRole } from '../../constants'
 import { Action } from '../../types'
 import { SolidButton } from '../button/SolidButton'
 import SvgIcon from '../icons/SvgIcon'
@@ -29,7 +29,7 @@ export const processActions = <T extends Record<string, any>>(
             label: t('Make Admin'),
             actionToPerform: 'make_admin',
             renderer: (row: T) =>
-              row.team_role === RoleType.Admin ? (
+              row.team_role === TeamRole.Admin ? (
                 <SolidButton
                   className="btn-outline-danger"
                   onClick={() =>

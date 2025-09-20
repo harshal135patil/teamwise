@@ -10,7 +10,7 @@ import FileSharingTab from './FileSharingTab'
 import GeneralTab from './GeneralTab'
 import NotificationAndMessageTab from './NotificationAndMessageTab'
 import PermissionsTab from './PermissionsTab'
-import { RoleType } from '../../../constants'
+import { TeamRole } from '../../../constants'
 
 const TeamSetting = () => {
   const [activeTab, setActiveTab] = useState('1')
@@ -40,10 +40,10 @@ const TeamSetting = () => {
         visibility: data?.teamSetting?.visibility || 'public',
         direct_join_enabled: data?.teamSetting?.direct_join_enabled || false,
         // permissions tab
-        invitation_permission: data?.teamSetting?.invitation_permission || RoleType.Admin,
+        invitation_permission: data?.teamSetting?.invitation_permission || TeamRole.Admin,
         require_approval_to_join: data?.teamSetting?.require_approval_to_join || false,
         public_channel_creation_permission: data?.teamSetting?.public_channel_creation_permission || 'all',
-        private_channel_creation_permission: data?.teamSetting?.private_channel_creation_permission || RoleType.Admin,
+        private_channel_creation_permission: data?.teamSetting?.private_channel_creation_permission || TeamRole.Admin,
         allowed_public_channel_creator_ids: data?.teamSetting?.allowed_public_channel_creator_ids || [],
         allowed_private_channel_creator_ids: data?.teamSetting?.allowed_private_channel_creator_ids || [],
         invite_only: data?.teamSetting?.invite_only || true,
@@ -55,7 +55,7 @@ const TeamSetting = () => {
         message_retention_days: data?.teamSetting?.message_retention_days || 90,
         notifications_default: data?.teamSetting?.notifications_default || 'all',
         // File sharing tab
-        file_sharing_access: data?.teamSetting?.file_sharing_access || RoleType.Admin,
+        file_sharing_access: data?.teamSetting?.file_sharing_access || TeamRole.Admin,
         file_sharing_type_scope: data?.teamSetting?.file_sharing_type_scope || 'all',
         allowed_file_upload_types: data?.teamSetting?.allowed_file_upload_types || [],
         allowed_file_upload_member_ids: data?.teamSetting?.allowed_file_upload_member_ids || [],

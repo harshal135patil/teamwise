@@ -1,11 +1,10 @@
+import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { SvgIcon } from '../../../../shared/icons'
-import AppLogo from './AppLogo'
-import { useState } from 'react'
-import SearchModal from '../search-modal'
-import Mode from '../user-channel-sidebar/user-profile/mode-icon'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setCurrentTab } from '../../../../store/slices/screenSlice'
+import SearchModal from '../search-modal'
+import AppLogo from './AppLogo'
 
 const ToolSidebar = () => {
   const { currentTab } = useAppSelector((state) => state.screen)
@@ -17,9 +16,11 @@ const ToolSidebar = () => {
     { icon: 'folder-open', label: 'Files', key: 'files' },
     { icon: 'reminder', label: 'Reminder', key: 'reminder' },
     // { icon: 'Notes', label: 'Notes', key: 'notes' },
-    { icon: 'magic-star', label: 'Fav', key: 'favorite' },
+    { icon: 'magic-star', label: 'Favorite', key: 'favorite' },
+    { icon: 'pin', label: 'Pin', key: 'pin' },
     { icon: 'directory', label: 'Directory', key: 'directory' },
     // { icon: 'todo', label: 'To-do', key: 'todo' },
+    { icon: 'sidebar-setting', label: 'setting', key: 'setting' },
   ]
 
   return (
@@ -28,7 +29,7 @@ const ToolSidebar = () => {
         <AppLogo />
         <div className="main-sidebar">
           <ul className="top-sidebar">
-            {menuItems.map((item) => (
+            {menuItems.map((item) => ( 
               <li key={item.key}>
                 <NavLink
                   to={`?tab=${item.key}`}
@@ -48,7 +49,7 @@ const ToolSidebar = () => {
               </li>
             ))}
           </ul>
-          <Mode />
+          {/* <Mode /> */}
         </div>
       </nav>
       <SearchModal searchModal={searchModal} setSearchModal={setSearchModal} />

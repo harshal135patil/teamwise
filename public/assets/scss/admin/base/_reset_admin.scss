@@ -18,7 +18,7 @@
 
 .form-control {
   border-color: rgba(var(--search-input-color), 1);
-  background-color: variables.$page-body-color; 
+  background-color: variables.$page-body-color;
 
   &:focus {
     box-shadow: none;
@@ -93,10 +93,14 @@
 
 /*======= Button-color css ends  ======= */
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $btn-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .btn-#{$btn-name} {
     border-color: $btn-color;
     color: rgba(var(--white), 1);
@@ -128,10 +132,14 @@ $btn-color in ((primary, variables.$primary-color),
 /*=======  outline buttons ======= */
 
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $btn-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .btn-outline-#{$btn-name} {
     border-color: $btn-color;
     color: $btn-color;
@@ -156,10 +164,14 @@ $btn-color in ((primary, variables.$primary-color),
 
 /*======= Badge-color css starts  ======= */
 @each $badge-name,
-$badge-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $badge-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .badge-outline-lg-#{$badge-name} {
     color: $badge-color;
     border: 1px solid $badge-color;
@@ -175,10 +187,14 @@ $badge-color in ((primary, variables.$primary-color),
 
 /*======= Badge-color Sm Scss starts  ======= */
 @each $badge-name,
-$badge-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $badge-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .badge-outline-sm-#{$badge-name} {
     color: rgba(var(--white), 1);
     border: 1px solid $badge-color;
@@ -199,10 +215,14 @@ $badge-color in ((primary, variables.$primary-color),
 
 /*======= Badge-color Md Scss starts  ======= */
 @each $badge-name,
-$badge-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $badge-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .btn-outline-md-#{$badge-name} {
     color: $badge-color;
     border: 1px solid $badge-color;
@@ -223,10 +243,14 @@ $badge-color in ((primary, variables.$primary-color),
 
 /*======= Badge-color css starts  ======= */
 @each $badge-name,
-$badge-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $badge-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .badge-#{$badge-name} {
     color: $badge-color;
     background-color: rgba($badge-color, 0.9);
@@ -235,10 +259,14 @@ $badge-color in ((primary, variables.$primary-color),
 
 /*======= Button opacity css ends  ======= */
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $btn-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .btn-bg-#{$btn-name} {
     color: $btn-color;
     background-color: rgba($btn-color, 0.07);
@@ -586,7 +614,6 @@ $page-colors: (
 
             .user-action {
               .btn-outline-danger {
-
                 &:focus,
                 &:focus-visible,
                 &:active {
@@ -597,7 +624,6 @@ $page-colors: (
               }
 
               .btn-bg-secondary {
-
                 &:active,
                 &:focus,
                 &:focus-visible,
@@ -735,7 +761,7 @@ $page-colors: (
     height: 0;
 
     &:checked {
-      ~.slider {
+      ~ .slider {
         &::before {
           left: 11px;
         }
@@ -768,7 +794,7 @@ $page-colors: (
     }
   }
 
-  input:checked+.slider {
+  input:checked + .slider {
     background-color: rgba(var(--secondary-color), 1);
     border-color: rgba(var(--secondary-color), 1);
 
@@ -925,9 +951,10 @@ $page-colors: (
     color: rgba(var(--white), 1);
   }
 }
+
 .user-placeholder-primary {
   padding: 14px;
-  background-color: rgba(var(--primary-color), 1);
+  // background-color: rgba(var(--primary-color), 1);
   // border-radius: 100%;
   cursor: pointer;
   text-align: center;
@@ -961,14 +988,33 @@ $page-colors: (
 }
 
 .letter-box-secondary {
-  svg{
+  color: rgba(var(--white), 1);
+  border-radius: 3.2px;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 14px;
+  width: 14px;
+  background-color: rgba(var(--primary-color), 1);
+  font-weight: 500;
+  svg {
     fill: rgba(var(--deliver-msg), 1);
   }
 }
 
 .letter-box-light {
-  color: rgba(var(--deliver-msg), 1);
-  svg{
+  color: rgba(var(--title-color), 1);
+  border-radius: 3.2px;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  height: 14px;
+  width: 14px;
+  background-color: #e3e3e3;
+  font-weight: 500;
+  svg {
     fill: rgba(var(--primary-color), 1);
   }
 }
@@ -1035,10 +1081,10 @@ $page-colors: (
 /*====== custom scrollbar css start ======*/
 .files-accordion-container,
 .files-accordion-content,
-.react-select__menu-list, 
+.react-select__menu-list,
 .custom-scrollbar {
   &::-webkit-scrollbar-track {
-    -webkit-box-shadow: inset 0 0 6px variables.$light-gray; 
+    -webkit-box-shadow: inset 0 0 6px variables.$light-gray;
   }
 
   &::-webkit-scrollbar {
@@ -1169,9 +1215,10 @@ li {
         .chat-item {
           display: flex;
           align-items: center;
+
           .chat-meta {
             .unread-badge {
-              background-color: rgba(var(--secondary-color), 0.1); 
+              background-color: rgba(var(--secondary-color), 0.1);
             }
           }
         }
@@ -1216,6 +1263,7 @@ li {
           justify-content: space-between;
           padding: 10px 15px;
           cursor: pointer;
+
           .custom-member-button {
             .common-svg-hw {
               &:focus {
@@ -1223,6 +1271,7 @@ li {
               }
             }
           }
+
           &:hover {
             background-color: rgba(var(--white-bg-header), 1);
           }
@@ -1269,26 +1318,29 @@ li {
           overflow: auto;
         }
       }
+
       .react-select__control {
-          .react-select__value-container {
-            .react-select__multi-value {
-              margin: 0px 4px 4px 0px;
-              .react-select__multi-value__label {
-                padding: 4px 12px;
-              }
+        .react-select__value-container {
+          .react-select__multi-value {
+            margin: 0px 4px 4px 0px;
+            .react-select__multi-value__label {
+              padding: 4px 12px;
             }
           }
+        }
       }
     }
   }
+
   .react-select__control {
     .react-select__value-container {
       .react-select__multi-value {
         .react-select__multi-value__label {
-          .rounded-circle { 
+          .rounded-circle {
             height: 35px !important;
-            width: 35px !important; 
+            width: 35px !important;
           }
+
           .fw-medium {
             font-weight: 600 !important;
             font-size: 12px !important;
@@ -1309,6 +1361,7 @@ li {
 
   .custom-avatar-img-container {
     position: relative;
+
     .status-dot {
       position: absolute;
       bottom: 0;
@@ -1340,7 +1393,7 @@ li {
     .modal-body {
       padding: 16px;
 
-      >div {
+      > div {
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -1384,7 +1437,8 @@ li {
 
     input {
       width: 336px !important;
-      padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320))) calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
+      padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320)))
+        calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
     }
 
     .form-icon {
@@ -1454,12 +1508,16 @@ li {
       position: absolute;
       z-index: 0;
       left: 15px;
-      top: 45px;
+      top: 47px;
       width: calc(18px + 2 * (100vw - 320px) / 1600);
       height: calc(18px + 2 * (100vw - 320px) / 1600);
+      stroke: rgba(var(--icon-header-stroke),1) !important;
+      fill: none !important; 
+      z-index: 8;
     }
+
     .form-label {
-      color: rgba(var(--title-color),1) !important;
+      color: rgba(var(--title-color), 1) !important;
     }
 
     input {
@@ -1484,15 +1542,15 @@ li {
 
       &.password-container {
         top: 45px;
-        cursor: pointer; 
+        cursor: pointer;
       }
     }
 
     @media (max-width: 375px) {
       .password-box {
-        top: 42px !important; 
+        top: 42px !important;
         cursor: pointer;
-      } 
+      }
     }
   }
 }
@@ -1624,11 +1682,12 @@ li {
   .custom-reminder-section {
     padding: 20px 17px;
     border-radius: 8px;
-    margin-top: 30px;
+    margin-top: 45px;
     position: absolute;
     top: 0;
-    background-color: rgba(var(--primary-color), 1);
-    justify-items: center;
+    background-color: rgba(var(--white), 1);
+    justify-items: center; 
+
     .reminder-content {
       .reminder-icon {
         cursor: pointer;
@@ -1636,7 +1695,7 @@ li {
         top: -25px;
         left: 115px;
         text-align: center;
-        background-color: rgba(var(--secondary-color), 1);
+        background-color: rgba(var(--primary-color), 1);
         border: 5px solid rgba(var(--primary-color), 1);
         height: 51px;
         width: 51px;
@@ -1647,19 +1706,19 @@ li {
       }
 
       .reminder-text {
-        margin: 22px 0px;
+        margin: 22px 0px 0px;
         text-align: center;
 
         h6 {
           font-weight: 700;
           font-style: bold;
-          color: rgba(var(--white), 1);
+          color: rgba(var(--subtitle-color), 1);
         }
 
         span {
           font-size: 13px;
           font-weight: 400;
-          color: rgba(var(--white), 60%);
+          color: rgba(var(--subtitle-color), 1);
         }
       }
     }
@@ -1667,10 +1726,10 @@ li {
     .reminder-header {
       font-size: 12px;
       font-weight: 600;
-      color: #8b8d98;
+      color: rgba(var(--text-title-color), 1);
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      margin-bottom: 16px;
+      margin: 16px 0px 0px;
       padding: 0 4px;
       justify-items: center;
     }
@@ -1718,70 +1777,71 @@ li {
       font-weight: 400;
     }
 
-// .reminder-content {
-//   display: flex;
-//   flex-direction: column;
-//   align-items: center;
-//   justify-content: center;
-//   padding: 40px 20px;
-//   text-align: center;
-// }
+    // .reminder-content {
+    //   display: flex;
+    //   flex-direction: column;
+    //   align-items: center;
+    //   justify-content: center;
+    //   padding: 40px 20px;
+    //   text-align: center;
+    // }
 
-  .reminder-icon {
-    margin-bottom: 16px;
-    justify-items: center;  
-    justify-content: center;
-  }
+    .reminder-icon {
+      margin-bottom: 16px;
+      justify-items: center;
+      justify-content: center;
+    }
 
-  .reminder-text h6 {
-    font-size: 16px;
-    font-weight: 600;
-    color: #ffffff;
-    margin-bottom: 8px;
-    margin: 0 0 8px 0;
-  }
+    .reminder-text h6 {
+      font-size: 16px;
+      font-weight: 600;
+      color: rgba(var(--white),1);
+      margin-bottom: 8px;
+      margin: 0px;
+    }
 
-  .reminder-text span {
-    font-size: 14px;
-    color: #8b8d98;
-    line-height: 1.4;
-  }
+    .reminder-text span {
+      font-size: 14px;
+      color: #8b8d98;
+      line-height: 1.4;
+    } 
 
-  .hide-completed-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    justify-items: center;
-    padding: 12px 16px;
-    margin: 16px 0 8px 0;
-    cursor: pointer;
-    color: #8b8d98;
-    font-size: 12px;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    border-radius: 6px;
-    transition: all 0.2s ease;
-  }
+    .hide-completed-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      justify-items: center;
+      padding: 12px 16px;
+      margin: 16px 0 8px 0;
+      cursor: pointer;
+      color: #8b8d98;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
 
-  .hide-completed-toggle:hover {
-    background-color: rgba(255, 255, 255, 0.05);
-    color: #ffffff;
-  }
+    .hide-completed-toggle:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+      color: rgba(var(--white),1);
+    }
 
-  .toggle-text {
-    flex: 1;
-  }
+    .toggle-text {
+      flex: 1;
+    }
 
-  .completed-reminders-section {
-    margin-top: 8px;
-  }
+    .completed-reminders-section {
+      margin-top: 8px;
+    }
 
-  .reminder-action {
-    margin-top: 24px;
-    padding-top: 16px;
-    border-top: 1px solid #484b5c;
-  }
+    .reminder-action {
+      margin-top: 24px;
+      padding-top: 16px;
+      width: 100%; 
+      border-top: 1px solid rgba(var(--input-border), 1);
+    }
   }
 }
 
@@ -1790,7 +1850,7 @@ li {
   left: 0;
   right: 0;
   bottom: 0;
-  border-radius: 8px;
+  // border-radius: 8px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -2011,15 +2071,15 @@ li {
 .reminder-about-input {
   width: 100%;
   background-color: rgba(var(--white), 5%);
-  border: 1px solid rgba(var(--white), 15%);
+  border: 1px solid rgba(var(--input-border), 1);
   border-radius: 6px;
   padding: 12px 16px;
-  color: rgba(var(--white), 1);
+  color:  rgba(var(--text-color), 1); 
   font-size: 14px;
-  font-weight: 400;
+  font-weight: 400; 
 
   &::placeholder {
-    color: rgba(var(--white), 50%);
+    color: rgba(var(--text-color), 1);
   }
 
   &:focus {
@@ -2039,7 +2099,7 @@ li {
 
 .time-option {
   background-color: rgba(var(--white), 5%);
-  border: 1px solid rgba(var(--white), 15%);
+  border: 1px solid rgba(var(--input-border), 1);
   border-radius: 8px;
   padding: 16px 12px;
   cursor: pointer;
@@ -2050,33 +2110,33 @@ li {
   text-align: center;
 
   .time-value {
-    color: rgba(var(--white), 1);
+    color: rgba(var(--text-title-color), 1);
     font-size: 18px;
     font-weight: 600;
     line-height: 1.2;
   }
 
   .time-unit {
-    color: rgba(var(--white), 70%);
+    color: rgba(var(--text-color), 1);
     font-size: 12px;
     margin-top: 2px;
   }
 
   &:hover {
-    background-color: rgba(var(--white), 8%);
-    border-color: rgba(var(--white), 25%);
+    background-color: rgba(var(--primary-color), 15%);
+    border-color: rgba(var(--primary-color), 60%);
   }
 
   &.selected {
-    background-color: rgba(var(--secondary-color), 15%);
-    border-color: rgba(var(--secondary-color), 60%);
+    background-color: rgba(var(--primary-color), 15%);
+    border-color: rgba(var(--primary-color), 60%);
 
     .time-value {
-      color: rgba(var(--secondary-color), 1);
+      color: rgba(var(--primary-color), 1);
     }
 
     .time-unit {
-      color: rgba(var(--secondary-color), 80%);
+      color: rgba(var(--primary-color), 80%);
     }
   }
 }
@@ -2136,7 +2196,7 @@ li {
   width: 100%;
   background: none;
   border: none;
-  color: rgba(var(--white), 1);
+  color: rgba(var(--text-color), 1);
   font-size: 14px;
   font-weight: 500;
   padding: 12px 0;
@@ -2144,15 +2204,18 @@ li {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  transition: color 0.2s ease;
-
+  transition: color 0.2s ease; 
+  span {
+    color: rgba(var(--text-title-color), 1);
+  }
   &.active {
     span {
-      color: rgba(var(--secondary-color), 1);
+      color: rgba(var(--primary-color), 1);
     }
 
     .common-svg-hw {
-      stroke: rgba(var(--secondary-color), 1);
+      stroke: rgba(var(--primary-color), 1);
+      fill: none;
       transform: rotate(360deg);
       transition: transform 0.3s ease;
     }
@@ -2162,14 +2225,15 @@ li {
     height: 20px;
     width: 20px;
     transform: rotate(272deg);
+    fill: none;
     transition: transform 0.3s ease;
-    stroke: rgba(var(--white), 1);
+    stroke: rgba(var(--text-title-color), 1);
   }
 }
 
 .custom-time-section {
-  margin-top: 16px;
-  padding-top: 16px;
+  margin-top: 0px;
+  padding-top: 0px;
   border-top: 1px solid rgba(var(--white), 10%);
 }
 
@@ -2188,23 +2252,25 @@ li {
 }
 
 .custom-time-label {
-  color: rgba(var(--white), 1);
+  color: rgba(var(--text-title-color), 1);
   font-size: 14px;
   font-weight: 500;
 }
 
 .custom-reminder-calendar {
-  background-color: rgba(var(--primary-color), 1);
+  background-color: rgba(var(--white), 1);
   border: 1px solid rgba(var(--white), 15%);
   border-radius: 8px;
   padding: 8px;
 
   .react-datepicker__header {
-    background-color: rgba(var(--secondary-color), 15%);
+    background-color: rgba(var(--white-bg-header), 1);
     border-bottom: unset;
     border-radius: 6px 6px 0 0;
   }
-
+  .react-datepicker__day--disabled {
+    color: rgba(var(--subtitle-color), 1) !important; 
+  }
   .react-datepicker__month-container {
     width: 100%;
 
@@ -2216,7 +2282,7 @@ li {
   }
 
   .react-datepicker__current-month {
-    color: rgba(var(--white), 1);
+    color: rgba(var(--subtitle-color), 1);
     font-weight: 600;
     font-size: 14px;
     margin-bottom: 24px;
@@ -2229,7 +2295,7 @@ li {
   }
 
   .react-datepicker__day-name {
-    color: rgba(var(--white), 70%);
+    color: rgba(var(--subtitle-color), 1);
     font-size: 12px;
     font-weight: 500;
     width: 28px;
@@ -2247,28 +2313,31 @@ li {
   }
 
   .react-datepicker__day {
-    color: rgba(var(--white), 1);
+    color: rgba(var(--subtitle-color), 1) !important;
     width: 28px;
-    height: 28px;
+    height: 28px; 
     line-height: 28px;
     text-align: center;
     border-radius: 4px;
     font-size: 12px;
     cursor: pointer;
     transition: all 0.2s ease;
-
+    &--selected {
+      color: rgba(var(--white),1) !important;
+    }
     &:hover {
-      background-color: rgba(var(--white), 10%);
+      background-color: rgba(var(--primary-color), 1) !important;
+      color: rgba(var(--white),1) !important;  
     }
 
     &.react-datepicker__day--keyboard-selected {
-      background-color: rgba(var(--secondary-color), 1);
-      color: rgba(var(--white), 1);
+      background-color: rgba(var(--primary-color), 1) !important;
+      color: rgba(var(--white), 1) !important;  
     }
 
     &.react-datepicker__day--today {
       font-weight: 600;
-      color: rgba(var(--secondary-color), 1);
+      color: rgba(var(--primary-color), 1);
     }
 
     &--disabled {
@@ -2299,14 +2368,14 @@ li {
     }
 
     &-icon::before {
-      border-color: rgba(var(--white), 70%);
+      border-color:  rgba(var(--primary-color), 1);
       border-width: 2px 2px 0 0;
       width: 6px;
       height: 6px;
     }
 
     &:hover .react-datepicker__navigation-icon::before {
-      border-color: rgba(var(--white), 1);
+      border-color: rgba(var(--primary-color), 1); 
     }
   }
 
@@ -2321,17 +2390,17 @@ li {
       color: rgba(var(--white), 1);
 
       &:hover {
-        background-color: rgba(var(--secondary-color), 15%);
+        background-color: rgba(var(--primary-color), 15%);
       }
 
       &--selected {
-        background-color: rgba(var(--secondary-color), 1);
+        color: rgba(var(--white),1);
+        background-color: rgba(var(--primary-color), 1);
       }
     }
   }
 
   .react-datepicker__dropdown-container {
-
     .react-datepicker__month-dropdown,
     .react-datepicker__year-dropdown {
       max-height: 150px;
@@ -2357,7 +2426,7 @@ li {
 
   &:focus {
     outline: none;
-    border-color: rgba(var(--secondary-color), 60%);
+    border-color: rgba(var(--primary-color), 60%);
   }
 
   option {
@@ -2368,13 +2437,13 @@ li {
 
 .custom-time-preview {
   text-align: center;
-  color: rgba(var(--white), 70%);
+  color: rgba(var(--white), 1);
   font-size: 14px;
   padding: 12px;
-  background-color: rgba(var(--white), 3%);
+  background-color: rgba(var(--primary-color), 1);
   border-radius: 6px;
   margin-bottom: 16px;
-  font-weight: 600;
+  font-weight: 600; 
 }
 
 .form-actions {
@@ -2385,17 +2454,17 @@ li {
     font-size: 16px;
     font-weight: 600;
     border-radius: 8px;
-    background-color: rgba(var(--secondary-color), 1);
+    background-color: rgba(var(--primary-color), 1);
     border: none;
     color: rgba(var(--white), 1);
-    transition: background-color 0.2s ease;
+    transition: background-color 0.2s ease; 
 
     &:hover {
-      background-color: rgba(var(--secondary-color), 1);
+      background-color: rgba(var(--primary-color), 1);
     }
 
     &:active {
-      background-color: rgba(var(--secondary-color), 1);
+      background-color: rgba(var(--primary-color), 1);
     }
   }
 }
@@ -2418,9 +2487,9 @@ li {
 
 .minimized-call-info {
   display: flex;
-  align-items: center; 
+  align-items: center;
   padding: 12px;
-  gap: 12px; 
+  gap: 12px;
 }
 
 .call-avatar {
@@ -2501,13 +2570,15 @@ li {
   }
 }
 
-.end-call-btn, .end-call-btns {
+.end-call-btn,
+.end-call-btns {
   svg {
     fill: rgba(var(--white), 1);
   }
 }
+
 .end-call-btns {
-width: 40px;
+  width: 40px;
   height: 40px;
   border-radius: 50%;
   display: flex;
@@ -2519,9 +2590,7 @@ width: 40px;
     height: calc(16px + (20 - 16) * ((100vw - 320px) / (1920 - 320)));
     width: calc(16px + (20 - 16) * ((100vw - 320px) / (1920 - 320)));
   }
-} 
-
-
+}
 
 /* Call header modifications */
 .call-header {
@@ -2535,7 +2604,7 @@ width: 40px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: start; 
+  align-items: start;
   gap: 2px;
 
   h5 {
@@ -2544,8 +2613,63 @@ width: 40px;
   }
 }
 
-
-
+.setting-list {
+  padding: 20px 0;
+  h6{
+    padding: 0 20px;
+  }
+  .chat-list {
+    padding: 0 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    // gap: 14px;
+    cursor: pointer;
+    margin-block: 20px;
+    .chat-item{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      transition: all .4s ease-in-out;
+      &:hover{
+        background-color: rgba(var(--white), 1);
+        border: 1px solid rgba(var(--input-border), 1);
+        transition: all .4s ease-in-out;
+        // color: rgba(var(--white), 1);
+        // svg{
+        //   stroke: rgba(var(--white), 1);
+        //   &.dnd{
+        //     fill: rgba(var(--white), 1);
+        //   }
+        // }
+      }
+      .form-switch{
+        margin-left: auto;
+      }
+      svg{
+        fill: none;
+        stroke: rgba(var(--text-title-color), 1);
+        height: 24px;
+        width: 24px;
+        &.dark{
+          height: 20px;
+        }
+        &.dnd{
+          fill: rgba(var(--text-title-color), 1);
+          stroke: none;
+          height: 22px;
+        }
+        &.version , &.shortcut{
+          fill: rgba(var(--text-title-color), 1);
+          stroke: none;
+        }
+      }
+    }
+  }
+}
 
 /* ... rest of the CSS I provided continues here ... */
 

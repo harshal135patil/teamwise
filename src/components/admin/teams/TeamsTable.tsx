@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { mutations, queries } from '../../../api'
+import { TeamRole } from '../../../constants'
 import { SolidButton } from '../../../shared/button'
 import { Avatar } from '../../../shared/image'
 import { ConfirmModal } from '../../../shared/modal'
@@ -11,7 +12,6 @@ import { toaster } from '../../../utils/custom-functions'
 import TableWrapper from '../../../utils/hoc/TableWrapper'
 import { useTableManager } from '../../../utils/hooks/useTablemanager'
 import InviteTeamMemberForm from './InviteTeamMemberForm'
-import { RoleType } from '../../../constants'
 
 const TeamsTable = () => {
   const { pagination, search, params, sort } = useTableManager()
@@ -84,7 +84,9 @@ const TeamsTable = () => {
               <div className="user-data">
                 <div className="common-flex flex-between-start gap-1">
                   <h5>{data?.name}</h5>
-                  {data.team_role === 'admin' && <button className="badge-outline-sm-primary">{t('admin')}</button>}
+                  {data.team_role === TeamRole.Admin && (
+                    <button className="badge-outline-sm-primary">{t('admin')}</button>
+                  )}
                 </div>
                 <div className="users">
                   <ul>
@@ -254,7 +256,7 @@ const TeamsTable = () => {
 
       if (actionToPerform === 'make_admin') {
         const member = data as SingleTeam
-        if (member.team_role === RoleType.Admin) {
+        if (member.team_role === TeamRole.Admin) {
           toaster('error', t('already_an_admin'))
           return
         }

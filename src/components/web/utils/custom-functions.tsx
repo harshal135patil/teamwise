@@ -1,5 +1,5 @@
-import { differenceInMinutes, format, isToday, isYesterday } from 'date-fns'
-import { CHAT_CONSTANTS, ImageBaseUrl, MessageType } from '../../../constants'
+import { format, isSameMinute, isToday, isYesterday } from 'date-fns'
+import { ImageBaseUrl, MessageType } from '../../../constants'
 import { Message } from '../../../types/common'
 import { stringify } from '../../../utils'
 
@@ -9,15 +9,28 @@ export const getSectionLabel = (date: Date) => {
   return format(date, 'MMMM d, yyyy')
 }
 
+// export const shouldGroupWithPrevious = (prevMessage: any, currentMessage: any) => {
+//   if (!prevMessage) return false
+//   if (prevMessage.sender_id !== currentMessage.sender_id) return false
+//   if ([MessageType.System, MessageType.Call, MessageType.Reminder].includes(currentMessage.message_type)) return false
+//   if ([MessageType.System, MessageType.Call, MessageType.Reminder].includes(prevMessage.message_type)) return false
+//   const prevTime = new Date(prevMessage.created_at)
+//   const currTime = new Date(currentMessage.created_at)
+
+//   return differenceInMinutes(currTime, prevTime) <= CHAT_CONSTANTS.GROUP_MSG_AFTER
+// }
+
 export const shouldGroupWithPrevious = (prevMessage: any, currentMessage: any) => {
   if (!prevMessage) return false
   if (prevMessage.sender_id !== currentMessage.sender_id) return false
   if ([MessageType.System, MessageType.Call, MessageType.Reminder].includes(currentMessage.message_type)) return false
   if ([MessageType.System, MessageType.Call, MessageType.Reminder].includes(prevMessage.message_type)) return false
+
   const prevTime = new Date(prevMessage.created_at)
   const currTime = new Date(currentMessage.created_at)
 
-  return differenceInMinutes(currTime, prevTime) <= CHAT_CONSTANTS.GROUP_MSG_AFTER
+  // group only if they are in the SAME minute
+  return isSameMinute(currTime, prevTime)
 }
 
 export const mergeMessagesFromPages = (pages: any[]) => {
@@ -477,51 +490,53 @@ export const getFileName = (message: Message) => {
 }
 
 export const formatMessagesForCopy = (messages: Message[], getUserName: (userId: string) => string): string => {
-  return messages.map(message => {
-    const senderName = getUserName(message.sender_id);
-    const timestamp = format(new Date(message.created_at), 'MMM d, yyyy HH:mm');
-    let messageContent = '';
+  return messages
+    .map((message) => {
+      const senderName = getUserName(message.sender_id)
+      const timestamp = format(new Date(message.created_at), 'MMM d, yyyy HH:mm')
+      let messageContent = ''
 
-    switch (message.message_type) {
-      case MessageType.Text:
-        messageContent = extractFormattedText(message.content);
-        break;
-      case MessageType.Image:
-        messageContent = message.content ? extractFormattedText(message.content) : '[Image]';
-        break;
-      case MessageType.Video:
-        messageContent = message.content ? extractFormattedText(message.content) : '[Video]';
-        break;
-      case MessageType.File:
-        messageContent = message.content ? extractFormattedText(message.content) : '[File]';
-        break;
-      case MessageType.Audio:
-        messageContent = message.content ? extractFormattedText(message.content) : '[Audio]';
-        break;
-      case MessageType.Call:
-        messageContent = '[Call]';
-        break;
-      case MessageType.System:
-        messageContent = extractFormattedText(message.content);
-        break;
-      default:
-        messageContent = message.content || '';
-    }
+      switch (message.message_type) {
+        case MessageType.Text:
+          messageContent = extractFormattedText(message.content)
+          break
+        case MessageType.Image:
+          messageContent = message.content ? extractFormattedText(message.content) : '[Image]'
+          break
+        case MessageType.Video:
+          messageContent = message.content ? extractFormattedText(message.content) : '[Video]'
+          break
+        case MessageType.File:
+          messageContent = message.content ? extractFormattedText(message.content) : '[File]'
+          break
+        case MessageType.Audio:
+          messageContent = message.content ? extractFormattedText(message.content) : '[Audio]'
+          break
+        case MessageType.Call:
+          messageContent = '[Call]'
+          break
+        case MessageType.System:
+          messageContent = extractFormattedText(message.content)
+          break
+        default:
+          messageContent = message.content || ''
+      }
 
-    return `[${timestamp}] ${senderName}: ${messageContent}`;
-  }).join('\n');
-};
+      return `[${timestamp}] ${senderName}: ${messageContent}`
+    })
+    .join('\n')
+}
 
 export const getConsecutiveSystemMessages = (messages: Message[], currentIndex: number): Message[] => {
   const consecutiveMessages: Message[] = []
-  
+
   // Safety check for valid index and message array
   if (!messages || currentIndex < 0 || currentIndex >= messages.length) {
     return consecutiveMessages
   }
-  
+
   const currentMessage = messages[currentIndex]
-  
+
   if (currentMessage.message_type !== MessageType.System) {
     return [currentMessage]
   }
@@ -548,9 +563,9 @@ export const isFirstInSystemMessageGroup = (messages: Message[], currentIndex: n
   if (!messages || currentIndex < 0 || currentIndex >= messages.length) {
     return false
   }
-  
+
   const currentMessage = messages[currentIndex]
-  
+
   if (currentMessage.message_type !== MessageType.System) {
     return false
   }

@@ -17,6 +17,37 @@ const EditMessageInput: FC<EditMessageInputProps> = ({ message, onCancel, onSave
   useEffect(() => {
     if (editorRef.current) {
       editorRef.current.focus()
+
+      setTimeout(() => {
+        if (editorRef.current && 'setCursorToEnd' in editorRef.current) {
+          ;(editorRef.current as any).setCursorToEnd()
+        } else {
+          try {
+            const editableElements = document.querySelectorAll('[contenteditable="true"]')
+            const editorElement = Array.from(editableElements).find((el) =>
+              el.closest('.edit-message-container'),
+            ) as HTMLElement
+
+            if (editorElement) {
+              const range = document.createRange()
+              const selection = window.getSelection()
+              const lastChild = editorElement.lastChild
+              if (lastChild) {
+                if (lastChild.nodeType === Node.TEXT_NODE) {
+                  range.setStart(lastChild, lastChild.textContent?.length || 0)
+                } else {
+                  range.setStart(lastChild, lastChild.childNodes.length)
+                }
+                range.collapse(true)
+                selection?.removeAllRanges()
+                selection?.addRange(range)
+              }
+            }
+          } catch (error) {
+            console.warn('Could not position cursor at end:', error)
+          }
+        }
+      }, 100)
     }
   }, [])
 
@@ -38,7 +69,7 @@ const EditMessageInput: FC<EditMessageInputProps> = ({ message, onCancel, onSave
         }
         return false
       })
-      
+
       if (!hasValidContent) return
     } catch {
       // If not JSON, check if it's meaningful text

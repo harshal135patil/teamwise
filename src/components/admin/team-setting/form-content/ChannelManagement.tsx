@@ -1,17 +1,17 @@
-import { useState } from 'react'
 import { useField, useFormikContext } from 'formik'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { FormGroup } from 'reactstrap'
+import { queries } from '../../../../api'
+import { TeamRole } from '../../../../constants'
+import { SolidButton } from '../../../../shared/button'
 import { CardWrapper } from '../../../../shared/card'
 import SearchableSelectInput from '../../../../shared/form-fields/SearchableSelectInput'
-import TextInput from '../../../../shared/form-fields/TextInput'
-import { SolidButton } from '../../../../shared/button'
-import { OptionType } from '../../../../types'
-import { useTranslation } from 'react-i18next'
 import SwitchInput from '../../../../shared/form-fields/SwitchInput'
-import { FormGroup } from 'reactstrap'
-import SpecifiedMembersModal from './SpecifiedMembersModal'
-import { queries } from '../../../../api'
+import TextInput from '../../../../shared/form-fields/TextInput'
+import { OptionType } from '../../../../types'
 import { TeamSettingProps } from '../../../../types/components/TeamSetting'
-import { RoleType } from '../../../../constants'
+import SpecifiedMembersModal from './SpecifiedMembersModal'
 
 const ChannelManagement = ({ loading, setActiveSectionSubmitting, sectionKey }: TeamSettingProps) => {
   const { t } = useTranslation()
@@ -26,7 +26,7 @@ const ChannelManagement = ({ loading, setActiveSectionSubmitting, sectionKey }: 
 
   const permissionOptions: OptionType[] = [
     { value: 'all', label: 'Anyone' },
-    { value: RoleType.Admin, label: 'Only Admins' },
+    { value: TeamRole.Admin, label: 'Only Admins' },
     { value: 'specified_members', label: 'Allow specific users and team admins' },
   ]
 

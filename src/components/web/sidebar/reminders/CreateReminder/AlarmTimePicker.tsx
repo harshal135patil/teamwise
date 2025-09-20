@@ -41,6 +41,7 @@ const AlarmTimePicker: FC<AlarmTimePickerProps> = ({
         <div className="time-picker-group">
           <div>
             <SearchableSelectInput
+            
               name="hour"
               placeholder="Hour"
               options={hourOptions}

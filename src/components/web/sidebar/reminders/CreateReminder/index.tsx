@@ -290,16 +290,14 @@ const CreateReminder: FC<{ onBack: () => void }> = ({ onBack }) => {
 
     return (
         <div className="create-reminder-container">
-
-
-            <div className="create-reminder-content">
+            <div className="create-reminder-content custom-scrollbar">
                 <div className="form-section">
                     <label className="form-label">Reminder for (Channel or contacts)</label>
                     <UserChannelSelector
                         name="groupMembers"
                         placeholder="Select chats to remind..."
                         isMulti={false}
-                        includeUsers={true}
+                        includeUsers={true} 
                         includeChannels={true}
                         maxInitialItems={6}
                         value={reminderFor}
@@ -365,7 +363,7 @@ const CreateReminder: FC<{ onBack: () => void }> = ({ onBack }) => {
                 </div>
                 <div className="form-actions margin-t-0">
                     <SolidButton
-                        color="secondary"
+                        color="primary"
                         className="w-100 set-reminder-btn"
                         onClick={handleSubmit}
                         disabled={isSubmitting}

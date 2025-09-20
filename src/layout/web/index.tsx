@@ -10,6 +10,10 @@ import { useNotifications } from './hooks/useNotifications'
 
 const WebLayout = () => {
   const { user } = useAppSelector((store) => store.auth)
+  // const { team, teamRole } = useAppSelector((store) => store.team)
+  // console.log('🚀 ~ WebLayout ~ teamRole:', teamRole)
+  // console.log('🚀 ~ WebLayout ~ teamName:', team)
+
   useAwayDetector(user?.id ?? null)
   useSocketHandlers()
   useNotifications()

@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { mutations } from '../../../../api'
-import { STORAGE_KEYS } from '../../../../constants'
+import { STORAGE_KEYS, TeamRole } from '../../../../constants'
 import { SolidButton } from '../../../../shared/button'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { hideLoader, showLoader } from '../../../../store/slices/loaderSlice'
 import { setScreen } from '../../../../store/slices/screenSlice'
+import { removeTeamName, setTeam, setTeamRole } from '../../../../store/slices/teamSlice'
 import { getStorage } from '../../../../utils'
 
 const TermReviewForm = () => {
@@ -13,7 +14,8 @@ const TermReviewForm = () => {
   const storage = getStorage()
   const { mutate: addNewTeam, isPending } = mutations.useAddNewTeam()
   const isAddingTeam = storage.getItem(STORAGE_KEYS.ADDING_TEAM) || false
-  const teamName = storage.getItem(STORAGE_KEYS.TEAM_NAME) || null
+  // const teamName = storage.getItem(STORAGE_KEYS.TEAM_NAME) || null
+  const { teamName } = useAppSelector((store) => store.team)
   const { t } = useTranslation()
 
   const handleSubmit = () => {
@@ -29,10 +31,9 @@ const TermReviewForm = () => {
           },
           {
             onSuccess: (response) => {
-              console.log('🚀 ~ handleSubmit ~ response:', response)
-              storage.setItem(STORAGE_KEYS.Team, response.team)
-              storage.setItem(STORAGE_KEYS.Team_Member_Role, response.team)
-              storage.removeItem(STORAGE_KEYS.TEAM_NAME)
+              dispatch(setTeam(response.team))
+              dispatch(setTeamRole(TeamRole.Admin))
+              dispatch(removeTeamName())
               storage.removeItem(STORAGE_KEYS.SELECTED_CHAT)
               dispatch(setScreen('inviteTeam'))
             },

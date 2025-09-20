@@ -1,12 +1,12 @@
 import { useFormikContext } from 'formik'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Container } from 'reactstrap'
+import { queries } from '../../../api'
+import { TeamRole } from '../../../constants'
 import { SearchableSelectInput, TagInput, TextInput } from '../../../shared/form-fields'
 import { OptionType } from '../../../types'
-import { useState } from 'react'
-import { queries } from '../../../api'
 import SpecifiedMembersModal from './SpecifiedMembersModal'
-import { RoleType } from '../../../constants'
 
 const FileSharingTab = () => {
   const { t } = useTranslation()
@@ -17,7 +17,7 @@ const FileSharingTab = () => {
 
   const permissionOptions: OptionType[] = [
     { value: 'all', label: t('anyone') },
-    { value: RoleType.Admin, label: t('only_admins') },
+    { value: TeamRole.Admin, label: t('only_admins') },
     { value: 'specified_members', label: t('specified_members') },
   ]
 

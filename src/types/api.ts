@@ -307,8 +307,9 @@ export interface Channel {
 }
 
 export interface ChannelState {
-  currentChannel: Channel | null,
-  currentUserRole:string
+  currentChannel: Channel | null
+  currentUserRole: string
+  isChannelAdmin: boolean
 }
 export interface SetReminderPayload {
   channel_id?: ID

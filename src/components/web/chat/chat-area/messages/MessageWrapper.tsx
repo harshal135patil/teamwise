@@ -1,6 +1,5 @@
-import { format } from 'date-fns'
 import { FC, memo, ReactNode, useCallback, useMemo, useState } from 'react'
-import { Channel, MessageType, RoleType } from '../../../../../constants'
+import { Channel, ChannelRole, MessageType } from '../../../../../constants'
 import { SvgIcon } from '../../../../../shared/icons'
 import { useAppSelector } from '../../../../../store/hooks'
 import { BaseMessageProps } from '../../../../../types/common'
@@ -31,7 +30,7 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
     isLastMessage,
     parentMessage,
     onReply,
-    getUserNameForPin,
+    // getUserNameForPin,
     handleEditMessage,
     handleCancelEdit,
     redirectToParentMes,
@@ -46,12 +45,12 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
     const { user } = useAppSelector((store) => store.auth)
     const { selectedChat } = useAppSelector((store) => store.chat)
     const { currentUserRole } = useAppSelector((store) => store.channel)
-    const pinData = useMemo(() => message?.pins?.[0], [message?.pins])
-    const pinnedById = useMemo(() => pinData?.pinned_by, [pinData])
-    const pinnedByLabel = useMemo(
-      () => (pinnedById != null ? getUserNameForPin(pinnedById, pinData) : 'Unknown User'),
-      [pinnedById, getUserNameForPin, pinData],
-    )
+    // const pinData = useMemo(() => message?.pins?.[0], [message?.pins])
+    // const pinnedById = useMemo(() => pinData?.pinned_by, [pinData])
+    // const pinnedByLabel = useMemo(
+    //   () => (pinnedById != null ? getUserNameForPin(pinnedById, pinData) : 'Unknown User'),
+    //   [pinnedById, getUserNameForPin, pinData],
+    // )
     const [isHovered, setIsHovered] = useState(false)
 
     const messageMetaData = useMemo(() => getMetadata(message), [message])
@@ -83,7 +82,7 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
       if (isMyMessage) {
         return true
       }
-      if (selectedChat.type === Channel && currentUserRole === RoleType.Admin) {
+      if (selectedChat.type === Channel && currentUserRole === ChannelRole.Admin) {
         return true
       }
 
@@ -122,12 +121,6 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
 
     return (
       <>
-        {message.isPinned && (
-          <div className="chat-content-pinned">
-            <SvgIcon iconId="pin" className="common-svg-hw-btn" />
-            <span>Pinned by {pinnedByLabel}</span>
-          </div>
-        )}
 
         <div
           className={`${groupWithPrevious ? 'flex-items-start' : 'common-flex-start'} ${
@@ -140,11 +133,11 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
         >
           {!groupWithPrevious && !hideAvatar && <UserChatAvatar message={message} customIcon={customIcon} />}
 
-          {groupWithPrevious && (
+          {/* {groupWithPrevious && (
             // <Hint label={format(new Date(message?.created_at), "d MMMM 'at' hh.mm.ss a")}>
             <span className="chat-time">{format(new Date(message?.created_at), 'HH:mm')}</span>
             // </Hint>
-          )}
+          )} */}
 
           <div className="chat-content">
             {!groupWithPrevious && !hideSenderName && (
@@ -193,11 +186,18 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
 
               {!hideStatus && !parentMessage && (
                 <div className="common-flex gap-2">
+                  {message.isPinned && (
+                    <div className="chat-content-pinned">
+                      <SvgIcon iconId="pin" className="common-svg-hw-btn" />
+                    </div>
+                  )}
                   {/* <span className="visible-chat-time">{format(new Date(message.created_at), 'HH:mm')}</span> */}
                   {message?.isFavorite && (
                     <SvgIcon className={`common-svg-hw-btn ${message?.isFavorite ? 'star-svg' : ''}`} iconId="star" />
                   )}
-                  {user?.id == message?.sender_id && <MessageStatus message={message} isLastMessage={isLastMessage} />}
+                  {user?.id == message?.sender_id && user?.id !== selectedChat?.id && (
+                    <MessageStatus message={message} isLastMessage={isLastMessage} />
+                  )}
                 </div>
               )}
             </div>

@@ -4,18 +4,17 @@ import { queries } from '../../../../api'
 import { SvgIcon } from '../../../../shared/icons'
 import { useAppDispatch } from '../../../../store/hooks'
 import { setScreen } from '../../../../store/slices/screenSlice'
+import { setTeam, setTeamRole } from '../../../../store/slices/teamSlice'
 import { Team } from '../../../../types'
-import { getInitials, getStorage } from '../../../../utils'
-import { STORAGE_KEYS } from '../../../../constants'
+import { getInitials } from '../../../../utils'
 
 const WelcomeTeamForm = () => {
   const dispatch = useAppDispatch()
   const { data: teamList, refetch: fetchTeams } = queries.useGetTeamList()
   const { t } = useTranslation()
-  const storage = getStorage()
   const handleOpenTeam = (team: Team) => {
-    storage.setItem(STORAGE_KEYS.Team, team)
-    storage.setItem(STORAGE_KEYS.Team_Member_Role, team?.role)
+    dispatch(setTeam(team))
+    dispatch(setTeamRole(team?.role))
     dispatch(setScreen('webScreen'))
   }
 
@@ -41,7 +40,7 @@ const WelcomeTeamForm = () => {
               </div>
               <div className="user-data">
                 <h5>{team.name}</h5>
-              </div> 
+              </div>
             </div>
             <div className="team-link-text btn-outline-primary gap-2 flex-between" onClick={() => handleOpenTeam(team)}>
               {t('open')}

@@ -191,9 +191,9 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
         </li>
         <li>
           <EmojiWrapper
+            position={message.sender_id == user.id ? 'left' : 'right'}
             id={`emoji-reaction-${message?.id}`}
             onEmojiSelect={handleEmojiReaction}
-            reactionPicker={true}
             onPickerStateChange={onMessageHoverChange}
           >
             <SvgIcon className="common-svg-hw-btn" iconId="emoji-round-plus" />
@@ -240,7 +240,7 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
           <DropdownMenu>
             {editMsg && (
               <DropdownItem onClick={handleEdit}>
-                <SvgIcon className="common-svg-hw-btn" iconId="edit" /> Edit 
+                <SvgIcon className="common-svg-hw-btn" iconId="edit" /> Edit
               </DropdownItem>
             )}
 
@@ -258,13 +258,15 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
                 <SvgIcon
                   className={`common-svg-hw-btn copied-success ${copyStatus === 'copied' ? 'copied-success' : ''}`}
                   iconId={copyStatus === 'copied' ? 'copied-icon' : 'copy-icon'}
-                /> Copy 
+                />{' '}
+                Copy
               </DropdownItem>
             )}
 
             {deleteMsg && (
               <DropdownItem onClick={() => setConfirmDeleteOpen(true)}>
-                <SvgIcon className="common-svg-hw-btn delete" iconId="trash-icon" />Delete
+                <SvgIcon className="common-svg-hw-btn delete" iconId="trash-icon" />
+                Delete
               </DropdownItem>
             )}
 
@@ -275,7 +277,8 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
                   setForwardModalOpen(true)
                 }}
               >
-                <SvgIcon className="common-svg-hw-btn" iconId="forward-icon" />Forward
+                <SvgIcon className="common-svg-hw-btn" iconId="forward-icon" />
+                Forward
               </DropdownItem>
             )}
 

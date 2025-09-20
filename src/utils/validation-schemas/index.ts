@@ -13,7 +13,13 @@ export const loginSchema = Yup.object({
 });
 
 export const emailSchema = Yup.object({
-  email: Yup.string().email("Invalid email address").required("Email is required"),
+  email: Yup.string()
+    .email("Invalid email address")
+    .required("Email is required")
+    .matches(
+      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+      "Please enter a valid email address (e.g., example@domain.com)"
+    ),
 });
 
 export const mailSchema = Yup.string().email("Invalid email address").required("Email is required");

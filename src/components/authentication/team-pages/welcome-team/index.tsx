@@ -15,7 +15,7 @@ const WelcomeTeam = () => {
       <Row className="g-0 min-vh-100">
         <Col xl="5" className="left-panel">
           <div className="bg-img bg-1 welcome-page"></div>
-          <div className="bg-img bg-2 "></div> 
+          <div className="bg-img bg-2 "></div>
         </Col> 
         <Col xl="7" className="common-flex card-flex"> 
           <div className="login-card text-center p-4">

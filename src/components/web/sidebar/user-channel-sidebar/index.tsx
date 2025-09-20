@@ -9,7 +9,6 @@ import { useDebounce } from '../../../../utils/hooks'
 import ChatListItem from './ChatListItem'
 import SearchBox from './search/SearchBox'
 import SearchResultItem from './search/SearchResultItem'
-import { SvgIcon } from '../../../../shared/icons'
 
 const UserChannelSidebar = () => {
   const { allChats, selectedChat, unreadCounts } = useAppSelector((store) => store.chat)
@@ -27,7 +26,7 @@ const UserChannelSidebar = () => {
       search: debouncedSearch,
     },
     {
-      enabled: !!debouncedSearch, 
+      enabled: !!debouncedSearch,
     },
   )
 
@@ -63,7 +62,7 @@ const UserChannelSidebar = () => {
 
   //   allChats?.forEach((chat) => {
   //     if (chat.pinned) {
-  //       pinned.push(chat) 
+  //       pinned.push(chat)
   //     } else {
   //       unpinned.push(chat)
   //     }
@@ -87,6 +86,7 @@ const UserChannelSidebar = () => {
         name: user.name,
         email: user.email,
         avatar: user.avatar,
+        profile_color: user.profile_color,
         latest_message_at: null,
         pinned: false,
         last_message: null,
@@ -196,7 +196,11 @@ const UserChannelSidebar = () => {
 
       if (existingSavedChat) {
         // Only dispatch if it's different from current selected chat
-        if (!selectedChat || selectedChat?.id !== existingSavedChat.id || selectedChat.type !== existingSavedChat.type) {
+        if (
+          !selectedChat ||
+          selectedChat?.id !== existingSavedChat.id ||
+          selectedChat.type !== existingSavedChat.type
+        ) {
           dispatch(selectChat(existingSavedChat))
         }
       } else {
@@ -264,8 +268,12 @@ const UserChannelSidebar = () => {
                   <div className="sidebar-header">Connect with new team members </div>
                   <ul className="chat-list custom-scrollbar">
                     {searchResults.map((member) => (
-                      <SearchResultItem key={member.id} member={member} onStartChat={() => handleStartNewChat(member)} />
-                    ))} 
+                      <SearchResultItem
+                        key={member.id}
+                        member={member}
+                        onStartChat={() => handleStartNewChat(member)}
+                      />
+                    ))}
                   </ul>
                 </>
               )}
@@ -311,7 +319,7 @@ const UserChannelSidebar = () => {
                 {filterChats(unpinnedChats)?.length ? (
                   <div className="sidebar-header">
                     <span>Chats & Channels </span>
-                    <SvgIcon iconId="vertical-dots" className="vertical-dots-icon" />
+                    {/* <SvgIcon iconId="vertical-dots" className="vertical-dots-icon" /> */}
                   </div>
                 ) : null}
                 <ul className="chat-list custom-scrollbar">

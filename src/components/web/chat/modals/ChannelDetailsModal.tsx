@@ -11,7 +11,7 @@ import {
   UncontrolledDropdown,
 } from 'reactstrap'
 import { mutations, queries } from '../../../../api'
-import { RoleType } from '../../../../constants'
+import { ChannelRole, RoleType } from '../../../../constants'
 import { socket } from '../../../../services/socket-setup'
 import { SvgIcon } from '../../../../shared/icons'
 import { ConfirmModal, SimpleModal } from '../../../../shared/modal'
@@ -110,7 +110,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
       newRole: string
     }) => {
       if (channelId === selectedChat.id) {
-        if (newRole === 'admin') {
+        if (newRole === ChannelRole.Admin) {
           dispatch(makeChannelAdmin(userId))
         } else {
           dispatch(dismissChannelAdmin(userId))
@@ -154,7 +154,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
       { id: '1', label: 'About' },
       { id: '2', label: 'Members' },
     ]
-    if (currentUserRole === 'admin') {
+    if (currentUserRole === ChannelRole.Admin) {
       baseItems.push({ id: '3', label: 'Settings' })
     }
 
@@ -285,7 +285,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
   }
 
   const isCurrentUserAdmin = currentChannel?.members?.find(
-    (member: ChannelMember) => member.user_id === userData?.id && member?.role === RoleType.Admin,
+    (member: ChannelMember) => member.user_id === userData?.id && member?.role === ChannelRole.Admin,
   )
 
   const handleRemoveMember = (user: ChatItem) => {
@@ -328,8 +328,8 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
   }
 
   const updateChannelMemberRole = (user: ChannelMember) => {
-    const isAdmin = user?.role === RoleType.Admin
-    const newRole = isAdmin ? 'member' : RoleType.Admin
+    const isAdmin = user?.role === ChannelRole.Admin
+    const newRole = isAdmin ? ChannelRole.Member : ChannelRole.Admin
 
     updateRoleMutate(
       { channel_id: selectedChat?.id, user_id: user?.user_id, new_role: newRole },
@@ -480,18 +480,19 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
                   </NavItem>
                 ))}
               </Nav>
-              {/* Action Buttons - Now inline with tabs */}
-              <div className="channel-actions d-flex gap-2">
-                {/* <Hint label={selectedChat?.pinned ? 'Unpin chat' : 'Pin chat'}>
+              {currentUserRole === RoleType.Admin && (
+                <div className="channel-actions d-flex gap-2">
+                  {/* <Hint label={selectedChat?.pinned ? 'Unpin chat' : 'Pin chat'}>
                   <SvgIcon
                     onClick={(e) => handlePinUnpinChat(e, selectedChat)}
                     iconId={selectedChat?.pinned ? 'pinned' : 'pin'}
                     className="common-svg-hw"
                   />
                 </Hint> */}
-                {/* <Hint label="Add members"> */}
-                <SvgIcon iconId="user-add" className="common-svg-hw" onClick={() => setAddMembersModal(true)} />
-              </div>
+                  {/* <Hint label="Add members"> */}
+                  <SvgIcon iconId="user-add" className="common-svg-hw" onClick={() => setAddMembersModal(true)} />
+                </div>
+              )}
             </div>
           </div>
 
@@ -649,8 +650,8 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
                   .sort((a, b) => {
                     if (a.user_id === user.id) return -1
                     if (b.user_id === user.id) return 1
-                    if (a.role === RoleType.Admin && b.role !== RoleType.Admin) return -1
-                    if (b.role === RoleType.Admin && a.role !== RoleType.Admin) return 1
+                    if (a.role === ChannelRole.Admin && b.role !== ChannelRole.Admin) return -1
+                    if (b.role === ChannelRole.Admin && a.role !== ChannelRole.Admin) return 1
                     return a.User.name.localeCompare(b.User.name)
                   })
                   .map((member: ChannelMember) => (
@@ -660,13 +661,13 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
                     >
                       <div className={`member-info d-flex align-items-center flex-grow-1`}>
                         <UserItem chat={member?.User} />
-                        {member?.role === RoleType.Admin && (
+                        {member?.role === ChannelRole.Admin && (
                           <span className="badge bg-light text-dark ms-2">Admin</span>
                         )}
                       </div>
 
                       <div className="member-actions d-flex gap-2">
-                        {member.user_id !== owner?.user_id && currentUserRole == RoleType.Admin ? (
+                        {member.user_id !== owner?.user_id && currentUserRole == ChannelRole.Admin ? (
                           <>
                             {member.user_id !== owner?.user_id && (
                               <UncontrolledDropdown direction="start">
@@ -676,7 +677,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
 
                                 <DropdownMenu>
                                   <DropdownItem onClick={() => updateChannelMemberRole(member)}>
-                                    {member.role !== RoleType.Admin ? 'Make admin' : 'Remove as admin'}
+                                    {member.role !== ChannelRole.Admin ? 'Make admin' : 'Remove as admin'}
                                   </DropdownItem>
                                   <DropdownItem onClick={() => handleRemoveMember(member?.User)}>
                                     Remove from channel
@@ -698,7 +699,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
               </div>
             </TabPane>
 
-            {currentUserRole === 'admin' && (
+            {currentUserRole === ChannelRole.Admin && (
               <TabPane tabId="3">
                 <div className="settings-section">
                   <div className="setting-group mb-4">

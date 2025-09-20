@@ -1,7 +1,7 @@
-import { formatDistanceToNow } from 'date-fns'; // Import date-fns for formatting
+import { formatDistanceToNow } from 'date-fns' // Import date-fns for formatting
 import { useState } from 'react'
 import { mutations, queries } from '../../../../api'
-import { Channel, DM } from '../../../../constants'
+import { Channel, DM, RoleType } from '../../../../constants'
 import { webrtcService } from '../../../../services/webrtc.service'
 import { SvgIcon } from '../../../../shared/icons'
 import ChatAvatar from '../../../../shared/image/ChatAvatar'
@@ -28,6 +28,7 @@ const ChatHeader = () => {
   const [muteModal, setMuteModal] = useState(false)
   const isMyChat = selectedChat?.id === user?.id && selectedChat?.type !== Channel
   const isInCall = webrtcService.isInCall()
+  const { currentUserRole } = useAppSelector((store) => store.channel)
 
   const { data: channelData } = queries.useGetChannelById(
     { id: selectedChat?.id },
@@ -279,9 +280,11 @@ const ChatHeader = () => {
               <SvgIcon iconId={isMuted ? 'unmute' : 'mute-chat'} />
             </button>
           )}
-          <button className="settings" onClick={() => setAddMembersModal(true)}>
-            <SvgIcon iconId="user-add" className="common-svg-hw" />
-          </button>
+          {selectedChat?.type === Channel && currentUserRole === RoleType.Admin && (
+            <button className="settings" onClick={() => setAddMembersModal(true)}>
+              <SvgIcon iconId="user-add" className="common-svg-hw" />
+            </button>
+          )}
         </div>
         <ChannelDetailsModal
           detailsModal={detailModal}

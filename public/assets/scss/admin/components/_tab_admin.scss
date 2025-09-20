@@ -41,17 +41,17 @@
           }
 
           &.active {
-            color: rgba(var(--secondary-color), 1);
+            color: rgba(var(--primary-color), 1);
 
             .common-svg-btn {
               stroke: rgba(var(--secondary-color), 1);
-            }
+            } 
 
             &::after {
               content: '';
-              background-color: rgba(var(--secondary-color), 1);
+              background-color: rgba(var(--primary-color), 1);
               width: calc(100% - 0px);
-              position: absolute;
+              position: absolute; 
               height: 2px;
               bottom: -8px;
               left: 1px;

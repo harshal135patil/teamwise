@@ -187,6 +187,7 @@ export interface CheckboxProps {
 export interface AvatarProps {
   data?: {
     avatar?: string | null
+    profile_color?: string | null
   }
   placeHolder?: string
   name?: {

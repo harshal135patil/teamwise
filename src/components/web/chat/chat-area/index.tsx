@@ -458,19 +458,19 @@ const ChatArea = ({
       <li
         key={`message-${message.id}-${sectionLabel}-${msgIndex}`}
         data-message-id={message.id}
-        className={`chat-item-data flex-items-end msg-hover ${isMyMessage ?'sent':'received'} ${message.message_type == 'reminder' ? 'reminder-message' : ''} ${
+        className={`chat-item-data flex-items-end msg-hover ${isMyMessage ? 'sent' : 'received'} ${message.message_type == 'reminder' ? 'reminder-message' : ''} ${
           message.isPinned ? 'message-pinned' : ''
         } chat-content-list`}
       >
         {/* <div> */}
-          {messageContent}
-          {children.length > 0 && (
-            <ul className="grouped-messages ps-0">
-              {children.map((child, childIdx) =>
-                renderMessageItem(child, sectionLabel, msgIndex + 1 + childIdx, messages),
-              )}
-            </ul>
-          )}
+        {messageContent}
+        {children.length > 0 && (
+          <ul className="grouped-messages ps-0">
+            {children.map((child, childIdx) =>
+              renderMessageItem(child, sectionLabel, msgIndex + 1 + childIdx, messages),
+            )}
+          </ul>
+        )}
         {/* </div> */}
       </li>
     )

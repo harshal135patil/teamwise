@@ -33,6 +33,7 @@ const ChatSection = () => {
     isFetchingNextPage,
     isLoading,
   } = queries.useGetMessagesInfinite(selectedChat)
+  
   const dispatch = useAppDispatch()
   const scrollToMessageRef = useRef<(messageId: string) => void>(() => {}) // Ref to hold scrollToMessage
    const scrollToBottomRef = useRef<() => void>(() => {})

@@ -3,12 +3,14 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAppSelector } from '../../../../store/hooks'
 import { RendererProps } from '../../../../types'
 import { MessageType } from '../../../../constants'
+import { format } from 'date-fns'
 
 const Renderer = memo(({ value, mentions = [], message }: RendererProps) => {
   const [isEmpty, setIsEmpty] = useState(false)
   const [isEmojiOnly, setIsEmojiOnly] = useState(false)
   const rendererRef = useRef<HTMLDivElement>(null)
   const { user } = useAppSelector((store) => store.auth)
+  console.log(message)
 
   const isEdited = useMemo(
     () =>
@@ -70,6 +72,13 @@ const Renderer = memo(({ value, mentions = [], message }: RendererProps) => {
             html = highlightCurrentUserMentions(html, user.id, user.name, mentions)
           }
           container.innerHTML = html
+
+          const msgTime = message?.created_at ? format(new Date(message.created_at), 'hh:mm a') : ''
+
+          const timeSpan = document.createElement('span')
+          timeSpan.className = 'visible-chat-time'
+          timeSpan.textContent = msgTime
+          container.appendChild(timeSpan)
 
           if (isEdited) {
             const pTags = Array.from(container.querySelectorAll('p'))

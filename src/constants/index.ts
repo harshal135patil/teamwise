@@ -17,6 +17,19 @@ export enum RoleType {
   User = 'user',
   Member = 'member',
 }
+
+export enum TeamRole {
+  Admin = 'admin',
+  User = 'user',
+  Member = 'member',
+}
+
+export enum ChannelRole {
+  Admin = 'admin',
+  User = 'user',
+  Member = 'member',
+}
+
 export enum MessageType {
   Text = 'text',
   Image = 'image',

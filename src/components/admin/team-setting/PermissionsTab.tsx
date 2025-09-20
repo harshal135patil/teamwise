@@ -3,10 +3,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Container } from 'reactstrap'
 import { queries } from '../../../api'
+import { TeamRole } from '../../../constants'
 import { SearchableSelectInput, SwitchInput, TagInput } from '../../../shared/form-fields'
 import { OptionType } from '../../../types'
 import SpecifiedMembersModal from './SpecifiedMembersModal'
-import { RoleType } from '../../../constants'
 
 const PermissionsTab = () => {
   const { t } = useTranslation()
@@ -20,7 +20,7 @@ const PermissionsTab = () => {
   const [modalType, setModalType] = useState<'public' | 'private' | null>(null)
 
   const notificationOptions: OptionType[] = [
-    { label: t('Only Admins'), value: RoleType.Admin },
+    { label: t('Only Admins'), value: TeamRole.Admin },
     { label: t('All team members (excluding the guest)'), value: 'all' },
   ]
   // const teamSignupOptions = [
@@ -36,7 +36,7 @@ const PermissionsTab = () => {
 
   const permissionOptions: OptionType[] = [
     { value: 'all', label: 'Anyone' },
-    { value: RoleType.Admin, label: 'Only Admins' },
+    { value: TeamRole.Admin, label: 'Only Admins' },
     { value: 'specified_members', label: 'Allow specific users and team admins' },
   ]
 

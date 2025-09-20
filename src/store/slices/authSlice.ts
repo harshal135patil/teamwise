@@ -21,8 +21,6 @@ const authSlice = createSlice({
       state.isAuthenticated = true
       storage.setItem(STORAGE_KEYS.USER, action.payload.user)
       storage.setItem(STORAGE_KEYS.TOKEN, action.payload.token)
-      storage.setItem(STORAGE_KEYS.Team_Member_Role, action.payload.teamMemberRole)
-      storage.setItem(STORAGE_KEYS.Team, action.payload)
     },
     logout: (state) => {
       state.token = null
@@ -39,10 +37,8 @@ const authSlice = createSlice({
       storage.removeItem(STORAGE_KEYS.CHECK_EMAIL)
     },
     createTeamSuccess: (_, action) => {
-      storage.setItem(STORAGE_KEYS.Team, action.payload.team)
       storage.setItem(STORAGE_KEYS.USER, action.payload.user)
       storage.setItem(STORAGE_KEYS.TOKEN, action.payload.token)
-      storage.setItem(STORAGE_KEYS.Team_Member_Role,action.payload.teamMember?.role)
     },
     clearForgotPasswordEmail: () => {
       storage.removeItem(STORAGE_KEYS.FORGOT_PASSWORD_EMAIL)

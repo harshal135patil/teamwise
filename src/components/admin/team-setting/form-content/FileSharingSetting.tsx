@@ -2,13 +2,13 @@ import { useFormikContext } from 'formik'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { queries } from '../../../../api'
+import { TeamRole } from '../../../../constants'
 import { SolidButton } from '../../../../shared/button'
 import { CardWrapper } from '../../../../shared/card'
 import { SearchableSelectInput, TagInput } from '../../../../shared/form-fields'
 import { OptionType } from '../../../../types'
 import { TeamSettingProps } from '../../../../types/components/TeamSetting'
 import SpecifiedMembersModal from './SpecifiedMembersModal'
-import { RoleType } from '../../../../constants'
 
 const FileSharingSettings = ({ loading }: TeamSettingProps) => {
   const { setFieldValue, values, errors, touched } = useFormikContext<any>()
@@ -20,7 +20,7 @@ const FileSharingSettings = ({ loading }: TeamSettingProps) => {
 
   const permissionOptions: OptionType[] = [
     { value: 'all', label: t('anyone') },
-    { value: RoleType.Admin, label: t('only_admins') },
+    { value: TeamRole.Admin, label: t('only_admins') },
     { value: 'specified_members', label: t('specified_members') },
   ]
 

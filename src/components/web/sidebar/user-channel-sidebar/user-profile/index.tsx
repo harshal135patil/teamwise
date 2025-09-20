@@ -1,10 +1,10 @@
 import { memo } from 'react'
 import { SvgIcon } from '../../../../../shared/icons'
-import { AccountResponse } from '../../../../../types'
-import SettingIcon from './setting-icon'
 import ChatAvatar from '../../../../../shared/image/ChatAvatar'
+import { AccountResponse } from '../../../../../types'
 
 const UserProfile = memo(({ userData }: { userData?: AccountResponse }) => {
+  console.log("🚀 ~ userData:", userData)
   return (
     <div className="user-profile-header">
       <div className="user-info">
@@ -20,9 +20,9 @@ const UserProfile = memo(({ userData }: { userData?: AccountResponse }) => {
       </div>
       {/* <SvgIcon iconId='sidebar-setting' className='common-svg-hw' /> */}
       {/* <Button className='dark-mode'>Dark</Button> */}
-      <div className="mode-aligns">
+      {/* <div className="mode-aligns">
         <SettingIcon />
-      </div>
+      </div> */}
     </div>
   )
 })

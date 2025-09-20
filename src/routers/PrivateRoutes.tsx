@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import { ROUTES, STORAGE_KEYS, TeamRole } from '../constants'
 import { getStorage, getToken } from '../utils'
-import { RoleType, ROUTES, STORAGE_KEYS } from '../constants'
 
 export const PrivateRoutes = () => {
   const location = useLocation()
@@ -9,7 +9,7 @@ export const PrivateRoutes = () => {
 
   const token = getToken()
   const isAuthenticated = !!token
-  const isAdmin = role === RoleType.Admin && token
+  const isAdmin = role === TeamRole.Admin && token
 
   const isAccessingAdminRoute = location.pathname.startsWith('/admin')
 

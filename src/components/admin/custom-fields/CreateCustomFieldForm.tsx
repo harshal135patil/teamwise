@@ -81,8 +81,7 @@
 //   }, [customFieldData])
 
 //   const handleSubmit = (values: CustomFieldFormValues) => {
-//     const storage = getStorage()
-//     const team = storage.getItem(STORAGE_KEYS.Team)
+//
 
 //     const parentConditionsFormatted =
 //       values.use_parent_condition && showParentConditions
@@ -361,7 +360,7 @@ import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Col, Container, Label, Row } from 'reactstrap'
 import { mutations, queries } from '../../../api'
-import { ROUTES, STORAGE_KEYS } from '../../../constants'
+import { ROUTES } from '../../../constants'
 import { SolidButton } from '../../../shared/button'
 import { CardWrapper } from '../../../shared/card'
 import { SearchableSelectInput } from '../../../shared/form-fields'
@@ -369,8 +368,8 @@ import CheckboxInput from '../../../shared/form-fields/CheckboxInput'
 import RadioWithTagInput from '../../../shared/form-fields/RadioWithTagInput'
 import TextInput from '../../../shared/form-fields/TextInput'
 import { SvgIcon } from '../../../shared/icons'
+import { useAppSelector } from '../../../store/hooks'
 import { CustomFieldFormValues, OptionType } from '../../../types'
-import { getStorage } from '../../../utils'
 import { toaster } from '../../../utils/custom-functions'
 
 const CreateCustomFieldForm = () => {
@@ -379,7 +378,7 @@ const CreateCustomFieldForm = () => {
   const location = useLocation()
   const customFieldData = location.state?.customField
   const isEdit = !!customFieldData?.id
-
+  const { team } = useAppSelector((store) => store.team)
   const { data } = queries.useGetCustomFieldList()
   const { mutate: createCustomField, isPending } = mutations.useCreateCustomField()
   const { mutate: updateCustomField } = mutations.useCustomFieldUpdate()
@@ -478,9 +477,6 @@ const CreateCustomFieldForm = () => {
   }, [customFieldData])
 
   const handleSubmit = (values: CustomFieldFormValues) => {
-    const storage = getStorage()
-    const team = storage.getItem(STORAGE_KEYS.Team)
-
     const parentConditionsFormatted =
       values.use_parent_condition && showParentConditions
         ? parentConditions

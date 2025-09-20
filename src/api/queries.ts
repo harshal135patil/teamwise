@@ -82,10 +82,11 @@ const queries = {
       queryKey: ['messages', chatParams?.id, chatParams?.type],
       queryFn: async ({ pageParam = 0 }) => {
         const response: any = await get(URL_KEYS.Chat.GetMessages, {
-          recipient_id: chatParams?.type !== 'channel' ? chatParams?.id : null,
-          channel_id: chatParams?.type === 'channel' ? chatParams?.id : null,
+          recipient_id: chatParams?.type !== 'channel'  ? chatParams?.id : null,
+          channel_id: chatParams?.type === 'channel'  ? chatParams?.id : null,
           limit: 50,
           offset: pageParam,
+          // me_chat: chatParams.type == 'me',
           // filter: 'pin'
         })
 

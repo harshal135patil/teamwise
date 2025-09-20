@@ -1,6 +1,7 @@
 import { FC, useCallback, useMemo, useState } from 'react'
 import { formatFileSize, getFileIcon } from '../../utils/custom-functions'
 import { ImageGallery } from '../../../../shared/swiper'
+import { SvgIcon } from '../../../../shared/icons'
 
 interface FilePreviewProps {
   files: File[]
@@ -63,17 +64,22 @@ const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile }) => {
           fontWeight: '600',
           marginBottom: '8px',
           color: '#1d1c1d',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
         }}
       >
         {files.length} file{files.length > 1 ? 's' : ''} selected
+        <SvgIcon iconId='close' className='common-svg-hw'
+        />
       </div>
 
       <div
-        className="file-preview-list"
+        className="file-preview-list custom-scrollbar"
         style={{
           display: 'flex',
-          flexDirection: 'column',
           gap: '8px',
+          overflow: 'auto',
         }}
       >
         {files.map((file, index) => (
@@ -88,6 +94,8 @@ const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile }) => {
               border: '1px solid #e1e5e9',
               borderRadius: '6px',
               gap: '12px',
+              maxWidth: '450px',
+              width: '450px',
             }}
           >
             {/* File icon or image preview */}

@@ -18,7 +18,7 @@ const TextInput = ({
   helperText = '',
   layout = 'horizontal',
   noWrapper,
-  autoFocus=false,
+  autoFocus = false,
   ...props
 }: TextInputProps) => {
   const formik = useContext(FormikContext)
@@ -29,7 +29,7 @@ const TextInput = ({
   const hasError = meta.touched && !!meta.error
   const isNumberType = props.type === 'number'
   const isPassword = props.type === 'password'
-  
+
   const inputRef = useRef<HTMLInputElement>(null)
   const [show, setShow] = useState(false)
   const toggleVisibility = () => setShow((prev) => !prev)
@@ -40,7 +40,7 @@ const TextInput = ({
     }
   }, [autoFocus])
 
-  const inputType = isNumberType ? 'text' : (isPassword ? (show ? 'text' : 'password') : props.type)
+  const inputType = isNumberType ? 'text' : isPassword ? (show ? 'text' : 'password') : props.type
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (onlyAlphabets) {
@@ -71,7 +71,7 @@ const TextInput = ({
     <Input
       {...field}
       {...props}
-        innerRef={inputRef} 
+      innerRef={inputRef}
       id={inputId}
       type={inputType}
       onKeyDown={handleKeyDown}

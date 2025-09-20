@@ -28,7 +28,7 @@ const chatSlice = createSlice({
       if (JSON.stringify(state.allChats) === JSON.stringify(newChats)) {
         return
       }
-      
+
       state.allChats = newChats.map((chat) => {
         const chatKey = `${chat.type}_${chat.id}`
         if (typeof chat.unread_count !== 'undefined') {
@@ -41,7 +41,7 @@ const chatSlice = createSlice({
         if (chat.is_muted && chat.muted_until && chat.mute_duration) {
           state.mutedChats[chatKey] = {
             muted_until: chat.muted_until,
-            duration: chat.mute_duration
+            duration: chat.mute_duration,
           }
         }
         return chat
@@ -122,7 +122,7 @@ const chatSlice = createSlice({
         const chatIndex = state.allChats.findIndex(
           (chat) =>
             chat.id === (isChannel ? newMessage.channel_id : newMessage.sender_id) &&
-            chat.type === (isChannel ? Channel : DM),
+            chat.type === (isChannel ? Channel : DM || 'me'),
         )
         if (chatIndex !== -1) {
           state.allChats[chatIndex].unread_count = state.unreadCounts[chatKey]
@@ -135,7 +135,7 @@ const chatSlice = createSlice({
           : newMessage.sender_id
 
       const chatIndex = state.allChats.findIndex(
-        (chat) => chat.id === chatId && chat.type === (isChannel ? Channel : DM),
+        (chat) => chat.id === chatId && chat.type === (isChannel ? Channel : DM || 'me'),
       )
 
       if (chatIndex !== -1) {
@@ -172,7 +172,8 @@ const chatSlice = createSlice({
           state.allChats.unshift(newChannelChat)
           const chatKey = `channel_${newMessage.channel_id}`
           state.unreadCounts[chatKey] = 1
-        } else {
+        } 
+        else {
           const isFromCurrentUser = newMessage.sender_id === currentUserId
           const newChat = {
             type: 'dm',

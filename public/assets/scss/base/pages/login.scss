@@ -18,9 +18,12 @@
   //   position: relative;
   // }
   .left-panel {
-    background-color: rgba(var(--primary-color), 1);
+    // background: linear-gradient(90deg, #F5F5F5 100%, #5579F8 55%); 
+    // background-color: rgba(var(--primary-color), 1);
     position: relative;
     overflow: hidden;
+    background: linear-gradient(202deg, #F5F5F5 4%, #5579f83b);
+
 
     @media (max-width: 991px) {
       padding: 0;
@@ -33,7 +36,7 @@
 
       &.bg-1 {
         position: absolute;
-        top: 190px;
+        top: 50px;
         left: 50%;
         transform: translateX(-50%);
         z-index: 9;
@@ -41,8 +44,9 @@
         background-repeat: no-repeat;
         background-position: center;
         background-size: contain;
-        width: calc(300px + (636 - 300) * ((100vw - 320px) / (1920 - 320)));
+        width: calc(315px + (760 - 315) * ((100vw - 991px) / (1920 - 320)));
         aspect-ratio: 2/3;
+        // width: calc(300px + (636 - 300) * ((100vw - 320px) / (1920 - 320)));
       }
 
       &.forget-password {
@@ -63,9 +67,9 @@
 
       &.new-password {
         background-image: url('../public/assets/svg/new-pass.svg');
-        width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
-        // top: 181px;
-        // width: calc(300px + (636 - 300) * ((100vw - 320px) / (1920 - 320)));
+        // width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
+        top: 50px;
+        width: calc(315px + (760 - 315) * ((100vw - 991px) / (1920 - 320)));
         // width: calc(100% - 317px);
         // aspect-ratio: 2/3;
       }
@@ -99,18 +103,19 @@
       }
 
       &.welcome-page {
+        top: 80px;
         background-image: url('../public/assets/svg/welcome-tw.svg');
-        width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
+        width: calc(335px + (620 - 335) * ((100vw - 992px) / (1920 - 320)));
       }
 
       &.reload-screen {
         background-image: url('../public/assets/svg/reload-screen.svg');
         width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
-        // top: 190px;
+        // top: 190px; 
       }
 
       &.bg-2 {
-        background-image: url('../public/assets/svg/login-2.svg');
+        // background-image: url('../public/assets/svg/login-2.svg');
         top: 52px;
         left: 0px;
         width: 100%;
@@ -118,7 +123,7 @@
       }
     }
   }
-  
+
   .password-forgot-password {
     background-image: url('/assets/images/login/3.jpg');
     background-size: cover;
@@ -240,7 +245,7 @@
         background-repeat: no-repeat;
 
         &.bg-2 {
-          background-image: url('../public/assets/svg/login-2.svg');
+          // background-image: url('../public/assets/svg/login-2.svg');
           top: 52px;
           left: 0px;
           width: 100%;
@@ -389,8 +394,8 @@
             margin-bottom: 10px;
           }
         }
-z
-        .login-input {
+
+        z .login-input {
           position: relative;
 
           &.email-input {
@@ -1174,8 +1179,9 @@ z
       p {
         width: 86%;
       }
+
       .divider-text {
-        color: rgba(var(--title-color),1);
+        color: rgba(var(--title-color), 1);
       }
     }
   }

@@ -71,10 +71,10 @@ export const useDirectoryData = (activeTab: string) => {
     const allMembers: ChatItem[] = getTeamMembers()
     const filteredMembers: ChatItem[] = searchTerm
       ? allMembers.filter(
-        (member: ChatItem) =>
-          member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          member.email?.toLowerCase().includes(searchTerm.toLowerCase()),
-      )
+          (member: ChatItem) =>
+            member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            member.email?.toLowerCase().includes(searchTerm.toLowerCase()),
+        )
       : allMembers
 
     return filteredMembers
@@ -103,6 +103,7 @@ export const useDirectoryData = (activeTab: string) => {
             name: selectedItem.name,
             type: 'dm',
             avatar: selectedItem.avatar,
+            profile_color: selectedItem.profile_color,
             email: selectedItem.email,
             latest_message_at: null,
             pinned: false,

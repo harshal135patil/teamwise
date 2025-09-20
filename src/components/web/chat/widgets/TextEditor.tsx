@@ -73,7 +73,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
     },
     ref,
   ) => {
-    const [, setEditorVisible] = useState(true)
+    const [editorVisible, setEditorVisible] = useState(false)
     const [text, setText] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [, setHasDraft] = useState(false)
@@ -87,7 +87,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
     const containerRef = useRef<HTMLDivElement>(null)
     const draftSaveTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
-        const clearDraft = useCallback(() => {
+    const clearDraft = useCallback(() => {
       if (!enableDraft || !draftKey) return
 
       DraftManager.clearDraft(draftKey)
@@ -116,28 +116,31 @@ const Editor = forwardRef<EditorRef, EditorProps>(
     }
 
     // Handle direct audio send
-    const handleDirectAudioSend = useCallback(async (audioFile: File) => {
-      setIsSubmitting(true)
-      try {
-        await submitRef.current({
-          body: '',
-          files: [audioFile],
-        })
-        // Clear editor content
-        if (quillRef.current) {
-          quillRef.current.setContents([])
-          setText('')
+    const handleDirectAudioSend = useCallback(
+      async (audioFile: File) => {
+        setIsSubmitting(true)
+        try {
+          await submitRef.current({
+            body: '',
+            files: [audioFile],
+          })
+          // Clear editor content
+          if (quillRef.current) {
+            quillRef.current.setContents([])
+            setText('')
+          }
+          setIsOverLimit(false)
+          setSelectedFiles([])
+          clearDraft()
+        } catch (error) {
+          console.error('Failed to send audio:', error)
+        } finally {
+          setIsSubmitting(false)
         }
-        setIsOverLimit(false)
-        setSelectedFiles([])
-        clearDraft()
-      } catch (error) {
-        console.error('Failed to send audio:', error)
-      } finally {
-        setIsSubmitting(false)
-      }
-      setShowAudioRecorder(false)
-    }, [clearDraft])
+        setShowAudioRecorder(false)
+      },
+      [clearDraft],
+    )
 
     // Handle audio cancel
     const handleAudioCancel = useCallback(() => {
@@ -212,7 +215,6 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       }
     }, [enableDraft, draftKey])
 
-
     // Debounced draft saving
     const debouncedSaveDraft = useCallback(() => {
       if (draftSaveTimeoutRef.current) {
@@ -236,19 +238,24 @@ const Editor = forwardRef<EditorRef, EditorProps>(
     }
 
     const toggleEditor = () => {
-      setEditorVisible((prev) => {
-        const isNowVisible = !prev
+      const toolbar = containerRef.current?.querySelector('.ql-toolbar') as HTMLElement
+      const editor = containerRef.current?.querySelector('.ql-editor')?.parentElement as HTMLElement
 
-        // Find toolbar and editor content
-        const toolbar = containerRef.current?.querySelector('.ql-toolbar') as HTMLElement
-        const editor = containerRef.current?.querySelector('.ql-editor')?.parentElement as HTMLElement
-
-        if (toolbar && editor) {
-          toolbar.style.display = isNowVisible ? 'block' : 'none'
+      if (toolbar && editor) {
+        if (editorVisible) {
+          // Hide toolbar
+          toolbar.style.display = 'none'
+          toolbar.classList.add('none')
+          toolbar.classList.remove('display')
+          setEditorVisible(false)
+        } else {
+          // Show toolbar
+          toolbar.style.display = 'block'
+          toolbar.classList.add('display')
+          toolbar.classList.remove('none')
+          setEditorVisible(true)
         }
-
-        return isNowVisible
-      })
+      }
     }
 
     const onEmojiSelect = (emojiData: any) => {
@@ -483,37 +490,52 @@ const Editor = forwardRef<EditorRef, EditorProps>(
           },
           clipboard: {
             matchers: [
-              ['p', (node: HTMLElement) => {
-                if (node.tagName === 'PRE' || node.tagName === 'CODE') {
+              [
+                'p',
+                (node: HTMLElement) => {
+                  if (node.tagName === 'PRE' || node.tagName === 'CODE') {
+                    const text = node.textContent || ''
+                    const lines = text.split('\n').map((line) => ({ insert: line + '\n' }))
+                    return new Delta(lines)
+                  } else if (node.tagName === 'P') {
+                    const text = node.textContent || ''
+                    return new Delta().insert(text + '\n')
+                  }
                   const text = node.textContent || ''
                   const lines = text.split('\n').map((line) => ({ insert: line + '\n' }))
                   return new Delta(lines)
-                } else if (node.tagName === 'P') {
+                },
+              ],
+              [
+                '*',
+                (node: HTMLElement) => {
+                  const allowedFormats = [
+                    'bold',
+                    'italic',
+                    'underline',
+                    'strike',
+                    'color',
+                    'background',
+                    'link',
+                    'mention',
+                  ]
                   const text = node.textContent || ''
-                  return new Delta().insert(text + '\n')
-                }
-                const text = node.textContent || ''
-                const lines = text.split('\n').map((line) => ({ insert: line + '\n' }))
-                return new Delta(lines)
-              }],
-              ['*', (node: HTMLElement) => {
-                const allowedFormats = ['bold', 'italic', 'underline', 'strike', 'color', 'background', 'link', 'mention']
-                const text = node.textContent || ''
-                const lines = text.split('\n').map((line) => ({ insert: line + '\n' }))
-                const ops = lines.map((op: any) => {
-                  if (op?.attributes) {
-                    const filteredAttributes: { [key: string]: any } = {}
-                    for (const key of allowedFormats) {
-                      if (op?.attributes[key]) {
-                        filteredAttributes[key] = op.attributes[key]
+                  const lines = text.split('\n').map((line) => ({ insert: line + '\n' }))
+                  const ops = lines.map((op: any) => {
+                    if (op?.attributes) {
+                      const filteredAttributes: { [key: string]: any } = {}
+                      for (const key of allowedFormats) {
+                        if (op?.attributes[key]) {
+                          filteredAttributes[key] = op.attributes[key]
+                        }
                       }
+                      return { ...op, attributes: filteredAttributes }
                     }
-                    return { ...op, attributes: filteredAttributes }
-                  }
-                  return op
-                })
-                return new Delta(ops)
-              }],
+                    return op
+                  })
+                  return new Delta(ops)
+                },
+              ],
             ],
           },
           keyboard: {
@@ -564,6 +586,14 @@ const Editor = forwardRef<EditorRef, EditorProps>(
 
       const quill = new Quill(editorContainer, options)
       quillRef.current = quill
+
+      // hide the toolbar on initial load
+      const toolbar = containerRef.current?.querySelector('.ql-toolbar') as HTMLElement
+      if (toolbar) {
+        toolbar.style.display = 'none'
+        toolbar.classList.add('none')
+        toolbar.classList.remove('display')
+      }
 
       // Set initial focus
       setTimeout(() => quill.focus(), 100)
@@ -645,18 +675,16 @@ const Editor = forwardRef<EditorRef, EditorProps>(
     return (
       <div className="editor-box">
         {showAudioRecorder ? (
-          <AudioRecorder
-            onDirectSend={handleDirectAudioSend}
-            onCancel={handleAudioCancel}
-            disabled={disabled}
-          />
+          <AudioRecorder onDirectSend={handleDirectAudioSend} onCancel={handleAudioCancel} disabled={disabled} />
         ) : (
           <div className="editor-toolbar">
             <FilePreview files={selectedFiles} onRemoveFile={handleRemoveFile} />
             <div ref={containerRef} className="editor-controls" />
             <div className="common-flex flex-between editor-toolbar-wrapper">
               <div className="editor-toolbar-box">
-                {variant !== 'update' && <FileUploadDropdown onFilesSelected={handleFilesSelected} disabled={disabled} />}
+                {variant !== 'update' && (
+                  <FileUploadDropdown onFilesSelected={handleFilesSelected} disabled={disabled} />
+                )}
                 <Hint label="Toggle Formatting">
                   <Button disabled={disabled} size="iconSm" onClick={toggleEditor}>
                     <SvgIcon className="editor-svg-hw" iconId="subsup-text" />
@@ -669,7 +697,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
                     </Button>
                   </Hint>
                 )}
-                <EmojiWrapper reactionPicker={false} hint="Emoji" onEmojiSelect={onEmojiSelect} id="emoji-button">
+                <EmojiWrapper onEmojiSelect={onEmojiSelect} id="emoji-button">
                   <Hint label="Emoji">
                     <Button disabled={disabled} size="iconSm">
                       <SvgIcon className="editor-svg-hw" iconId="smile-page" />
@@ -706,7 +734,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
                   </div>
                 ) : (
                   <Button
-                  color='primary'
+                    color="primary"
                     disabled={disabled || (isEmpty && selectedFiles.length === 0) || isOverLimit || isSubmitting}
                     onClick={submitMessage}
                     size="iconSm"

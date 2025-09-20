@@ -1,8 +1,8 @@
 import { Form, Formik } from 'formik'
 import { Col, Container, Row } from 'reactstrap'
+import { TeamRole } from '../../../constants'
 import { CardWrapper } from '../../../shared/card'
 import { RadioInput, TagInput, TextInput } from '../../../shared/form-fields'
-import { RoleType } from '../../../constants'
 
 const CreateCustomFieldNew = () => {
   return (
@@ -46,7 +46,7 @@ const CreateCustomFieldNew = () => {
                     labelClass="margin-b-19"
                     label="Enter values for this field"
                     options={[
-                      { label: 'Provide a list of values from which to select', value: RoleType.Admin },
+                      { label: 'Provide a list of values from which to select', value: TeamRole.Admin },
                       { label: 'Allow users to pick other team members as a value', value: '' },
                     ]}
                     wrapperClass="radio-secondary"

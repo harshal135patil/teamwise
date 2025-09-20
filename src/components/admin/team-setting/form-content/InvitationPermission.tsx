@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
+import { TeamRole } from '../../../../constants'
+import { SolidButton } from '../../../../shared/button/SolidButton'
 import { CardWrapper } from '../../../../shared/card'
 import RadioInput from '../../../../shared/form-fields/RadioInput'
-import { SolidButton } from '../../../../shared/button/SolidButton'
 import { TeamSettingProps } from '../../../../types/components/TeamSetting'
-import { RoleType } from '../../../../constants'
 
 const InvitationPermission = ({ sectionKey, setActiveSectionSubmitting, loading }: TeamSettingProps) => {
   const { t } = useTranslation()
@@ -21,7 +21,7 @@ const InvitationPermission = ({ sectionKey, setActiveSectionSubmitting, loading 
         labelClass="custom-label-title margin-b-19"
         label={t('who_can_invite_team_members')}
         options={[
-          { label: 'Admin Access Only', value: RoleType.Admin },
+          { label: 'Admin Access Only', value: TeamRole.Admin },
           { label: 'Every team member (excluding the guest)', value: 'all' },
         ]}
         wrapperClass="radio-secondary"

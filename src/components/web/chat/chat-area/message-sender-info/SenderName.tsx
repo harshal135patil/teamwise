@@ -1,4 +1,3 @@
-import { format } from 'date-fns'
 import { DM } from '../../../../../constants'
 import { useAppDispatch, useAppSelector } from '../../../../../store/hooks'
 import { addNewChat, selectChat } from '../../../../../store/slices/chatSlice'
@@ -30,6 +29,7 @@ const SenderName = ({ message, customSenderName }: SenderNameProps) => {
         name: sender.name,
         email: sender.email,
         avatar: sender.avatar,
+        profile_color: sender.profile_color,
         latest_message_at: null,
         pinned: false,
         last_message: null,
@@ -48,7 +48,7 @@ const SenderName = ({ message, customSenderName }: SenderNameProps) => {
         </span>
       )}
       {/* // <Hint label={format(new Date(message.created_at), "d MMMM 'at' hh.mm.ss a")}> */}
-      <span className="visible-chat-time">{format(new Date(message.created_at), 'HH:mm')}</span>
+      {/* <span className="visible-chat-time">{format(new Date(message.created_at), 'HH:mm')}</span> */}
       {/* // </Hint> */}
     </>
   )

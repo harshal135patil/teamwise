@@ -1,6 +1,6 @@
-import { createBrowserRouter } from 'react-router-dom'
 import { lazy, Suspense } from 'react'
-import { RoleType, ROUTES, STORAGE_KEYS } from '../constants'
+import { createBrowserRouter } from 'react-router-dom'
+import { ROUTES, STORAGE_KEYS, TeamRole } from '../constants'
 import { getStorage } from '../utils'
 import { AdminRoutes } from './AdminRoutes'
 import PrivateRoutes from './PrivateRoutes'
@@ -10,8 +10,9 @@ const Error403 = lazy(() => import('../pages/ErrorPage403'))
 const Error404 = lazy(() => import('../pages/ErrorPage404'))
 
 const storage = getStorage()
-const userRole = storage.getItem(STORAGE_KEYS.Team_Member_Role)  || storage.getItem(STORAGE_KEYS.Team)?.teamRole|| RoleType.Member
-const isAdmin = userRole === RoleType.Admin
+const userRole =
+  storage.getItem(STORAGE_KEYS.Team_Member_Role) || storage.getItem(STORAGE_KEYS.Team)?.teamRole || TeamRole.Member
+const isAdmin = userRole === TeamRole.Admin
 
 // Loading component for Suspense
 const LoadingSpinner = () => (

@@ -13,6 +13,7 @@ const EmojiWrapper: FC<EmojiWrapperProps> = ({
   id,
   onPickerStateChange,
   onParentHoverChange,
+  position='top'
 }) => {
   const [popoverOpen, setPopoverOpen] = useState(false)
   const [isLoaded, setIsLoaded] = useState(false)
@@ -211,7 +212,7 @@ const EmojiWrapper: FC<EmojiWrapperProps> = ({
 
   return (
     <DynamicPopover
-      placement="left"
+      placement={position}
       trigger={
         <div>
           {children}

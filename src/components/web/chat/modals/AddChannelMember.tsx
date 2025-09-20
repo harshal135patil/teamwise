@@ -5,6 +5,7 @@ import { SolidButton } from '../../../../shared/button'
 import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { addChannelMember } from '../../../../store/slices/channelSlice'
+import { ChannelRole } from '../../../../constants'
 
 const AddChannelMember = ({ setAddMembersModal }: any) => {
   const [selectedMembers, setSelectedMembers] = useState<any>([])
@@ -18,7 +19,7 @@ const AddChannelMember = ({ setAddMembersModal }: any) => {
 
     const membersPayload = selectedMembers.map((member: any) => ({
       user_id: member?.value,
-      role: 'member',
+      role: ChannelRole.Member,
       User: member?.data, // Use the actual member data instead of current user
     }))
 

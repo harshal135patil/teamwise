@@ -50,6 +50,7 @@ const UserChatPopover: FC<UserChatPopoverProps> = ({ message }) => {
         name: sender.name,
         email: sender.email,
         avatar: sender.avatar,
+        profile_color: sender.profile_color,
         latest_message_at: null,
         pinned: false,
         last_message: null,
