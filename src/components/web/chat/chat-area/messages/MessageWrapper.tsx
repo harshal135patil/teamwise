@@ -154,11 +154,11 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
                 <EditMessageInput message={message} onCancel={handleCancelEdit} onSave={handleCancelEdit} />
               ) : (
                 <div
-                  className="chat-messages-reminder"
+                  className='chat-messages-width'
                   // style={{
                   //   display: 'inline-flex',
                   //   justifyContent: 'end',
-                  //   position: 'relative',
+                  //   position: 'relative', 
                   //   maxWidth: '50%',
                   // }}
                 >

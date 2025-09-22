@@ -6103,7 +6103,7 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 .chat-item-data {
-  &.sent{
+  &.sent {
     .chat-content {
       .message-reactions {
         justify-content: end;
@@ -6131,6 +6131,7 @@ $btn-color in ((primary, variables.$primary-color),
           }
         }
       }
+
       .chat-content {
         .message-reactions {
           justify-content: start;
@@ -6159,12 +6160,12 @@ $btn-color in ((primary, variables.$primary-color),
 
       .message-align {
         .chat-content {
-          .chat-messages-reminder {
-            justify-content: flex-end;
-            position: relative;
-            max-width: 100%;
-            flex-direction: column;
-          }
+          // .chat-messages-reminder {
+          //   justify-content: flex-end;
+          //   position: relative;
+          //   max-width: 100%;
+          //   flex-direction: column;
+          // }
         }
       }
     }
@@ -6201,15 +6202,16 @@ $btn-color in ((primary, variables.$primary-color),
 
       .message-align {
         .chat-content {
-          .chat-messages-reminder {
-            justify-content: flex-end;
-            position: relative;
-            max-width: 100%;
-            flex-direction: column;
-          }
+          // .chat-messages-reminder {
+          //   justify-content: flex-end;
+          //   position: relative;
+          //   max-width: 100%;
+          //   flex-direction: column;
+          // }
         }
       }
     }
+
     .mention {
       font-weight: 600;
       color: rgba(var(--white), 1);
@@ -6279,6 +6281,7 @@ $btn-color in ((primary, variables.$primary-color),
     }
   }
 }
+
 .messenger-right {
   &:has(.message-editor-chat-bg .message-editor-chat .editor-box .editor-toolbar .editor-controls .ql-toolbar.none) {
     .contact-chat {
@@ -6292,6 +6295,7 @@ $btn-color in ((primary, variables.$primary-color),
     }
   }
 }
+
 .chat-item-data {
   &.received {
     .chat-item {
@@ -6314,31 +6318,28 @@ $btn-color in ((primary, variables.$primary-color),
           margin-right: auto;
           align-items: center;
           text-align: start;
-          justify-content: start;
+          justify-content: start; 
         }
-
-
       }
-
     }
   }
 
   &.sent {
     .chat-item {
-      &:hover {
-        .chat-messages {
-          &.replied-message {
-            position: relative;
+      // &:hover {
+      //   .chat-messages {
+      //     &.replied-message {
+      //       position: relative;
 
-            .chat-messages-icon {
-              top: -130px !important;
-              right: -650px !important;
-              left: unset;
-              position: absolute;
-            }
-          }
-        }
-      }
+      //       .chat-messages-icon {
+      //         top: -130px !important;
+      //         right: -650px !important;
+      //         left: unset;
+      //         position: absolute;
+      //       }
+      //     }
+      //   }
+      // }
 
       .chat-content {
         .chat-messages {
@@ -6415,7 +6416,7 @@ $btn-color in ((primary, variables.$primary-color),
         align-items: start !important;
 
         .chat-messages {
-          flex-direction: column;
+          flex-direction: column; 
           justify-content: start;
           align-items: start !important;
 
@@ -6423,7 +6424,7 @@ $btn-color in ((primary, variables.$primary-color),
             width: 100%;
             justify-content: end;
             display: flex;
-            flex-direction: column-reverse;
+            flex-direction: column-reverse; 
             align-items: end;
 
             .reply-preview {
@@ -6459,7 +6460,7 @@ $btn-color in ((primary, variables.$primary-color),
         }
       }
     }
-  }
+  } 
 }
 
 .contact-chat {
@@ -6476,4 +6477,11 @@ $btn-color in ((primary, variables.$primary-color),
       }
     }
   }
+}
+
+.chat-messages-width {
+  display: inline-flex;
+  justify-content: flex-end;
+  position: relative;
+  max-width: 50%;
 }

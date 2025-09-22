@@ -18,8 +18,9 @@
         min-width: 66px;
         animation: fadeInLeft 300ms ease-in-out;
         background-color: rgba(var(--white), 1);
+
         // background-color: #000;
-        body.dark &{
+        body.dark & {
           background-color: #121316;
         }
       }
@@ -49,7 +50,7 @@
           padding: 11px 0px 22px 0px;
         }
 
-        body.dark &{
+        body.dark & {
           background-color: #121316;
         }
       }
@@ -84,6 +85,7 @@
 
                   svg {
                     stroke: rgba(var(--primary-color), 1);
+
                     body.dark & {
                       stroke: rgba(var(--primary-color), 1);
                     }
@@ -109,6 +111,7 @@
                   // fill: rgba(var(--sidebar-icon-color), 1);
                   height: 22px;
                   width: 22px;
+
                   body.dark & {
                     stroke: rgba(var(--white), 1);
                   }
@@ -868,6 +871,7 @@
                 border: 1px solid rgba(var(--primary-color), 1);
                 background-color: rgba(var(--white), 1);
                 padding: 4px 6px;
+
                 svg {
                   stroke: rgba(var(--primary-color), 1);
                   fill: none;
@@ -1133,6 +1137,7 @@
         border: 1px solid rgba(var(--input-border), 1);
         border-radius: 6px;
         padding: 0px;
+
         body.dark & {
           border-radius: 16px;
         }
@@ -1395,7 +1400,8 @@
           gap: 11px;
           padding: 7px 12px;
           background-color: rgba(var(--badge-color-white), 1) !important;
-          border-radius: 0px 0px 5px 5px; 
+          border-radius: 0px 0px 5px 5px;
+
           .file-upload-dropdown-container {
             .file-upload-button {
               background-color: transparent !important;
@@ -1483,8 +1489,8 @@
             //     fill: rgba(var(--light-gry-color), 1);
             //     stroke: rgba(var(--light-gry-color), 1);
             // }
-            svg{
-              &.mic{
+            svg {
+              &.mic {
                 fill: rgba(var(--light-gry-color), 1);
               }
             }
@@ -1650,12 +1656,13 @@
                 opacity: 0.4;
                 transition: all 0.4s ease-in-out;
 
-                body.dark &{
+                body.dark & {
                   color: rgba(var(--white), 1);
+
                   .ql-fill {
                     fill: rgba(var(--white), 1);
                   }
-  
+
                   .ql-stroke {
                     stroke: rgba(var(--white), 1);
                   }
@@ -2078,7 +2085,7 @@
 
               &:hover {
                 .chat-messages-icon {
-                  right: unset !important;
+                  right: unset;
                   left: -70px;
                 }
               }
@@ -2124,16 +2131,16 @@
 
           &.received {
             .chat-item {
-              &:hover {
-                .chat-messages {
-                  &.replied-message {
-                    .chat-messages-icon {
-                      top: -130px !important;
-                      right: -650px !important;
-                    }
-                  }
-                }
-              }
+              // &:hover {
+              //   .chat-messages {
+              //     &.replied-message {
+              //       .chat-messages-icon {
+              //         top: -130px !important;
+              //         right: -650px !important;
+              //       }
+              //     }
+              //   }
+              // }
 
               .chat-content {
                 text-align: start;
@@ -2513,8 +2520,8 @@
                 gap: 14px;
                 height: 32px;
                 padding: 18px;
-                top: -22px;
-                right: 0px;
+                top: -32px;
+                right: -60px;
                 border-radius: 17px;
                 border: 1px solid rgba(var(--badge-border-color), 1);
                 box-shadow: var(--box-shadow-replay);
@@ -2536,6 +2543,7 @@
                           fill: none;
                           stroke: rgba(var(--gray-medium), 1);
                         }
+
                         // &.read-by{
                         //   fill: rgba(var(--white), 1);
                         // }
