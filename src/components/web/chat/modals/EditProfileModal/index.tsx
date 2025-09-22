@@ -10,6 +10,9 @@ import { useImagePreview } from '../../../../../utils/hooks'
 import { toaster } from '../../../../../utils/custom-functions'
 import PersonalDetails from './PersonalDetails'
 import ChangePassword from './ChangePassword'
+import TabHeader from '../../../../../shared/tab/TabHeader'
+import { TabContent, TabPane } from 'reactstrap'
+
 
 const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
   const { data, refetch } = queries.useGetUserDetails()
@@ -20,6 +23,7 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
   const [removeAvatar, setRemoveAvatar] = useState<boolean>(false)
   const { t } = useTranslation()
   const { previewUrl: avatarPreview, handleFileSelect, clearPreview, setPreviewUrl } = useImagePreview()
+  const [activeTab, setActiveTab] = useState('1')
 
   useEffect(() => {
     if (isOpen && user) {
@@ -108,6 +112,11 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
 
   const hasAvatar = Boolean(avatarPreview && !removeAvatar)
 
+  const tabItems = [
+    { id: '1', icon: 'security-user-tick',  label: 'Personal Details' },
+    { id: '2', icon: 'security-password', label: 'Change Password' },
+  ]
+
   return (
     <SimpleModal
       isOpen={isOpen}
@@ -119,20 +128,26 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
       closeOnEscape={!isPending && !isPasswordPending}
       closable={!isPending && !isPasswordPending}
     >
-      <PersonalDetails
-        user={user}
-        hasAvatar={hasAvatar}
-        avatarPreview={avatarPreview}
-        onAvatarChange={handleAvatarChange}
-        onRemoveAvatar={handleRemoveAvatar}
-        onSubmit={handleProfileSubmit}
-        isPending={isPending}
-      />
-
-      <ChangePassword
-        onSubmit={handlePasswordSubmit}
-        isPending={isPasswordPending}
-      />
+      <TabHeader activeId={activeTab} setActiveId={(id) => { setActiveTab(id) }} tabs={tabItems} />
+      <TabContent activeTab={activeTab}>
+        <TabPane tabId="1">
+          <PersonalDetails
+            user={user}
+            hasAvatar={hasAvatar}
+            avatarPreview={avatarPreview}
+            onAvatarChange={handleAvatarChange}
+            onRemoveAvatar={handleRemoveAvatar}
+            onSubmit={handleProfileSubmit}
+            isPending={isPending}
+          />
+        </TabPane>
+        <TabPane tabId='2'>
+          <ChangePassword
+            onSubmit={handlePasswordSubmit}
+            isPending={isPasswordPending}
+          />
+        </TabPane>
+      </TabContent>
 
       <div className="account-section">
         <div className="account-info">

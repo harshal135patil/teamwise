@@ -1,13 +1,13 @@
 import { FC } from 'react'
-import { BaseMessageProps } from '../../../../../types/common'
-import MessageWrapper from './MessageWrapper'
+import { MessageTypeProps } from '../../../../../types/common'
 
-const ReminderMessage: FC<BaseMessageProps> = (props) => {
+const ReminderMessage: FC<MessageTypeProps> = (props) => {
   const { message } = props
   const isChannel = !!message.channel_id
 
   return (
-    <MessageWrapper hideStatus {...props} customIcon="reminder-svg" customSenderName="Reminder">
+    // <MessageWrapper hideStatus {...props} customIcon="reminder-svg" customSenderName="Reminder">
+    <>
       <div className="reminder-message-content">
         <span>{`${message?.sender?.name} wanted me to remind ${isChannel ? 'you all' : 'you'}`} </span>
       </div>
@@ -25,7 +25,8 @@ const ReminderMessage: FC<BaseMessageProps> = (props) => {
         <SvgIcon iconId="reminder"/>
         Send Reminder
       </div> */}
-    </MessageWrapper>
+    </>
+    // </MessageWrapper>
   )
 }
 

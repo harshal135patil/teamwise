@@ -7,6 +7,7 @@ import { SvgIcon } from '../../../../../shared/icons'
 import { Image } from '../../../../../shared/image'
 import { EditProfileFormValues } from '../../../../../types'
 import { nameSchema, phoneSchema, yupObject } from '../../../../../utils/validation-schemas'
+import { PhoneInput } from '../../../../../shared/form-fields'
 
 interface PersonalDetailsProps {
     user: any
@@ -31,10 +32,9 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
 
     return (
         <div className="profile-section mb-4">
-            <div className="section-header d-flex align-items-center justify-content-between">
+            {/* <div className="section-header d-flex align-items-center justify-content-between">
                 <h6 className="mb-0">Personal details</h6>
-            </div>
-
+            </div> */}
             <Formik
                 initialValues={{
                     first_name: user?.name?.split(' ')[0] || '',
@@ -98,6 +98,7 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                                                 name="first_name"
                                                 as={Input}
                                                 placeholder="First Name"
+                                                className="custom-input"
                                                 invalid={!!(errors.first_name && touched.first_name)}
                                             />
                                             {errors.first_name && touched.first_name && (
@@ -112,6 +113,7 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                                                 name="last_name"
                                                 as={Input}
                                                 placeholder="Last Name"
+                                                className="custom-input"
                                                 invalid={!!(errors.last_name && touched.last_name)}
                                             />
                                             {errors.last_name && touched.last_name && (
@@ -122,7 +124,7 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                                 </Row>
                                 <Row>
                                     <Col md={12}>
-                                        <FormGroup>
+                                        {/* <FormGroup>
                                             <Label>Phone</Label>
                                             <Field
                                                 name="phone"
@@ -131,7 +133,8 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                                                 invalid={!!(errors.phone && touched.phone)}
                                             />
                                             {errors.phone && touched.phone && <div className="text-danger small">{errors.phone as string}</div>}
-                                        </FormGroup>
+                                        </FormGroup> */}
+                                        <PhoneInput codeName="country_code" name="phone" label={t('phone')} />
                                     </Col>
                                 </Row>
                             </div>

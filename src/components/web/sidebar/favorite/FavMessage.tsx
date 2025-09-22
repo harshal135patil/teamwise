@@ -1,0 +1,43 @@
+import { format } from 'date-fns'
+import { FC } from 'react'
+import { mutations } from '../../../../api'
+import { SvgIcon } from '../../../../shared/icons'
+import { Message } from '../../../../types/common'
+import { SenderName } from '../../chat/chat-area/message-sender-info'
+import PinFavRenderer from '../../chat/chat-area/messages/PinFavRenderer'
+import ChatAvatar from '../../../../shared/image/ChatAvatar'
+
+interface FavMessageProps {
+  message: Message
+}
+
+const FavMessage: FC<FavMessageProps> = ({ message }) => {
+  const { mutate: favoriteMessage } = mutations.useFavoriteMessage()
+  const { mutate: unfavoriteMessage } = mutations.useUnfavoriteMessage()
+
+  const handleFavoriteMessage = () => {
+    if (!message?.id) return
+
+    if (message?.isFavorite) {
+      unfavoriteMessage({ message_id: message?.id })
+    } else {
+      favoriteMessage({ message_id: message?.id })
+    }
+  }
+
+  return (
+    <div className="fw-medium">
+      <ChatAvatar data={message?.sender} name={message?.sender} customClass="avtar-md" />
+      <SenderName message={message} />
+      <span className="chat-time">{format(new Date(message?.created_at), 'HH:mm')}</span>
+      <SvgIcon
+        className={`common-svg-hw-btn ${message?.isFavorite ? 'star-svg' : ''}`}
+        iconId="star"
+        onClick={handleFavoriteMessage}
+      />
+      <PinFavRenderer message={message} />
+    </div>
+  )
+}
+
+export default FavMessage

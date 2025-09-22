@@ -3,13 +3,14 @@ import { RefCallback, useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FormGroup, InputGroup } from 'reactstrap'
 import * as Yup from 'yup'
-import { mutations } from '../../../../../../api'
-import { SolidButton } from '../../../../../../shared/button/SolidButton'
-import TextInput from '../../../../../../shared/form-fields/TextInput'
-import { SvgIcon } from '../../../../../../shared/icons'
-import { SimpleModal } from '../../../../../../shared/modal'
-import { InviteTeamFormValues } from '../../../../../../types'
-import { mailSchema } from '../../../../../../utils/validation-schemas'
+import { mutations } from '../../../../api'
+import { mailSchema } from '../../../../utils/validation-schemas'
+import { InviteTeamFormValues } from '../../../../types'
+import { SimpleModal } from '../../../../shared/modal'
+import { TextInput } from '../../../../shared/form-fields'
+import { SolidButton } from '../../../../shared/button'
+import { SvgIcon } from '../../../../shared/icons'
+
 
 interface InviteMembersModalProps {
     isOpen: boolean

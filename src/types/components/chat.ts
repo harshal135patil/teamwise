@@ -80,6 +80,7 @@ export interface RendererProps {
   value: string
   message?: Message
   mentions?: string[]
+  hideTime?:boolean
 }
 
 export interface CreateChannelProps {

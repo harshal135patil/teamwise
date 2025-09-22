@@ -678,7 +678,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
           <AudioRecorder onDirectSend={handleDirectAudioSend} onCancel={handleAudioCancel} disabled={disabled} />
         ) : (
           <div className="editor-toolbar">
-            <FilePreview files={selectedFiles} onRemoveFile={handleRemoveFile} />
+            <FilePreview files={selectedFiles} onRemoveFile={handleRemoveFile}  setFiles={setSelectedFiles}/>
             <div ref={containerRef} className="editor-controls" />
             <div className="common-flex flex-between editor-toolbar-wrapper">
               <div className="editor-toolbar-box">
@@ -707,7 +707,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
                 {variant !== 'update' && (
                   <Hint label="Record Audio">
                     <Button disabled={disabled} size="iconSm" onClick={handleRecordClick}>
-                      <SvgIcon className="editor-svg-hw" iconId="mic" />
+                      <SvgIcon className="editor-svg-hw mic" iconId="mic" />
                     </Button>
                   </Hint>
                 )}
@@ -745,7 +745,8 @@ const Editor = forwardRef<EditorRef, EditorProps>(
                     {isSubmitting ? (
                       <div className="spinner" />
                     ) : (
-                      <SvgIcon className="common-svg-hw" iconId="send-btn" />
+                      <></>
+                      // <SvgIcon className="common-svg-hw" iconId="send-btn" />
                     )}
                   </Button>
                 )}

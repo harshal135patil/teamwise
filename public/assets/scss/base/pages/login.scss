@@ -827,6 +827,19 @@
             }
           }
 
+          .btn-outline-primary {
+            border: 1px solid transparent;
+            border-color: rgba(var(--primary-color), 1);
+            transition: all 0.4s ease-in-out;
+            background-color: rgba(var(--primary-color), 0.1);
+            padding: 8px;
+            border-radius: 12px;
+            svg {
+              fill: none !important;
+              stroke: rgba(var(--primary-color), 1);
+            }
+          }
+
           .users {
             ul {
               display: flex;
@@ -905,8 +918,12 @@
           display: flex;
           align-items: center;
           justify-content: center;
-          border-radius: 8px;
-          background-color: rgba(var(--primary-color), );
+          border-radius: 25px;
+          border: 1px solid transparent;
+          border-color: rgba(var(--primary-color), 1);
+          transition: all 0.4s ease-in-out;
+          background-color: rgba(var(--primary-color), 0.1);
+          // background-color: rgba(var(--primary-color), );
           top: 30px;
           height: 30px;
           width: 30px;
@@ -920,7 +937,7 @@
             &-icon {
               height: 20px;
               width: 20px;
-              fill: rgba(var(--white), 1);
+              fill: rgba(var(--primary-color), 1);
             }
           }
         }

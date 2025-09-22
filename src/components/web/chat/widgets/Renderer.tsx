@@ -1,16 +1,17 @@
+import { format } from 'date-fns'
 import Quill from 'quill'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { MessageType } from '../../../../constants'
 import { useAppSelector } from '../../../../store/hooks'
 import { RendererProps } from '../../../../types'
-import { MessageType } from '../../../../constants'
-import { format } from 'date-fns'
 
-const Renderer = memo(({ value, mentions = [], message }: RendererProps) => {
+const Renderer = memo(({ value, mentions = [], message, hideTime = false }: RendererProps) => {
+  console.log('hideTime ::', hideTime)
+
   const [isEmpty, setIsEmpty] = useState(false)
   const [isEmojiOnly, setIsEmojiOnly] = useState(false)
   const rendererRef = useRef<HTMLDivElement>(null)
   const { user } = useAppSelector((store) => store.auth)
-  console.log(message)
 
   const isEdited = useMemo(
     () =>
@@ -73,12 +74,13 @@ const Renderer = memo(({ value, mentions = [], message }: RendererProps) => {
           }
           container.innerHTML = html
 
-          const msgTime = message?.created_at ? format(new Date(message.created_at), 'hh:mm a') : ''
-
-          const timeSpan = document.createElement('span')
-          timeSpan.className = 'visible-chat-time'
-          timeSpan.textContent = msgTime
-          container.appendChild(timeSpan)
+          if (!hideTime) {
+            const msgTime = message?.created_at ? format(new Date(message.created_at), 'hh:mm a') : ''
+            const timeSpan = document.createElement('span')
+            timeSpan.className = 'visible-chat-time'
+            timeSpan.textContent = msgTime
+            container.appendChild(timeSpan)
+          }
 
           if (isEdited) {
             const pTags = Array.from(container.querySelectorAll('p'))
@@ -220,7 +222,7 @@ const highlightCurrentUserMentions = (
         }
       }
       if (isSpecialMention) {
-        mention.classList.add('text-red-500')
+        mention.classList.add('text')
         if (!mention.classList.contains('mention')) {
           mention.classList.add('mention')
         }
@@ -237,7 +239,7 @@ const highlightCurrentUserMentions = (
       mentionRegex,
       `<span class="mention mention-current-user">@${currentUserName}</span>`,
     )
-    processedHtml = processedHtml.replace(/@all\b/gi, `<span class="mention text-red-500">@all</span>`)
+    processedHtml = processedHtml.replace(/@all\b/gi, `<span class="mention">@all</span>`)
   }
 
   return processedHtml

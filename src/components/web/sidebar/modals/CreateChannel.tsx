@@ -1,14 +1,14 @@
 import { Form, Formik } from 'formik'
 import { FC } from 'react'
+import * as Yup from 'yup'
 import { mutations } from '../../../../api'
 import { SolidButton } from '../../../../shared/button'
 import { TextInput } from '../../../../shared/form-fields'
-import { SimpleModal } from '../../../../shared/modal'
-import { CreateChannelFormValues, CreateChannelProps } from '../../../../types'
-import * as Yup from 'yup'
-import { dynamicNameSchema } from '../../../../utils/validation-schemas'
-import { useAppSelector } from '../../../../store/hooks'
 import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
+import { SimpleModal } from '../../../../shared/modal'
+import { useAppSelector } from '../../../../store/hooks'
+import { CreateChannelFormValues, CreateChannelProps } from '../../../../types'
+import { dynamicNameSchema } from '../../../../utils/validation-schemas'
 
 const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateChannelModal }) => {
   const { mutate, isPending } = mutations.useChannelCreate()
@@ -38,16 +38,14 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
   // )
 
   const handleSubmit = async (values: CreateChannelFormValues) => {
-    const memberIds = Array.isArray(values.members)
-      ? values.members.map((member: any) => Number(member.value))
-      : []
+    const memberIds = Array.isArray(values.members) ? values.members.map((member: any) => Number(member.value)) : []
 
     mutate(
       {
         name: values.name,
         description: values.description,
         type: values.type,
-        member_ids: memberIds
+        member_ids: memberIds,
       },
       {
         onSuccess: () => {
@@ -81,7 +79,7 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
           name: '',
           description: '',
           type: 'public',
-          members: [] as any[]
+          members: [] as any[],
         }}
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
@@ -104,7 +102,7 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
                 layout="vertical"
                 label="Description"
                 name="description"
-                type="text"
+                type="textarea"
                 placeholder="Enter a short description for your channel"
                 className="custom-input"
               />
@@ -131,7 +129,13 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
                 formGroupClass="margin-b-30"
                 noWrapper={false}
               />
-              <SolidButton title="Submit" loading={isPending} type="submit" color="primary" className="w-100 Login-btn" />
+              <SolidButton
+                title="Submit"
+                loading={isPending}
+                type="submit"
+                color="primary"
+                className="w-100 Login-btn"
+              />
             </Form>
           )
         }}

@@ -11,6 +11,7 @@ import VideoMessage from './VideoMessage'
 import CallMessage from './CallMessage'
 import AudioMessage from './AudioMessage'
 import LinkMessage from './LinkMessage'
+import MessageWrapper from './MessageWrapper'
 
 interface MessageRendererProps extends BaseMessageProps {
   allChatMessages?: any[]
@@ -32,18 +33,22 @@ const MessageRenderer: FC<MessageRendererProps> = memo(
     try {
       switch (message.message_type) {
         case MessageType.Text:
-          return <TextMessage {...props} />
+          return (
+            <MessageWrapper {...props}>
+              <TextMessage {...props} />
+            </MessageWrapper>
+          )
 
         case MessageType.System:
           // Handle system message grouping
           if (sectionMessages) {
             const isFirstInGroup = isFirstInSystemMessageGroup(sectionMessages, msgIndex)
             const consecutiveMessages = getConsecutiveSystemMessages(sectionMessages, msgIndex)
-            const currentMessageIndex = consecutiveMessages.findIndex(msg => msg.id === message.id)
-            
+            const currentMessageIndex = consecutiveMessages.findIndex((msg) => msg.id === message.id)
+
             return (
-              <SystemMessage 
-                message={message} 
+              <SystemMessage
+                message={message}
                 consecutiveSystemMessages={consecutiveMessages}
                 isGrouped={consecutiveMessages.length > 1}
                 isFirstInGroup={isFirstInGroup}
@@ -51,30 +56,58 @@ const MessageRenderer: FC<MessageRendererProps> = memo(
               />
             )
           }
-          
+
           // Fallback to single system message
           return <SystemMessage message={message} />
 
         case MessageType.Reminder:
-          return <ReminderMessage {...props} />
+          return (
+            <MessageWrapper hideStatus {...props} customIcon="reminder-svg" customSenderName="Reminder">
+              <ReminderMessage {...props} />
+            </MessageWrapper>
+          )
 
         case MessageType.Image:
-          return <ImageMessage {...props} allChatMessages={allChatMessages} />
+          return (
+            <MessageWrapper {...props}>
+              <ImageMessage {...props} allChatMessages={allChatMessages} />
+            </MessageWrapper>
+          )
 
         case MessageType.Video:
-          return <VideoMessage {...props} />
+          return (
+            <MessageWrapper {...props}>
+              <VideoMessage {...props} />
+            </MessageWrapper>
+          )
 
         case MessageType.File:
-          return <FileMessage {...props} />
+          return (
+            <MessageWrapper {...props}>
+              <FileMessage {...props} />
+            </MessageWrapper>
+          )
 
         case MessageType.Call:
-          return <CallMessage {...props} />
+          return (
+            <MessageWrapper {...props}>
+              <CallMessage {...props} />
+            </MessageWrapper>
+          )
 
         case MessageType.Audio:
-          return <AudioMessage {...props} />
+          return (
+            <MessageWrapper {...props}>
+              <AudioMessage {...props} />
+            </MessageWrapper>
+          )
 
         case MessageType.Link:
-          return <LinkMessage {...props} />
+          return (
+            <MessageWrapper {...props}>
+              <LinkMessage {...props} />
+            </MessageWrapper>
+          )
 
         default:
           console.warn('Unknown message type:', message.message_type, message)

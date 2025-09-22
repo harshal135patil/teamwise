@@ -10,11 +10,11 @@ import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { loginSuccess } from '../../../../store/slices/authSlice'
 import { hideLoader, showLoader } from '../../../../store/slices/loaderSlice'
 import { setScreen } from '../../../../store/slices/screenSlice'
+import { setTeam, setTeamRole } from '../../../../store/slices/teamSlice'
 import { LoginPayload, LoginResponse } from '../../../../types'
 import { getStorage } from '../../../../utils'
 import { errorMessage, toaster } from '../../../../utils/custom-functions'
 import { emailSchema } from '../../../../utils/validation-schemas'
-import { setTeam, setTeamRole } from '../../../../store/slices/teamSlice'
 
 const PasswordForm = () => {
   const dispatch = useAppDispatch()
@@ -24,31 +24,6 @@ const PasswordForm = () => {
   const checkEmail = storage.getItem(STORAGE_KEYS.CHECK_EMAIL) || null
   const { t } = useTranslation()
   const { refetch: fetchTeams } = queries.useGetTeamList()
-
-  // const handleSubmit = async (values: LoginPayload) => {
-  //   try {
-  //     dispatch(showLoader())
-  //     const result: LoginResponse = await post(URL_KEYS.Auth.Login, values)
-  //     dispatch(loginSuccess(result))
-  //     dispatch(hideLoader())
-  //     if (result.showTeamsScreen) {
-  //       fetchTeams().then(() => {
-  //         if (teamList?.teams?.length && teamList?.teams?.length > 1) {
-  //           dispatch(setScreen('welcome'))
-  //         }
-  //       })
-  //     } else {
-  //       if (!result.teamId) {
-  //         dispatch(setScreen('createTeam'))
-  //       } else {
-  //         dispatch(setScreen('webScreen'))
-  //       }
-  //     }
-  //   } catch (error) {
-  //     dispatch(hideLoader())
-  //     toaster('error', errorMessage(error))
-  //   }
-  // }
 
   const handleSubmit = async (values: LoginPayload) => {
     try {

@@ -38,6 +38,8 @@ const MessageInput = ({
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const plainText = replyingTo?.content ? extractTextWithMentions(replyingTo.content) : ''
   const isMyMessage = user.id == replyingTo?.sender.id
+  console.log("replyingTo ::",replyingTo);
+  
 
   // Helper function to get message preview based on type
   const getMessagePreview = (message: ReplyMessage | null) => {
@@ -354,7 +356,7 @@ const MessageInput = ({
               <div className="reply-indicator-content">
                 <div className="reply-info">
                   <div className="reply-info-sender">
-                    <span className="reply-sender-name">{`Replying to ${isMyMessage ? 'Yourself' : replyingTo.sender.name}`}</span>
+                    <span className="reply-sender-name">{`${isMyMessage ? 'You' : replyingTo.sender.name}`}</span>
                   </div>
                   <div className="message-reply">
                     {/* Media Preview */}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from 'reactstrap'
-import { mutations, queries } from '../../../../../api'
+import { mutations } from '../../../../../api'
 import { Channel, DM } from '../../../../../constants'
 import { SvgIcon } from '../../../../../shared/icons'
 import { ConfirmModal } from '../../../../../shared/modal'
@@ -31,10 +31,6 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const isMe = user.id == message?.sender_id
   const { selectedChat } = useAppSelector((store) => store.chat)
-  const { data: channelData } = queries.useGetChannelById(
-    { id: selectedChat?.id },
-    { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
-  )
 
   const handleCopyMessage = async () => {
     try {
@@ -199,38 +195,6 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
             <SvgIcon className="common-svg-hw-btn" iconId="emoji-round-plus" />
           </EmojiWrapper>
         </li>
-        {/* 
-        {copyMsg && (
-          <li onClick={handleCopyMessage}>
-            <SvgIcon
-              className={`common-svg-hw-btn copied-success ${copyStatus === 'copied' ? 'copied-success' : ''}`}
-              iconId={copyStatus === 'copied' ? 'copied-icon' : 'copy-icon'}
-            />
-          </li>
-        )} */}
-
-        {/* {deleteMsg && (
-          <li onClick={() => setConfirmDeleteOpen(true)}>
-            <SvgIcon className="common-svg-hw-btn delete" iconId="trash-icon" />
-          </li>
-        )}
-
-        {forwardMsg && (
-          <li
-            onClick={() => {
-              setSelectedMessage(message)
-              setForwardModalOpen(true)
-            }}
-          >
-            <SvgIcon className="common-svg-hw-btn" iconId="forward-icon" />
-          </li>
-        )}
-
-        {selectedChat?.type === 'channel' && isMe && (
-          <li onClick={handleShowInfo}>
-            <SvgIcon className="common-svg-hw-btn" iconId="read-by-close" />
-          </li>
-        )} */}
 
         <Dropdown isOpen={dropdownOpen} toggle={toggleDropdown} direction="up">
           <DropdownToggle tag="li" className="list-unstyled" caret={false}>
@@ -284,7 +248,7 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
 
             {selectedChat?.type === 'channel' && isMe && (
               <DropdownItem onClick={handleShowInfo}>
-                <SvgIcon className="common-svg-hw-btn" iconId="read-by-close" /> Ready By
+                <SvgIcon className="common-svg-hw-btn read-by" iconId="read-by-close" /> Ready By
               </DropdownItem>
             )}
           </DropdownMenu>
@@ -318,7 +282,7 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
         message={message}
         selectedChat={selectedChat}
         user={user}
-        channelMembers={selectedChat?.type === Channel ? channelData?.channel?.members : undefined}
+        // channelMembers={selectedChat?.type === Channel ? channelData?.channel?.members : undefined}
       />
     </>
   )

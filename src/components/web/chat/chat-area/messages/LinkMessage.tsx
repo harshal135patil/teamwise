@@ -1,15 +1,16 @@
 import { FC } from 'react'
-import { BaseMessageProps } from '../../../../../types/common'
-import MessageWrapper from './MessageWrapper'
+import { MessageTypeProps } from '../../../../../types/common'
 import Renderer from '../../widgets/Renderer'
 
-const LinkMessage: FC<BaseMessageProps> = (props) => {
+const LinkMessage: FC<MessageTypeProps> = (props) => {
   const { message } = props
 
   return (
-    <MessageWrapper {...props}>
+    // <MessageWrapper {...props}>
+    <>
       <Renderer value={message.content} />
-    </MessageWrapper>
+    </>
+    // </MessageWrapper>
   )
 }
 

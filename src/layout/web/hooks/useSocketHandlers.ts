@@ -25,7 +25,7 @@ import {
 import { updateMultipleUserStatus, updateUserStatus } from '../../../store/slices/userStatusSlice'
 import Store from '../../../store/store'
 import { ExtendedChatItem } from '../../../types'
-import { Reaction } from '../../../types/common'
+import { ID, Reaction } from '../../../types/common'
 import { isChatMuted } from '../../../utils/mute-utils'
 import {
   DeletedMessagePayload,
@@ -41,6 +41,7 @@ export const useSocketHandlers = () => {
   const dispatch = useAppDispatch()
   const { user } = useAppSelector((store) => store.auth)
   const { selectedChatMessages, selectedChat } = useAppSelector((store) => store.chat)
+  const { team } = useAppSelector((store) => store.team)
   const queryClient = useQueryClient()
 
   useEffect(() => {
@@ -222,8 +223,10 @@ export const useSocketHandlers = () => {
     //   )
     // }
 
-    const handleAccountDeactivation = () => {
-      Store.dispatch(logout())
+    const handleAccountDeactivation = (data: { team_id: ID }) => {
+      if (team.id == data?.team_id) {
+        Store.dispatch(logout())
+      }
     }
 
     const handleReceiveMessage = (newMessage: any) => {
@@ -506,17 +509,14 @@ export const useSocketHandlers = () => {
       channel,
     }: {
       channelId: string
-      userIds?: string[] // Make userIds optional
+      userIds?: string[]
       channel?: any
       members?: any[]
     }) => {
-      // Add null checks for userIds
       const safeUserIds = userIds || []
 
-      // Update channel members in real-time
       dispatch(updateChannelMembers({ channelId, memberIds: safeUserIds }))
 
-      // If this is the current user being added, add the channel to their sidebar
       if (user?.id && safeUserIds.includes(user.id) && channel) {
         dispatch(
           addNewChat({
@@ -532,7 +532,6 @@ export const useSocketHandlers = () => {
     }
 
     const handleMemberRoleUpdated = ({ userId, newRole }: { userId: string; newRole: string }) => {
-      // Update member role in real-time
       dispatch(updateMemberRole({ userId, newRole: newRole as any }))
     }
 
@@ -592,7 +591,6 @@ export const useSocketHandlers = () => {
         }),
       )
 
-      // NEW: Sync React Query cache by removing the message from all pages
       const currentUserId = user?.id
       if (!currentUserId) return
 

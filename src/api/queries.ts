@@ -19,6 +19,7 @@ import { Message } from '../types/common'
 const queries = {
   useGetTeamList: () =>
     useApiGet<TeamListResponse>([KEYS.GET_TEAM], () => get(URL_KEYS.Team.TeamList), { enabled: false }),
+  
   useGetFindTeam: (params?: Params, options?: any) =>
     useApiGet<FindTeamResponse, Params>([KEYS.FIND_KEY, params], () => get(URL_KEYS.Team.FindTeam, params), {
       ...options,
@@ -78,6 +79,7 @@ const queries = {
       { ...options },
     ),
   useGetMessagesInfinite: (chatParams: any) => {
+  
     return useInfiniteQuery({
       queryKey: ['messages', chatParams?.id, chatParams?.type],
       queryFn: async ({ pageParam = 0 }) => {
@@ -87,7 +89,44 @@ const queries = {
           limit: 50,
           offset: pageParam,
           // me_chat: chatParams.type == 'me',
-          // filter: 'pin'
+          filter: chatParams.filter ||null
+        })
+
+        return {
+          messages: response?.messages || [],
+          nextOffset: response.nextOffset,
+          hasMore: response.hasMore,
+          isFirstPage: pageParam === 0,
+          offset: pageParam,
+        }
+      },
+      initialPageParam: 0,
+      getNextPageParam: (lastPage) => {
+        return lastPage.hasMore ? lastPage.nextOffset : undefined
+      },
+      enabled: !!chatParams?.id,
+      staleTime: 0,
+      // staleTime: 5 * 60 * 1000,
+      refetchOnMount: false,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: true,
+      retry: 2,
+      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+    })
+  },
+
+    useGetSpecialMessagesInfinite: (chatParams: any) => {
+  
+    return useInfiniteQuery({
+      queryKey: [KEYS.SPECIAL_MESSAGES, chatParams?.id, chatParams?.type],
+      queryFn: async ({ pageParam = 0 }) => {
+        const response: any = await get(URL_KEYS.Chat.GetMessages, {
+          recipient_id: chatParams?.type !== 'channel'  ? chatParams?.id : null,
+          channel_id: chatParams?.type === 'channel'  ? chatParams?.id : null,
+          limit: 2,
+          offset: pageParam,
+          // me_chat: chatParams.type == 'me',
+          filter: chatParams.filter ||null
         })
 
         return {

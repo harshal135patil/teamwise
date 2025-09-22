@@ -2,6 +2,7 @@ import { FC } from 'react'
 import { SimpleModal } from '../../../../shared/modal'
 import { MessageInfoModalProps, Status } from '../../../../types/common'
 import UserItem from '../widgets/UserItem'
+import { queries } from '../../../../api'
 
 const MessageInfoModal: FC<MessageInfoModalProps> = ({
   isOpen,
@@ -9,10 +10,14 @@ const MessageInfoModal: FC<MessageInfoModalProps> = ({
   message,
   selectedChat,
   user,
-  channelMembers,
+  // channelMembers,
 }) => {
   if (!isOpen) return null
 
+  const { data: channelData } = queries.useGetChannelById(
+    { id: selectedChat?.id },
+    { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
+  )
   const getStatusForUser = (userId: string | number): string => {
     const status = message.statuses?.find((s: Status) => s.user_id === userId)
     return status ? status.status : 'pending'
@@ -20,7 +25,7 @@ const MessageInfoModal: FC<MessageInfoModalProps> = ({
 
   let members: any[] = []
   if (selectedChat?.type === 'channel') {
-    const rawMembers = channelMembers || selectedChat.members || []
+    const rawMembers = channelData?.channel.members || selectedChat.members || []
     members = rawMembers
       .filter((m: any) => m.user_id !== user.id)
       .map((m: any) => ({

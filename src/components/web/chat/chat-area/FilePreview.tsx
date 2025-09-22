@@ -6,6 +6,7 @@ import { SvgIcon } from '../../../../shared/icons'
 interface FilePreviewProps {
   files: File[]
   onRemoveFile: (index: number) => void
+  setFiles: (files: File[]) => void
 }
 
 // Check if file is an image for preview
@@ -13,7 +14,7 @@ const isImage = (file: File): boolean => {
   return file.type.startsWith('image/')
 }
 
-const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile }) => {
+const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile, setFiles }) => {
   const [showModal, setShowModal] = useState(false)
 
   const galleryImages = useMemo(() => {
@@ -70,8 +71,7 @@ const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile }) => {
         }}
       >
         {files.length} file{files.length > 1 ? 's' : ''} selected
-        <SvgIcon iconId='close' className='common-svg-hw'
-        />
+        <SvgIcon iconId="close" className="common-svg-hw" onClick={() => setFiles([])} />
       </div>
 
       <div

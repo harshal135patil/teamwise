@@ -1,18 +1,13 @@
-import { FC, useMemo, useState, memo, useCallback, MouseEvent, SyntheticEvent } from 'react'
+import { FC, memo, MouseEvent, SyntheticEvent, useCallback, useMemo, useState } from 'react'
 import { ImageBaseUrl, ImagePath, MessageType } from '../../../../../constants'
 import { SvgIcon } from '../../../../../shared/icons'
 import { Image } from '../../../../../shared/image'
 import { ImageGallery } from '../../../../../shared/swiper'
-import { BaseMessageProps } from '../../../../../types/common'
+import { MessageTypeProps } from '../../../../../types/common'
 import { downloadFile } from '../../../utils/custom-functions'
 import Renderer from '../../widgets/Renderer'
-import MessageWrapper from './MessageWrapper'
 
-interface ImageMessageProps extends BaseMessageProps {
-  allChatMessages?: any[]
-}
-
-const ImageMessage: FC<ImageMessageProps> = memo((props) => {
+const ImageMessage: FC<MessageTypeProps> = memo((props) => {
   const { message, allChatMessages } = props
   const [showModal, setShowModal] = useState(false)
   const [showDownload, setShowDownload] = useState(false)
@@ -75,7 +70,8 @@ const ImageMessage: FC<ImageMessageProps> = memo((props) => {
   }, [])
 
   return (
-    <MessageWrapper {...props}>
+    // <MessageWrapper {...props}>
+    <>
       <div
         className="message-image"
         style={{
@@ -89,7 +85,7 @@ const ImageMessage: FC<ImageMessageProps> = memo((props) => {
         <Image
           src={ImageBaseUrl + message.file_url}
           alt={message.file_name || 'image'}
-          className="chat-media-image" 
+          className="chat-media-image"
           onClick={handleImageClick}
           onLoad={handleImageLoad}
           onError={handleImageError}
@@ -101,7 +97,7 @@ const ImageMessage: FC<ImageMessageProps> = memo((props) => {
             height: 'auto',
             objectFit: 'contain',
           }}
-        /> 
+        />
         {showDownload && <SvgIcon iconId="download-icon" onClick={handleDownload} className="image-download-icon" />}
         {message.content && <Renderer value={message.content} />}
       </div>
@@ -115,7 +111,8 @@ const ImageMessage: FC<ImageMessageProps> = memo((props) => {
           className="image-modal-overlay fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
         />
       )}
-    </MessageWrapper>
+    </>
+    // </MessageWrapper>
   )
 })
 

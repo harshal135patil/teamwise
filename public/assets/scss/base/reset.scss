@@ -75,6 +75,46 @@
       justify-content: end !important;
     }
   }
+
+  .nav-pills {
+    border-bottom: 0px;
+    gap: 8px;
+
+    .nav-link.active {
+      color: rgba(var(--white), 1);
+      background-color: rgba(var(--primary-color), 1);
+
+      .common-svg-btn {
+        fill: none;
+        stroke: rgba(var(--white), 1);
+      }
+    }
+
+    .nav-link {
+      background-color: rgba(var(--gray-light), 1);
+      color: rgba(var(--svg-stroke-color), 1);
+
+      .common-svg-btn {
+        fill: none;
+        stroke: rgba(var(--svg-stroke-color), 1);
+      }
+
+      &:active,
+      &:focus-visible,
+      &:focus {
+        box-shadow: none !important;
+        outline: none !important;
+      }
+    }
+
+    .show {
+      >.nav-link {
+        color: rgba(var(--white), 1);
+        background-color: rgba(var(--primary-color), 1);
+      }
+    }
+  }
+
 }
 
 .profile-section {
@@ -1416,8 +1456,8 @@ $btn-color in ((primary, variables.$primary-color),
 
 .form-check-input {
   &:checked {
-    background-color: rgba(var(--secondary-color), 1);
-    border-color: rgba(var(--secondary-color), 1);
+    background-color: rgba(var(--primary-color), 1);
+    border-color: rgba(var(--primary-color), 1);
   }
 }
 
@@ -1613,6 +1653,20 @@ $btn-color in ((primary, variables.$primary-color),
     }
   }
 }
+
+.password-section {
+  .password-wrap {
+    position: absolute;
+    right: 9px;
+    top: 7px;
+
+    .icon-eye {
+      height: 20px;
+      width: 20px;
+    }
+  }
+}
+
 
 /*=========== Loader ===========*/
 
@@ -2483,6 +2537,7 @@ $btn-color in ((primary, variables.$primary-color),
 
 .reminder-section {
   color: rgba(var(--white), 1) !important;
+
 }
 
 .reminder-loader {
@@ -3227,7 +3282,8 @@ $btn-color in ((primary, variables.$primary-color),
       .search-bar {
         height: 24px !important;
         width: 24px !important;
-        fill: rgba(var(--text-title-color), 1);
+        stroke: rgba(var(--text-title-color), 1);
+        fill: none;
       }
     }
   }
@@ -3557,8 +3613,8 @@ $btn-color in ((primary, variables.$primary-color),
 
 .my-reaction {
   color: rgba(var(--white), 1);
-  border: 1px solid rgba(var(--secondary-color), 1);
-  background-color: rgba(var(--secondary-color), 0.13);
+  border: 1px solid rgba(var(--primary-color), 1);
+  background-color: rgba(var(--primary-color), 0.13);
 
   .reactor-badge {
     background: rgba(var(--success-color), 1);
@@ -3578,13 +3634,14 @@ $btn-color in ((primary, variables.$primary-color),
   flex: 1;
   padding: 20px;
   overflow-y: auto;
-  
+
   .react-select__control {
-    margin-bottom: 20px;
+    margin-bottom: 8px;
+
     .react-select__value-container {
       .react-select__single-value {
         .text-muted {
-          color: rgba(var(--white), 1) !important;
+          color: rgba(var(--subtitle-color), 1) !important;
         }
       }
     }
@@ -3625,7 +3682,7 @@ $btn-color in ((primary, variables.$primary-color),
 
       .react-select__option {
         &:hover {
-          color: rgba(var(--white),1);
+          color: rgba(var(--white), 1);
           background-color: rgba(var(--primary-color), 1);
         }
       }
@@ -3642,7 +3699,7 @@ $btn-color in ((primary, variables.$primary-color),
     .react-select__value-container {
       .react-select__single-value {
         .fw-medium {
-          color: rgba(var(--white), 1) !important;
+          color: rgba(var(--text-title-color), 1) !important;
         }
       }
     }
@@ -3686,7 +3743,25 @@ $btn-color in ((primary, variables.$primary-color),
 
         &::placeholder {
           color: rgba(var(--sidbar-text-color), 1) !important;
-        } 
+        }
+      }
+    }
+  }
+}
+
+.custom-date-time-container {
+  .time-picker-container {
+    .alarm-time-picker {
+      .time-picker-group {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        .time-select-input {
+          .react-select__control {
+            width: 90px !important;
+          }
+        }
       }
     }
   }
@@ -6028,9 +6103,20 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 .chat-item-data {
-  .chat-content {
-    .message-reactions {
-      justify-content: end;
+  &.sent{
+    .chat-content {
+      .message-reactions {
+        justify-content: end;
+      }
+    }
+  }
+
+  &.reminder-message {
+
+    .chat-item {
+      .avatar {
+        background-color: rgba(var(--primary-color), 1);
+      }
     }
   }
 
@@ -6043,6 +6129,11 @@ $btn-color in ((primary, variables.$primary-color),
               border-radius: 16px 16px 16px 0 !important;
             }
           }
+        }
+      }
+      .chat-content {
+        .message-reactions {
+          justify-content: start;
         }
       }
     }
@@ -6058,6 +6149,34 @@ $btn-color in ((primary, variables.$primary-color),
         }
       }
     }
+
+    &.reminder-message {
+      .chat-content {
+        display: flex;
+        align-items: center;
+      }
+
+
+      .message-align {
+        .chat-content {
+          .chat-messages-reminder {
+            justify-content: flex-end;
+            position: relative;
+            max-width: 100%;
+            flex-direction: column;
+          }
+        }
+      }
+    }
+
+    .mention {
+      font-weight: 600;
+      color: rgba(var(--input-text-color), 1);
+      background-color: unset !important;
+      font-size: 17px;
+      padding: 0px;
+      margin: 0px;
+    }
   }
 
   &.sent {
@@ -6071,6 +6190,33 @@ $btn-color in ((primary, variables.$primary-color),
           }
         }
       }
+    }
+
+    &.reminder-message {
+      .chat-content {
+        display: flex;
+        align-items: center;
+      }
+
+
+      .message-align {
+        .chat-content {
+          .chat-messages-reminder {
+            justify-content: flex-end;
+            position: relative;
+            max-width: 100%;
+            flex-direction: column;
+          }
+        }
+      }
+    }
+    .mention {
+      font-weight: 600;
+      color: rgba(var(--white), 1);
+      background-color: unset !important;
+      font-size: 17px;
+      padding: 0px;
+      margin: 0px;
     }
 
     &:has(.grouped-messages) {
@@ -6133,21 +6279,116 @@ $btn-color in ((primary, variables.$primary-color),
     }
   }
 }
-
-.chat-item-data {
-  &.sent {
-    .chat-item {
-      .chat-content {
-        .chat-messages {
-          gap: 4px;
-          &.replied-message{
-            padding: 0px 5px 4px 5px !important;
-          }
-          .message-sub-title {
-            border-radius: 16px !important;
+.messenger-right {
+  &:has(.message-editor-chat-bg .message-editor-chat .editor-box .editor-toolbar .editor-controls .ql-toolbar.none) {
+    .contact-chat {
+      .contact-talk-section {
+        .contact-chat-sub {
+          .chat-list {
+            max-height: calc(100vh - 83px - 186px + 40px);
           }
         }
       }
+    }
+  }
+}
+.chat-item-data {
+  &.received {
+    .chat-item {
+      .chat-content {
+        .chat-messages {
+          &.replied-message {
+            width: 100%;
+            justify-content: start;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: start;
+            gap: 6px;
+          }
+        }
+
+        &:has(.chat-messages.replied-message) {
+          background-color: rgba(var(--primary-color), 0.3);
+          max-width: max-content;
+          display: flex;
+          margin-right: auto;
+          align-items: center;
+          text-align: start;
+          justify-content: start;
+        }
+
+
+      }
+
+    }
+  }
+
+  &.sent {
+    .chat-item {
+      &:hover {
+        .chat-messages {
+          &.replied-message {
+            position: relative;
+
+            .chat-messages-icon {
+              top: -130px !important;
+              right: -650px !important;
+              left: unset;
+              position: absolute;
+            }
+          }
+        }
+      }
+
+      .chat-content {
+        .chat-messages {
+          gap: 4px;
+
+          &.replied-message {
+            padding: 0px 0px 4px 5px !important;
+          }
+
+          .message-sub-title {
+            border-radius: 16px !important;
+          }
+
+          &.replied-message {
+            width: 100%;
+            justify-content: end;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: end;
+
+            .reply-preview {
+              .reply-content {
+                .reply-text {
+                  text-overflow: ellipsis;
+                  overflow: hidden;
+                  display: -webkit-box !important;
+                  -webkit-line-clamp: 2;
+                  -webkit-box-orient: vertical;
+                  white-space: normal;
+                  text-align: start;
+                }
+              }
+            }
+          }
+        }
+
+        &:has(.chat-messages.replied-message) {
+          background-color: rgba(var(--primary-color), 0.3);
+          max-width: max-content;
+          width: 50%;
+          display: flex;
+          margin-left: auto;
+          align-items: center;
+          text-align: end;
+          justify-content: end;
+        }
+
+
+      }
+
     }
 
     &:has(:not(.grouped-messages)) {
@@ -6162,21 +6403,59 @@ $btn-color in ((primary, variables.$primary-color),
       }
     }
   }
-  &.received{
-    .grouped-messages{
-      padding-left: 65px !important; 
+
+  &.received {
+    .grouped-messages {
+      padding-left: 65px !important;
     }
-    .common-flex-start{
-      .chat-content{
-        .chat-messages{
+
+    .common-flex-start {
+      .chat-content {
+        flex-direction: column;
+        align-items: start !important;
+
+        .chat-messages {
           flex-direction: column;
           justify-content: start;
           align-items: start !important;
-          .message-sub-title{
-            .visible-chat-time{
+
+          &.replied-message {
+            width: 100%;
+            justify-content: end;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: end;
+
+            .reply-preview {
+              .reply-content {
+                .reply-text {
+                  text-overflow: ellipsis;
+                  overflow: hidden;
+                  display: -webkit-box !important;
+                  -webkit-line-clamp: 2;
+                  -webkit-box-orient: vertical;
+                  white-space: normal;
+                  text-align: start;
+                }
+              }
+            }
+          }
+
+          .message-sub-title {
+            .visible-chat-time {
               margin-right: auto;
             }
           }
+        }
+
+        &:has(.chat-messages.replied-message) {
+          background-color: rgba(var(--primary-color), 0.3);
+          max-width: max-content;
+          width: 50%;
+          display: flex;
+          align-items: center;
+          text-align: end;
+          justify-content: end;
         }
       }
     }

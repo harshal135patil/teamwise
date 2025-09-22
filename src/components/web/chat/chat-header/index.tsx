@@ -1,5 +1,5 @@
 import { formatDistanceToNow } from 'date-fns' // Import date-fns for formatting
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { mutations, queries } from '../../../../api'
 import { Channel, DM, RoleType } from '../../../../constants'
 import { webrtcService } from '../../../../services/webrtc.service'
@@ -8,6 +8,9 @@ import ChatAvatar from '../../../../shared/image/ChatAvatar'
 import DynamicPopover from '../../../../shared/popover'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { unmuteChat } from '../../../../store/slices/chatSlice'
+import { Message } from '../../../../types/common'
+import { getPlainTextFromMessage } from '../../../../utils'
+import { useGlobalRedirect } from '../../../../utils/hooks/useGlobalRedirect'
 import { isChatMuted } from '../../../../utils/mute-utils'
 import ChannelDetailsModal from '../modals/ChannelDetailsModal'
 import MuteChatModal from '../modals/MuteChatModal'
@@ -177,6 +180,73 @@ const ChatHeader = () => {
 
   const shouldShowPopover = selectedChat?.type !== Channel && !isMyChat
 
+  // New search implementation
+  const [searchTerm, setSearchTerm] = useState('')
+  const { redirectToMessage } = useGlobalRedirect()
+
+  // Determine search params based on selected chat
+  const getSearchParams = () => {
+    if (!selectedChat || isMyChat) return null // Skip for self-chat if not applicable
+
+    const params: any = {
+      query: searchTerm,
+      scope: selectedChat.type === Channel ? 'channel' : 'dm',
+      limit: 20,
+      offset: 0,
+    }
+
+    if (selectedChat.type === Channel) {
+      params.channel_id = selectedChat.id
+    } else {
+      params.recipient_id = selectedChat.id
+    }
+
+    return params
+  }
+
+  const searchParams = getSearchParams()
+  const { data: searchResults, isLoading: isSearchLoading } = queries.useSearchMessages(
+    { ...searchParams },
+    { enabled: !!searchTerm && searchTerm.length >= 2 && isOpen && !!searchParams },
+  )
+
+  // Highlight function from reference
+  const highlightSearchTerm = (text: string) => {
+    if (!searchTerm || !text) return text
+
+    const regex = new RegExp(`(${searchTerm})`, 'gi')
+    const parts = text.split(regex)
+
+    return parts.map((part, index) =>
+      part.toLowerCase() === searchTerm.toLowerCase() ? (
+        <mark key={index} className="search-highlight">
+          {part}
+        </mark>
+      ) : (
+        part
+      ),
+    )
+  }
+
+  // Format date from reference
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleString()
+  }
+
+  // Handle click on result
+  const handleResultClick = (message: Message) => {
+    redirectToMessage(String(message.id), selectedChat)
+    setIsOpen(false) // Close search after click
+    setSearchTerm('') // Clear search
+  }
+
+  // Clear search when closing
+  useEffect(() => {
+    if (!isOpen) {
+      setSearchTerm('')
+    }
+  }, [isOpen])
+
   return (
     <>
       <div className="user-profile-header">
@@ -237,6 +307,8 @@ const ChatHeader = () => {
                       placeholder="Search anything .."
                       name="q"
                       autoFocus={isOpen}
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
                     />
                     {isOpen && (
                       <button type="button" className="close-search" onClick={() => setIsOpen(false)}>
@@ -246,9 +318,32 @@ const ChatHeader = () => {
                   </div>
                 </div>
               </div>
+
+              {/* Search Results Dropdown */}
+              {isOpen && searchTerm.length >= 2 && (
+                <div className="search-results-dropdown">
+                  {isSearchLoading ? (
+                    <div className="loading">Searching...</div>
+                  ) : searchResults?.messages?.length > 0 ? (
+                    searchResults.messages.map((message: Message) => (
+                      <div key={message.id} className="message-result" onClick={() => handleResultClick(message)}>
+                        <div className="message-header">
+                          <span className="sender-name">{message.sender?.name || 'You'}</span>
+                          <span className="message-time">{formatDate(message.created_at)}</span>
+                        </div>
+                        <div className="message-content">
+                          {highlightSearchTerm(getPlainTextFromMessage(message.content))}
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="no-results">No messages found.</div>
+                  )}
+                </div>
+              )}
             </div>
             <span className="header-search" onClick={() => setIsOpen(true)}>
-              <SvgIcon iconId="search" className="search-bar" />
+              <SvgIcon iconId="search-sidebar" className="search-bar" />
             </span>
           </div>
           {!isMyChat && (

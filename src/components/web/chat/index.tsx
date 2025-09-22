@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { queries } from '../../../api'
-import { Channel, DM } from '../../../constants'
+import { DM } from '../../../constants'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import {
   clearTargetMessageId,
@@ -10,11 +10,11 @@ import {
 } from '../../../store/slices/chatSlice'
 import { Message, ReplyMessage } from '../../../types/common'
 import { mergeAndGroupMessages, mergeMessagesFromPages } from '../utils/custom-functions'
-import ChatHeader from './chat-header'
 import ChatArea from './chat-area'
+import ChatHeader from './chat-header'
 import MessageInput from './message-input'
-import NoSelectedChat from './widgets/NoSelectedChat'
 import DragDropWrapper from './widgets/DragDropWrapper'
+import NoSelectedChat from './widgets/NoSelectedChat'
 
 const ChatSection = () => {
   const { data: conversationsData } = queries.useGetConversations()
@@ -24,8 +24,7 @@ const ChatSection = () => {
   const [dragDropFiles, setDragDropFiles] = useState<File[]>([])
   const { data: teamMembers } = queries.useGetTeamMembersList()
   const { sidebarToggle } = useAppSelector((state) => state.admin_layout)
-  const { currentChannel } = useAppSelector((store) => store.channel)
-  const { isFileModalOpen } = useAppSelector((state) => state.admin_layout);
+  const { isFileModalOpen } = useAppSelector((state) => state.admin_layout)
   const {
     data: messagesData,
     fetchNextPage,
@@ -33,10 +32,10 @@ const ChatSection = () => {
     isFetchingNextPage,
     isLoading,
   } = queries.useGetMessagesInfinite(selectedChat)
-  
+
   const dispatch = useAppDispatch()
   const scrollToMessageRef = useRef<(messageId: string) => void>(() => {}) // Ref to hold scrollToMessage
-   const scrollToBottomRef = useRef<() => void>(() => {})
+  const scrollToBottomRef = useRef<() => void>(() => {})
 
   const handleCancelReply = () => {
     setReplyingTo(null)
@@ -92,19 +91,6 @@ const ChatSection = () => {
     handleCancelReply()
   }, [selectedChat])
 
-  const { data: channelData, refetch } = queries.useGetChannelById(
-    { id: selectedChat?.id },
-    { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
-  )
-  const { user } = useAppSelector((state) => state.auth)
-  const isMember = channelData?.channel.members?.some((member) => member.user_id == user?.id)
-
-  useEffect(() => {
-    if (selectedChat && selectedChat.type === Channel) {
-      refetch()
-    }
-  }, [currentChannel])
-
   const isMessageLoaded = (id: string) => {
     if (!messagesData?.pages) return false
     const allMessages = mergeMessagesFromPages(messagesData.pages)
@@ -121,7 +107,9 @@ const ChatSection = () => {
   }, [targetMessageId, messagesData, hasNextPage, isFetchingNextPage, fetchNextPage, dispatch])
 
   return selectedChat?.id ? (
-    <div className={`messenger-right ${!sidebarToggle ? 'close-sidebar-messenger' : 'open-sidebar-messenger'} ${isFileModalOpen ? 'modal-open' : ''}`}>
+    <div
+      className={`messenger-right ${!sidebarToggle ? 'close-sidebar-messenger' : 'open-sidebar-messenger'} ${isFileModalOpen ? 'modal-open' : ''}`}
+    >
       <ChatHeader />
       <ChatArea
         onEdit={handleEdit}
@@ -135,7 +123,9 @@ const ChatSection = () => {
         scrollToMessageRef={scrollToMessageRef}
         scrollToBottomRef={scrollToBottomRef}
       />
-      {(selectedChat.type === Channel && isMember) || selectedChat?.type == DM || !channelData ? (
+      {selectedChat.type === DM && selectedChat.status == 'deactivate' ? (
+        <div className="p-3 text-center text-sm text-white-500">Can't Message To Deactivated Account</div>
+      ) : (
         <MessageInput
           editingMessage={editingMessage}
           onCancelEdit={handleCancelEdit}
@@ -145,8 +135,6 @@ const ChatSection = () => {
           dragDropFiles={dragDropFiles}
           onDragDropFilesCleared={() => setDragDropFiles([])}
         />
-      ) : (
-        <div className="p-3 text-center text-sm text-gray-500">You can't send messages in this channel.</div>
       )}
       <DragDropWrapper onFilesSelected={handleDragDropFiles} />
     </div>

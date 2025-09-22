@@ -40,6 +40,7 @@ export const KEYS = {
   UNPIN_MESSAGE: 'message/unpin',
   FAVORITE_MESSAGE: 'message/favorite',
   UNFAVORITE_MESSAGE: 'message/unfavorite',
+  SPECIAL_MESSAGES: 'message/special',
   EDIT_MESSAGE: 'message/edit',
   DELETE_MESSAGE: 'message/delete',
   REMOVE_REACTION: 'message/reaction/remove',

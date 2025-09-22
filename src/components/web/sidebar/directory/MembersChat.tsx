@@ -16,7 +16,7 @@ const MembersTab = ({
       <SearchInput
         value={searchTerm}
         onChange={onSearchChange}
-        placeholder="Search for Contacts"
+        placeholder="Search for Members"
         onReset={onResetPagination}
       />
 

@@ -1,54 +1,54 @@
-import { debounce } from 'lodash';
-import { FC, useCallback, useEffect, useMemo, useState } from 'react';
-import { queries } from '../../api';
-import { useAppSelector } from '../../store/hooks';
-import SearchableSelectInput from './SearchableSelectInput';
-import { ID } from '../../types/common';
+import { debounce } from 'lodash'
+import { FC, useCallback, useEffect, useMemo, useState } from 'react'
+import { queries } from '../../api'
+import { useAppSelector } from '../../store/hooks'
+import SearchableSelectInput from './SearchableSelectInput'
+import { ID } from '../../types/common'
 
 export interface UserChannelSelectorProps {
-  label?: string;
-  id?: string;
-  name?: string;
-  placeholder?: string;
-  isMulti?: boolean;
-  isClearable?: boolean;
-  includeUsers?: boolean;
-  includeChannels?: boolean;
-  showAddButton?: boolean;
-  maxInitialItems?: number;
-  onSelectionChange?: (selected: any | any[] | null) => void;
-  onAddClick?: (option: any) => void;
-  error?: string;
-  touched?: boolean;
-  helperText?: string;
-  formGroupClass?: string;
-  layout?: 'horizontal' | 'vertical';
-  value?: any | any[] | null;
-  excludeIds?: Array<string | number>;
-  noWrapper?: boolean;
-  menuIsOpen?: boolean;
-  onMenuOpen?: () => void;
-  onMenuClose?: () => void;
-  onInputChange?: (option: any) => void;
-  options?: any;
+  label?: string
+  id?: string
+  name?: string
+  placeholder?: string
+  isMulti?: boolean
+  isClearable?: boolean
+  includeUsers?: boolean
+  includeChannels?: boolean
+  showAddButton?: boolean
+  maxInitialItems?: number
+  onSelectionChange?: (selected: any | any[] | null) => void
+  onAddClick?: (option: any) => void
+  error?: string
+  touched?: boolean
+  helperText?: string
+  formGroupClass?: string
+  layout?: 'horizontal' | 'vertical'
+  value?: any | any[] | null
+  excludeIds?: Array<string | number>
+  noWrapper?: boolean
+  menuIsOpen?: boolean
+  onMenuOpen?: () => void
+  onMenuClose?: () => void
+  onInputChange?: (option: any) => void
+  options?: any
 }
 
 interface UserChannelOptionType {
   data: {
-    id: ID;
-    type: string;
-    avatar: string;
-    email: string;
-  };
-  label: string;
-  value: any;
+    id: ID
+    type: string
+    avatar: string
+    email: string
+  }
+  label: string
+  value: any
 }
 
 const isChannelType = (value: any) => {
-  return value === 'channel';
-};
+  return value === 'channel'
+}
 
-const normalizeId = (id: ID) => String(id);
+const normalizeId = (id: ID) => String(id)
 
 const UserChannelSelector: FC<UserChannelSelectorProps> = ({
   label = 'Select Users/Channels',
@@ -73,11 +73,11 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
   noWrapper = true,
   ...rest
 }) => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState('')
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('')
 
   // Store data: allChats is an array of channel/user chats; allTeamMembers is the object with .members[]
-  const { allChats, allTeamMembers } = useAppSelector((state) => state.chat);
+  const { allChats, allTeamMembers } = useAppSelector((state) => state.chat)
 
   // Search API for additional users when needed
   const { data: searchedUsersRaw, isLoading: isSearchingUsers } = queries.useGetTeamMembersList(
@@ -88,75 +88,72 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
     {
       enabled: includeUsers && debouncedSearchTerm.length > 0,
     },
-  );
+  )
 
   // Debounce search term
-  const debouncedSearch = useMemo(() => debounce((term: string) => setDebouncedSearchTerm(term), 300), []);
+  const debouncedSearch = useMemo(() => debounce((term: string) => setDebouncedSearchTerm(term), 300), [])
 
   useEffect(() => {
-    debouncedSearch(searchTerm);
-    return () => debouncedSearch.cancel();
-  }, [searchTerm, debouncedSearch]);
+    debouncedSearch(searchTerm)
+    return () => debouncedSearch.cancel()
+  }, [searchTerm, debouncedSearch])
 
   // Normalize searched users: API returns { total, page, limit, members: [...] }
   const searchedUsers: any[] = useMemo(() => {
-    if (!searchedUsersRaw) return [];
-    if (Array.isArray(searchedUsersRaw)) return searchedUsersRaw;
-    if (Array.isArray((searchedUsersRaw as any).members)) return (searchedUsersRaw as any).members;
-    if (Array.isArray((searchedUsersRaw as any).data)) return (searchedUsersRaw as any).data;
-    return [];
-  }, [searchedUsersRaw]);
+    if (!searchedUsersRaw) return []
+    if (Array.isArray(searchedUsersRaw)) return searchedUsersRaw
+    if (Array.isArray((searchedUsersRaw as any).members)) return (searchedUsersRaw as any).members
+    if (Array.isArray((searchedUsersRaw as any).data)) return (searchedUsersRaw as any).data
+    return []
+  }, [searchedUsersRaw])
 
   // Transform data to options
-  const transformToOption = useCallback(
-    (item: any): UserChannelOptionType => {
-      const rawType = item.type ?? (item.email ? 'user' : 'channel');
-      const isChannel = isChannelType(rawType);
-      const idStr = normalizeId(item.id);
-      const label = isChannel ? `# ${item.name}` : item.name;
-      return {
-        value: idStr,
-        label,
-        data: {
-          ...item,
-          id: idStr,
-          type: isChannel ? 'channel' : 'user',
-          avatar: item.avatar ?? (isChannel ? '#' : undefined),
-          email: !isChannel ? item.email : undefined,
-        },
-      };
-    },
-    [],
-  );
+  const transformToOption = useCallback((item: any): UserChannelOptionType => {
+    const rawType = item.type ?? (item.email ? 'user' : 'channel')
+    const isChannel = isChannelType(rawType)
+    const idStr = normalizeId(item.id)
+    const label = isChannel ? `# ${item.name}` : item.name
+    return {
+      value: idStr,
+      label,
+      data: {
+        ...item,
+        id: idStr,
+        type: isChannel ? 'channel' : 'user',
+        avatar: item.avatar ?? (isChannel ? '#' : undefined),
+        email: !isChannel ? item.email : undefined,
+      },
+    }
+  }, [])
 
   const options = useMemo(() => {
-    const allOptions: UserChannelOptionType[] = [];
-    const seenIds = new Set<string>();
-    const excluded = new Set<string>(excludeIds.map(normalizeId));
+    const allOptions: UserChannelOptionType[] = []
+    const seenIds = new Set<string>()
+    const excluded = new Set<string>(excludeIds.map(normalizeId))
 
     const addUniqueItem = (item: any) => {
-      const idStr = normalizeId(item.id);
-      if (!idStr) return;
-      if (seenIds.has(idStr)) return;
-      if (excluded.has(idStr)) return;
-      seenIds.add(idStr);
-      allOptions.push(transformToOption(item));
-    };
+      const idStr = normalizeId(item.id)
+      if (!idStr) return
+      if (seenIds.has(idStr)) return
+      if (excluded.has(idStr)) return
+      seenIds.add(idStr)
+      allOptions.push(transformToOption(item))
+    }
 
     // Channels from allChats
     if (includeChannels && Array.isArray(allChats)) {
-      const channels = allChats.filter((chat) => isChannelType(chat.type));
+      const channels = allChats.filter((chat) => isChannelType(chat.type))
       if (searchTerm) {
         channels
           .filter((channel) => channel.name?.toLowerCase().includes(searchTerm.toLowerCase()))
-          .forEach(addUniqueItem);
+          .forEach(addUniqueItem)
       } else {
-        channels.slice(0, Math.max(0, Math.floor(maxInitialItems / 2))).forEach(addUniqueItem);
+        channels.slice(0, Math.max(0, Math.floor(maxInitialItems / 2))).forEach(addUniqueItem)
       }
     }
 
     // Users from team members
-    const teamMembers = Array.isArray(allTeamMembers?.members) ? allTeamMembers.members : [];
+    const teamMembers = Array.isArray(allTeamMembers?.members) ? allTeamMembers.members : []
     if (includeUsers) {
       if (searchTerm) {
         teamMembers
@@ -165,9 +162,9 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
               m.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
               m.email?.toLowerCase().includes(searchTerm.toLowerCase()),
           )
-          .forEach(addUniqueItem);
+          .forEach(addUniqueItem)
       } else {
-        teamMembers.slice(0, Math.max(0, Math.floor(maxInitialItems / 2))).forEach(addUniqueItem);
+        teamMembers.slice(0, Math.max(0, Math.floor(maxInitialItems / 2))).forEach(addUniqueItem)
       }
     }
 
@@ -175,12 +172,12 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
     if (includeUsers && debouncedSearchTerm) {
       searchedUsers
         .filter((u) => !isChannelType(u.type)) // users only
-        .forEach(addUniqueItem);
+        .forEach(addUniqueItem)
     }
 
     // Add users from conversations (avoid duplicates)
     if (includeUsers && Array.isArray(allChats) && (searchTerm || allOptions.length < maxInitialItems)) {
-      const conversationUsers = allChats.filter((chat) => !isChannelType(chat.type));
+      const conversationUsers = allChats.filter((chat) => !isChannelType(chat.type))
       if (searchTerm) {
         conversationUsers
           .filter(
@@ -188,20 +185,20 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
               u.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
               u.email?.toLowerCase().includes(searchTerm.toLowerCase()),
           )
-          .forEach(addUniqueItem);
+          .forEach(addUniqueItem)
       } else {
-        const remainingSlots = Math.max(0, maxInitialItems - allOptions.length);
-        conversationUsers.slice(0, remainingSlots).forEach(addUniqueItem);
+        const remainingSlots = Math.max(0, maxInitialItems - allOptions.length)
+        conversationUsers.slice(0, remainingSlots).forEach(addUniqueItem)
       }
     }
 
     return allOptions.sort((a, b) => {
-      const aIsChannel = a?.data?.type === 'channel';
-      const bIsChannel = b?.data?.type === 'channel';
-      if (aIsChannel && !bIsChannel) return -1;
-      if (!aIsChannel && bIsChannel) return 1;
-      return a.label.localeCompare(b.label);
-    });
+      const aIsChannel = a?.data?.type === 'channel'
+      const bIsChannel = b?.data?.type === 'channel'
+      if (aIsChannel && !bIsChannel) return -1
+      if (!aIsChannel && bIsChannel) return 1
+      return a.label.localeCompare(b.label)
+    })
   }, [
     allChats,
     allTeamMembers,
@@ -213,30 +210,30 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
     maxInitialItems,
     excludeIds,
     transformToOption,
-  ]);
+  ])
 
-  const filterOption = useCallback(() => true, []);
+  const filterOption = useCallback(() => true, [])
 
   const handleInputChange = useCallback((inputValue: string) => {
-    setSearchTerm(inputValue);
-    return inputValue;
-  }, []);
+    setSearchTerm(inputValue)
+    return inputValue
+  }, [])
 
   const handleSelectionChange = useCallback(
     (selected: any | any[] | null) => {
-      onSelectionChange?.(selected);
+      onSelectionChange?.(selected)
     },
     [onSelectionChange],
-  );
+  )
 
   const formatOptionLabel = useCallback((option: any) => {
-    const isChannel = option.data?.type === 'channel';
+    const isChannel = option.data?.type === 'channel'
     return (
       <div className="d-flex align-items-center ">
         <div className="me-2">
           {isChannel ? (
             <div
-              className="rounded-circle bg-primary"
+              className="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
               style={{ width: '24px', height: '24px', fontSize: '12px' }}
             >
               #
@@ -251,24 +248,24 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
           )}
         </div>
         <div>
-          <div className="fw-medium">{option.label}</div>
+          <div className="fw-medium">{option.label.replace(/^#/, '')}</div>
           {!isChannel && option.data?.email && <small className="text-muted">{option.data.email}</small>}
         </div>
       </div>
-    );
-  }, []);
+    )
+  }, [])
 
   // Custom noOptionsMessage based on selection state
   const noOptionsMessage = useCallback(
     ({ inputValue }: { inputValue: string }) => {
-      const allOptionsSelected = options.length === 0 && !inputValue && Array.isArray(value) && value.length > 0;
+      const allOptionsSelected = options.length === 0 && !inputValue && Array.isArray(value) && value.length > 0
       if (allOptionsSelected) {
-        return 'All available options selected';
+        return 'All available options selected'
       }
-      return inputValue ? `No results found for "${inputValue}"` : 'Start typing to search...';
+      return inputValue ? `No results found for "${inputValue}"` : 'Start typing to search...'
     },
     [options, value],
-  );
+  )
 
   return (
     <SearchableSelectInput
@@ -296,7 +293,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
       noOptionsMessage={noOptionsMessage}
       {...rest}
     />
-  );
-};
+  )
+}
 
-export default UserChannelSelector;
+export default UserChannelSelector

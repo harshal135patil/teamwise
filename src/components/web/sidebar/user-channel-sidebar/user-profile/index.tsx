@@ -4,7 +4,6 @@ import ChatAvatar from '../../../../../shared/image/ChatAvatar'
 import { AccountResponse } from '../../../../../types'
 
 const UserProfile = memo(({ userData }: { userData?: AccountResponse }) => {
-  console.log("🚀 ~ userData:", userData)
   return (
     <div className="user-profile-header">
       <div className="user-info">

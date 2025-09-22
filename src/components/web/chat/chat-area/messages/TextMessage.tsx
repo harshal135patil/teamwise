@@ -1,15 +1,15 @@
 import { FC, memo } from 'react'
-import { BaseMessageProps } from '../../../../../types/common'
+import { MessageTypeProps } from '../../../../../types/common'
 import Renderer from '../../widgets/Renderer'
-import MessageWrapper from './MessageWrapper'
 
-const TextMessage: FC<BaseMessageProps> = memo((props) => {
-  const { message } = props
+const TextMessage: FC<MessageTypeProps> = memo((props) => {
+  const { message, hideTime } = props
+  console.log('props ::', props)
 
   return (
-    <MessageWrapper {...props}>
-      <Renderer value={message.content} message={message} />
-    </MessageWrapper>
+    // <MessageWrapper {...props}>
+    <Renderer value={message.content} message={message} hideTime={hideTime} />
+    // </MessageWrapper>
   )
 })
 

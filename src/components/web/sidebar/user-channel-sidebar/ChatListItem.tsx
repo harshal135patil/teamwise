@@ -44,7 +44,7 @@ const ChatListItem = memo(
           <div className="chat-message">{getMessagePreview(chat?.last_message)}</div>
         </div>
         <div className="chat-meta">
-          {(chat.unread_count ?? 0) > 0 && (
+          {(chat.unread_count ?? 0) > 0 && user.id !== chat.id && (
             <div className={`unread-badge ${shouldShowMentionBadge ? 'mention-badge' : ''}`}>
               <span className="unread-badge-text" aria-label={`${chat.unread_count ?? 0} unread messages`}>
                 {(chat.unread_count ?? 0) > 9 ? '9+' : chat.unread_count}

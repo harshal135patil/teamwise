@@ -29,13 +29,15 @@ const ChannelsTab = ({
     }
   }
 
+  console.log('filteredChannels ::', filteredChannels)
+
   return (
     <div className="channels">
-      <div className='input-aligns'>
+      <div className="input-aligns">
         <SearchInput
           value={searchTerm}
           onChange={onSearchChange}
-          placeholder="Search for Channels"
+          placeholder="Search for channels"
           onReset={onResetPagination}
         />
         <button type="button" onClick={handleCreateChannelClick} className="btn btn-primary">
@@ -52,7 +54,7 @@ const ChannelsTab = ({
               key={`channel_${channel.id}`}
               chat={channel}
               onSelect={() => onChannelSelect(channel)}
-              hideDot={true}
+              hideDot={true} 
             />
           ))}
         </ul>

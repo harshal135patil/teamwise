@@ -1,5 +1,5 @@
 import { FC, memo, ReactNode, useCallback, useMemo, useState } from 'react'
-import { Channel, ChannelRole, MessageType } from '../../../../../constants'
+import { Channel, ChannelRole, DM, MessageType } from '../../../../../constants'
 import { SvgIcon } from '../../../../../shared/icons'
 import { useAppSelector } from '../../../../../store/hooks'
 import { BaseMessageProps } from '../../../../../types/common'
@@ -121,7 +121,6 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
 
     return (
       <>
-
         <div
           className={`${groupWithPrevious ? 'flex-items-start' : 'common-flex-start'} ${
             message?.isPinned ? 'message-pinned' : ''
@@ -140,7 +139,7 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
           )} */}
 
           <div className="chat-content">
-            {!groupWithPrevious && !hideSenderName && (
+            {!groupWithPrevious && !hideSenderName && selectedChat?.type !== DM && message?.sender_id !== user?.id && (
               <SenderName message={message} isLastMessage={isLastMessage} customSenderName={customSenderName} />
             )}
 
@@ -155,15 +154,17 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
                 <EditMessageInput message={message} onCancel={handleCancelEdit} onSave={handleCancelEdit} />
               ) : (
                 <div
-                  style={{
-                    display: 'inline-flex',
-                    justifyContent: 'end',
-                    position: 'relative',
-                    maxWidth: '50%',
-                  }}
+                  className="chat-messages-reminder"
+                  // style={{
+                  //   display: 'inline-flex',
+                  //   justifyContent: 'end',
+                  //   position: 'relative',
+                  //   maxWidth: '50%',
+                  // }}
                 >
-                  {children}{' '}
+                  {children}
                   {!isEditing && !hideActions && isHovered && (
+                    // {!isEditing && !hideActions && (
                     <MessageActions
                       actionPermission={actionPermission}
                       onReply={onReply}

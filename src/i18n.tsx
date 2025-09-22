@@ -65,7 +65,7 @@ i18n
           description_of_the_field: 'Description of the Field',
           edit: 'Edit',
           effective: 'Effective',
-          email_address: 'Email Address',
+          email_address: 'Email ID',
           email_check_failed: 'Email check failed',
           email_not_found_please_restart_the_process: 'Email not found. Please restart the process.',
           email_not_found_please_try_again: 'Email not found. Please try again.',

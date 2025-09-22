@@ -179,7 +179,7 @@ const ReplyMessagePreview: FC<ReplyMessagePreviewProps> = ({ parentMessage, onCl
               </div>
             </div>
           )
-
+ 
         case MessageType.Reminder:
           return (
             <div className="media-preview reminder-preview">
@@ -219,7 +219,7 @@ const ReplyMessagePreview: FC<ReplyMessagePreviewProps> = ({ parentMessage, onCl
   return (
     <ThreadPreview
       onClick={onClick}
-      headerText={`In reply to ${isMe ? 'Yourself' : parentMessage.sender?.name}`}
+      headerText={`${isMe ? 'You' : parentMessage.sender?.name}`}
       message={message}
       isLastMessage={isLastMessage}
       currentUserId={user?.id}

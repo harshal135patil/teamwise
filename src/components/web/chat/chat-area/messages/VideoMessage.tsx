@@ -1,14 +1,14 @@
 import { FC } from 'react'
 import { ImageBaseUrl } from '../../../../../constants'
-import { BaseMessageProps } from '../../../../../types/common'
+import { MessageTypeProps } from '../../../../../types/common'
 import Renderer from '../../widgets/Renderer'
-import MessageWrapper from './MessageWrapper'
 
-const VideoMessage: FC<BaseMessageProps> = (props) => {
+const VideoMessage: FC<MessageTypeProps> = (props) => {
   const { message } = props
 
   return (
-    <MessageWrapper {...props}>
+    // <MessageWrapper {...props}>
+    <>
       <div className="message-video">
         <video
           controls
@@ -22,7 +22,8 @@ const VideoMessage: FC<BaseMessageProps> = (props) => {
         </video>
         {message?.content && <Renderer value={message?.content} />}
       </div>
-    </MessageWrapper>
+      {/* </MessageWrapper> */}
+    </>
   )
 }
 

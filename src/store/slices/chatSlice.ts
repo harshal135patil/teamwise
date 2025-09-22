@@ -11,6 +11,8 @@ const initialState: ChatSliceType = {
   allChats: [],
   allTeamMembers: [],
   selectedChatMessages: [],
+  selectedPinMessages:[],
+  selectedFavMessages:[],
   unreadCounts: {},
   lastReadTimestamps: {},
   targetMessageId: null,
@@ -76,6 +78,14 @@ const chatSlice = createSlice({
         return
       }
       state.selectedChatMessages = newMessages
+    },
+    setSelectedPinMessages: (state, action: PayloadAction<any[]>) => {
+      const newMessages = action.payload
+      state.selectedPinMessages = newMessages
+    },
+    setSelectedFavMessages: (state, action: PayloadAction<any[]>) => {
+      const newMessages = action.payload
+      state.selectedFavMessages = newMessages
     },
     addNewChat: (state, action: PayloadAction<ExtendedChatItem>) => {
       const newChat = action.payload
@@ -624,6 +634,8 @@ export const {
   setAllChats,
   setAllTeamMembers,
   setSelectedChatMessages,
+  setSelectedPinMessages,
+  setSelectedFavMessages,
   addNewChat,
   updateChatOnNewMessage,
   togglePinChat,

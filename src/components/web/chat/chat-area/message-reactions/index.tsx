@@ -7,7 +7,7 @@ import { ID, Message } from '../../../../../types/common'
 interface MessageReactionProps {
   message: Message
   findMessageById: (id: ID) => Message | null
-} 
+}
 const MessageReactions: FC<MessageReactionProps> = ({ message, findMessageById }) => {
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { user } = useAppSelector((store) => store.auth)

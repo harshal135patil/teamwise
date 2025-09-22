@@ -1,9 +1,8 @@
 import { FC, MouseEvent } from 'react'
-import { BaseMessageProps } from '../../../../../types/common'
+import { MessageTypeProps } from '../../../../../types/common'
 import { downloadFile, formatFileSize, getFileColor, getFileIcon, getMetadata } from '../../../utils/custom-functions'
-import MessageWrapper from './MessageWrapper'
 
-const FileMessage: FC<BaseMessageProps> = (props) => {
+const FileMessage: FC<MessageTypeProps> = (props) => {
   const { message } = props
   let fileName = message.file_name || message.content || 'Download file'
 
@@ -30,7 +29,8 @@ const FileMessage: FC<BaseMessageProps> = (props) => {
   }
 
   return (
-    <MessageWrapper {...props}>
+    // <MessageWrapper {...props}>
+    <>
       <div className="file-message-container">
         <div
           className="file-attachment"
@@ -73,10 +73,9 @@ const FileMessage: FC<BaseMessageProps> = (props) => {
           </div>
         </div>
       </div>
-    </MessageWrapper>
+    </>
+    // </MessageWrapper>
   )
 }
 
 export default FileMessage
-
-  

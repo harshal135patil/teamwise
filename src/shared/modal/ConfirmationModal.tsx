@@ -32,7 +32,7 @@ const ConfirmModal = ({
           icon: iconId || 'alert-triangle',
           iconClass: 'warning-fill-stroke',
           confirmColor: 'warning' as const,
-          loaderVariant: 'warning',
+          loaderVariant: 'warning', 
         }
       case 'success':
         return {
@@ -57,7 +57,7 @@ const ConfirmModal = ({
         }
     }
   }
-
+ 
   const config = getVariantConfig()
 
   return (
@@ -99,8 +99,8 @@ const ConfirmModal = ({
           loading={isLoading}
           className="w-100 btn"
           color={config.confirmColor}
-          onClick={onConfirm}
-          disabled={isLoading}
+          onClick={onConfirm} 
+          disabled={isLoading} 
           title={confirmText}
         />
       </div>

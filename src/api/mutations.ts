@@ -138,15 +138,15 @@ const mutations = {
   //  useUnpinMessage: () =>
   //   useApiPost<{ id: ID }, void>([KEYS.UNPIN_MESSAGE], ({ id }) => del(`${URL_KEYS.Chat.UnpinMessage}/${id}`)),
   usePinMessage: () =>
-    useApiPost<{ message_id: ID }, void>([KEYS.PIN_MESSAGE], (input) => post(URL_KEYS.Chat.PinMessage, input)),
+    useApiPost<{ message_id: ID }, void>([KEYS.PIN_MESSAGE,KEYS.SPECIAL_MESSAGES], (input) => post(URL_KEYS.Chat.PinMessage, input)),
   useUnpinMessage: () =>
-    useApiPost<{ message_id: ID }, void>([KEYS.UNPIN_MESSAGE], (input) => post(URL_KEYS.Chat.UnpinMessage, input)),
+    useApiPost<{ message_id: ID }, void>([KEYS.UNPIN_MESSAGE,KEYS.SPECIAL_MESSAGES], (input) => post(URL_KEYS.Chat.UnpinMessage, input)),
   useFavoriteMessage: () =>
-    useApiPost<{ message_id: ID }, void>([KEYS.FAVORITE_MESSAGE], (input) =>
+    useApiPost<{ message_id: ID }, void>([KEYS.FAVORITE_MESSAGE,KEYS.SPECIAL_MESSAGES], (input) =>
       post(URL_KEYS.Chat.FavoriteMessage, input),
     ),
   useUnfavoriteMessage: () =>
-    useApiPost<{ message_id: ID }, void>([KEYS.UNFAVORITE_MESSAGE], (input) =>
+    useApiPost<{ message_id: ID }, void>([KEYS.UNFAVORITE_MESSAGE,KEYS.SPECIAL_MESSAGES], (input) =>
       post(URL_KEYS.Chat.UnfavoriteMessage, input),
     ),
   // Chat

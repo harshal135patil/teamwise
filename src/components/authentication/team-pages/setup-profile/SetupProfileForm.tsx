@@ -28,7 +28,6 @@ const SetupProfileForm = () => {
   const { mutate: createTeam, isPending: createTeamLoading } = mutations.useTeamCreate()
   const showProfileScreenRaw = storage.getItem(STORAGE_KEYS.SHOW_PROFILE_SCREEN)
   const showProfileScreen = showProfileScreenRaw === 'true'
-  // const teamName = storage.getItem(STORAGE_KEYS.TEAM_NAME) || null
   const checkEmail = storage.getItem(STORAGE_KEYS.CHECK_EMAIL) || null
   const { data: teamList, refetch: fetchTeams } = queries.useGetTeamList()
 

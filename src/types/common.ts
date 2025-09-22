@@ -104,6 +104,13 @@ export interface BaseMessageProps {
   redirectToParentMes: (parentMessage: Message | null) => void
   handleEditMessage: (message: Message) => void
   handleCancelEdit: () => void
+  hideTime?:boolean
+}
+export interface MessageTypeProps {
+  message: Message
+  allMessages?: Message[]
+  hideTime?:boolean,
+  allChatMessages?:any[]
 }
 
 export interface DeletedChannelPayload {

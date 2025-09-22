@@ -1,0 +1,104 @@
+import { useEffect, useMemo, useState } from 'react'
+import { queries } from '../../../../api'
+import { Channel } from '../../../../constants'
+import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
+import { setSelectedPinMessages } from '../../../../store/slices/chatSlice'
+import { mergeAndGroupMessages, mergeMessagesFromPages } from '../../utils/custom-functions'
+import PinMessage from './PinMessage'
+
+const Pin = () => {
+  const { selectedChat } = useAppSelector((store) => store.chat)
+  const { selectedPinMessages } = useAppSelector((store) => store.chat)
+  const [customChat, setCustomChat] = useState<any>(null)
+  const chatParams = {
+    type: customChat ? customChat?.data?.type : selectedChat?.type,
+    id: customChat ? customChat?.value : selectedChat?.id,
+  }
+  const dispatch = useAppDispatch()
+  const {
+    data: messagesData,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+  } = queries.useGetSpecialMessagesInfinite({ ...chatParams, filter: 'pin' })
+
+  useEffect(() => {
+    if (messagesData?.pages) {
+      const allMessages = mergeMessagesFromPages(messagesData.pages)
+      const processedMessages = mergeAndGroupMessages(allMessages)
+      dispatch(setSelectedPinMessages(processedMessages))
+    }
+  }, [messagesData, fetchNextPage, hasNextPage, isFetchingNextPage])
+
+  // const handlePinUpdate = (messageId: string | number, isPinned: boolean) => {
+  //   if (isPinned) {
+  //     refetch()
+  //   } else {
+  //     const updatedMessages = selectedPinMessages
+  //       .map((dateGroup) => ({
+  //         ...dateGroup,
+  //         messages: dateGroup.messages.filter((msg: { id: number }) => msg.id !== messageId),
+  //       }))
+  //       .filter((dateGroup) => dateGroup.messages.length > 0)
+
+  //     dispatch(setSelectedPinMessages(updatedMessages))
+  //   }
+  // }
+
+  const defaultChatOption = useMemo(() => {
+    if (!selectedChat) return null
+    const isChannel = selectedChat.type === Channel
+    return {
+      value: String(selectedChat.id),
+      label: isChannel ? `# ${selectedChat.name}` : selectedChat.name,
+      data: {
+        ...selectedChat,
+        id: String(selectedChat.id),
+        type: isChannel ? 'channel' : 'user',
+        avatar: selectedChat.avatar ?? (isChannel ? '#' : undefined),
+        email: !isChannel ? selectedChat.email : undefined,
+      },
+    }
+  }, [selectedChat])
+
+  useEffect(() => {
+    if (defaultChatOption && !customChat) {
+      setCustomChat(defaultChatOption)
+    }
+  }, [defaultChatOption, customChat])
+
+  return (
+    <div>
+      <UserChannelSelector
+        name="groupMembers"
+        placeholder="Select chat to search in..."
+        isMulti={false}
+        includeUsers={true}
+        includeChannels={true}
+        maxInitialItems={6}
+        value={customChat}
+        onSelectionChange={(selected) => setCustomChat(selected)}
+      />
+      {isLoading ? (
+        <div className="custom-loader-chat">
+          <span className="loader-main-chat"></span>
+        </div>
+      ) : (
+        <>
+          {selectedPinMessages.map((item: any, index) =>
+            item.messages.map((message: any, i: number) => <PinMessage key={`${index}-${i}`} message={message} />),
+          )}
+          {hasNextPage && (
+            <button className="border-1 rounded-2 fs-7" onClick={() => fetchNextPage()}>
+              Load More
+            </button>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
+export default Pin

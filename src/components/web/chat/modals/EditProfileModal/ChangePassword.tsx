@@ -21,7 +21,7 @@ const ChangePassword: FC<ChangePasswordProps> = ({
     return (
         <div className="password-section mb-4">
             <div className="section-header d-flex align-items-center justify-content-between">
-                <h6 className="mb-0">{t('change_password')}</h6>
+                {/* <h6 className="mb-0">{t('change_password')}</h6> */}
             </div>
 
             <Formik

@@ -1,19 +1,20 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FormGroup, Input } from 'reactstrap'
-import { ROUTES } from '../../../../../../constants'
-import ConfigDB from '../../../../../../data/theme'
-import { SvgIcon } from '../../../../../../shared/icons'
-import { ConfirmModal } from '../../../../../../shared/modal'
-import { useAppDispatch, useAppSelector } from '../../../../../../store/hooks'
-import { logout } from '../../../../../../store/slices/authSlice'
-import { addSideBarBackGround } from '../../../../../../store/slices/themeCustomizerSlice'
-import useTeamPermissions from '../../../../../../utils/hooks/useTeamPermissions'
-import EditProfileModal from '../../../../chat/modals/EditProfileModal'
-import CreateChannel from '../../../modals/CreateChannel'
 import InviteMembersModal from './InviteMembersModal'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
+import { useTeamPermissions } from '../../../../utils/hooks'
+import { addSideBarBackGround } from '../../../../store/slices/themeCustomizerSlice'
+import { ROUTES } from '../../../../constants'
+import { logout } from '../../../../store/slices/authSlice'
+import { SvgIcon } from '../../../../shared/icons'
+import ConfigDB from '../../../../data/theme'
+import CreateChannel from '../modals/CreateChannel'
+import EditProfileModal from '../../chat/modals/EditProfileModal'
+import { ConfirmModal } from '../../../../shared/modal'
+import { useNavigate } from 'react-router-dom'
 
-const SettingIcon = () => {
+const Settings = () => {
   const [createChannelModal, setCreateChannelModal] = useState(false)
   const [editProfileModal, setEditProfileModal] = useState(false)
   const [inviteMembersModal, setInviteMembersModal] = useState(false)
@@ -26,6 +27,7 @@ const SettingIcon = () => {
   const { isTeamAdmin } = useAppSelector((store) => store.team)
   const { mixBackgroundLayout } = useAppSelector((store) => store.theme)
   const darkModeHandler = (data: string) => dispatch(addSideBarBackGround(data))
+  const navigate = useNavigate()
 
   useEffect(() => {
     if (editProfileModal || createChannelModal || inviteMembersModal) {
@@ -80,47 +82,19 @@ const SettingIcon = () => {
   }
 
   const handleLogoutConfirm = () => {
+    navigate(`/`, { replace: true })
     setShowLogoutModal(false)
     dispatch(logout())
   }
 
   return (
     <>
-      {/* <Dropdown isOpen={dropdownOpen} toggle={toggleDropdown} direction="down">
-        <DropdownToggle tag="div" className="settings" caret={false}>
-          <SvgIcon iconId="sidebar-setting" className="dropdown-icon" />
-        </DropdownToggle>
-        <DropdownMenu>
-          {<DropdownItem onClick={handleCreateChannelClick}>Create Channel</DropdownItem>}
-
-          {<DropdownItem onClick={handleInviteMembersClick}>Invite Members</DropdownItem>}
-
-          <DropdownItem onClick={handleLogoutClick}>Logout</DropdownItem>
-
-          <DropdownItem onClick={handleAddNewTeam}>Add new team</DropdownItem>
-          {isTeamAdmin && <DropdownItem onClick={redirectToTeamAdmin}>Team Administration</DropdownItem>}
-
-          <DropdownItem onClick={handleEditProfileClick}>Edit Profile</DropdownItem>
-        </DropdownMenu>
-      </Dropdown> */}
+   
 
       <div className="setting-list">
         <h6>Settings</h6>
         <ul className="chat-list">
-          {/* <li className="chat-item" onClick={handleCreateChannelClick}>
-          <SvgIcon className='common-svg-hw' iconId='create-channel' />
-            Create Channel
-          </li>
-
-          <li className="chat-item" onClick={handleInviteMembersClick}>
-          <SvgIcon className='common-svg-hw' iconId='inivite-members' />
-            Invite Members
-          </li>
-
-          <li className="chat-item" onClick={handleAddNewTeam}>
-          <SvgIcon className='common-svg-hw' iconId='new-team' />
-            Add new team
-          </li> */}
+       
 
           {isTeamAdmin && (
             <li className="chat-item" onClick={redirectToTeamAdmin}>
@@ -194,4 +168,4 @@ const SettingIcon = () => {
   )
 }
 
-export default SettingIcon
+export default Settings
