@@ -2,6 +2,7 @@ import { useInfiniteQuery } from '@tanstack/react-query'
 import { Channel, KEYS, URL_KEYS } from '../constants'
 import {
   AccountResponse,
+  ChannelResponse,
   CustomFieldListResponse,
   FindChannelResponse,
   FindTeamResponse,
@@ -19,7 +20,7 @@ import { Message } from '../types/common'
 const queries = {
   useGetTeamList: () =>
     useApiGet<TeamListResponse>([KEYS.GET_TEAM], () => get(URL_KEYS.Team.TeamList), { enabled: false }),
-  
+
   useGetFindTeam: (params?: Params, options?: any) =>
     useApiGet<FindTeamResponse, Params>([KEYS.FIND_KEY, params], () => get(URL_KEYS.Team.FindTeam, params), {
       ...options,
@@ -48,7 +49,7 @@ const queries = {
   useGetMutedChats: () => useApiGet<any>([KEYS.GET_MUTED_CHATS], () => get(URL_KEYS.Chat.GetMutedChats)),
 
   useGetChannelsByTeam: (params?: Params, options?: any) =>
-    useApiGet<FindTeamResponse, Params>(
+    useApiGet<ChannelResponse, Params>(
       [KEYS.GET_TEAM_CHANNELS, params],
       () => get(URL_KEYS.Chat.GetTeamChannels, params),
       {
@@ -59,6 +60,12 @@ const queries = {
     useApiGet<FindChannelResponse, Params>(
       [KEYS.GET_TEAM_CHANNELS, params],
       () => get((URL_KEYS.Channel.GetChannel as string).replace(':id', String(params?.id ?? '')), params),
+      { ...options },
+    ),
+  useGetChannelMembers: (params?: Params, options?: any) =>
+    useApiGet<ChannelResponse, Params>(
+      [KEYS.GET_CHANNEL_MEMBERS, params],
+      () => get(URL_KEYS.Channel.GetChannelMembers, params),
       { ...options },
     ),
   useGetMessageById: (params?: Params, options?: any) =>
@@ -79,17 +86,16 @@ const queries = {
       { ...options },
     ),
   useGetMessagesInfinite: (chatParams: any) => {
-  
     return useInfiniteQuery({
       queryKey: ['messages', chatParams?.id, chatParams?.type],
       queryFn: async ({ pageParam = 0 }) => {
         const response: any = await get(URL_KEYS.Chat.GetMessages, {
-          recipient_id: chatParams?.type !== 'channel'  ? chatParams?.id : null,
-          channel_id: chatParams?.type === 'channel'  ? chatParams?.id : null,
+          recipient_id: chatParams?.type !== 'channel' ? chatParams?.id : null,
+          channel_id: chatParams?.type === 'channel' ? chatParams?.id : null,
           limit: 50,
           offset: pageParam,
           // me_chat: chatParams.type == 'me',
-          filter: chatParams.filter ||null
+          filter: chatParams.filter || null,
         })
 
         return {
@@ -115,18 +121,17 @@ const queries = {
     })
   },
 
-    useGetSpecialMessagesInfinite: (chatParams: any) => {
-  
+  useGetSpecialMessagesInfinite: (chatParams: any) => {
     return useInfiniteQuery({
       queryKey: [KEYS.SPECIAL_MESSAGES, chatParams?.id, chatParams?.type],
       queryFn: async ({ pageParam = 0 }) => {
         const response: any = await get(URL_KEYS.Chat.GetMessages, {
-          recipient_id: chatParams?.type !== 'channel'  ? chatParams?.id : null,
-          channel_id: chatParams?.type === 'channel'  ? chatParams?.id : null,
+          recipient_id: chatParams?.type !== 'channel' ? chatParams?.id : null,
+          channel_id: chatParams?.type === 'channel' ? chatParams?.id : null,
           limit: 2,
           offset: pageParam,
           // me_chat: chatParams.type == 'me',
-          filter: chatParams.filter ||null
+          filter: chatParams.filter || null,
         })
 
         return {
@@ -142,7 +147,7 @@ const queries = {
         return lastPage.hasMore ? lastPage.nextOffset : undefined
       },
       enabled: !!chatParams?.id,
-      staleTime: 0,
+      staleTime: 5,
       // staleTime: 5 * 60 * 1000,
       refetchOnMount: false,
       refetchOnWindowFocus: false,

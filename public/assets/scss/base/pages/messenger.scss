@@ -21,7 +21,7 @@
 
         // background-color: #000;
         body.dark & {
-          background-color: #121316;
+          background-color: rgba(var(--dark-color), 1);
         }
       }
     }
@@ -51,7 +51,7 @@
         }
 
         body.dark & {
-          background-color: #121316;
+          background-color: rgba(var(--dark-color), 1);
         }
       }
 
@@ -63,19 +63,19 @@
         justify-content: space-between;
 
         ul {
-          padding: 28px 0px;
+          padding: calc(0px + (28 - 0) * ((100vw - 320px) / (1920 - 320))) 0px;
 
           li {
             padding: 0px;
             list-style-type: none;
-            margin-bottom: 25px;
+            margin-bottom: 22px;
 
             .header-action-icon {
               text-decoration: none;
               display: flex;
               align-items: center;
               flex-direction: column;
-              gap: 5px;
+              gap: calc(2px + (5 - 2) * ((100vw - 320px) / (1920 - 320)));
 
               &.active {
                 .header-symbol {
@@ -127,7 +127,7 @@
           }
         }
 
-        >div {
+        > div {
           display: flex;
           justify-content: center;
           align-items: center;
@@ -176,7 +176,7 @@
 
         .apps-toggle-icon {
           svg {
-            transform: rotate(89deg);
+            transform: rotate(0deg);
           }
         }
       }
@@ -188,7 +188,7 @@
       .apps-toggle-icon {
         background-color: rgba(var(--primary-color), 1);
         position: absolute;
-        top: 57px;
+        top: 56px;
         z-index: 2;
         height: 20px;
         width: 20px;
@@ -199,11 +199,11 @@
         justify-content: center;
 
         svg {
-          height: 14px;
-          width: 14px;
+          height: 18px;
+          width: 18px;
           cursor: pointer;
-          transform: rotate(268deg);
-          stroke: rgba(var(--white), 1);
+          transform: rotate(180deg);
+          fill: rgba(var(--white), 1);
         }
       }
     }
@@ -212,7 +212,6 @@
       height: 100vh;
       max-height: 100vh;
       position: relative;
-
 
       .recent-default {
         // min-height: calc(100vh);
@@ -254,14 +253,15 @@
 
         .user-profile-header {
           display: flex;
-          align-items: center; 
+          align-items: center;
           justify-content: space-between;
           padding: 11px 20px;
           background-color: rgba(var(--header-bg-color), 1);
           border-bottom: 1px solid rgba(var(--header-bg-color), 1);
+
           .mode-aligns {
             display: flex;
-            justify-content: center; 
+            justify-content: center;
             align-items: center;
             gap: 6px;
 
@@ -396,7 +396,6 @@
           .dropdown {
             .dropdown-menu {
               .dropdown-item {
-
                 &:active,
                 &:hover {
                   background-color: rgba(var(--primary-color), 1);
@@ -535,7 +534,7 @@
               border: 1px solid transparent;
               transition: all 0.4s ease-in-out;
               border-radius: 8px;
-              // &:first-child { 
+              // &:first-child {
               //   margin-top: -12px;
               // }
 
@@ -746,7 +745,6 @@
 
         .tab-content {
           .recent-chats {
-
             .recent-dms-section,
             .recent-channels-section {
               .section-title {
@@ -1605,7 +1603,6 @@
           &:has(.ql-container .ql-editor:focus) {
             .ql-toolbar {
               .ql-formats {
-
                 button,
                 .ql-color-picker {
                   svg {
@@ -2119,7 +2116,6 @@
                   .chat-content {
                     .chat-messages {
                       justify-content: end;
-
                     }
 
                     .message-reactions {
@@ -2146,8 +2142,6 @@
 
               .chat-content {
                 text-align: start;
-
-
 
                 .forwarded-indicator {
                   margin-right: auto;
@@ -2230,8 +2224,8 @@
             .avatar {
               .avatar-trigger {
                 .avtar-md {
-                  height: 50px;
-                  width: 50px;
+                  height: calc(32px + (50 - 32) * ((100vw - 320px) / (1920 - 320)));
+                  width: calc(32px + (50 - 32) * ((100vw - 320px) / (1920 - 320)));
                 }
               }
             }
@@ -2381,7 +2375,7 @@
                 position: absolute;
               }
 
-              +.chat-messages {
+              + .chat-messages {
                 padding: 0;
               }
 
@@ -2390,7 +2384,7 @@
                   display: flex;
                   align-items: center;
                   gap: 6px;
-                  svg{
+                  svg {
                     fill: none;
                     stroke: rgba(var(--title-color), 1);
                   }
@@ -2532,7 +2526,6 @@
                 border: 1px solid rgba(var(--badge-border-color), 1);
                 box-shadow: var(--box-shadow-replay);
 
-
                 body.dark & {
                   border: unset !important;
                 }
@@ -2575,7 +2568,6 @@
                   }
 
                   svg {
-
                     &:focus,
                     &:focus-visible {
                       outline: none !important;
@@ -2627,7 +2619,6 @@
 
               .ql-toolbar {
                 .ql-formats {
-
                   button,
                   .ql-color-picker {
                     svg {
@@ -2952,7 +2943,7 @@
       // height: calc(100vh - 398px);
       // padding: 45px 30px 350px;
 
-      >li {
+      > li {
         &:last-child {
           margin-bottom: 0 !important;
         }
@@ -2999,9 +2990,8 @@
             align-items: start;
             flex-direction: column;
             background: rgba(var(--white-bg-header), 1);
-            padding: 10px 15px;
+            padding: calc(6px + (10 - 6) * ((100vw - 320px) / (1920 - 320))) calc(12px + (15 - 12) * ((100vw - 320px) / (1920 - 320)));
             border-radius: 16px !important;
-
 
             // max-width: 50%;
 
@@ -3239,8 +3229,8 @@
         }
 
         .apps-toggle-icon {
-          top: 59px;
-          left: 11px;
+          top: 52px;
+          left: 0px;
         }
       }
 

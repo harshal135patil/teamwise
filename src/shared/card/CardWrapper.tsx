@@ -1,12 +1,17 @@
-import { FC } from 'react'
+import { FC, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RiAddFill, RiDownload2Line, RiUpload2Line } from 'react-icons/ri'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Card, CardBody, CardFooter, CardHeader } from 'reactstrap'
 import { mutations } from '../../api'
 import { ROUTES } from '../../constants'
 import { CardWrapperProps } from '../../types'
 import { SolidButton } from '../button'
+import { SvgIcon } from '../icons'
+import { useTeamPermissions } from '../../utils/hooks'
+import CreateChannel from '../../components/web/sidebar/modals/CreateChannel'
+import { SimpleModal } from '../modal'
+import AddChannelMember from '../../components/web/chat/modals/AddChannelMember'
 
 const CardWrapper: FC<CardWrapperProps> = ({
   heading,
@@ -19,10 +24,19 @@ const CardWrapper: FC<CardWrapperProps> = ({
   footerProps = {},
   headerActions,
   showAddNew,
+  backBtn = false,
+  createChannelBtn = false,
+  addMember = false,
+  channelId,
 }) => {
   const navigate = useNavigate()
-  const { t } = useTranslation()
+  const location = useLocation()
   const { mutate: exportMutate } = mutations.useExportCsv(headerActions?.exportUrl!)
+  const { checkPermission } = useTeamPermissions()
+  const { t } = useTranslation()
+  const [createChannelModal, setCreateChannelModal] = useState(false)
+  const [addMembersModal, setAddMembersModal] = useState(false)
+  const { mutate: addMembersToChannelMutate, isPending: isAddingMembers } = mutations.useAddMembersToChannel()
 
   const handleExport = () => {
     exportMutate(headerActions?.exportParams || {}, {
@@ -36,11 +50,39 @@ const CardWrapper: FC<CardWrapperProps> = ({
       },
     })
   }
+
+  const handleBack = () => {
+    const segments = location.pathname.split('/').filter(Boolean)
+    if (segments.length > 1) {
+      segments.pop()
+      navigate('/' + segments.join('/'))
+    } else {
+      navigate('/')
+    }
+  }
+
+  const handleCreateChannelClick = () => {
+    const hasPermission = checkPermission('create_public_channel', {
+      title: t('Permission Required'),
+      content: t('Only admins or specified members can create channels.'),
+      variant: 'warning',
+    })
+
+    if (hasPermission) {
+      setCreateChannelModal(true)
+    }
+  }
+
   return (
     <Card {...cardProps} className="card-height-equal">
       {(heading?.title || heading?.subtitle || heading?.headerChildren) && (
         <CardHeader className={`flex-between ${className ? className : ''}`} {...headerProps}>
-          <div>
+          <div className="d-flex">
+            {backBtn && (
+              <div className="admin-back-btn-badge me-3" onClick={handleBack}>
+                <SvgIcon iconId="back-arrow-icon" />
+              </div>
+            )}
             {heading?.title && <h4 className="card-title">{t(heading.title)}</h4>}
             {heading?.subtitle && <span className="card-subtitle">{t(heading.subtitle)}</span>}
           </div>
@@ -73,11 +115,36 @@ const CardWrapper: FC<CardWrapperProps> = ({
                 {t(showAddNew?.text ? showAddNew?.text : 'create_new')}
               </SolidButton>
             )}
+            {createChannelBtn && (
+              <button type="button" onClick={handleCreateChannelClick} className="border-1 rounded-1  ">
+                <SvgIcon className="editor-svg-hw" iconId="plus-icon" />
+                Add Channel
+              </button>
+            )}
+            <CreateChannel createChannelModal={createChannelModal} setCreateChannelModal={setCreateChannelModal} />
+            {addMember && (
+              <div className="channel-actions d-flex gap-2">
+                <SvgIcon iconId="user-add" className="common-svg-hw" onClick={() => setAddMembersModal(true)} />
+              </div>
+            )}
           </div>
         </CardHeader>
       )}
       {children && <CardBody {...bodyProps}>{children}</CardBody>}
       {footer && <CardFooter {...footerProps}>{footer.content}</CardFooter>}
+      <SimpleModal
+        className="custom-channel profile-setting add-members"
+        isOpen={addMembersModal}
+        onClose={() => setAddMembersModal(false)}
+        title={`Add Members to Channel (${heading?.title})`}
+      >
+        <AddChannelMember
+          setAddMembersModal={setAddMembersModal}
+          addMembersToChannelMutate={addMembersToChannelMutate}
+          isAddingMembers={isAddingMembers}
+          channelId={channelId}
+        />
+      </SimpleModal>
     </Card>
   )
 }

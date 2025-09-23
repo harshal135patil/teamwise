@@ -10,6 +10,8 @@ import ManageTeams from '../components/admin/teams'
 import UserProfileContainer from '../components/admin/user-profile'
 import { ROUTES } from '../constants'
 import Error404 from '../pages/ErrorPage404'
+import ManageChannel from '../components/admin/channel'
+import ChannelMembers from '../components/admin/channel/ChannelMember'
 
 type Role = 'admin' | 'user'
 
@@ -45,6 +47,16 @@ export const AdminRoutes: AdminRoutes[] = [
   {
     path: ROUTES.ADMIN.MANAGE_TEAM,
     element: <ManageTeams />,
+    access: ['admin'],
+  },
+  {
+    path: ROUTES.ADMIN.MANAGE_CHANNEL,
+    element: <ManageChannel />,
+    access: ['admin'],
+  },
+  {
+    path: ROUTES.ADMIN.MANAGE_CHANNEL_MEMBER,
+    element: <ChannelMembers />,
     access: ['admin'],
   },
   {

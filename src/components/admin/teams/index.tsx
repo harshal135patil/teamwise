@@ -9,7 +9,7 @@ const ManageTeams = () => {
         <Col xl="12" className="custom-manage-teams">
           <CardWrapper
             heading={{
-              title: 'manage_teams',
+              title: 'manage_members',
             }}
           >
             <TeamsTable />

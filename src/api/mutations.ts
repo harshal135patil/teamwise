@@ -5,6 +5,7 @@ import {
   AddMembersToChannelResponse,
   AddToChannelPayload,
   CancelReminderPayload,
+  CustomFieldPayload,
   MessagePayload,
   MuteChatPayload,
   PinConversationPayload,
@@ -99,7 +100,7 @@ const mutations = {
       del(`${URL_KEYS.Team.DeleteCustomField}/${id}`),
     ),
   useDeleteTeamMember: () =>
-    useApiPost<{ id: number }, void>([KEYS.DELETE_TEAM_MEMBER], ({ id }) =>
+    useApiPost<{ id: number | string }, void>([KEYS.DELETE_TEAM_MEMBER], ({ id }) =>
       del(`${URL_KEYS.Team.DeleteTeamMember}/${id}`),
     ),
   useCustomFieldUpdate: () =>
@@ -120,7 +121,9 @@ const mutations = {
 
   // Message
   useStartConversation: () =>
-    useApiPost<MessagePayload, void>([KEYS.SEND_MESSAGE, KEYS.GET_ALL_FILES], (input) => post(URL_KEYS.Chat.SendMessage, input)),
+    useApiPost<MessagePayload, void>([KEYS.SEND_MESSAGE, KEYS.GET_ALL_FILES], (input) =>
+      post(URL_KEYS.Chat.SendMessage, input),
+    ),
   useAddReaction: () =>
     useApiPost<{ message_id: ID; emoji: { emoji: string } }, void>([KEYS.ADD_REACTION], (input) =>
       post(URL_KEYS.Chat.MessageReaction, { message_id: input.message_id, emoji: input.emoji.emoji }),
@@ -134,19 +137,25 @@ const mutations = {
       post(URL_KEYS.Chat.EditMessage, input),
     ),
   useDeleteMessage: () =>
-    useApiPost<{ id: ID }, void>([KEYS.DELETE_MESSAGE, KEYS.GET_ALL_FILES], ({ id }) => del(`${URL_KEYS.Chat.DeleteMessage}/${id}`)),
+    useApiPost<{ id: ID }, void>([KEYS.DELETE_MESSAGE, KEYS.GET_ALL_FILES], ({ id }) =>
+      del(`${URL_KEYS.Chat.DeleteMessage}/${id}`),
+    ),
   //  useUnpinMessage: () =>
   //   useApiPost<{ id: ID }, void>([KEYS.UNPIN_MESSAGE], ({ id }) => del(`${URL_KEYS.Chat.UnpinMessage}/${id}`)),
   usePinMessage: () =>
-    useApiPost<{ message_id: ID }, void>([KEYS.PIN_MESSAGE,KEYS.SPECIAL_MESSAGES], (input) => post(URL_KEYS.Chat.PinMessage, input)),
+    useApiPost<{ message_id: ID }, void>([KEYS.PIN_MESSAGE, KEYS.SPECIAL_MESSAGES], (input) =>
+      post(URL_KEYS.Chat.PinMessage, input),
+    ),
   useUnpinMessage: () =>
-    useApiPost<{ message_id: ID }, void>([KEYS.UNPIN_MESSAGE,KEYS.SPECIAL_MESSAGES], (input) => post(URL_KEYS.Chat.UnpinMessage, input)),
+    useApiPost<{ message_id: ID }, void>([KEYS.UNPIN_MESSAGE, KEYS.SPECIAL_MESSAGES], (input) =>
+      post(URL_KEYS.Chat.UnpinMessage, input),
+    ),
   useFavoriteMessage: () =>
-    useApiPost<{ message_id: ID }, void>([KEYS.FAVORITE_MESSAGE,KEYS.SPECIAL_MESSAGES], (input) =>
+    useApiPost<{ message_id: ID }, void>([KEYS.FAVORITE_MESSAGE, KEYS.SPECIAL_MESSAGES], (input) =>
       post(URL_KEYS.Chat.FavoriteMessage, input),
     ),
   useUnfavoriteMessage: () =>
-    useApiPost<{ message_id: ID }, void>([KEYS.UNFAVORITE_MESSAGE,KEYS.SPECIAL_MESSAGES], (input) =>
+    useApiPost<{ message_id: ID }, void>([KEYS.UNFAVORITE_MESSAGE, KEYS.SPECIAL_MESSAGES], (input) =>
       post(URL_KEYS.Chat.UnfavoriteMessage, input),
     ),
   // Chat
@@ -172,7 +181,7 @@ const mutations = {
 
   useUpdateChannel: () =>
     useApiPost<{ id: string; name: string; description: string | undefined; type: string }, void>(
-      [URL_KEYS.Channel.UpdateChannel , KEYS.GET_CONVERSATIONS],
+      [URL_KEYS.Channel.UpdateChannel, KEYS.GET_CONVERSATIONS],
       (input) =>
         put(URL_KEYS.Channel.UpdateChannel.replace(':id', input.id), {
           name: input.name,
@@ -206,6 +215,8 @@ const mutations = {
     useApiPost<UnmuteChatPayload, void>([KEYS.UNMUTE_CHAT, KEYS.GET_CONVERSATIONS], (input) =>
       post(URL_KEYS.Chat.UnmuteChat, input),
     ),
+  useUpdateCustomFields: () =>
+    useApiPost<CustomFieldPayload, void>([KEYS.CUSTOM_FIELDS], (input) => put(URL_KEYS.Team.UserCustomFields, input)),
 }
 
 export default mutations

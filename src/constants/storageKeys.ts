@@ -11,5 +11,6 @@ export const STORAGE_KEYS = {
   Team_Member_Role: 'teamMemberRole',
   SELECTED_CHAT: 'selected_chat',
   ADDING_TEAM: 'adding_team',
-  KEEP_MAIL:'keep_mail'
+  KEEP_MAIL:'keep_mail',
+  CUSTOM_FIELDS_RESPONSE: 'custom_fields_response'
 } as const

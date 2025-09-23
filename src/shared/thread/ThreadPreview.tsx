@@ -14,6 +14,7 @@ interface ThreadPreviewProps {
     isFavorite?: boolean
     statuses?: ExtendedChatItem[]
     sender_id?: string
+    isPinned?: boolean
   }
   isLastMessage?: boolean
   currentUserId?: string
@@ -45,6 +46,11 @@ const ThreadPreview: FC<ThreadPreviewProps> = ({
           <div className="common-flex">{children}</div>
           {(message?.isFavorite || showStatus) && (
             <div className="common-flex gap-2">
+              {message?.isPinned && (
+                <div className="chat-content-pinned">
+                  <SvgIcon iconId="pin" className="common-svg-hw-btn" />
+                </div>
+              )}
               {message?.isFavorite && (
                 <SvgIcon className={`common-svg-hw-btn ${message.isFavorite ? 'star-svg' : ''}`} iconId="star" />
               )}

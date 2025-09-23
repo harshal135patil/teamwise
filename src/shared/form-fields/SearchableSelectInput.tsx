@@ -53,6 +53,7 @@ const SearchableSelectInput: FC<
     formatOptionLabel?: any
     filterOption?: any
     isLoading?: boolean
+    closeMenuOnSelect?: boolean
   }
 > = ({
   label,
@@ -73,6 +74,7 @@ const SearchableSelectInput: FC<
   layout = 'horizontal',
   noWrapper = false,
   noOptionsMessage,
+  closeMenuOnSelect,
   ...rest
 }) => {
   const hasError = touched && !!error
@@ -102,6 +104,7 @@ const SearchableSelectInput: FC<
     onChange: handleChange,
     showAddButton,
     onAddClick,
+    closeMenuOnSelect: closeMenuOnSelect !== undefined ? closeMenuOnSelect : !isMulti,
     ...rest,
   }
 

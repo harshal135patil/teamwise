@@ -13,11 +13,11 @@ const CommonPagination: FC<CommonPaginationProps> = ({ currentPage, itemsPerPage
   const maxPagesToShow = 3
   const halfMaxPages = Math.floor(maxPagesToShow / 2)
 
-  // Calculate visible page range
+  // Base start/end around current page
   let startPage = Math.max(1, safeCurrentPage - halfMaxPages)
   let endPage = Math.min(totalPages, safeCurrentPage + halfMaxPages)
 
-  // Adjust if we're near the start or end
+  // If we have more pages than the max we want to show, nudge the window
   if (totalPages > maxPagesToShow) {
     if (safeCurrentPage <= halfMaxPages) {
       endPage = maxPagesToShow
@@ -26,9 +26,20 @@ const CommonPagination: FC<CommonPaginationProps> = ({ currentPage, itemsPerPage
     }
   }
 
-  // Don't show ellipsis if there's only one hidden page
-  const showLeadingEllipsis = startPage > 2
-  const showTrailingEllipsis = endPage < totalPages - 1
+  // Middle pages should be between 2 and totalPages-1 (since 1 and last are rendered separately)
+  const middleStart = Math.max(2, startPage)
+  const middleEnd = Math.min(totalPages - 1, endPage)
+
+  const middlePages =
+    middleStart <= middleEnd ? Array.from({ length: middleEnd - middleStart + 1 }, (_, i) => middleStart + i) : []
+
+  const showLeadingEllipsis = middleStart > 2
+  const showTrailingEllipsis = middleEnd < totalPages - 1
+
+  const safeGoto = (page: number) => {
+    if (page < 1 || page > totalPages || page === safeCurrentPage) return
+    goToPage(page)
+  }
 
   return (
     <div className="table-pagination">
@@ -38,7 +49,7 @@ const CommonPagination: FC<CommonPaginationProps> = ({ currentPage, itemsPerPage
           <PaginationLink
             onClick={(e) => {
               e.preventDefault()
-              goToPage(1)
+              safeGoto(1)
             }}
             first
           >
@@ -51,7 +62,7 @@ const CommonPagination: FC<CommonPaginationProps> = ({ currentPage, itemsPerPage
           <PaginationLink
             onClick={(e) => {
               e.preventDefault()
-              goToPage(safeCurrentPage - 1)
+              safeGoto(safeCurrentPage - 1)
             }}
             previous
           >
@@ -59,66 +70,59 @@ const CommonPagination: FC<CommonPaginationProps> = ({ currentPage, itemsPerPage
           </PaginationLink>
         </PaginationItem>
 
-        {/* Always show at least page 1, even with no data */}
+        {/* Page 1 */}
         <PaginationItem active={safeCurrentPage === 1}>
           <PaginationLink
             onClick={(e) => {
               e.preventDefault()
-              goToPage(1)
+              safeGoto(1)
             }}
           >
             1
           </PaginationLink>
         </PaginationItem>
 
-        {/* Show additional pages only if we have items */}
-        {totalItems > 0 && (
-          <>
-            {/* Leading Ellipsis */}
-            {showLeadingEllipsis && (
-              <PaginationItem disabled>
-                <PaginationLink>...</PaginationLink>
-              </PaginationItem>
-            )}
+        {/* Leading ellipsis */}
+        {totalItems > 0 && showLeadingEllipsis && (
+          <PaginationItem disabled>
+            <PaginationLink>...</PaginationLink>
+          </PaginationItem>
+        )}
 
-            {/* Middle Pages (2 through endPage) */}
-            {Array.from(
-              { length: Math.max(0, endPage - Math.max(2, startPage)) },
-              (_, index) => Math.max(2, startPage) + index,
-            ).map((page) => (
-              <PaginationItem key={page} active={page === safeCurrentPage}>
-                <PaginationLink
-                  onClick={(e) => {
-                    e.preventDefault()
-                    goToPage(page)
-                  }}
-                >
-                  {page}
-                </PaginationLink>
-              </PaginationItem>
-            ))}
+        {/* Middle pages */}
+        {totalItems > 0 &&
+          middlePages.map((page) => (
+            <PaginationItem key={page} active={page === safeCurrentPage}>
+              <PaginationLink
+                onClick={(e) => {
+                  e.preventDefault()
+                  safeGoto(page)
+                }}
+              >
+                {page}
+              </PaginationLink>
+            </PaginationItem>
+          ))}
 
-            {/* Trailing Ellipsis */}
-            {showTrailingEllipsis && (
-              <PaginationItem disabled>
-                <PaginationLink>...</PaginationLink>
-              </PaginationItem>
-            )}
+        {/* Trailing ellipsis */}
+        {totalItems > 0 && showTrailingEllipsis && (
+          <PaginationItem disabled>
+            <PaginationLink>...</PaginationLink>
+          </PaginationItem>
+        )}
 
-            {/* Last Page (if different from page 1) */}
-            {totalPages > 1 && (
-              <PaginationItem active={safeCurrentPage === totalPages}>
-                <PaginationLink
-                  onClick={(e) => {
-                    e.preventDefault()
-                    goToPage(totalPages)
-                  }}
-                >
-                  {totalPages}
-                </PaginationLink>
-              </PaginationItem>
-            )}
-          </>
+        {/* Last Page (if different from page 1) */}
+        {totalPages > 1 && (
+          <PaginationItem active={safeCurrentPage === totalPages}>
+            <PaginationLink
+              onClick={(e) => {
+                e.preventDefault()
+                safeGoto(totalPages)
+              }}
+            >
+              {totalPages}
+            </PaginationLink>
+          </PaginationItem>
         )}
 
         {/* Next Button */}
@@ -126,7 +130,7 @@ const CommonPagination: FC<CommonPaginationProps> = ({ currentPage, itemsPerPage
           <PaginationLink
             onClick={(e) => {
               e.preventDefault()
-              goToPage(safeCurrentPage + 1)
+              safeGoto(safeCurrentPage + 1)
             }}
             next
           >
@@ -139,7 +143,7 @@ const CommonPagination: FC<CommonPaginationProps> = ({ currentPage, itemsPerPage
           <PaginationLink
             onClick={(e) => {
               e.preventDefault()
-              goToPage(totalPages)
+              safeGoto(totalPages)
             }}
             last
           >

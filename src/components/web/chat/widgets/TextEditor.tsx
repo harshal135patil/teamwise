@@ -589,7 +589,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
 
       // hide the toolbar on initial load
       const toolbar = containerRef.current?.querySelector('.ql-toolbar') as HTMLElement
-      if (toolbar) {
+      if (toolbar && !editorVisible) {
         toolbar.style.display = 'none'
         toolbar.classList.add('none')
         toolbar.classList.remove('display')
@@ -678,7 +678,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
           <AudioRecorder onDirectSend={handleDirectAudioSend} onCancel={handleAudioCancel} disabled={disabled} />
         ) : (
           <div className="editor-toolbar">
-            <FilePreview files={selectedFiles} onRemoveFile={handleRemoveFile}  setFiles={setSelectedFiles}/>
+            <FilePreview files={selectedFiles} onRemoveFile={handleRemoveFile} setFiles={setSelectedFiles} />
             <div ref={containerRef} className="editor-controls" />
             <div className="common-flex flex-between editor-toolbar-wrapper">
               <div className="editor-toolbar-box">

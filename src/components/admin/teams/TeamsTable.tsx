@@ -169,8 +169,8 @@ const TeamsTable = () => {
                 className="btn-outline-danger"
                 onClick={() =>
                   handleActionPerform?.({
-                    actionToPerform: 'status',
-                    data: { user_id: row.id, action: 'reject' },
+                    actionToPerform: 'request',
+                    data: { user_id: row?.id, action: 'reject' },
                   })
                 }
                 loading={loadingStates[`request-${row.id}-reject`]}
@@ -309,9 +309,11 @@ const TeamsTable = () => {
       }
 
       if (actionToPerform === 'request') {
-        const { id, action } = data as SingleTeam & { action: string }
+        const { user_id, action } = data as SingleTeam & { action: string }
+        console.log('add in this request')
+
         await updateStatus(
-          { user_id: id, action },
+          { user_id: user_id, action },
           {
             onSuccess: () => {
               setTabCounts((prev) => {
@@ -342,17 +344,17 @@ const TeamsTable = () => {
 
   useEffect(() => {
     switch (activeTab) {
-      case '2':
-        setTabFilters({ status: '', role: 'admin' })
-        break
       case '1':
         setTabFilters({ status: 'active', role: '' })
         break
-      case '4':
-        setTabFilters({ role: '', status: 'deactivated' })
+      case '2':
+        setTabFilters({ status: '', role: 'admin' })
         break
       case '3':
         setTabFilters({ role: '', status: 'pending' })
+        break
+      case '4':
+        setTabFilters({ role: '', status: 'deactivated' })
         break
       default:
         setTabFilters({ role: '', status: '' })
@@ -384,7 +386,13 @@ const TeamsTable = () => {
   return (
     <>
       <TabHeader vertical={false} activeId={activeTab} setActiveId={setActiveTab} tabs={tabItems} />
-      <TableWrapper pagination={pagination} search={search} handleBulkActions={handleBulkActions} showDelete={true}>
+      <TableWrapper
+        pagination={pagination}
+        search={search}
+        handleBulkActions={handleBulkActions}
+        activeTab={activeTab}
+        showDelete={true}
+      >
         <CommonTable
           isRefetching={isRefetching}
           tableConfiguration={config}

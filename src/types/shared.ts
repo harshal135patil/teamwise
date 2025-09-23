@@ -50,6 +50,10 @@ export interface CardWrapperProps {
   footerProps?: ComponentProps<typeof CardFooter>
   headerActions?: HeaderActionsConfig
   showAddNew?: AddNewConfig
+  backBtn?: boolean
+  createChannelBtn?: boolean
+  addMember?: boolean
+  channelId?: number
 }
 export interface HeaderActionsConfig {
   showImport?: boolean
@@ -190,6 +194,7 @@ export interface AvatarProps {
     profile_color?: string | null
   }
   placeHolder?: string
+  channel?: boolean
   name?: {
     first_name?: string
     name?: string
@@ -353,6 +358,7 @@ export interface TableWrapperProps {
   search?: TableSearchProps
   // Import/Export
   importExportConfig?: ImportExportConfig
+  activeTab?: string
   refetch?: () => void
   // Actions
   handleBulkActions?: (action: string, data: any[]) => void

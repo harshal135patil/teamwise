@@ -59,6 +59,7 @@ const AddChannelMember = ({ setAddMembersModal }: any) => {
         isMulti={true}
         includeUsers={true}
         includeChannels={false}
+        closeMenuOnSelect={false}
         // maxInitialItems={3}
         excludeIds={currentChannel?.members?.map((member) => member.user_id)}
         value={selectedMembers}

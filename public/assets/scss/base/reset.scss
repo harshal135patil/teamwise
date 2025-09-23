@@ -108,7 +108,7 @@
     }
 
     .show {
-      > .nav-link {
+      >.nav-link {
         color: rgba(var(--white), 1);
         background-color: rgba(var(--primary-color), 1);
       }
@@ -509,9 +509,7 @@
 
 /*======= Button-color  ======= */
 @each $btn-name,
-  $btn-color
-    in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color))
-{
+$btn-color in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color)) {
   .btn-#{$btn-name} {
     border-color: $btn-color;
     color: rgba(var(--white), 1);
@@ -534,9 +532,7 @@
 
 /*======= Button-lg-settings ======= */
 @each $btn-name,
-  $btn-color
-    in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color))
-{
+$btn-color in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color)) {
   .btn-lg-#{$btn-name} {
     border-color: $btn-color;
     color: rgba(var(--white), 1) !important;
@@ -591,26 +587,26 @@
     display: none;
     appearance: none;
 
-    &:checked + .radio-label::before {
+    &:checked+.radio-label::before {
       border-color: variables.$secondary-color;
       box-shadow: 0 0 0 1px variables.$secondary-color;
     }
 
-    &:checked + .radio-label::after {
+    &:checked+.radio-label::after {
       transform: translateY(-50%) scale(1);
       opacity: 1;
     }
 
-    &:focus + .radio-label::before {
+    &:focus+.radio-label::before {
       border-color: variables.$secondary-color;
     }
 
-    &:disabled + .radio-label::before {
+    &:disabled+.radio-label::before {
       background-color: rgba(var(--light-gray-color), 1);
       border-color: rgba(var(--light-gray-color), 1);
     }
 
-    &:disabled + .radio-label::after {
+    &:disabled+.radio-label::after {
       background-color: variables.$white;
       opacity: 0.5;
     }
@@ -653,61 +649,61 @@
   }
 
   &.radio-secondary {
-    .radio-input:checked + .radio-label::before {
+    .radio-input:checked+.radio-label::before {
       border-color: variables.$secondary-color;
       box-shadow: 0 0 0 1px variables.$secondary-color;
     }
 
-    .radio-input:checked + .radio-label::after {
+    .radio-input:checked+.radio-label::after {
       background-color: variables.$secondary-color;
     }
 
-    .radio-input:focus + .radio-label::before {
+    .radio-input:focus+.radio-label::before {
       border-color: variables.$secondary-color;
     }
   }
 
   &.radio-primary {
-    .radio-input:checked + .radio-label::before {
+    .radio-input:checked+.radio-label::before {
       border-color: rgba(var(--primary-color), 1);
       box-shadow: 0 0 0 1px rgba(var(--primary-color), 1);
     }
 
-    .radio-input:checked + .radio-label::after {
+    .radio-input:checked+.radio-label::after {
       background-color: rgba(var(--primary-color), 1);
     }
 
-    .radio-input:focus + .radio-label::before {
+    .radio-input:focus+.radio-label::before {
       border-color: rgba(var(--primary-color), 1);
     }
   }
 
   &.radio-danger {
-    .radio-input:checked + .radio-label::before {
+    .radio-input:checked+.radio-label::before {
       border-color: variables.$danger-color;
       box-shadow: 0 0 0 1px variables.$danger-color;
     }
 
-    .radio-input:checked + .radio-label::after {
+    .radio-input:checked+.radio-label::after {
       background-color: variables.$danger-color;
     }
 
-    .radio-input:focus + .radio-label::before {
+    .radio-input:focus+.radio-label::before {
       border-color: variables.$danger-color;
     }
   }
 
   &.radio-success {
-    .radio-input:checked + .radio-label::before {
+    .radio-input:checked+.radio-label::before {
       border-color: variables.$success-color;
       box-shadow: 0 0 0 1px variables.$success-color;
     }
 
-    .radio-input:checked + .radio-label::after {
+    .radio-input:checked+.radio-label::after {
       background-color: variables.$success-color;
     }
 
-    .radio-input:focus + .radio-label::before {
+    .radio-input:focus+.radio-label::before {
       border-color: variables.$success-color;
     }
   }
@@ -946,14 +942,10 @@ $theme-colors: (
 /*=========== Button Opacity Styles ===========*/
 
 @each $btn-name,
-  $btn-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$btn-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .btn-bg-#{$btn-name} {
     color: $btn-color;
     background-color: rgba($btn-color, 0.07);
@@ -1168,8 +1160,9 @@ $theme-colors: (
 
     .react-select__menu-list {
       max-height: 200px !important;
+
       body.dark & {
-        background-color: #121316;
+        background-color: rgba(var(--dark-color), 1);
         color: rgba(var(--white), 1);
       }
     }
@@ -1237,6 +1230,7 @@ $theme-colors: (
   }
 
   .btn-danger {
+
     &:active &:focus-visible,
     &:focus,
     &.disable {
@@ -1484,8 +1478,8 @@ $theme-colors: (
     border-bottom-left-radius: 8px;
     border-bottom-right-radius: 8px;
   }
-  .file-preview-container {
-  }
+
+  .file-preview-container {}
 }
 
 .custom-vertical-tab-card {
@@ -1894,6 +1888,7 @@ $theme-colors: (
 }
 
 @keyframes right {
+
   0%,
   100% {
     transform: translateY(-10px);
@@ -1905,6 +1900,7 @@ $theme-colors: (
 }
 
 @keyframes left {
+
   0%,
   100% {
     transform: translateY(10px);
@@ -1966,7 +1962,7 @@ $theme-colors: (
       }
     }
 
-    input[type='checkbox']:checked + .custom-checkbox {
+    input[type='checkbox']:checked+.custom-checkbox {
       &::before {
         background-color: rgba(var(--white), 1);
         border-color: rgba(var(--search-input-color), 1);
@@ -2411,6 +2407,7 @@ $theme-colors: (
   }
 
   @keyframes typing-bounce {
+
     0%,
     80%,
     100% {
@@ -2468,14 +2465,10 @@ $theme-colors: (
 }
 
 @each $btn-name,
-  $btn-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$btn-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .btn-outline-badge-#{$btn-name} {
     color: $btn-color;
     background-color: rgba($btn-color, 0.09) !important;
@@ -2505,8 +2498,8 @@ $theme-colors: (
         border-radius: 12px;
 
         svg {
-          height: 30px;
-          width: 30px;
+          height: calc(20px + (30 - 20) * ((100vw - 320px) / (1920 - 320)));
+          width: calc(20px + (30 - 20) * ((100vw - 320px) / (1920 - 320)));
           border-radius: 0;
           display: flex;
           justify-content: center;
@@ -2548,6 +2541,7 @@ $theme-colors: (
         }
       }
     }
+
     &.received {
       .message-align {
         .chat-content {
@@ -2598,8 +2592,8 @@ $theme-colors: (
       .reminder-header {
         text-align: center;
         margin-bottom: 0px;
-
       }
+
       .reminder-content {
         .reminder-icon {
           top: 0px;
@@ -2822,8 +2816,9 @@ $theme-colors: (
       display: flex;
       align-items: start;
       flex-direction: column;
+
       .upcoming-reminder {
-        margin-top: 0px ;
+        margin-top: 0px;
       }
 
       .reminder-action {
@@ -2981,7 +2976,7 @@ $theme-colors: (
                 background-color: rgba(var(--primary-color), 0.09);
               }
 
-              + li {
+              +li {
                 border-top: 1px solid rgba(var(--input-border), 0.5);
               }
             }
@@ -3100,7 +3095,7 @@ $theme-colors: (
   justify-content: center;
   padding: 1rem;
   position: relative;
-  background-image: url(/public/assets/svg/login-2.svg);
+  // background-image: url(/public/assets/svg/login-2.svg);
   background-position: top;
 }
 
@@ -5500,23 +5495,44 @@ $theme-colors: (
     padding-bottom: 16px;
   }
 }
+
 .pin-message {
   display: flex;
   align-items: start;
   justify-content: space-between;
   padding: 15px;
   flex-direction: column;
+
   .pin-message-img {
     display: flex;
     align-items: start;
     justify-content: center;
     gap: 10px;
   }
+
   .pin-message-icon {
     position: absolute;
     right: 22px;
   }
 }
+
+// .pin-message {
+//   display: flex;
+//   align-items: start;
+//   justify-content: space-between;
+//   padding: 15px;
+//   flex-direction: column;
+//   .pin-message-img {
+//     display: flex;
+//     align-items: start;
+//     justify-content: center;
+//     gap: 10px;
+//   }
+//   .pin-message-icon {
+//     position: absolute;
+//     right: 22px;
+//   }
+// }
 .files-grid {
   // display: grid;
   // grid-template-columns: repeat(2, 1fr);
@@ -5936,6 +5952,17 @@ $theme-colors: (
 .ql-mention-list-container {
   width: 195px;
   padding: 0px;
+  body.dark & {
+    background-color: rgba(var(--dark-color), 1);
+    color: rgba(var(--white), 1);
+    border-color: rgba(var(--white), 20%);
+    .ql-mention-list-item {
+      &.selected,
+      &:hover {
+        background-color: rgba(var(--primary-color), 0.1);
+      }
+    }
+  }
 
   .quill-mention-list {
     .ql-mention-list-item {
@@ -6107,8 +6134,10 @@ $theme-colors: (
 .call-message.answered-call {
   border-left-color: rgba(var(--success-color), 1);
   background-color: rgba(var(--success-light-color), 1);
+
   .call-icon-wrapper {
     background-color: rgba(var(--success-color), 1);
+
     svg {
       stroke: rgba(var(--white), 1);
       fill: none;
@@ -6483,6 +6512,7 @@ $theme-colors: (
         }
       }
     }
+
     &.reminder-message {
       .chat-content {
         display: flex;
@@ -6490,13 +6520,12 @@ $theme-colors: (
       }
 
       .chat-item {
-
         .chat-content {
           width: max-content;
           justify-content: end;
-          background-color: rgba(var(--primary-color), 0.2);
 
           .chat-messages {
+            background-color: rgba(var(--primary-color), 0.2);
             padding: 4px 7px 4px 5px !important;
 
             .chat-messages-width {
@@ -6515,6 +6544,7 @@ $theme-colors: (
         }
       }
     }
+
     &:has(.grouped-messages) {
       .message-align {
         .chat-content {
@@ -6894,6 +6924,14 @@ $theme-colors: (
             }
           }
         }
+        .chat-date-description {
+          p {
+            color: rgba(var(--light-gry-color), 1);
+            font-size: 15px;
+            margin: 0;
+            text-transform: capitalize;
+          }
+        }
       }
     }
   }
@@ -6904,4 +6942,168 @@ $theme-colors: (
   justify-content: flex-end;
   position: relative;
   max-width: 50%;
+}
+
+.admin-back-btn-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 25px;
+  border: 1px solid transparent;
+  border-color: rgba(var(--primary-color), 1);
+  transition: all 0.4s ease-in-out;
+  background-color: rgba(var(--primary-color), 0.1);
+  height: 30px;
+  width: 30px;
+  cursor: pointer;
+
+  &-icon {
+    height: 20px;
+    width: 20px;
+    fill: rgba(var(--primary-color), 1);
+  }
+}
+.favmsg {
+  overflow-y: auto;
+  height: calc(100vh - 66px);
+  padding: 20px 0 !important;
+  > .fw-medium {
+    padding: 10px 10px;
+    margin: 10px;
+    border-radius: 8px;
+    background-color: rgba(var(--white), 1);
+    .fav-aligns {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 6px;
+      background-color: rgba(var(--primary-color), 0.1);
+      padding: 6px;
+      border-radius: 8px;
+      border-left: 4px solid rgba(var(--primary-color), 1);
+      .profile-aligns {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+      }
+      .time-aligns {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        .chat-time {
+          color: rgba(var(--gray-medium), 1);
+        }
+        svg {
+          fill: rgba(var(--light-yellow-color), 1);
+        }
+      }
+    }
+    .message-audio {
+      audio {
+        width: 100% !important;
+      }
+    }
+    .message-sub-title {
+      p {
+        margin: 0;
+        word-wrap: break-word;
+      }
+    }
+  }
+  .react-select__control {
+    background-color: rgba(var(--white), 1) !important;
+    padding: 7px 0;
+    .react-select__value-container {
+      .react-select__single-value {
+        .rounded-circle {
+          background-color: rgba(var(--primary-color), 1) !important;
+        }
+      }
+    }
+  }
+  button {
+    background-color: rgba(var(--primary-color), 1);
+    border: unset !important;
+    color: rgba(var(--white), 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-inline: auto;
+    margin-block: 16px 0;
+    padding: 5px 10px;
+  }
+}
+.pin-message {
+  overflow-y: auto;
+  height: calc(100vh - 66px);
+  padding: 20px 0 !important;
+  > .fw-medium {
+    padding: 10px 10px;
+    margin: 10px;
+    border-radius: 8px;
+    background-color: rgba(var(--white), 1);
+    .pin-aligns {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 6px;
+      background-color: rgba(var(--primary-color), 0.1);
+      padding: 6px;
+      border-radius: 8px;
+      border-left: 4px solid rgba(var(--primary-color), 1);
+      .profile-aligns {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+      }
+      .time-aligns {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        .chat-time {
+          color: rgba(var(--gray-medium), 1);
+        }
+        svg {
+          fill: rgba(var(--gray-medium), 1);
+        }
+      }
+    }
+    .message-audio {
+      audio {
+        width: 100% !important;
+      }
+    }
+    .message-sub-title {
+      p {
+        margin: 0;
+        word-wrap: break-word;
+      }
+    }
+  }
+  .react-select__control {
+    background-color: rgba(var(--white), 1) !important;
+    padding: 7px 0;
+    .react-select__value-container {
+      .react-select__single-value {
+        .rounded-circle {
+          background-color: rgba(var(--primary-color), 1) !important;
+        }
+      }
+    }
+  }
+  button {
+    background-color: rgba(var(--primary-color), 1);
+    border: unset !important;
+    color: rgba(var(--white), 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-inline: auto;
+    margin-block: 16px 0;
+    padding: 5px 10px;
+  }
 }

@@ -11,11 +11,15 @@ const Pin = () => {
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { selectedPinMessages } = useAppSelector((store) => store.chat)
   const [customChat, setCustomChat] = useState<any>(null)
+  const [isComponentReady, setIsComponentReady] = useState(false)
+
   const chatParams = {
     type: customChat ? customChat?.data?.type : selectedChat?.type,
     id: customChat ? customChat?.value : selectedChat?.id,
   }
+
   const dispatch = useAppDispatch()
+
   const {
     data: messagesData,
     fetchNextPage,
@@ -24,6 +28,15 @@ const Pin = () => {
     isLoading,
   } = queries.useGetSpecialMessagesInfinite({ ...chatParams, filter: 'pin' })
 
+  // Component ready state
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsComponentReady(true)
+    }, 100)
+
+    return () => clearTimeout(timer)
+  }, [])
+
   useEffect(() => {
     if (messagesData?.pages) {
       const allMessages = mergeMessagesFromPages(messagesData.pages)
@@ -31,21 +44,6 @@ const Pin = () => {
       dispatch(setSelectedPinMessages(processedMessages))
     }
   }, [messagesData, fetchNextPage, hasNextPage, isFetchingNextPage])
-
-  // const handlePinUpdate = (messageId: string | number, isPinned: boolean) => {
-  //   if (isPinned) {
-  //     refetch()
-  //   } else {
-  //     const updatedMessages = selectedPinMessages
-  //       .map((dateGroup) => ({
-  //         ...dateGroup,
-  //         messages: dateGroup.messages.filter((msg: { id: number }) => msg.id !== messageId),
-  //       }))
-  //       .filter((dateGroup) => dateGroup.messages.length > 0)
-
-  //     dispatch(setSelectedPinMessages(updatedMessages))
-  //   }
-  // }
 
   const defaultChatOption = useMemo(() => {
     if (!selectedChat) return null
@@ -69,8 +67,17 @@ const Pin = () => {
     }
   }, [defaultChatOption, customChat])
 
+  // Show loader until component is ready and data is loaded
+  if (!isComponentReady || isLoading) {
+    return (
+      <div className="custom-loader-chat">
+        <span className="loader-main-chat"></span>
+      </div>
+    )
+  }
+
   return (
-    <div>
+    <div className="pin-message custom-scrollbar">
       <UserChannelSelector
         name="groupMembers"
         placeholder="Select chat to search in..."
@@ -81,9 +88,9 @@ const Pin = () => {
         value={customChat}
         onSelectionChange={(selected) => setCustomChat(selected)}
       />
-      {isLoading ? (
-        <div className="custom-loader-chat">
-          <span className="loader-main-chat"></span>
+      {selectedPinMessages.length === 0 ? (
+        <div className="text-center p-4">
+          <p className="text-muted">Pin the messages/files that are important for the channel.</p>
         </div>
       ) : (
         <>

@@ -5,6 +5,8 @@ export const ROUTES = {
     PROFILE: '/admin/profile',
     MANAGE_USERS: '/admin/manage-users',
     MANAGE_TEAM: '/admin/manage-team',
+    MANAGE_CHANNEL: '/admin/manage-channel',
+    MANAGE_CHANNEL_MEMBER: '/admin/manage-channel/:id',
     SETTING: '/admin/setting',
     CUSTOM_FIELDS: '/admin/custom-fields',
     CREATE_CUSTOM_FIELD: '/admin/create/custom-fields',

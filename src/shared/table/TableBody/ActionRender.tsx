@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Fragment } from 'react/jsx-runtime'
 import { Action } from '../../../types'
+import { SolidButton } from '../../button'
+import { SvgIcon } from '../../icons'
 
 export const ActionRenderer = <T extends Record<string, any>>({
   action,
@@ -13,6 +15,7 @@ export const ActionRenderer = <T extends Record<string, any>>({
   onActionPerform?: (action: { actionToPerform: string; data: T }) => void
 }) => {
   const { t } = useTranslation()
+  const navigate = useNavigate()
 
   const getButtonClasses = <T extends Record<string, any>>(action: Action<T>) => {
     if (action?.className) return action.className
@@ -59,16 +62,19 @@ export const ActionRenderer = <T extends Record<string, any>>({
 
   if (action.renderer) return <Fragment>{action.renderer(row)}</Fragment>
 
-  const   label = action.conditional ? isConditionMet(action, row) : t(action.label)
+  const label = action.conditional ? isConditionMet(action, row) : t(action.label)
   if (typeof label !== 'string') return null
 
   const buttonClasses = getButtonClasses(action)
 
   return action.getNavigateUrl ? (
-    <Link className={buttonClasses} to={action.getNavigateUrl(row)}>
-      {label}
-    </Link>
+    <SolidButton className="btn-bg-secondary" onClick={() => navigate(`${row.id}`)}>
+      <SvgIcon className="common-svg-hw" iconId="show-eye" />
+    </SolidButton>
   ) : (
+    //     <Link className={buttonClasses} to={action.getNavigateUrl(row)}>
+    //   {label}
+    // </Link>
     <div
       className={buttonClasses}
       onClick={() =>

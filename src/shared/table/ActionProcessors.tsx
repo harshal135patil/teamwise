@@ -23,6 +23,21 @@ export const processActions = <T extends Record<string, any>>(
                 <SvgIcon className="common-svg-hw" iconId="table-edit" />
               </SolidButton>
             ),
+
+          }
+        case 'view':
+          return {
+            label: t('View'),
+            actionToPerform: 'view',
+            renderer: (row: T) => (
+              <SolidButton
+                className="btn-bg-secondary"
+                onClick={() => onActionPerform?.({ actionToPerform: 'view', data: row })}
+              >
+                <SvgIcon className="common-svg-hw" iconId="show-eye" />
+              </SolidButton>
+            ),
+            
           }
         case 'make_admin':
           return {

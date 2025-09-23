@@ -10,7 +10,7 @@ import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { createTeamSuccess, loginSuccess } from '../../../../store/slices/authSlice'
 import { setScreen } from '../../../../store/slices/screenSlice'
 import { removeTeamName, setTeam, setTeamRole } from '../../../../store/slices/teamSlice'
-import { getStorage } from '../../../../utils'
+import { getStorage, stringify } from '../../../../utils'
 import { toaster } from '../../../../utils/custom-functions'
 import {
   dynamicNameSchema,
@@ -85,14 +85,23 @@ const SetupProfileForm = () => {
                 dispatch(setTeam(res))
                 dispatch(setTeamRole(res.teamMemberRole))
                 dispatch(loginSuccess(res))
-                fetchTeams().then(() => {
-                  if (teamList?.teams?.length && teamList?.teams?.length > 1) {
-                    dispatch(setScreen('welcome'))
-                  } else {
-                    dispatch(setTeamRole(res.teamMemberRole))
-                    dispatch(setScreen('webScreen'))
-                  }
-                })
+                // Cast res to include fields property
+                const responseWithFields = res as any
+                if (responseWithFields.fields?.length > 0) {
+                  const storage = getStorage()
+                  storage.setItem(STORAGE_KEYS.CUSTOM_FIELDS_RESPONSE, stringify(responseWithFields))
+                  dispatch(setTeamRole(res.teamMemberRole))
+                  dispatch(setScreen('customFields'))
+                } else {
+                  fetchTeams().then(() => {
+                    if (teamList?.teams?.length && teamList?.teams?.length > 1) {
+                      dispatch(setScreen('welcome'))
+                    } else {
+                      dispatch(setTeamRole(res.teamMemberRole))
+                      dispatch(setScreen('webScreen'))
+                    }
+                  })
+                }
               }
             },
           },

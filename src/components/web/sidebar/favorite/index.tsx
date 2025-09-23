@@ -11,11 +11,15 @@ const Favorite = () => {
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { selectedFavMessages } = useAppSelector((store) => store.chat)
   const [customChat, setCustomChat] = useState<any>(null)
+  const [isComponentReady, setIsComponentReady] = useState(false)
+
   const chatParams = {
     type: customChat ? customChat?.data?.type : selectedChat?.type,
     id: customChat ? customChat?.value : selectedChat?.id,
   }
+
   const dispatch = useAppDispatch()
+
   const {
     data: messagesData,
     fetchNextPage,
@@ -23,6 +27,15 @@ const Favorite = () => {
     isFetchingNextPage,
     isLoading,
   } = queries.useGetSpecialMessagesInfinite({ ...chatParams, filter: 'favorite' })
+
+  // Component ready state
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsComponentReady(true)
+    }, 100)
+
+    return () => clearTimeout(timer)
+  }, [])
 
   useEffect(() => {
     if (messagesData?.pages) {
@@ -54,8 +67,17 @@ const Favorite = () => {
     }
   }, [defaultChatOption, customChat])
 
+  // Show loader until component is ready and data is loaded
+  if (!isComponentReady || isLoading) {
+    return (
+      <div className="custom-loader-chat">
+        <span className="loader-main-chat"></span>
+      </div>
+    )
+  }
+
   return (
-    <div>
+    <div className='favmsg custom-scrollbar'>
       <UserChannelSelector
         name="groupMembers"
         placeholder="Select chat to search in..."
@@ -66,9 +88,9 @@ const Favorite = () => {
         value={customChat}
         onSelectionChange={(selected) => setCustomChat(selected)}
       />
-      {isLoading ? (
-        <div className="custom-loader-chat">
-          <span className="loader-main-chat"></span>
+      {selectedFavMessages.length === 0 ? (
+        <div className="text-center p-4">
+          <p className="text-muted">Favorite the messages/files that are important for the channel.</p>
         </div>
       ) : (
         <>

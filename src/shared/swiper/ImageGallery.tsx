@@ -11,6 +11,7 @@ export interface GalleryMedia {
   fileName?: string
   type?: 'image' | 'video'
   fileType?: string
+  originalFile?: any
 }
 
 export interface MediaGalleryProps {

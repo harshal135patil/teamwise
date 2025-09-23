@@ -31,6 +31,7 @@ export interface UserChannelSelectorProps {
   onMenuClose?: () => void
   onInputChange?: (option: any) => void
   options?: any
+  closeMenuOnSelect?: boolean
 }
 
 interface UserChannelOptionType {
@@ -71,6 +72,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
   value,
   excludeIds = [],
   noWrapper = true,
+  closeMenuOnSelect,
   ...rest
 }) => {
   const [searchTerm, setSearchTerm] = useState('')
@@ -291,6 +293,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
       isLoading={isSearchingUsers}
       noWrapper={noWrapper}
       noOptionsMessage={noOptionsMessage}
+      closeMenuOnSelect={closeMenuOnSelect}
       {...rest}
     />
   )

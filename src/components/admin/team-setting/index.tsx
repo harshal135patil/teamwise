@@ -1,19 +1,21 @@
 import { Form, Formik } from 'formik'
 import { useState } from 'react'
-import { Col, Container, Row, TabContent, TabPane } from 'reactstrap'
+import { Accordion, AccordionBody, AccordionHeader, AccordionItem, Col, Container, Row } from 'reactstrap'
 import { mutations, queries } from '../../../api'
+import { TeamRole } from '../../../constants'
 import { SolidButton } from '../../../shared/button'
 import { CardWrapper } from '../../../shared/card'
-import TabHeader from '../../../shared/tab/TabHeader'
 import { toaster } from '../../../utils/custom-functions'
 import FileSharingTab from './FileSharingTab'
-import GeneralTab from './GeneralTab'
 import NotificationAndMessageTab from './NotificationAndMessageTab'
 import PermissionsTab from './PermissionsTab'
-import { TeamRole } from '../../../constants'
+import InviteMembers from './InviteMembers'
+import TeamSignUp from './TeamSignUp'
+import AutoAddUsers from './AutoAddUsers'
+import ChannelManagement from './ChannelManagement'
 
 const TeamSetting = () => {
-  const [activeTab, setActiveTab] = useState('1')
+  const [open, setOpen] = useState<string>('1')
   const { data } = queries.useGetTeamSetting()
   const { mutate, isPending } = mutations.useUpdateTeamSetting()
 
@@ -24,12 +26,9 @@ const TeamSetting = () => {
       },
     })
   }
-  const tabItems = [
-    { id: '1', icon: 'setting-stroke', label: 'general' },
-    { id: '2', icon: 'security', label: 'permissions' },
-    { id: '3', icon: 'file-transfer', label: 'file_sharing' },
-    { id: '4', icon: 'chat-new', label: 'notifications_messages' },
-  ]
+  const toggle = (id: string) => {
+    setOpen(id)
+  }
 
   return (
     <Formik
@@ -71,30 +70,69 @@ const TeamSetting = () => {
             <Col xl="12">
               <CardWrapper
                 heading={{
-                  title: 'team_settings',
+                  title: 'team_permissions',
                 }}
               >
                 <Form className="login-form vertical-tabs">
                   <Row>
-                    <Col xl="3" lg="4">
-                      <TabHeader vertical activeId={activeTab} setActiveId={setActiveTab} tabs={tabItems} />
-                    </Col>
-                    <Col xl="9" lg="8">
-                      <TabContent activeTab={activeTab}>
-                        <TabPane tabId="1">
-                          <GeneralTab />
-                        </TabPane>
-                        <TabPane tabId="2">
+                    <Accordion open={open} toggle={toggle}>
+                      <AccordionItem>
+                        <AccordionHeader targetId="1">Invite Members</AccordionHeader>
+                        <AccordionBody accordionId="1">
+                          <InviteMembers />
+                        </AccordionBody>
+                      </AccordionItem>
+
+                      <AccordionItem>
+                        <AccordionHeader targetId="2">Team sign up permissions</AccordionHeader>
+                        <AccordionBody accordionId="2">
+                          <TeamSignUp />
+                        </AccordionBody>
+                      </AccordionItem>
+
+                      <AccordionItem>
+                        <AccordionHeader targetId="3">Automatically add users to the team</AccordionHeader>
+                        <AccordionBody accordionId="3">
+                          <AutoAddUsers />
+                        </AccordionBody>
+                      </AccordionItem>
+
+                      <AccordionItem>
+                        <AccordionHeader targetId="4">Channel Management</AccordionHeader>
+                        <AccordionBody accordionId="4">
+                          <ChannelManagement />
+                        </AccordionBody>
+                      </AccordionItem>
+
+                      <AccordionItem>
+                        <AccordionHeader targetId="5">Permissions</AccordionHeader>
+                        <AccordionBody accordionId="5">
                           <PermissionsTab />
-                        </TabPane>
-                        <TabPane tabId="3">
+                        </AccordionBody>
+                      </AccordionItem>
+
+                      <AccordionItem>
+                        <AccordionHeader targetId="6">File sharing permissions</AccordionHeader>
+                        <AccordionBody accordionId="6">
                           <FileSharingTab />
-                        </TabPane>
-                        <TabPane tabId="4">
+                        </AccordionBody>
+                      </AccordionItem>
+
+                      <AccordionItem>
+                        <AccordionHeader targetId="7">Notifications & Messages</AccordionHeader>
+                        <AccordionBody accordionId="7">
                           <NotificationAndMessageTab />
-                        </TabPane>
-                      </TabContent>
-                    </Col>
+                        </AccordionBody>
+                      </AccordionItem>
+
+                      {/* <AccordionItem>
+                        <AccordionHeader targetId="1">General</AccordionHeader>
+                        <AccordionBody accordionId="1">
+                          <GeneralTab />
+                        </AccordionBody>
+                      </AccordionItem> */}
+                    </Accordion>
+
                     <div className="form-actions">
                       <SolidButton loading={isPending} color="secondary" title="submit" type="submit" />
                     </div>

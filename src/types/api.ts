@@ -51,6 +51,15 @@ export interface FindTeamResponse {
   teams: Team[]
 }
 
+export interface ChannelResponse {
+  total: number
+  page: number
+  limit: number
+  counts: TeamCount
+  channels: SingleCustomField[]
+  members?: SingleCustomField[]
+}
+
 export interface AccountResponse {
   user: {
     name: string
@@ -99,6 +108,7 @@ export interface TeamUser {
 
 export interface SingleTeam {
   id: number
+  user_id: number
   name: string
   email: string
   created_at: string // ISO string format
@@ -148,6 +158,15 @@ export interface TeamCreateResponse {
 export interface SetupProfileResponse {
   token: string
   teamMemberRole: string
+  fields?: CustomField[]
+  message?: string
+  user?: {
+    id: number
+    email: string
+    name: string
+  }
+  showTeamsScreen?: boolean
+  teamId?: number
 }
 
 export interface CustomField {
@@ -163,10 +182,14 @@ export interface SingleCustomField {
   field_name: string
   description: string
   created_at: string // ISO string format
+  display_name?: string
+  joined_at?: string
   created_by: CustomField
   team_role: string
   status: string
   fields: CustomField[]
+  channel_name?: string
+  channel_id?: number
 }
 
 export interface CustomFieldListResponse {
@@ -383,4 +406,8 @@ export interface MuteChatPayload {
 export interface UnmuteChatPayload {
   target_id: string | number
   target_type: string
+}
+
+export interface CustomFieldPayload {
+  value:string
 }

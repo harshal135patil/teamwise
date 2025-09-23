@@ -20,6 +20,7 @@ const TableWrapper = ({
   },
   // Import/Export
   importExportConfig,
+  activeTab,
   refetch,
   // Actions
   handleBulkActions,
@@ -34,6 +35,10 @@ const TableWrapper = ({
   const [searchText, setSearchText] = useState(search.term)
   const [selectedRowsCount, setSelectedRowsCount] = useState(0)
   const [selectedRowsData, setSelectedRowsData] = useState<any[]>([])
+
+  useEffect(() => {
+    setSearchText('')
+  }, [activeTab])
 
   useEffect(() => {
     setSearchText(search.term)
@@ -58,12 +63,9 @@ const TableWrapper = ({
 
   return (
     <>
-      
       <div className="custom-selection-box flex-between margin-b-18">
         <div className="table-controls-left common-flex-start gap-3">
-
           <PerPage itemsPerPage={pagination.size} onChange={pagination.onSizeChange} />
-
 
           <div className="action-button common-flex-start gap-2">
             {showDelete && selectedRowsCount > 0 && (
@@ -73,10 +75,9 @@ const TableWrapper = ({
               >
                 <SvgIcon iconId="table-delete" className="common-svg-hw danger-fill-stroke" />
                 {t('Delete')} ({selectedRowsCount})
-              </SolidButton> 
+              </SolidButton>
             )}
 
-         
             {importExportConfig && (
               <ImportExport
                 importExport={{
@@ -94,7 +95,6 @@ const TableWrapper = ({
           </div>
         </div>
 
-  
         {search && (
           <div className="login-form">
             <div className="login-input custom-search-input">
@@ -116,7 +116,7 @@ const TableWrapper = ({
         return cloneElement(child as ReactElement<any>, {
           setSelectedRowsCount,
           onSelectionChange: handleSelectionChange,
-        });
+        })
       })}
 
       <div className="flex-between pagination-footer-wrapper">

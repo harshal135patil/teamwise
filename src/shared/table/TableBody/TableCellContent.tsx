@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Fragment } from 'react/jsx-runtime'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
@@ -91,12 +91,18 @@ export const TableCellContent = <T extends Record<string, any>>({
       )
 
     case COLUMN_TYPE.StatusSwitch: {
-      const activeValue = field.formatOptions?.statusSwitch?.activeValue ?? 'active'
-      const [isSwitchOn, setIsSwitchOn] = useState(val === activeValue)
+      const isCurrentlyActive = field.formatOptions?.statusSwitch?.activeValue === val
+      const [isSwitchOn, setIsSwitchOn] = useState(isCurrentlyActive)
+
       const [showConfirmation, setShowConfirmation] = useState(false)
       const dispatch = useAppDispatch()
       const { loading } = useAppSelector((state) => state.loader)
       const switchRef = useRef<HTMLInputElement>(null)
+
+      useEffect(() => {
+        const newActiveState = field.formatOptions?.statusSwitch?.activeValue === val
+        setIsSwitchOn(newActiveState)
+      }, [val, field.formatOptions?.statusSwitch?.activeValue])
 
       const handleToggle = () => {
         if (loading) return
@@ -131,7 +137,11 @@ export const TableCellContent = <T extends Record<string, any>>({
           setShowConfirmation(false)
           dispatch(hideLoader())
         } catch (err) {
+          if (switchRef.current) {
+            switchRef.current.checked = isSwitchOn
+          }
           dispatch(hideLoader())
+          setShowConfirmation(false)
         }
       }
 

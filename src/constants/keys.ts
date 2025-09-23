@@ -29,6 +29,7 @@ export const KEYS = {
   VERIFY_OTP: 'verify-otp',
   IMPORT_CSV: 'import-csv',
   EXPORT_CSV: 'export-csv',
+  CUSTOM_FIELDS: 'custom-fields',
   // chat
   GET_CONVERSATIONS: 'get-conversations',
   GET_MESSAGES: '/message',
@@ -46,6 +47,7 @@ export const KEYS = {
   REMOVE_REACTION: 'message/reaction/remove',
   PIN_CONVERSATION: 'message/conversation/pin',
   GET_TEAM_CHANNELS: 'channel/team',
+  GET_CHANNEL_MEMBERS: 'channel/members',
   GET_ALL_FILES: 'getAllFiles',
   // Channel
   GET_CHANNEL: 'channel/:id',

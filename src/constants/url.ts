@@ -38,6 +38,7 @@ const URL = {
     DeleteTeamMember: 'team/users',
     UpdateCustomField: 'custom-field/update',
     UpdateTeamSetting: 'team-setting/update',
+    UserCustomFields: 'custom-field/user/value',
   },
   Chat: {
     GetConversations: 'message/conversations',
@@ -66,6 +67,7 @@ const URL = {
   },
   Channel: {
     GetChannel: 'channel/info/:id',
+    GetChannelMembers: 'channel/members',
     LeaveChannel: 'channel/leave',
     RemoveChannelMember: 'channel/members/remove',
     UpdateChannelMemberRole: 'channel/members/update/role',

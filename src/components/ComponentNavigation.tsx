@@ -23,6 +23,7 @@ import ReturningUser from './authentication/team-pages/returning-user'
 import SetupProfile from './authentication/team-pages/setup-profile'
 import TermReview from './authentication/team-pages/term-review'
 import WelcomeTeam from './authentication/team-pages/welcome-team'
+import CustomFields from './authentication/team-pages/custom-fields'
 
 const authScreens: Screen[] = ['email', 'password', 'forgotPassword', 'otp', 'resetPassword']
 
@@ -112,7 +113,7 @@ const ComponentNavigation = () => {
       {screen === 'redirectScreen' && <ReturningUser />}
       {screen === 'webScreen' && <WebLayout />}
       {/* {screen === 'customFields' && <TeamInfo />} */}
-      {/* {screen === 'customFields' && <CustomFields />} */}
+      {screen === 'customFields' && <CustomFields />}
       {screen === 'channelBanner' && <ChannelBanner />}
       {screen === 'createChannel' && <CreateChannel />}
       {screen === 'inviteChannel' && <InviteMembers />}

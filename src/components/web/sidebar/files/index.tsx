@@ -1,34 +1,33 @@
-import { FC, MouseEvent, useMemo, useState } from 'react';
-import { queries } from '../../../../api';
-import { ImageBaseUrl } from '../../../../constants';
-import { SvgIcon } from '../../../../shared/icons';
-import { GalleryMedia, MediaGallery } from '../../../../shared/swiper';
-import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
-import { setFileModalOpen } from '../../../../store/slices/admin/layoutSlice';
-import { ChatParams, FileItem } from '../../../../types/common';
-import { downloadFile, getFileColor, getFileIcon } from '../../utils/custom-functions';
-import Renderer from '../../chat/widgets/Renderer';
+import { FC, MouseEvent, useMemo, useState } from 'react'
+import { queries } from '../../../../api'
+import { ImageBaseUrl } from '../../../../constants'
+import { SvgIcon } from '../../../../shared/icons'
+import { GalleryMedia, MediaGallery } from '../../../../shared/swiper'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
+import { setFileModalOpen } from '../../../../store/slices/admin/layoutSlice'
+import { ChatParams, FileItem } from '../../../../types/common'
+import { downloadFile, getFileColor, getFileIcon } from '../../utils/custom-functions'
+import Renderer from '../../chat/widgets/Renderer'
 
 interface FilesProps {
-  selectedChatId?: string;
+  selectedChatId?: string
 }
 
 const Files: FC<FilesProps> = () => {
-  const { selectedChat } = useAppSelector((store) => store.chat);
-  const dispatch = useAppDispatch();
-  const [expandedSection, setExpandedSection] = useState<string | null>('images');
-  const [showMediaModal, setShowMediaModal] = useState(false);
-  const [activeMediaIndex, setActiveMediaIndex] = useState(0);
+  const { selectedChat } = useAppSelector((store) => store.chat)
+  const dispatch = useAppDispatch()
+  const [expandedSection, setExpandedSection] = useState<string | null>('images')
+  const [showMediaModal, setShowMediaModal] = useState(false)
+  const [activeMediaIndex, setActiveMediaIndex] = useState(0)
 
-  const chatParams: ChatParams = selectedChat ? { id: selectedChat.id, type: selectedChat.type } : { id: '', type: '' };
+  const chatParams: ChatParams = selectedChat ? { id: selectedChat.id, type: selectedChat.type } : { id: '', type: '' }
 
-  const { data: filesData, isLoading: filesLoading, error: filesError } = queries.useGetAllFiles(chatParams);
-  console.log("🚀 ~ Files ~ filesData:", filesData);
+  const { data: filesData, isLoading: filesLoading, error: filesError } = queries.useGetAllFiles(chatParams)
 
   const allFiles = useMemo(() => {
-    if (!filesData?.files) return [];
-    return filesData.files;
-  }, [filesData]);
+    if (!filesData?.files) return []
+    return filesData.files
+  }, [filesData])
 
   const filesByType = useMemo(() => {
     return {
@@ -36,9 +35,8 @@ const Files: FC<FilesProps> = () => {
       links: allFiles.filter((file: FileItem) => file.type === 'link'),
       videos: allFiles.filter((file: FileItem) => file.type === 'video'),
       files: allFiles.filter((file: FileItem) => file?.type === 'file'),
-    };
-  }, [allFiles]);
-  console.log("🚀 ~ Files ~ filesByType:", filesByType);
+    }
+  }, [allFiles])
 
   const galleryMedia = useMemo((): GalleryMedia[] => {
     const images = filesByType.images.map((file: FileItem) => ({
@@ -48,7 +46,8 @@ const Files: FC<FilesProps> = () => {
       fileName: file.fileName,
       type: 'image' as const,
       fileType: file.fileType,
-    }));
+      originalFile: file,
+    }))
 
     const videos = filesByType.videos.map((file: FileItem) => ({
       src: `${ImageBaseUrl || ''}${file.fileUrl}`,
@@ -57,23 +56,24 @@ const Files: FC<FilesProps> = () => {
       fileName: file.fileName,
       type: 'video' as const,
       fileType: file.fileType,
-    }));
+      originalFile: file,
+    }))
 
-    return [...images, ...videos];
-  }, [filesByType.images, filesByType.videos]);
+    return [...images, ...videos]
+  }, [filesByType.images, filesByType.videos])
 
   const handleDownload = async (file: FileItem, e: MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    await downloadFile(file.fileUrl, file.fileName, file.fileType);
-  };
+    e.preventDefault()
+    e.stopPropagation()
+    await downloadFile(file.fileUrl, file.fileName, file.fileType)
+  }
 
   const toggleSection = (section: string) => {
-    setExpandedSection(expandedSection === section ? null : section);
-  };
+    setExpandedSection(expandedSection === section ? null : section)
+  }
 
   const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
+    const date = new Date(dateString)
     return date.toLocaleDateString('en-US', {
       month: '2-digit',
       day: '2-digit',
@@ -81,19 +81,25 @@ const Files: FC<FilesProps> = () => {
       hour: '2-digit',
       minute: '2-digit',
       hour12: true,
-    });
-  };
+    })
+  }
 
-  const handleMediaClick = (_file: FileItem, index: number) => {
-    setActiveMediaIndex(index);
-    setShowMediaModal(true);
-    dispatch(setFileModalOpen(true));
-  };
+  const handleMediaClick = (file: FileItem) => {
+    const galleryIndex = galleryMedia.findIndex(
+      (media) => media.messageId === file.messageId && media.fileName === file.fileName && media.type === file.type,
+    )
+
+    if (galleryIndex !== -1) {
+      setActiveMediaIndex(galleryIndex)
+      setShowMediaModal(true)
+      dispatch(setFileModalOpen(true))
+    }
+  }
 
   const handleCloseMediaModal = () => {
-    setShowMediaModal(false);
-    dispatch(setFileModalOpen(false));
-  };
+    setShowMediaModal(false)
+    dispatch(setFileModalOpen(false))
+  }
 
   const renderFileGrid = (files: FileItem[], sectionKey: string) => {
     if (filesLoading) {
@@ -101,7 +107,7 @@ const Files: FC<FilesProps> = () => {
         <div className="files-loading-state">
           <p>Loading files...</p>
         </div>
-      );
+      )
     }
 
     if (filesError) {
@@ -109,7 +115,7 @@ const Files: FC<FilesProps> = () => {
         <div className="files-error-state">
           <p>Error loading files</p>
         </div>
-      );
+      )
     }
 
     if (files.length === 0) {
@@ -117,18 +123,18 @@ const Files: FC<FilesProps> = () => {
         <div className="files-empty-state">
           <p>No {sectionKey} found</p>
         </div>
-      );
+      )
     }
 
     return (
       <div className="files-grid custom-scrollbar">
-        {files.map((file: FileItem, index: number) => (
+        {files.map((file: FileItem) => (
           <div
             key={file.id}
             className="file-grid-item"
             onClick={() => {
               if (file.type === 'image' || file.type === 'video') {
-                handleMediaClick(file, index);
+                handleMediaClick(file)
               }
               // Do not set onClick for links; let <a> tags handle it
             }}
@@ -140,8 +146,8 @@ const Files: FC<FilesProps> = () => {
                   alt={file.fileName}
                   className="file-thumbnail image-thumbnail"
                   onError={(e) => {
-                    const target = e.target as HTMLImageElement;
-                    target.src = '/images/user/placeholder.png';
+                    const target = e.target as HTMLImageElement
+                    target.src = '/images/user/placeholder.png'
                   }}
                 />
               ) : file.type === 'video' ? (
@@ -154,7 +160,7 @@ const Files: FC<FilesProps> = () => {
                   onClick={(e: MouseEvent) => {
                     // Fallback: Open fileUrl if no <a> is clicked
                     if (!(e.target as HTMLElement).closest('a')) {
-                      window.open(file.fileUrl || '#', '_blank', 'noopener,noreferrer');
+                      window.open(file.fileUrl || '#', '_blank', 'noopener,noreferrer')
                     }
                   }}
                 >
@@ -181,19 +187,15 @@ const Files: FC<FilesProps> = () => {
               </div>
               {file.type !== 'link' && (
                 <div className="download-icon-svg">
-                  <SvgIcon
-                    iconId="download-icon"
-                    onClick={(e) => handleDownload(file, e)}
-                    className="download-icon"
-                  />
+                  <SvgIcon iconId="download-icon" onClick={(e) => handleDownload(file, e)} className="download-icon" />
                 </div>
               )}
             </div>
           </div>
         ))}
       </div>
-    );
-  };
+    )
+  }
 
   if (!selectedChat) {
     return (
@@ -203,7 +205,7 @@ const Files: FC<FilesProps> = () => {
           <p>Select a chat to view files</p>
         </div>
       </div>
-    );
+    )
   }
 
   const accordionSections = [
@@ -235,7 +237,7 @@ const Files: FC<FilesProps> = () => {
       count: filesByType.files.length,
       files: filesByType.files,
     },
-  ];
+  ]
 
   return (
     <div className="files-accordion-container cusotm-scrollbar">
@@ -278,7 +280,7 @@ const Files: FC<FilesProps> = () => {
         />
       )}
     </div>
-  );
-};
+  )
+}
 
-export default Files;
+export default Files
