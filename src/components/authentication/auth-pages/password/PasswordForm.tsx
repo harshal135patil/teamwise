@@ -50,6 +50,7 @@ const PasswordForm = () => {
           dispatch(setScreen('webScreen'))
         }
       }
+      // dispatch(setScreen('customFields'))
 
       dispatch(hideLoader())
     } catch (error) {

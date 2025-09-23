@@ -1673,20 +1673,19 @@ li {
   display: flex;
   align-items: start;
   justify-content: center;
-  height: calc(100vh - 66px - 63px);
+  height: calc(100vh - 0px - 63px);
   min-height: calc(100vh - 242px);
   overflow: auto;
-  overflow-x: hidden;
+  overflow-x: hidden; 
   overflow-y: auto;
-
   .custom-reminder-section {
     padding: 20px 17px;
     border-radius: 8px;
     margin-top: 45px;
-    position: absolute;
+    position: absolute; 
     top: 0;
-    background-color: rgba(var(--white), 1);
-    justify-items: center; 
+    background-color: rgba(var(--white), 1); 
+    justify-items: center;
 
     .reminder-content {
       .reminder-icon {
@@ -1726,12 +1725,12 @@ li {
     .reminder-header {
       font-size: 12px;
       font-weight: 600;
-      color: rgba(var(--text-title-color), 1);
+      color: rgba(var(--text-title-color), 1); 
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin: 16px 0px 0px;
       padding: 0 4px;
-      justify-items: center;
+      justify-items: center; 
     }
 
     .reminder-item {
@@ -2282,8 +2281,8 @@ li {
   }
 
   .react-datepicker__current-month {
-    color: rgba(var(--subtitle-color), 1);
-    font-weight: 600;
+    color: rgba(var(--text-title-color), 1) ;
+    font-weight: 500;
     font-size: 14px;
     margin-bottom: 24px;
   }
@@ -2295,7 +2294,7 @@ li {
   }
 
   .react-datepicker__day-name {
-    color: rgba(var(--subtitle-color), 1);
+    color: rgba(var(--text-title-color), 1) ;
     font-size: 12px;
     font-weight: 500;
     width: 28px;
@@ -2313,7 +2312,7 @@ li {
   }
 
   .react-datepicker__day {
-    color: rgba(var(--subtitle-color), 1) !important;
+    color: rgba(var(--text-title-color), 1) !important;
     width: 28px;
     height: 28px; 
     line-height: 28px;
@@ -2323,7 +2322,9 @@ li {
     cursor: pointer;
     transition: all 0.2s ease;
     &--selected {
-      color: rgba(var(--white),1) !important;
+      color: rgba(var(--primary-color),1) !important;
+      background-color: unset !important;
+      border: 1px solid rgba(var(--primary-color),1);
     }
     &:hover {
       background-color: rgba(var(--primary-color), 1) !important;
@@ -2373,9 +2374,12 @@ li {
       width: 6px;
       height: 6px;
     }
-
+    .react-datepicker__navigation-icon::before {
+      top: 12px;
+    }
     &:hover .react-datepicker__navigation-icon::before {
       border-color: rgba(var(--primary-color), 1); 
+
     }
   }
 
@@ -2442,7 +2446,7 @@ li {
   font-size: 14px;
   padding: 12px;
   background-color: rgba(var(--primary-color), 1);
-  border-radius: 6px;
+  border-radius: 8px;
   margin-bottom: 16px;
   font-weight: 600; 
 }

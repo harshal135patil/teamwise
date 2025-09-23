@@ -2,7 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 import { Screen, ScreenState } from '../../types'
 
 const initialState: ScreenState = {
-  screen: 'email',
+  screen: 'customFields',
   currentTab: "home"
 }
 

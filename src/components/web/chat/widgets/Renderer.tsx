@@ -6,8 +6,6 @@ import { useAppSelector } from '../../../../store/hooks'
 import { RendererProps } from '../../../../types'
 
 const Renderer = memo(({ value, mentions = [], message, hideTime = false }: RendererProps) => {
-  console.log('hideTime ::', hideTime)
-
   const [isEmpty, setIsEmpty] = useState(false)
   const [isEmojiOnly, setIsEmojiOnly] = useState(false)
   const rendererRef = useRef<HTMLDivElement>(null)

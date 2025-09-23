@@ -5,7 +5,7 @@ import { SolidButton } from '../../../../shared/button'
 import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { addChannelMember } from '../../../../store/slices/channelSlice'
-import { ChannelRole } from '../../../../constants'
+import { ChannelRole, SOCKET } from '../../../../constants'
 
 const AddChannelMember = ({ setAddMembersModal }: any) => {
   const [selectedMembers, setSelectedMembers] = useState<any>([])
@@ -34,7 +34,7 @@ const AddChannelMember = ({ setAddMembersModal }: any) => {
             dispatch(addChannelMember(member))
           })
 
-          socket.emit('member-added-to-channel', {
+          socket.emit(SOCKET.Listeners.Member_Added_To_Channel, {
             channelId: selectedChat?.id,
             userIds: selectedMembers.map((m: any) => m.value),
             channel: {

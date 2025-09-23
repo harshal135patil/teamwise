@@ -11,41 +11,47 @@ import { AcknowledgementModal } from './shared/modal'
 import { queries } from './api'
 import { useAppSelector } from './store/hooks'
 import { setTeamSetting, hidePermissionModal } from './store/slices/teamSettingSlice'
+import { useAccountSockets } from './utils/hooks'
+import SocketProvider from './layout/web/components/SocketProvider'
 
 // Inner component that uses Redux hooks
 function AppContent() {
   const isAdmin = window.location.pathname.startsWith('/admin')
-  const dispatch = useDispatch();
-  const { permissionModal } = useAppSelector((state) => state.teamSetting);
-  const { isAuthenticated } = useAppSelector((state) => state.auth);
-  
+  const dispatch = useDispatch()
+  const { permissionModal } = useAppSelector((state) => state.teamSetting)
+  const { isAuthenticated } = useAppSelector((state) => state.auth)
+
   // Only fetch team settings when user is authenticated
-  const { data: teamSettingData } = queries.useGetTeamSetting({ enabled: !!isAuthenticated });
+  const { data: teamSettingData } = queries.useGetTeamSetting({ enabled: !!isAuthenticated })
 
   useEffect(() => {
     if (isAuthenticated && teamSettingData?.teamSetting) {
-      dispatch(setTeamSetting(teamSettingData.teamSetting as any));
+      dispatch(setTeamSetting(teamSettingData.teamSetting as any))
     }
-  }, [isAuthenticated, teamSettingData, dispatch]);
+  }, [isAuthenticated, teamSettingData, dispatch])
+
+  useAccountSockets()
 
   return (
     <InternetConnectionWrapper>
-      {isAdmin ? (
-        <RouterProvider router={Router} />
-      ) : (
-        <BrowserRouter>
-          <ComponentNavigation />
-        </BrowserRouter>
-      )}
-      <ToastContainer />
-      <AcknowledgementModal
-        isOpen={permissionModal.isOpen}
-        onClose={() => dispatch(hidePermissionModal())}
-        title={permissionModal.title}
-        content={permissionModal.content}
-        variant={permissionModal.variant}
-        okText="Got it"
-      />
+      <SocketProvider>
+        {isAdmin ? (
+          <RouterProvider router={Router} />
+        ) : (
+          <BrowserRouter>
+            <ComponentNavigation />
+          </BrowserRouter>
+        )}
+        <ToastContainer />
+        <AcknowledgementModal
+          isOpen={permissionModal.isOpen}
+          onClose={() => dispatch(hidePermissionModal())}
+          title={permissionModal.title}
+          content={permissionModal.content}
+          variant={permissionModal.variant}
+          okText="Got it"
+        />
+      </SocketProvider>
     </InternetConnectionWrapper>
   )
 }

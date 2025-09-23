@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import WebLayout from '../layout/web'
 import Error403 from '../pages/ErrorPage403'
+import { setSidebarToggle } from '../store/slices/admin/layoutSlice'
 import { setScreen } from '../store/slices/screenSlice'
 import { RootState } from '../store/store'
 import { Screen } from '../types'
@@ -20,10 +21,8 @@ import InviteTeam from './authentication/team-pages/invite-team'
 import JoinTeam from './authentication/team-pages/join-team'
 import ReturningUser from './authentication/team-pages/returning-user'
 import SetupProfile from './authentication/team-pages/setup-profile'
-import TeamInfo from './authentication/team-pages/team-info'
 import TermReview from './authentication/team-pages/term-review'
 import WelcomeTeam from './authentication/team-pages/welcome-team'
-import { setSidebarToggle } from '../store/slices/admin/layoutSlice'
 
 const authScreens: Screen[] = ['email', 'password', 'forgotPassword', 'otp', 'resetPassword']
 
@@ -80,14 +79,14 @@ const ComponentNavigation = () => {
 
   useEffect(() => {
     const handleResize = () => {
-      const width = window.innerWidth;
-      dispatch(setSidebarToggle(width >= 991));
-    };
+      const width = window.innerWidth
+      dispatch(setSidebarToggle(width >= 991))
+    }
 
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, [dispatch]);
+    handleResize()
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [dispatch])
 
   useEffect(() => {
     if (screen && screen !== 'redirectScreen') {
@@ -112,7 +111,8 @@ const ComponentNavigation = () => {
       {screen === 'termsAndConditions' && <TermReview />}
       {screen === 'redirectScreen' && <ReturningUser />}
       {screen === 'webScreen' && <WebLayout />}
-      {screen === 'customFields' && <TeamInfo />}
+      {/* {screen === 'customFields' && <TeamInfo />} */}
+      {/* {screen === 'customFields' && <CustomFields />} */}
       {screen === 'channelBanner' && <ChannelBanner />}
       {screen === 'createChannel' && <CreateChannel />}
       {screen === 'inviteChannel' && <InviteMembers />}

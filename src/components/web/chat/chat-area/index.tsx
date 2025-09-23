@@ -206,12 +206,12 @@ const ChatArea = ({
       )
     }
 
-    socket.on('message-pin', handleMessagePin)
-    socket.on('message-unpin', handleMessageUnpin)
+    socket.on(SOCKET.Listeners.Message_Pin, handleMessagePin)
+    socket.on(SOCKET.Listeners.Message_Unpin, handleMessageUnpin)
 
     return () => {
-      socket.off('message-pin', handleMessagePin)
-      socket.off('message-unpin', handleMessageUnpin)
+      socket.off(SOCKET.Listeners.Message_Pin, handleMessagePin)
+      socket.off(SOCKET.Listeners.Message_Unpin, handleMessageUnpin)
     }
   }, [dispatch])
 
@@ -265,12 +265,12 @@ const ChatArea = ({
       }
     }
 
-    socket.on('message-status-updated', handleMessageStatusUpdated)
-    socket.on('messages-read', handleMessagesRead)
+    socket.on(SOCKET.Listeners.Message_Status_Updated, handleMessageStatusUpdated)
+    socket.on(SOCKET.Listeners.Messages_Read, handleMessagesRead)
 
     return () => {
-      socket.off('message-status-updated', handleMessageStatusUpdated)
-      socket.off('messages-read', handleMessagesRead)
+      socket.off(SOCKET.Listeners.Message_Status_Updated, handleMessageStatusUpdated)
+      socket.off(SOCKET.Listeners.Messages_Read, handleMessagesRead)
     }
   }, [selectedChat, dispatch])
 

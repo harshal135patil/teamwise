@@ -1,48 +1,49 @@
-import { toast } from 'react-toastify';
-import { toaster } from '../utils/custom-functions';
-import { socket } from './socket-setup';
+import { toast } from 'react-toastify'
+import { SOCKET } from '../constants'
+import { toaster } from '../utils/custom-functions'
 import { NotificationService } from './notification.service'
+import { socket } from './socket-setup'
 
 export interface CallParticipant {
-  userId: string;
-  socketId: string;
-  name: string;
-  avatar?: string;
-  isVideoEnabled: boolean;
-  isAudioEnabled: boolean;
-  stream?: MediaStream | null; // Changed from undefined to null to match potential null values
-  joinedAt?: Date;
+  userId: string
+  socketId: string
+  name: string
+  avatar?: string
+  isVideoEnabled: boolean
+  isAudioEnabled: boolean
+  stream?: MediaStream | null // Changed from undefined to null to match potential null values
+  joinedAt?: Date
 }
 
 export interface CallState {
-  callId: string | null;
-  isInCall: boolean;
-  isInitiator: boolean;
-  callType: 'audio' | 'video';
-  chatType: 'dm' | 'channel';
-  chatId: string | null;
-  chatName: string | null;
-  participants: Map<string, CallParticipant>;
-  localStream: MediaStream | null;
-  isVideoEnabled: boolean;
-  isAudioEnabled: boolean;
-  isScreenSharing: boolean;
-  callStartTime: Date | null;
-  individualJoinTime?: Date | null;
-  callStatus: 'idle' | 'calling' | 'ringing' | 'connected' | 'ended';
-  targetBusy: boolean;
+  callId: string | null
+  isInCall: boolean
+  isInitiator: boolean
+  callType: 'audio' | 'video'
+  chatType: 'dm' | 'channel'
+  chatId: string | null
+  chatName: string | null
+  participants: Map<string, CallParticipant>
+  localStream: MediaStream | null
+  isVideoEnabled: boolean
+  isAudioEnabled: boolean
+  isScreenSharing: boolean
+  callStartTime: Date | null
+  individualJoinTime?: Date | null
+  callStatus: 'idle' | 'calling' | 'ringing' | 'connected' | 'ended'
+  targetBusy: boolean
   waitingIncoming: {
-    callId: string;
-    chatId: string;
-    chatType: 'dm' | 'channel';
-    callType: 'audio' | 'video';
-    chatName: string;
+    callId: string
+    chatId: string
+    chatType: 'dm' | 'channel'
+    callType: 'audio' | 'video'
+    chatName: string
     initiator: {
-      userId: string;
-      name: string;
-      avatar?: string;
-    };
-  } | null;
+      userId: string
+      name: string
+      avatar?: string
+    }
+  } | null
 }
 
 const initialCallState: CallState = {
@@ -85,18 +86,18 @@ class WebRTCService {
 
   private rtcConfiguration: RTCConfiguration = {
     iceServers: [
-      { urls: "stun:stun.l.google.com:19302" },
-      { urls: "stun:stun1.l.google.com:19302" },
-      { urls: "stun:stun2.l.google.com:19302" },
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' },
       {
-        urls: ["turn:116.74.126.0:3478", "turn:116.74.126.0:3478?transport=tcp"],
-        username: "myuser",
-        credential: "mypassword",
+        urls: ['turn:116.74.126.0:3478', 'turn:116.74.126.0:3478?transport=tcp'],
+        username: 'myuser',
+        credential: 'mypassword',
       },
     ],
-    iceTransportPolicy: "all",
-    bundlePolicy: "max-bundle",
-    rtcpMuxPolicy: "require",
+    iceTransportPolicy: 'all',
+    bundlePolicy: 'max-bundle',
+    rtcpMuxPolicy: 'require',
     iceCandidatePoolSize: 10,
   }
 
@@ -133,7 +134,7 @@ class WebRTCService {
       try {
         const active = JSON.parse(stored)
         if (active.callId && active.chatId) {
-          socket.emit('rejoin-call', {
+          socket.emit(SOCKET.Emitters.Rejoin_Call, {
             callId: active.callId,
             channelId: active.chatId,
             user: {
@@ -196,7 +197,7 @@ class WebRTCService {
         joinedAt: new Date(),
       })
       if (this.callState.callId) {
-        socket.emit('initiate-call', {
+        socket.emit(SOCKET.Emitters.Initiate_Call, {
           callId: this.callState.callId,
           chatId,
           chatType,
@@ -216,8 +217,8 @@ class WebRTCService {
       this.callingTimer = setTimeout(() => {
         if (this.callState.callStatus === 'calling' && this.callState.callId) {
           this.endCall()
-        } 
-      }, 20000) 
+        }
+      }, 20000)
       this.saveActiveCall()
       this.notifyStateChange()
       return true
@@ -265,7 +266,7 @@ class WebRTCService {
       })
 
       if (this.callState.callId) {
-        socket.emit('accept-call', {
+        socket.emit(SOCKET.Emitters.Accept_Call, {
           callId: this.callState.callId,
           user: {
             userId: currentUser.id,
@@ -404,7 +405,7 @@ class WebRTCService {
   declineWaitingCall() {
     if (this.callState.waitingIncoming) {
       if (this.callState.waitingIncoming.callId) {
-        socket.emit('decline-call', { callId: this.callState.waitingIncoming.callId })
+        socket.emit(SOCKET.Emitters.Decline_Call, { callId: this.callState.waitingIncoming.callId })
       }
       NotificationService.stopCallSound() // Stop ringtone on decline
       this.callState.waitingIncoming = null
@@ -466,7 +467,7 @@ class WebRTCService {
     }
     NotificationService.stopCallSound()
     if (this.callState.callId) {
-      socket.emit('end-call', {
+      socket.emit(SOCKET.Emitters.End_Call, {
         callId: this.callState.callId,
         isInitiator: this.callState.isInitiator,
         chatType: this.callState.chatType,
@@ -502,7 +503,7 @@ class WebRTCService {
     }
 
     NotificationService.stopCallSound()
-    socket.emit('decline-call', { callId })
+    socket.emit(SOCKET.Emitters.Decline_Call, { callId })
 
     this.callState = { ...initialCallState }
     this.notifyStateChange()
@@ -524,7 +525,7 @@ class WebRTCService {
       })
 
       if (this.callState.callId) {
-        socket.emit('toggle-video', {
+        socket.emit(SOCKET.Emitters.Toggle_Video, {
           callId: this.callState.callId,
           isVideoEnabled: videoTrack.enabled,
         })
@@ -553,7 +554,7 @@ class WebRTCService {
       })
 
       if (this.callState.callId) {
-        socket.emit('toggle-audio', {
+        socket.emit(SOCKET.Emitters.Toggle_Audio, {
           callId: this.callState.callId,
           isAudioEnabled: audioTrack.enabled,
         })
@@ -706,7 +707,7 @@ class WebRTCService {
 
     pc.onicecandidate = (event) => {
       if (event.candidate && this.callState.callId) {
-        socket.emit('ice-candidate', {
+        socket.emit(SOCKET.Emitters.Ice_Candidate, {
           callId: this.callState.callId,
           targetUserId: userId,
           candidate: event.candidate,
@@ -755,7 +756,7 @@ class WebRTCService {
         await pc.setLocalDescription(offer)
 
         if (this.callState.callId) {
-          socket.emit('webrtc-offer', {
+          socket.emit(SOCKET.Emitters.Webrtc_Offer, {
             callId: this.callState.callId,
             targetUserId: userId,
             offer,
@@ -819,7 +820,7 @@ class WebRTCService {
 
   private syncCurrentStateWithNewParticipant(userId: string) {
     if (this.callState.callId) {
-      socket.emit('sync-participant-state', {
+      socket.emit(SOCKET.Emitters.Sync_Participant_State, {
         callId: this.callState.callId,
         targetUserId: userId,
         audioState: this.callState.isAudioEnabled,
@@ -909,7 +910,7 @@ class WebRTCService {
           if (this.callState.callStatus === 'ringing' && this.callState.callId) {
             this.declineCall(this.callState.callId)
           }
-        }, 1000000) 
+        }, 1000000)
         this.notifyStateChange()
         this.notifyParticipantUpdate()
       }
@@ -918,7 +919,7 @@ class WebRTCService {
     socket.on('call-participants-sync', (data) => {
       const { callId, participants } = data
       if (this.callState.callId === callId) {
-        participants.forEach((participant: any) => { 
+        participants.forEach((participant: any) => {
           this.callState.participants.set(participant.userId, {
             userId: participant.userId,
             socketId: participant.socketId,
@@ -1039,7 +1040,7 @@ class WebRTCService {
       }
     })
 
-    socket.on('webrtc-offer', async (data) => {
+    socket.on(SOCKET.Emitters.Webrtc_Offer, async (data) => {
       const { offer, fromUserId } = data
 
       try {
@@ -1065,7 +1066,7 @@ class WebRTCService {
         await pc.setLocalDescription(answer)
 
         if (this.callState.callId) {
-          socket.emit('webrtc-answer', {
+          socket.emit(SOCKET.Emitters.Webrtc_Answer, {
             callId: this.callState.callId,
             targetUserId: fromUserId,
             answer,
@@ -1082,7 +1083,7 @@ class WebRTCService {
       }
     })
 
-    socket.on('webrtc-answer', async (data) => {
+    socket.on(SOCKET.Emitters.Webrtc_Answer, async (data) => {
       const { answer, fromUserId } = data
       const pc = this.peerConnections.get(fromUserId)
 
@@ -1107,7 +1108,7 @@ class WebRTCService {
       }
     })
 
-    socket.on('ice-candidate', async (data) => {
+    socket.on(SOCKET.Emitters.Ice_Candidate, async (data) => {
       const { candidate, fromUserId } = data
       const pc = this.peerConnections.get(fromUserId)
 
@@ -1151,7 +1152,7 @@ class WebRTCService {
       }
     })
 
-    socket.on('sync-participant-state', (data) => {
+    socket.on(SOCKET.Emitters.Sync_Participant_State, (data) => {
       const { fromUserId, audioState, videoState } = data
       const participant = this.callState.participants.get(fromUserId)
       if (participant) {
@@ -1178,4 +1179,4 @@ class WebRTCService {
   }
 }
 
-export const webrtcService = new WebRTCService();
+export const webrtcService = new WebRTCService()

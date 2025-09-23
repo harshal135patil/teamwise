@@ -55,12 +55,22 @@ const PinMessage: FC<PinMessageProps> = ({ message }) => {
   // }
 
   return (
-    <div className="fw-medium">
-      <ChatAvatar data={message?.sender} name={message?.sender} customClass="avtar-md" />
-      <SenderName message={message} />
-      <span className="chat-time">{format(new Date(message?.created_at), 'HH:mm')}</span>
-      <SvgIcon iconId="pin" className="common-svg-hw-btn" onClick={pinUnpinMessage} />
-      <PinFavRenderer message={message} />
+    <div className="pin-message">
+      <div className='pin-message-img'>
+        <div>
+          <ChatAvatar data={message?.sender} name={message?.sender} customClass="avtar-md" />
+        </div>
+        <div className=''>
+          <SenderName message={message} />
+          <span className="chat-time">{format(new Date(message?.created_at), 'HH:mm')}</span>
+        </div>
+      </div>
+      <div className='pin-message-icon'>
+        <SvgIcon iconId="pin" className="common-svg-hw-btn" onClick={pinUnpinMessage} />
+      </div>
+      <div>
+        <PinFavRenderer message={message} />
+      </div>
     </div>
   )
 }

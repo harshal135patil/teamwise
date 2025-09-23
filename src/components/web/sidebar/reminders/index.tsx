@@ -60,32 +60,47 @@ const Reminders = () => {
   }
 
   return (
-    <div className="reminder-section custom-scrollbar">
+    <div className={`reminder-section custom-scrollbar ${reminderState == 'reminder' ? 'reminder-width' : ''}`}>
       {isLoading ? (
         'Loading Reminders...'
       ) : reminderState === 'reminder' ? (
-        <div className="custom-reminder-section">
-          <div className="reminder-header">UPCOMING REMINDERS</div>
 
-          {upcomingReminders.length > 0 ? (
-            upcomingReminders.map((rem) => (
-              <div key={rem.id} className="reminder-item">
-                <div className="reminder-note">{rem.note}</div>
-                <div className="reminder-type">{getReminderForDisplay(rem)}</div>
-                <div className="reminder-time">{formatReminderTime(rem.remind_at)}</div>
-              </div>
-            ))
-          ) : (
-            <div className="reminder-content">
-              <div className="reminder-icon">
-                <SvgIcon iconId="remider" className="common-svg-lg" />
-              </div> 
-              <div className="reminder-text">
-                <h6>All done!</h6>
-                <span>You do not have any upcoming reminders.</span>
-              </div>
-            </div>
-          )}
+        <div className="custom-reminder-section">
+          {upcomingReminders?.length ? <div className="reminder-action">
+            <SolidButton color="primary" className="w-100" onClick={() => setReminderState('create-reminder')}>
+              <SvgIcon iconId="plus" className="common-svg-btn" /> Create a Reminder
+            </SolidButton>
+          </div> : null}
+          <div className='upcoming-reminder'>
+            <div className="reminder-header">Upcoming Reminders</div>
+            {upcomingReminders.length > 0 ? (
+              upcomingReminders.map((rem) => (
+                <div key={rem.id} className="reminder-item">
+                  <div className="reminder-note">{rem.note}</div>
+                  <div className="reminder-type">{getReminderForDisplay(rem)}</div>
+                  <div className="reminder-time">{formatReminderTime(rem.remind_at)}</div>
+                </div>
+              ))
+            ) : (
+              <>
+                <div className="reminder-content">
+                  <div className="reminder-icon">
+                    <SvgIcon iconId="remider" className="common-svg-lg" />
+                  </div>
+                  <div className="reminder-text">
+                    <h6>All done!</h6>
+                    <span>You do not have any upcoming reminders.</span>
+                  </div>
+                </div>
+                <div className="reminder-action">
+                  <SolidButton color="primary" className="w-100" onClick={() => setReminderState('create-reminder')}>
+                    <SvgIcon iconId="plus" className="common-svg-btn" /> Create a Reminder
+                  </SolidButton>
+                </div>
+
+              </>
+            )}
+          </div>
 
           {completedReminders.length > 0 && (
             <div className="hide-completed-toggle" onClick={toggleShowCompleted}>
@@ -105,12 +120,6 @@ const Reminders = () => {
               ))}
             </div>
           )}
-
-          <div className="reminder-action">
-            <SolidButton color="primary" className="w-100" onClick={() => setReminderState('create-reminder')}>
-              <SvgIcon iconId="plus" className="common-svg-btn" /> Create a Reminder
-            </SolidButton>
-          </div>
         </div>
       ) : (
         <CreateReminder onBack={handleBackToReminder} />

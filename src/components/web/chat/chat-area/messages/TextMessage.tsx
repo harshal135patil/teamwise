@@ -4,7 +4,6 @@ import Renderer from '../../widgets/Renderer'
 
 const TextMessage: FC<MessageTypeProps> = memo((props) => {
   const { message, hideTime } = props
-  console.log('props ::', props)
 
   return (
     // <MessageWrapper {...props}>

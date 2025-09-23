@@ -1,4 +1,4 @@
-import { useEffect, ReactNode } from 'react'
+import { ReactNode, useEffect } from 'react'
 import { CHAT_CONSTANTS, SOCKET, STORAGE_KEYS } from '../../../constants'
 import { socket } from '../../../services/socket-setup'
 import { useAppSelector } from '../../../store/hooks'
@@ -32,7 +32,7 @@ const SocketProvider = ({ children }: SocketProviderProps) => {
       // Set up heartbeat for status updates
       if (socket.connected && user?.id) {
         heartbeatInterval = setInterval(() => {
-          socket.emit('request-status-update')
+          socket.emit(SOCKET.Emitters.Request_Status_Update)
         }, CHAT_CONSTANTS.USER_STATUS_HEARTBEAT) // Every 5 minutes
       }
 

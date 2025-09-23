@@ -38,10 +38,7 @@ const MessageInput = ({
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const plainText = replyingTo?.content ? extractTextWithMentions(replyingTo.content) : ''
   const isMyMessage = user.id == replyingTo?.sender.id
-  console.log("replyingTo ::",replyingTo);
-  
 
-  // Helper function to get message preview based on type
   const getMessagePreview = (message: ReplyMessage | null) => {
     if (!message) return null
 

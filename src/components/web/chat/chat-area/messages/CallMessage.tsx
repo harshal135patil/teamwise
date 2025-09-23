@@ -1,4 +1,5 @@
 import { FC, JSX, useEffect, useMemo, useState } from 'react'
+import { SOCKET } from '../../../../../constants'
 import { socket } from '../../../../../services/socket-setup'
 import { CallState, webrtcService } from '../../../../../services/webrtc.service'
 import { SvgIcon } from '../../../../../shared/icons'
@@ -100,9 +101,9 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
       }
     }
 
-    socket.on('message-updated', handleCallUpdate)
+    socket.on(SOCKET.Listeners.Message_Updated, handleCallUpdate)
     return () => {
-      socket.off('message-updated', handleCallUpdate)
+      socket.off(SOCKET.Listeners.Message_Updated, handleCallUpdate)
     }
   }, [message.id])
 
@@ -251,7 +252,7 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
   const handleJoinCall = () => {
     if (isChannelCall && callStatus === 'ongoing' && !isCurrentUserInCall) {
       // Emit rejoin call event
-      socket.emit('rejoin-call', {
+      socket.emit(SOCKET.Emitters.Rejoin_Call, {
         callId: callId,
         channelId: message.channel_id,
         user: {

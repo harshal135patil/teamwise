@@ -6,7 +6,7 @@ import { Channel, DM, MessageType, SOCKET } from '../../../constants'
 import { NotificationService } from '../../../services/notification.service'
 import { socket } from '../../../services/socket-setup'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
-import { removeChannelMember, updateMemberRole } from '../../../store/slices/channelSlice'
+import { removeChannelMember } from '../../../store/slices/channelSlice'
 import {
   addNewChat,
   deleteMessage,
@@ -25,7 +25,7 @@ import {
 import { updateMultipleUserStatus, updateUserStatus } from '../../../store/slices/userStatusSlice'
 import Store from '../../../store/store'
 import { ExtendedChatItem } from '../../../types'
-import { ID, Reaction } from '../../../types/common'
+import { Reaction } from '../../../types/common'
 import { isChatMuted } from '../../../utils/mute-utils'
 import {
   DeletedMessagePayload,
@@ -35,13 +35,11 @@ import {
   PinMessagePayload,
   UpdatedMessagePayload,
 } from '../utils/notificationUtils'
-import { logout } from '../../../store/slices/authSlice'
 
 export const useSocketHandlers = () => {
   const dispatch = useAppDispatch()
   const { user } = useAppSelector((store) => store.auth)
   const { selectedChatMessages, selectedChat } = useAppSelector((store) => store.chat)
-  const { team } = useAppSelector((store) => store.team)
   const queryClient = useQueryClient()
 
   useEffect(() => {
@@ -222,12 +220,6 @@ export const useSocketHandlers = () => {
     //     }),
     //   )
     // }
-
-    const handleAccountDeactivation = (data: { team_id: ID }) => {
-      if (team.id == data?.team_id) {
-        Store.dispatch(logout())
-      }
-    }
 
     const handleReceiveMessage = (newMessage: any) => {
       const currentState = Store.getState().chat
@@ -463,19 +455,19 @@ export const useSocketHandlers = () => {
       dispatch(updateChannelMembers({ channelId, memberIds: newMemberIds ?? [] }))
     }
 
-    const handleMemberRemovedFromChannel = ({ channelId, userId }: { channelId: string; userId: string }) => {
-      // If the current user was removed, remove the channel from their sidebar
-      if (userId === user?.id) {
-        dispatch(removeChannelFromChats({ channelId }))
-        // If the user was viewing this channel, clear the selected chat
-        if (selectedChat?.id === channelId) {
-          dispatch(selectChat(null as unknown as ExtendedChatItem))
-        }
-      } else {
-        // If another user was removed, update the channel member list
-        dispatch(removeChannelMember(userId))
-      }
-    }
+    // const handleMemberRemovedFromChannel = ({ channelId, userId }: { channelId: string; userId: string }) => {
+    //   // If the current user was removed, remove the channel from their sidebar
+    //   if (userId === user?.id) {
+    //     dispatch(removeChannelFromChats({ channelId }))
+    //     // If the user was viewing this channel, clear the selected chat
+    //     if (selectedChat?.id === channelId) {
+    //       dispatch(selectChat(null as unknown as ExtendedChatItem))
+    //     }
+    //   } else {
+    //     // If another user was removed, update the channel member list
+    //     dispatch(removeChannelMember(userId))
+    //   }
+    // }
 
     const handleMemberLeftChannel = ({ channelId, userId }: { channelId: string; userId: string }) => {
       // If the current user left, remove the channel from their sidebar
@@ -492,48 +484,48 @@ export const useSocketHandlers = () => {
     }
 
     // Add a new handler for when the current user leaves a channel
-    const handleChannelLeft = ({ channelId, userId }: { channelId: string; userId: string }) => {
-      // This is specifically for when the current user leaves
-      if (userId === user?.id) {
-        dispatch(removeChannelFromChats({ channelId }))
-        // If the user was viewing this channel, clear the selected chat
-        if (selectedChat?.id === channelId) {
-          dispatch(selectChat(null as unknown as ExtendedChatItem))
-        }
-      }
-    }
+    // const handleChannelLeft = ({ channelId, userId }: { channelId: string; userId: string }) => {
+    //   // This is specifically for when the current user leaves
+    //   if (userId === user?.id) {
+    //     dispatch(removeChannelFromChats({ channelId }))
+    //     // If the user was viewing this channel, clear the selected chat
+    //     if (selectedChat?.id === channelId) {
+    //       dispatch(selectChat(null as unknown as ExtendedChatItem))
+    //     }
+    //   }
+    // }
 
-    const handleMemberAddedToChannel = ({
-      channelId,
-      userIds,
-      channel,
-    }: {
-      channelId: string
-      userIds?: string[]
-      channel?: any
-      members?: any[]
-    }) => {
-      const safeUserIds = userIds || []
+    // const handleMemberAddedToChannel = ({
+    //   channelId,
+    //   userIds,
+    //   channel,
+    // }: {
+    //   channelId: string
+    //   userIds?: string[]
+    //   channel?: any
+    //   members?: any[]
+    // }) => {
+    //   const safeUserIds = userIds || []
 
-      dispatch(updateChannelMembers({ channelId, memberIds: safeUserIds }))
+    //   dispatch(updateChannelMembers({ channelId, memberIds: safeUserIds }))
 
-      if (user?.id && safeUserIds.includes(user.id) && channel) {
-        dispatch(
-          addNewChat({
-            type: 'channel',
-            id: channelId,
-            name: channel.name,
-            latest_message_at: new Date().toISOString(),
-            pinned: false,
-            last_message: null,
-          }),
-        )
-      }
-    }
+    //   if (user?.id && safeUserIds.includes(user.id) && channel) {
+    //     dispatch(
+    //       addNewChat({
+    //         type: 'channel',
+    //         id: channelId,
+    //         name: channel.name,
+    //         latest_message_at: new Date().toISOString(),
+    //         pinned: false,
+    //         last_message: null,
+    //       }),
+    //     )
+    //   }
+    // }
 
-    const handleMemberRoleUpdated = ({ userId, newRole }: { userId: string; newRole: string }) => {
-      dispatch(updateMemberRole({ userId, newRole: newRole as any }))
-    }
+    // const handleMemberRoleUpdated = ({ userId, newRole }: { userId: string; newRole: string }) => {
+    //   dispatch(updateMemberRole({ userId, newRole: newRole as any }))
+    // }
 
     // Message status and updates
     const handleUpdateMessageUpdate = ({
@@ -658,11 +650,10 @@ export const useSocketHandlers = () => {
       dispatch(updateMessageReactions({ messageId: data.message_id, reactions: data.reactions }))
     }
 
-    // Register all socket listeners
     socket.on(SOCKET.Listeners.Message_Status_Updated, handleUpdateMessageUpdate)
     socket.on(SOCKET.Listeners.User_Status_Update, handleUserStatusUpdate)
     socket.on(SOCKET.Listeners.Bulk_Status_Update, handleBulkUserStatusUpdate)
-    socket.on('message-favorite', handleMessageFavoriteState)
+    socket.on(SOCKET.Listeners.Message_Favorite, handleMessageFavoriteState)
     socket.on(SOCKET.Listeners.Message_Pin, handleMessagePinState)
     socket.on(SOCKET.Listeners.Message_Updated, handleMessageUpdated)
     socket.on(SOCKET.Listeners.Receive_Message, handleReceiveMessage)
@@ -671,16 +662,15 @@ export const useSocketHandlers = () => {
     socket.on(SOCKET.Listeners.Channel_Added, handleChannelAdded)
     socket.on(SOCKET.Listeners.New_Channel, handleChannelAdded)
     socket.on(SOCKET.Listeners.Members_Added, handleMembersAdded)
-    socket.on('member-removed-from-channel', handleMemberRemovedFromChannel)
+    // socket.on('member-removed-from-channel', handleMemberRemovedFromChannel)
     socket.on('member-left-channel', handleMemberLeftChannel)
-    socket.on('channel-left', handleChannelLeft)
-    socket.on('member-added-to-channel', handleMemberAddedToChannel)
-    socket.on('member-role-updated', handleMemberRoleUpdated)
+    // socket.on('channel-left', handleChannelLeft)
+    // socket.on(SOCKET.Listeners.Member_Added_To_Channel, handleMemberAddedToChannel)
+    // socket.on('member-role-updated', handleMemberRoleUpdated)
     socket.on(SOCKET.Listeners.Message_Reaction_Updated, handleMessageReactionUpdated)
-    socket.on('account-deactivated', handleAccountDeactivation)
 
     return () => {
-      socket.off('message-favorite', handleMessageFavoriteState)
+      socket.off(SOCKET.Listeners.Message_Favorite, handleMessageFavoriteState)
       socket.off(SOCKET.Listeners.Receive_Message, handleReceiveMessage)
       socket.off(SOCKET.Listeners.User_Status_Update, handleUserStatusUpdate)
       socket.off(SOCKET.Listeners.Bulk_Status_Update, handleBulkUserStatusUpdate)
@@ -688,17 +678,16 @@ export const useSocketHandlers = () => {
       socket.off(SOCKET.Listeners.Channel_Added, handleChannelAdded)
       socket.off(SOCKET.Listeners.Channel_Deleted, handleChannelDeleted)
       socket.off(SOCKET.Listeners.Members_Added, handleMembersAdded)
-      socket.off('member-removed-from-channel', handleMemberRemovedFromChannel)
+      // socket.off('member-removed-from-channel', handleMemberRemovedFromChannel)
       socket.off('member-left-channel', handleMemberLeftChannel)
-      socket.off('channel-left', handleChannelLeft)
-      socket.off('member-added-to-channel', handleMemberAddedToChannel)
-      socket.off('member-role-updated', handleMemberRoleUpdated)
+      // socket.off('channel-left', handleChannelLeft)
+      // socket.off(SOCKET.Listeners.Member_Added_To_Channel, handleMemberAddedToChannel)
+      // socket.off('member-role-updated', handleMemberRoleUpdated)
       socket.off(SOCKET.Listeners.Message_Status_Updated, handleUpdateMessageUpdate)
       socket.off(SOCKET.Listeners.Message_Deleted, handleMessageDeleted)
       socket.off(SOCKET.Listeners.Message_Updated, handleMessageUpdated)
       socket.off(SOCKET.Listeners.Message_Pin, handleMessagePinState)
       socket.off(SOCKET.Listeners.Message_Reaction_Updated, handleMessageReactionUpdated)
-      socket.on('account-deactivated', handleAccountDeactivation)
     }
   }, [dispatch, user, selectedChatMessages, selectedChat, queryClient])
 }

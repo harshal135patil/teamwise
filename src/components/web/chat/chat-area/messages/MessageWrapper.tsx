@@ -51,7 +51,7 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
     //   () => (pinnedById != null ? getUserNameForPin(pinnedById, pinData) : 'Unknown User'),
     //   [pinnedById, getUserNameForPin, pinData],
     // )
-    const [isHovered, setIsHovered] = useState(false)
+    const [, setIsHovered] = useState(false)
 
     const messageMetaData = useMemo(() => getMetadata(message), [message])
     const isForwarded = useMemo(() => (messageMetaData && messageMetaData?.forwarded) || false, [messageMetaData])
@@ -158,13 +158,13 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
                   // style={{
                   //   display: 'inline-flex',
                   //   justifyContent: 'end',
-                  //   position: 'relative', 
+                  //   position: 'relative',
                   //   maxWidth: '50%',
                   // }}
                 >
                   {children}
-                  {!isEditing && !hideActions && isHovered && (
-                    // {!isEditing && !hideActions && (
+                  {/* {!isEditing && !hideActions && isHovered && ( */}
+                     {!isEditing && !hideActions && (
                     <MessageActions
                       actionPermission={actionPermission}
                       onReply={onReply}

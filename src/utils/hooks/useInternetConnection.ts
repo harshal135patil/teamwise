@@ -7,7 +7,7 @@ interface UseInternetConnectionReturn {
   retry: () => void
 }
 
-export const useInternetConnection = (): UseInternetConnectionReturn => {
+const useInternetConnection = (): UseInternetConnectionReturn => {
   const [isOnline, setIsOnline] = useState(navigator.onLine) // Use navigator.onLine as initial state
   const [isChecking, setIsChecking] = useState(true) // Start with checking state
 
@@ -98,3 +98,5 @@ export const useInternetConnection = (): UseInternetConnectionReturn => {
     retry
   }
 }
+
+export default useInternetConnection

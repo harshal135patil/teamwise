@@ -108,13 +108,12 @@
     }
 
     .show {
-      >.nav-link {
+      > .nav-link {
         color: rgba(var(--white), 1);
         background-color: rgba(var(--primary-color), 1);
       }
     }
   }
-
 }
 
 .profile-section {
@@ -510,7 +509,9 @@
 
 /*======= Button-color  ======= */
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color)) {
+  $btn-color
+    in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color))
+{
   .btn-#{$btn-name} {
     border-color: $btn-color;
     color: rgba(var(--white), 1);
@@ -533,7 +534,9 @@ $btn-color in ((primary, variables.$primary-color), (secondary, variables.$secon
 
 /*======= Button-lg-settings ======= */
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color)) {
+  $btn-color
+    in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color))
+{
   .btn-lg-#{$btn-name} {
     border-color: $btn-color;
     color: rgba(var(--white), 1) !important;
@@ -588,26 +591,26 @@ $btn-color in ((primary, variables.$primary-color), (secondary, variables.$secon
     display: none;
     appearance: none;
 
-    &:checked+.radio-label::before {
+    &:checked + .radio-label::before {
       border-color: variables.$secondary-color;
       box-shadow: 0 0 0 1px variables.$secondary-color;
     }
 
-    &:checked+.radio-label::after {
+    &:checked + .radio-label::after {
       transform: translateY(-50%) scale(1);
       opacity: 1;
     }
 
-    &:focus+.radio-label::before {
+    &:focus + .radio-label::before {
       border-color: variables.$secondary-color;
     }
 
-    &:disabled+.radio-label::before {
+    &:disabled + .radio-label::before {
       background-color: rgba(var(--light-gray-color), 1);
       border-color: rgba(var(--light-gray-color), 1);
     }
 
-    &:disabled+.radio-label::after {
+    &:disabled + .radio-label::after {
       background-color: variables.$white;
       opacity: 0.5;
     }
@@ -650,61 +653,61 @@ $btn-color in ((primary, variables.$primary-color), (secondary, variables.$secon
   }
 
   &.radio-secondary {
-    .radio-input:checked+.radio-label::before {
+    .radio-input:checked + .radio-label::before {
       border-color: variables.$secondary-color;
       box-shadow: 0 0 0 1px variables.$secondary-color;
     }
 
-    .radio-input:checked+.radio-label::after {
+    .radio-input:checked + .radio-label::after {
       background-color: variables.$secondary-color;
     }
 
-    .radio-input:focus+.radio-label::before {
+    .radio-input:focus + .radio-label::before {
       border-color: variables.$secondary-color;
     }
   }
 
   &.radio-primary {
-    .radio-input:checked+.radio-label::before {
+    .radio-input:checked + .radio-label::before {
       border-color: rgba(var(--primary-color), 1);
       box-shadow: 0 0 0 1px rgba(var(--primary-color), 1);
     }
 
-    .radio-input:checked+.radio-label::after {
+    .radio-input:checked + .radio-label::after {
       background-color: rgba(var(--primary-color), 1);
     }
 
-    .radio-input:focus+.radio-label::before {
+    .radio-input:focus + .radio-label::before {
       border-color: rgba(var(--primary-color), 1);
     }
   }
 
   &.radio-danger {
-    .radio-input:checked+.radio-label::before {
+    .radio-input:checked + .radio-label::before {
       border-color: variables.$danger-color;
       box-shadow: 0 0 0 1px variables.$danger-color;
     }
 
-    .radio-input:checked+.radio-label::after {
+    .radio-input:checked + .radio-label::after {
       background-color: variables.$danger-color;
     }
 
-    .radio-input:focus+.radio-label::before {
+    .radio-input:focus + .radio-label::before {
       border-color: variables.$danger-color;
     }
   }
 
   &.radio-success {
-    .radio-input:checked+.radio-label::before {
+    .radio-input:checked + .radio-label::before {
       border-color: variables.$success-color;
       box-shadow: 0 0 0 1px variables.$success-color;
     }
 
-    .radio-input:checked+.radio-label::after {
+    .radio-input:checked + .radio-label::after {
       background-color: variables.$success-color;
     }
 
-    .radio-input:focus+.radio-label::before {
+    .radio-input:focus + .radio-label::before {
       border-color: variables.$success-color;
     }
   }
@@ -943,10 +946,14 @@ $theme-colors: (
 /*=========== Button Opacity Styles ===========*/
 
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $btn-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .btn-bg-#{$btn-name} {
     color: $btn-color;
     background-color: rgba($btn-color, 0.07);
@@ -1161,6 +1168,10 @@ $btn-color in ((primary, variables.$primary-color),
 
     .react-select__menu-list {
       max-height: 200px !important;
+      body.dark & {
+        background-color: #121316;
+        color: rgba(var(--white), 1);
+      }
     }
 
     .react-select__option {
@@ -1226,7 +1237,6 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   .btn-danger {
-
     &:active &:focus-visible,
     &:focus,
     &.disable {
@@ -1474,6 +1484,8 @@ $btn-color in ((primary, variables.$primary-color),
     border-bottom-left-radius: 8px;
     border-bottom-right-radius: 8px;
   }
+  .file-preview-container {
+  }
 }
 
 .custom-vertical-tab-card {
@@ -1666,7 +1678,6 @@ $btn-color in ((primary, variables.$primary-color),
     }
   }
 }
-
 
 /*=========== Loader ===========*/
 
@@ -1883,7 +1894,6 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 @keyframes right {
-
   0%,
   100% {
     transform: translateY(-10px);
@@ -1895,7 +1905,6 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 @keyframes left {
-
   0%,
   100% {
     transform: translateY(10px);
@@ -1957,7 +1966,7 @@ $btn-color in ((primary, variables.$primary-color),
       }
     }
 
-    input[type='checkbox']:checked+.custom-checkbox {
+    input[type='checkbox']:checked + .custom-checkbox {
       &::before {
         background-color: rgba(var(--white), 1);
         border-color: rgba(var(--search-input-color), 1);
@@ -2402,7 +2411,6 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   @keyframes typing-bounce {
-
     0%,
     80%,
     100% {
@@ -2460,10 +2468,14 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $btn-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .btn-outline-badge-#{$btn-name} {
     color: $btn-color;
     background-color: rgba($btn-color, 0.09) !important;
@@ -2511,6 +2523,7 @@ $btn-color in ((primary, variables.$primary-color),
         .chat-messages {
           .reminder-message-content {
             span {
+              text-align: start;
               color: rgba(var(--message-sub-title), 1);
             }
           }
@@ -2518,6 +2531,33 @@ $btn-color in ((primary, variables.$primary-color),
 
         .reply-preview {
           margin: 10px 0px 0px 12px !important;
+        }
+      }
+    }
+
+    &.sent {
+      .message-align {
+        .chat-content {
+          .chat-messages {
+            .chat-messages-width {
+              flex-direction: column;
+              max-width: 100%;
+              margin-left: auto;
+            }
+          }
+        }
+      }
+    }
+    &.received {
+      .message-align {
+        .chat-content {
+          .chat-messages {
+            .chat-messages-width {
+              flex-direction: column;
+              max-width: 100%;
+              margin-left: auto;
+            }
+          }
         }
       }
     }
@@ -2538,6 +2578,286 @@ $btn-color in ((primary, variables.$primary-color),
 .reminder-section {
   color: rgba(var(--white), 1) !important;
 
+  .custom-reminder-section {
+    padding: 20px 17px;
+    border-radius: 8px;
+    margin-top: 0px;
+    position: absolute;
+    width: 100%;
+    top: 0;
+    background-color: rgba(var(--white), 1);
+    justify-items: center;
+
+    .upcoming-reminder {
+      width: 100%;
+      padding: 15px;
+      background-color: rgba(var(--white), 1);
+      border-radius: 8px;
+      margin-top: 50px;
+
+      .reminder-header {
+        text-align: center;
+        margin-bottom: 0px;
+
+      }
+      .reminder-content {
+        .reminder-icon {
+          top: 0px;
+          left: 139px;
+        }
+      }
+    }
+
+    .completed-reminders-section {
+      width: 100%;
+    }
+
+    .hide-completed-toggle {
+      padding: 0px !important;
+
+      .toggle-text {
+        font-weight: 600;
+        color: rgba(var(--text-title-color), 1);
+      }
+
+      .common-svg-hw {
+        fill: rgba(var(--text-title-color), 1) !important;
+        stroke: none !important;
+      }
+
+      &:hover {
+        .common-svg-hw {
+          fill: rgba(var(--message-sub-title), 1) !important;
+          stroke: none !important;
+          color: rgba(var(--message-sub-title), 1) !important;
+        }
+      }
+    }
+
+    .reminder-item {
+      display: flex;
+      align-items: start;
+      flex-direction: column;
+      border-radius: 6px !important;
+      background-color: unset !important;
+      border-color: rgba(var(--input-border), 1) !important;
+      border-left: 3px solid rgba(var(--warning-color), 1) !important;
+      padding: 12px 8px !important;
+
+      .reminder-note {
+        color: rgba(var(--text-title-color), 1);
+      }
+
+      .reminder-type {
+        margin-bottom: 0px;
+        color: rgba(var(--subtitle-color), 1);
+      }
+    }
+
+    .reminder-content {
+      .reminder-icon {
+        cursor: pointer;
+        position: absolute;
+        top: -25px;
+        left: 140px;
+        text-align: center;
+        background-color: rgba(var(--primary-color), 1);
+        border: 5px solid rgba(var(--primary-color), 1);
+        height: 51px;
+        width: 51px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 100%;
+      }
+
+      .reminder-text {
+        margin: 22px 0px 0px;
+        text-align: center;
+
+        h6 {
+          font-weight: 700;
+          font-style: bold;
+          color: rgba(var(--subtitle-color), 1);
+        }
+
+        span {
+          font-size: 13px;
+          font-weight: 400;
+          color: rgba(var(--subtitle-color), 1);
+        }
+      }
+    }
+
+    .reminder-header {
+      font-size: 16px;
+      font-weight: 600;
+      color: rgba(var(--text-title-color), 1);
+      text-transform: capitalize;
+      letter-spacing: 0.5px;
+      margin: 0px 0px 16px;
+      padding: 0 4px;
+      justify-items: center;
+    }
+
+    .reminder-item {
+      background-color: #36394a;
+      border: 1px solid #484b5c;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 8px;
+      position: relative;
+      transition: all 0.2s ease;
+      justify-items: center;
+    }
+
+    .reminder-item:hover {
+      background-color: #3a3d4e;
+      border-color: #5a5d6e;
+    }
+
+    .reminder-item.completed {
+      opacity: 0.6;
+      background-color: #32354a;
+      border-color: #404357;
+    }
+
+    .reminder-note {
+      font-size: 14px;
+      font-weight: 500;
+      color: #ffffff;
+      margin-bottom: 4px;
+      line-height: 1.4;
+    }
+
+    .reminder-type {
+      font-size: 12px;
+      color: #8b8d98;
+      margin-bottom: 4px;
+      font-weight: 400;
+    }
+
+    .reminder-time {
+      font-size: 12px;
+      color: #8b8d98;
+      font-weight: 400;
+    }
+
+    // .reminder-content {
+    //   display: flex;
+    //   flex-direction: column;
+    //   align-items: center;
+    //   justify-content: center;
+    //   padding: 40px 20px;
+    //   text-align: center;
+    // }
+
+    .reminder-icon {
+      margin-bottom: 16px;
+      justify-items: center;
+      justify-content: center;
+    }
+
+    .reminder-text h6 {
+      font-size: 16px;
+      font-weight: 600;
+      color: rgba(var(--white), 1);
+      margin-bottom: 8px;
+      margin: 0px;
+    }
+
+    .reminder-text span {
+      font-size: 14px;
+      color: #8b8d98;
+      line-height: 1.4;
+    }
+
+    .hide-completed-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      justify-items: center;
+      padding: 12px 16px;
+      margin: 16px 0 8px 0;
+      cursor: pointer;
+      color: #8b8d98;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .hide-completed-toggle:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+      color: rgba(var(--white), 1);
+    }
+
+    .toggle-text {
+      flex: 1;
+    }
+
+    .completed-reminders-section {
+      margin-top: 8px;
+    }
+
+    .reminder-action {
+      margin-top: 24px;
+      padding-top: 16px;
+      width: 100%;
+      border-top: 1px solid rgba(var(--input-border), 1);
+    }
+  }
+
+  &.reminder-width {
+    padding: 0px;
+
+    .custom-reminder-section {
+      padding: 20px !important;
+      margin-top: 0px;
+      max-width: 100%;
+      position: relative;
+      background-color: unset !important;
+      display: flex;
+      align-items: start;
+      flex-direction: column;
+      .upcoming-reminder {
+        margin-top: 0px ;
+      }
+
+      .reminder-action {
+        border-top: none !important;
+        margin: 12px 0 !important;
+        padding-top: 0px !important;
+      }
+
+      .hide-completed-toggle {
+        width: 100%;
+        margin: 16px 0 0px 0 !important;
+      }
+
+      .reminder-item {
+        width: 100%;
+
+        .reminder-note {
+          margin-bottom: 10px;
+        }
+      }
+
+      .reminder-header {
+        margin: 20px 0px 12px;
+        font-size: 16px;
+        padding: 0px;
+        text-transform: capitalize !important;
+        color: rgba(var(--text-title-color), 1);
+      }
+    }
+
+    .reminder-action {
+      margin-top: 0px;
+    }
+  }
 }
 
 .reminder-loader {
@@ -2661,7 +2981,7 @@ $btn-color in ((primary, variables.$primary-color),
                 background-color: rgba(var(--primary-color), 0.09);
               }
 
-              +li {
+              + li {
                 border-top: 1px solid rgba(var(--input-border), 0.5);
               }
             }
@@ -3352,10 +3672,12 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   .react-datepicker__month-select {
-    background-color: rgba(var(--primary-color), 0.8);
-    color: rgba(var(--white), 1);
+    // background-color: rgba(var(--primary-color), 0.8);
+    border: 1px solid rgba(var(--primary-color), 1) !important;
+    color: rgba(var(--primary-color), 1);
     padding: 10px 10px;
     border-radius: 8px;
+    width: 100%;
     border: rgba(var(--white), 0.8);
     cursor: pointer;
 
@@ -3373,8 +3695,8 @@ $btn-color in ((primary, variables.$primary-color),
 
   .react-datepicker__year-dropdown-container {
     .react-datepicker__year-select {
-      background-color: rgba(var(--primary-color), 0.7);
-      color: rgba(var(--white), 1);
+      border: 1px solid rgba(var(--primary-color), 1) !important;
+      color: rgba(var(--primary-color), 1);
       padding: 10px 10px;
       border-radius: 8px;
       border: rgba(var(--white), 0.8);
@@ -3417,6 +3739,7 @@ $btn-color in ((primary, variables.$primary-color),
 
   .react-select__single-value {
     color: rgba(var(--white), 1);
+    margin-left: 8px !important;
   }
 
   .react-select__placeholder {
@@ -5177,7 +5500,23 @@ $btn-color in ((primary, variables.$primary-color),
     padding-bottom: 16px;
   }
 }
-
+.pin-message {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  padding: 15px;
+  flex-direction: column;
+  .pin-message-img {
+    display: flex;
+    align-items: start;
+    justify-content: center;
+    gap: 10px;
+  }
+  .pin-message-icon {
+    position: absolute;
+    right: 22px;
+  }
+}
 .files-grid {
   // display: grid;
   // grid-template-columns: repeat(2, 1fr);
@@ -5768,6 +6107,13 @@ $btn-color in ((primary, variables.$primary-color),
 .call-message.answered-call {
   border-left-color: rgba(var(--success-color), 1);
   background-color: rgba(var(--success-light-color), 1);
+  .call-icon-wrapper {
+    background-color: rgba(var(--success-color), 1);
+    svg {
+      stroke: rgba(var(--white), 1);
+      fill: none;
+    }
+  }
 }
 
 .call-message.no-answer-call {
@@ -6112,7 +6458,6 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   &.reminder-message {
-
     .chat-item {
       .avatar {
         background-color: rgba(var(--primary-color), 1);
@@ -6138,7 +6483,38 @@ $btn-color in ((primary, variables.$primary-color),
         }
       }
     }
+    &.reminder-message {
+      .chat-content {
+        display: flex;
+        align-items: center;
+      }
 
+      .chat-item {
+
+        .chat-content {
+          width: max-content;
+          justify-content: end;
+          background-color: rgba(var(--primary-color), 0.2);
+
+          .chat-messages {
+            padding: 4px 7px 4px 5px !important;
+
+            .chat-messages-width {
+              .reminder-message-content {
+                span {
+                  text-overflow: ellipsis;
+                  overflow: hidden;
+                  display: -webkit-box !important;
+                  -webkit-line-clamp: 1;
+                  -webkit-box-orient: vertical;
+                  white-space: normal;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
     &:has(.grouped-messages) {
       .message-align {
         .chat-content {
@@ -6152,11 +6528,20 @@ $btn-color in ((primary, variables.$primary-color),
     }
 
     &.reminder-message {
+      // .chat-item {
+      //   .chat-content {
+      //     .chat-messages {
+      //       .chat-messages-width {
+      //         max-width: 50% !important;
+      //       }
+      //     }
+      //   }
+      // }
+
       .chat-content {
         display: flex;
         align-items: center;
       }
-
 
       .message-align {
         .chat-content {
@@ -6166,6 +6551,18 @@ $btn-color in ((primary, variables.$primary-color),
           //   max-width: 100%;
           //   flex-direction: column;
           // }
+        }
+      }
+    }
+
+    .chat-item {
+      .chat-content {
+        .chat-messages {
+          &.replied-message {
+            .chat-messages-width {
+              max-width: 100%;
+            }
+          }
         }
       }
     }
@@ -6193,21 +6590,62 @@ $btn-color in ((primary, variables.$primary-color),
       }
     }
 
+    .chat-item {
+      margin-left: auto;
+
+      .chat-content {
+        .chat-messages {
+          &.replied-message {
+            .chat-messages-width {
+              max-width: 100%;
+            }
+          }
+        }
+      }
+    }
+
+    .message-align {
+      max-width: 50% !important;
+
+      .avatar {
+        min-height: 45px;
+        min-width: 45px;
+      }
+    }
+
     &.reminder-message {
       .chat-content {
         display: flex;
         align-items: center;
       }
 
+      .chat-item {
+        justify-content: end;
+        margin-left: auto;
+        text-align: end;
+        flex-direction: row-reverse;
 
-      .message-align {
         .chat-content {
-          // .chat-messages-reminder {
-          //   justify-content: flex-end;
-          //   position: relative;
-          //   max-width: 100%;
-          //   flex-direction: column;
-          // }
+          width: max-content;
+          justify-content: end;
+          background-color: rgba(var(--primary-color), 0.2);
+
+          .chat-messages {
+            padding: 4px 7px 4px 5px !important;
+
+            .chat-messages-width {
+              .reminder-message-content {
+                span {
+                  text-overflow: ellipsis;
+                  overflow: hidden;
+                  display: -webkit-box !important;
+                  -webkit-line-clamp: 1;
+                  -webkit-box-orient: vertical;
+                  white-space: normal;
+                }
+              }
+            }
+          }
         }
       }
     }
@@ -6312,13 +6750,13 @@ $btn-color in ((primary, variables.$primary-color),
         }
 
         &:has(.chat-messages.replied-message) {
-          background-color: rgba(var(--primary-color), 0.3);
+          background-color: rgba(var(--primary-color), 0.08);
           max-width: max-content;
           display: flex;
           margin-right: auto;
           align-items: center;
           text-align: start;
-          justify-content: start; 
+          justify-content: start;
         }
       }
     }
@@ -6326,21 +6764,6 @@ $btn-color in ((primary, variables.$primary-color),
 
   &.sent {
     .chat-item {
-      // &:hover {
-      //   .chat-messages {
-      //     &.replied-message {
-      //       position: relative;
-
-      //       .chat-messages-icon {
-      //         top: -130px !important;
-      //         right: -650px !important;
-      //         left: unset;
-      //         position: absolute;
-      //       }
-      //     }
-      //   }
-      // }
-
       .chat-content {
         .chat-messages {
           gap: 4px;
@@ -6377,7 +6800,7 @@ $btn-color in ((primary, variables.$primary-color),
         }
 
         &:has(.chat-messages.replied-message) {
-          background-color: rgba(var(--primary-color), 0.3);
+          background-color: rgba(var(--primary-color), 0.08);
           max-width: max-content;
           width: 50%;
           display: flex;
@@ -6386,10 +6809,7 @@ $btn-color in ((primary, variables.$primary-color),
           text-align: end;
           justify-content: end;
         }
-
-
       }
-
     }
 
     &:has(:not(.grouped-messages)) {
@@ -6416,7 +6836,7 @@ $btn-color in ((primary, variables.$primary-color),
         align-items: start !important;
 
         .chat-messages {
-          flex-direction: column; 
+          flex-direction: column;
           justify-content: start;
           align-items: start !important;
 
@@ -6424,7 +6844,7 @@ $btn-color in ((primary, variables.$primary-color),
             width: 100%;
             justify-content: end;
             display: flex;
-            flex-direction: column-reverse; 
+            flex-direction: column-reverse;
             align-items: end;
 
             .reply-preview {
@@ -6450,7 +6870,7 @@ $btn-color in ((primary, variables.$primary-color),
         }
 
         &:has(.chat-messages.replied-message) {
-          background-color: rgba(var(--primary-color), 0.3);
+          background-color: rgba(var(--primary-color), 0.08);
           max-width: max-content;
           width: 50%;
           display: flex;
@@ -6460,7 +6880,7 @@ $btn-color in ((primary, variables.$primary-color),
         }
       }
     }
-  } 
+  }
 }
 
 .contact-chat {

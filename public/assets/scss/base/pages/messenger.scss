@@ -213,6 +213,7 @@
       max-height: 100vh;
       position: relative;
 
+
       .recent-default {
         // min-height: calc(100vh);
         // overflow: auto;
@@ -253,15 +254,14 @@
 
         .user-profile-header {
           display: flex;
-          align-items: center;
+          align-items: center; 
           justify-content: space-between;
           padding: 11px 20px;
           background-color: rgba(var(--header-bg-color), 1);
           border-bottom: 1px solid rgba(var(--header-bg-color), 1);
-
           .mode-aligns {
             display: flex;
-            justify-content: center;
+            justify-content: center; 
             align-items: center;
             gap: 6px;
 
@@ -534,6 +534,7 @@
               margin-inline: 10px;
               border: 1px solid transparent;
               transition: all 0.4s ease-in-out;
+              border-radius: 8px;
               // &:first-child { 
               //   margin-top: -12px;
               // }
@@ -1293,6 +1294,7 @@
               gap: 8px;
               padding: 12px 20px;
               position: relative;
+              border-radius: 8px;
 
               &:hover {
                 .pin-icon {
@@ -1465,13 +1467,13 @@
               // background-color: rgba(var(--white-bg-header), 1);
               // border-color: rgba(var(--white-bg-header), 1);
 
-              &:hover,
-              &:focus,
-              &:focus-visible,
-              &:active {
-                background-color: rgba(var(--white-bg-header), 1) !important;
-                border-color: rgba(var(--white-bg-header), 1) !important;
-              }
+              // &:hover,
+              // &:focus,
+              // &:focus-visible,
+              // &:active {
+              //   background-color: rgba(var(--white-bg-header), 1) !important;
+              //   border-color: rgba(var(--white-bg-header), 1) !important;
+              // }
             }
 
             background-color: transparent;
@@ -2365,7 +2367,7 @@
             .reply-preview {
               margin: 11px 0px 0px 12px;
               padding: 4px 9px;
-              background-color: rgba(var(--primary-color), 0.06);
+              background-color: rgba(var(--primary-color), 16%);
               position: relative;
               cursor: pointer;
 
@@ -2388,6 +2390,10 @@
                   display: flex;
                   align-items: center;
                   gap: 6px;
+                  svg{
+                    fill: none;
+                    stroke: rgba(var(--title-color), 1);
+                  }
                 }
 
                 .edit-text {

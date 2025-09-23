@@ -11,7 +11,7 @@ import {
   UncontrolledDropdown,
 } from 'reactstrap'
 import { mutations, queries } from '../../../../api'
-import { ChannelRole, RoleType } from '../../../../constants'
+import { ChannelRole, RoleType, SOCKET } from '../../../../constants'
 import { socket } from '../../../../services/socket-setup'
 import { SvgIcon } from '../../../../shared/icons'
 import { ConfirmModal, SimpleModal } from '../../../../shared/modal'
@@ -133,19 +133,19 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
     }
 
     // Listen to socket events
-    socket.on('member-added-to-channel', handleMemberAddedToChannel)
-    socket.on('member-removed-from-channel', handleMemberRemovedFromChannel)
-    socket.on('member-role-updated', handleMemberRoleUpdated)
-    socket.on('member-left-channel', handleMemberLeftChannel)
-    socket.on('channel-left', handleChannelLeft)
+    socket.on(SOCKET.Listeners.Member_Added_To_Channel, handleMemberAddedToChannel)
+    socket.on(SOCKET.Listeners.Member_Removed_From_Channel, handleMemberRemovedFromChannel)
+    socket.on(SOCKET.Listeners.Member_Role_Updated, handleMemberRoleUpdated)
+    socket.on(SOCKET.Listeners.Member_Left_Channel, handleMemberLeftChannel)
+    socket.on(SOCKET.Listeners.Channel_Left, handleChannelLeft)
 
     // Cleanup
     return () => {
-      socket.off('member-added-to-channel', handleMemberAddedToChannel)
-      socket.off('member-removed-from-channel', handleMemberRemovedFromChannel)
-      socket.off('member-role-updated', handleMemberRoleUpdated)
-      socket.off('member-left-channel', handleMemberLeftChannel)
-      socket.off('channel-left', handleChannelLeft)
+      socket.off(SOCKET.Listeners.Member_Added_To_Channel, handleMemberAddedToChannel)
+      socket.off(SOCKET.Listeners.Member_Removed_From_Channel, handleMemberRemovedFromChannel)
+      socket.off(SOCKET.Listeners.Member_Role_Updated, handleMemberRoleUpdated)
+      socket.off(SOCKET.Listeners.Member_Left_Channel, handleMemberLeftChannel)
+      socket.off(SOCKET.Listeners.Channel_Left, handleChannelLeft)
     }
   }, [selectedChat?.id, currentChannel, dispatch])
 
@@ -310,7 +310,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
           }
 
           // Emit socket event to notify other users
-          socket.emit('member-removed-from-channel', {
+          socket.emit(SOCKET.Emitters.Member_Removed_From_Channel, {
             channelId: selectedChat?.id,
             userId: memberToRemove?.id,
           })
@@ -342,7 +342,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
           }
 
           // Emit socket event to notify other users
-          socket.emit('member-role-updated', {
+          socket.emit(SOCKET.Emitters.Member_Role_Updated, {
             channelId: selectedChat?.id,
             userId: user?.user_id,
             newRole: newRole,
@@ -401,7 +401,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
           dispatch(selectChat(null as unknown as ExtendedChatItem))
 
           // Emit socket event to notify other users
-          socket.emit('member-left-channel', {
+          socket.emit(SOCKET.Emitters.Member_Left_Channel, {
             channelId: selectedChat?.id,
             userId: userData.id,
           })
@@ -791,7 +791,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
         cancelText="Cancel"
         variant="danger"
         showIcon={true}
-        iconId="exit-icon"
+        iconId="login"
       />
       <ConfirmModal
         isOpen={confirmRemoveMemberOpen}

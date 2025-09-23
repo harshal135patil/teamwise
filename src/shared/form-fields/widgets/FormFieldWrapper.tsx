@@ -20,7 +20,9 @@ const FormFieldWrapper: FC<FormFieldWrapperProps> = ({
   const { t } = useTranslation()
   const inputId = id || name
   const hasError = touched && !!error
-  const tooltipId = `${inputId}-info-icon`
+  // Sanitize inputId for tooltip to handle spaces and special characters
+  const sanitizedInputId = inputId?.replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-_]/g, '')
+  const tooltipId = `${sanitizedInputId}-info-icon`
   const [tooltipOpen, setTooltipOpen] = useState(false)
 
   const labelNode = label ? (
