@@ -19,10 +19,10 @@ const WelcomeTeamForm = () => {
     console.log('🚀 ~ handleOpenTeam ~ team:', team)
     dispatch(setTeam(team))
     dispatch(setTeamRole(team?.role))
-    if (team.teamCustomField) {
-      dispatch(setScreen('webScreen'))
-    } else if (team.fields?.length) {
+    if (team.fields?.length && team.teamCustomField == null) {
       dispatch(setScreen('customFields'))
+    } else {
+      dispatch(setScreen('webScreen'))
     }
   }
 
