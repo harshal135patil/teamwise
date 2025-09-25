@@ -16,11 +16,12 @@ const WelcomeTeamForm = () => {
   const { t } = useTranslation()
 
   const handleOpenTeam = (team: Team) => {
+    console.log('🚀 ~ handleOpenTeam ~ team:', team)
     dispatch(setTeam(team))
     dispatch(setTeamRole(team?.role))
     if (team.teamCustomField) {
-      dispatch(setScreen('customFields'))
-    } else if (team.teamCustomField == null && team.fields?.length) {
+      dispatch(setScreen('webScreen'))
+    } else if (team.fields?.length) {
       dispatch(setScreen('customFields'))
     }
   }
