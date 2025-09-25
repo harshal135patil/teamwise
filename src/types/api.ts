@@ -28,6 +28,8 @@ export interface Team {
   role: string
   status: string
   memberCount: number
+  teamCustomField?: any
+  fields?: CustomField[]
 }
 
 export interface CustomField {
@@ -39,6 +41,8 @@ export interface CustomField {
   user_ids: number[] | null
   parent_field_condition: string | null
   is_user_editable: boolean
+  is_mandatory: boolean
+  is_user_add_value: boolean
   created_at: string
   updated_at: string
 }
@@ -169,12 +173,6 @@ export interface SetupProfileResponse {
   teamId?: number
 }
 
-export interface CustomField {
-  id: number
-  team_id: number
-  field_name: string
-  description: string
-}
 
 export interface SingleCustomField {
   id: number

@@ -61,7 +61,7 @@ const Pin = () => {
     }
   }, [selectedChat])
 
-  useEffect(() => {
+  useEffect(() => { 
     if (defaultChatOption && !customChat) {
       setCustomChat(defaultChatOption)
     }

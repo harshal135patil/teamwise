@@ -24,7 +24,7 @@ const PhoneInput = ({ label, name, codeName, formGroupClass = '' }: PhoneInputGr
     <FormGroup className={`${formGroupClass} text-start margin-b-19 `}>
       {label && <Label>{t(label)}</Label>}
       <Row className="g-2">
-        <Col xxl={3} xl={4} sm={4} xs={5}> 
+        <Col xxl={2} xl={4} sm={4} xs={5}> 
           <Select
             className="phone-input"
             options={countryCodeOptions}
@@ -52,12 +52,12 @@ const PhoneInput = ({ label, name, codeName, formGroupClass = '' }: PhoneInputGr
             <FormFeedback style={{ display: 'block' }}>{codeMeta.error}</FormFeedback>
           )}
         </Col>
-        <Col xxl={9} xl={8} sm="8" xs={7}>
+        <Col xxl={10} xl={8} sm="8" xs={7}>
           <Input
             autoComplete="off"
             {...phoneField}
             type="tel"
-            className="custom-input"
+            className="custom-input" 
             placeholder={t('type_a_number')}
             invalid={phoneMeta.touched && !!phoneMeta.error}
             pattern="[0-9]*" 

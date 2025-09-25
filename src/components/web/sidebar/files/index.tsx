@@ -16,7 +16,7 @@ interface FilesProps {
 const Files: FC<FilesProps> = () => {
   const { selectedChat } = useAppSelector((store) => store.chat)
   const dispatch = useAppDispatch()
-  const [expandedSection, setExpandedSection] = useState<string | null>('images')
+  const [expandedSection, setExpandedSection] = useState<string | null>()
   const [showMediaModal, setShowMediaModal] = useState(false)
   const [activeMediaIndex, setActiveMediaIndex] = useState(0)
 

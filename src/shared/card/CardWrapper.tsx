@@ -85,24 +85,24 @@ const CardWrapper: FC<CardWrapperProps> = ({
             )}
             {heading?.title && <h4 className="card-title">{t(heading.title)}</h4>}
             {heading?.subtitle && <span className="card-subtitle">{t(heading.subtitle)}</span>}
-          </div>
+          </div> 
           {heading?.headerChildren}
           <div className="d-flex gap-3">
             {headerActions && headerActions?.showExport && (
-              <SolidButton className="btn-outline-secondary" onClick={handleExport}>
+              <SolidButton className="btn-outline-primary" onClick={handleExport}>
                 <RiDownload2Line className="me-1" />
                 {t(headerActions?.exportText || 'export')}
               </SolidButton>
             )}
             {headerActions && headerActions?.showImport && (
-              <SolidButton className="btn-outline-secondary">
+              <SolidButton className="btn-outline-primary">
                 <RiUpload2Line className="me-1" />
                 {t(headerActions?.importText || 'import')}
               </SolidButton>
             )}
             {showAddNew && (
               <SolidButton
-                // className="btn-outline-secondary"
+                // className="btn-outline-primary"
                 color="primary"
                 onClick={() =>
                   showAddNew?.redirectUrl
@@ -116,17 +116,17 @@ const CardWrapper: FC<CardWrapperProps> = ({
               </SolidButton>
             )}
             {createChannelBtn && (
-              <button type="button" onClick={handleCreateChannelClick} className="border-1 rounded-1  ">
+              <button type="button" onClick={handleCreateChannelClick} className=" btn-outline-primary  btn-solid btn btn-  ">
                 <SvgIcon className="editor-svg-hw" iconId="plus-icon" />
                 Add Channel
               </button>
             )}
             <CreateChannel createChannelModal={createChannelModal} setCreateChannelModal={setCreateChannelModal} />
-            {addMember && (
+            {addMember && ( 
               <div className="channel-actions d-flex gap-2">
                 <SvgIcon iconId="user-add" className="common-svg-hw" onClick={() => setAddMembersModal(true)} />
               </div>
-            )}
+            )} 
           </div>
         </CardHeader>
       )}
@@ -138,7 +138,7 @@ const CardWrapper: FC<CardWrapperProps> = ({
         onClose={() => setAddMembersModal(false)}
         title={`Add Members to Channel (${heading?.title})`}
       >
-        <AddChannelMember
+        <AddChannelMember 
           setAddMembersModal={setAddMembersModal}
           addMembersToChannelMutate={addMembersToChannelMutate}
           isAddingMembers={isAddingMembers}

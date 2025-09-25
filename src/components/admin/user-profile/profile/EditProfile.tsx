@@ -81,8 +81,8 @@ const EditProfileForm: FC<EditProfileProps> = ({ profileImageFile }) => {
               loading={isPending}
               title={t('save')}
               type="submit"
-              color="secondary"
-              className="btn btn-secondary"
+              color="primary"
+              className="btn btn-primary"
             />
           </div>
         </Form>

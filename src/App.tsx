@@ -13,6 +13,8 @@ import { useAppSelector } from './store/hooks'
 import { setTeamSetting, hidePermissionModal } from './store/slices/teamSettingSlice'
 import { useAccountSockets } from './utils/hooks'
 import SocketProvider from './layout/web/components/SocketProvider'
+import { useHotkeys } from 'react-hotkeys-hook'
+import { setSearchInput, setSearchModal } from './store/slices/shortCutKeySlice'
 
 // Inner component that uses Redux hooks
 function AppContent() {
@@ -20,6 +22,7 @@ function AppContent() {
   const dispatch = useDispatch()
   const { permissionModal } = useAppSelector((state) => state.teamSetting)
   const { isAuthenticated } = useAppSelector((state) => state.auth)
+  const { mixBackgroundLayout } = useAppSelector((store) => store.theme)
 
   // Only fetch team settings when user is authenticated
   const { data: teamSettingData } = queries.useGetTeamSetting({ enabled: !!isAuthenticated })
@@ -30,7 +33,20 @@ function AppContent() {
     }
   }, [isAuthenticated, teamSettingData, dispatch])
 
+  useEffect(() => {
+    if (mixBackgroundLayout === 'light') {
+      document.body.classList.add('light')
+      document.body.classList.remove('dark-sidebar', 'dark')
+    } else if (mixBackgroundLayout === 'dark') {
+      document.body.classList.add('dark')
+      document.body.classList.remove('dark-sidebar', 'light')
+    }
+  }, [])
+
   useAccountSockets()
+
+  useHotkeys('ctrl+shift+f', () => dispatch(setSearchModal()))
+  useHotkeys('shift+f', () => dispatch(setSearchInput()))
 
   return (
     <InternetConnectionWrapper>

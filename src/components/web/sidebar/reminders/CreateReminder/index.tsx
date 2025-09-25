@@ -40,7 +40,7 @@ const CreateReminder: FC<{ onBack: () => void }> = ({ onBack }) => {
     const { refetch } = queries.useGetReminders()
     useEffect(() => {
         const now = new Date()
-        const tomorrow = addDays(now, 1)
+        const tomorrow = addDays(now, 1) 
 
         setCustomDate(tomorrow)
 
@@ -54,7 +54,7 @@ const CreateReminder: FC<{ onBack: () => void }> = ({ onBack }) => {
         setSelectedPeriod({ value: period, label: period })
     }, [])
 
-
+ 
     const calculateReminderTime = (): Date => {
         const now = new Date()
 
@@ -292,13 +292,16 @@ const CreateReminder: FC<{ onBack: () => void }> = ({ onBack }) => {
         <div className="create-reminder-container">
             <div className="create-reminder-content custom-scrollbar">
                 <div className="form-section">
-                    <label className="form-label">Reminder for (Channel or contacts)</label>
-                    <UserChannelSelector
+                    <div className='flex-between common-flex form-section-title'>
+                        <label className="form-label">Reminder for (Channel or contacts)</label>
+                        <SvgIcon iconId="close-btn-icon" className="close-btn-icon" />
+                    </div> 
+                    <UserChannelSelector  
                         name="groupMembers"
                         placeholder="Select chats to remind..."
                         isMulti={false}
                         includeUsers={true} 
-                        includeChannels={true}
+                        includeChannels={true} 
                         maxInitialItems={6}
                         value={reminderFor}
                         onSelectionChange={(selected) => setReminderFor(selected as OptionTypeWithData)}

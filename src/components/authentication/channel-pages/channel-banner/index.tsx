@@ -48,11 +48,11 @@ const ChannelBanner = () => {
                   onClick={() => dispatch(setScreen('createChannel'))}
                 >
                   <SvgIcon className="base-svg-hw" iconId="left-arrow" />
-                </div>
-              </div>
+                </div> 
+              </div> 
             ))}
             <div onClick={() => dispatch(setScreen('webScreen'))} className="link-text">
-              {t('i_will_do_this_later')}
+              {t('i_will_do_this_later')} 
             </div>
           </div>
         </Col>

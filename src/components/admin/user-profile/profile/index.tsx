@@ -39,7 +39,7 @@ const Profile = () => {
             <div className="profile-bg">
               <div className="user-image">
                 <div className="avatar position-relative mb-4">
-                  <Image
+                  <Image 
                     src={previewImage || ImageBaseUrl + userData?.user?.avatar}
                     alt={t('user_avatar')}
                     className="img-fluid"

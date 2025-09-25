@@ -55,7 +55,6 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
     )
   }
 
-  // Validation schema using Yup directly
   const validationSchema = Yup.object({
     name: dynamicNameSchema('Channel name'),
     description: dynamicNameSchema('Description'),

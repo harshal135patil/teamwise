@@ -10,18 +10,16 @@ import { EditProfileFormValues, UpdatePasswordFormValues } from '../../../../../
 import { EditProfileModalProps } from '../../../../../types/common'
 import { toaster } from '../../../../../utils/custom-functions'
 import { useImagePreview } from '../../../../../utils/hooks'
-import { Form, Formik } from 'formik'
-import { TextInput } from '../../../../../shared/form-fields'
-import { SolidButton } from '../../../../../shared/button'
+import { safeJsonParse } from '../../../utils/custom-functions'
 import ChangePassword from './ChangePassword'
 import PersonalDetails from './PersonalDetails'
+import UserCustomFields from './UserCustomFields'
 
 const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
   const { data, refetch } = queries.useGetUserDetails()
   const user = data?.user
   const { mutate: updateProfile, isPending } = mutations.useUpdateProfile()
   const { mutate: updatePassword, isPending: isPasswordPending } = mutations.useUpdatePassword()
-  const { mutate: updateCustomFields, isPending: isCustomFieldsPending } = mutations.useUpdateCustomFields()
   const [avatar, setAvatar] = useState<File | null>(null)
   const [removeAvatar, setRemoveAvatar] = useState<boolean>(false)
   const { t } = useTranslation()
@@ -45,7 +43,7 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
     }
     if (typeof rawCustomField === 'string') {
       try {
-        const parsed = JSON.parse(rawCustomField)
+        const parsed = safeJsonParse(rawCustomField)
         if (parsed && typeof parsed === 'object') {
           return Object.entries(parsed as Record<string, unknown>).reduce<Record<string, string>>(
             (acc, [k, v]) => ({ ...acc, [k]: v == null ? '' : String(v) }),
@@ -138,6 +136,7 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
               const message = response?.message || t('password_updated_successfully')
               toaster('success', message)
               resolve()
+              toggle()
             },
             onError: (err: any) => {
               toaster('error', err.message || 'Failed to update password')
@@ -147,7 +146,7 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
         )
       })
     },
-    [updatePassword, t],
+    [updatePassword],
   )
 
   const hasAvatar = Boolean(avatarPreview && !removeAvatar)
@@ -197,49 +196,7 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
         </TabPane>
         {hasOtherDetails && (
           <TabPane tabId="3">
-            <Formik
-              enableReinitialize
-              initialValues={customFieldValues}
-              onSubmit={(values, { setSubmitting }) => {
-                updateCustomFields(
-                  { value: JSON.stringify(values) },
-                  {
-                    onSuccess: () => {
-                      toaster('success', 'Custom fields updated successfully')
-                      refetch()
-                      setSubmitting(false)
-                    },
-                    onError: (err: any) => {
-                      toaster('error', err?.message || 'Failed to update custom fields')
-                      setSubmitting(false)
-                    },
-                  },
-                )
-              }}
-            >
-              {({ isSubmitting }) => (
-                <Form className="p-2">
-                  {Object.keys(customFieldValues).map((fieldKey) => (
-                    <div className="mb-3" key={fieldKey}>
-                      <TextInput
-                        layout="vertical"
-                        label={fieldKey}
-                        name={fieldKey}
-                        type="text"
-                        placeholder={`Enter ${fieldKey}`}
-                      />
-                    </div>
-                  ))}
-                  <SolidButton
-                    type="submit"
-                    color="primary"
-                    className="mt-2"
-                    title="Save"
-                    loading={isSubmitting || isCustomFieldsPending}
-                  />
-                </Form>
-              )}
-            </Formik>
+            <UserCustomFields customFieldValues={customFieldValues} />
           </TabPane>
         )}
       </TabContent>

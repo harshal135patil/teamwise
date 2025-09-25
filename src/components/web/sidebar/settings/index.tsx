@@ -1,18 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FormGroup, Input } from 'reactstrap'
-import InviteMembersModal from './InviteMembersModal'
-import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
-import { useTeamPermissions } from '../../../../utils/hooks'
-import { addSideBarBackGround } from '../../../../store/slices/themeCustomizerSlice'
-import { ROUTES } from '../../../../constants'
-import { logout } from '../../../../store/slices/authSlice'
-import { SvgIcon } from '../../../../shared/icons'
-import ConfigDB from '../../../../data/theme'
-import CreateChannel from '../modals/CreateChannel'
-import EditProfileModal from '../../chat/modals/EditProfileModal'
-import { ConfirmModal } from '../../../../shared/modal'
 import { useNavigate } from 'react-router-dom'
+import { FormGroup, Input } from 'reactstrap'
+import { ROUTES } from '../../../../constants'
+import { SvgIcon } from '../../../../shared/icons'
+import { ConfirmModal } from '../../../../shared/modal'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
+import { logout } from '../../../../store/slices/authSlice'
+import { addSideBarBackGround } from '../../../../store/slices/themeCustomizerSlice'
+import { useTeamPermissions } from '../../../../utils/hooks'
+import EditProfileModal from '../../chat/modals/EditProfileModal'
+import CreateChannel from '../modals/CreateChannel'
+import InviteMembersModal from './InviteMembersModal'
 
 const Settings = () => {
   const [createChannelModal, setCreateChannelModal] = useState(false)
@@ -89,13 +88,9 @@ const Settings = () => {
 
   return (
     <>
-   
-
       <div className="setting-list">
         <h6>Settings</h6>
         <ul className="chat-list">
-       
-
           {isTeamAdmin && (
             <li className="chat-item" onClick={redirectToTeamAdmin}>
               <SvgIcon className="common-svg-hw" iconId="administration" />
@@ -108,13 +103,13 @@ const Settings = () => {
             Edit Profile
           </li>
 
-          <li
-            className="chat-item"
-            onClick={() => darkModeHandler(ConfigDB.color.mixBackgroundLayout !== 'light' ? 'light' : 'dark')}
-          >
-            <div className={`mode ${ConfigDB.color.mixBackgroundLayout !== 'light' ? 'active' : ''}`}>
-              <SvgIcon className="common-svg-hw for-dark" iconId="moon" />
-              {/* <SvgIcon className="common-svg-hw for-light" iconId="sun" /> */}
+          <li className="chat-item" onClick={() => darkModeHandler(mixBackgroundLayout !== 'light' ? 'light' : 'dark')}>
+            <div className={`mode ${mixBackgroundLayout !== 'light' ? 'active' : ''}`}>
+              {mixBackgroundLayout === 'dark' ? (
+                <SvgIcon className="common-svg-hw for-dark" iconId="moon" />
+              ) : (
+                <SvgIcon className="common-svg-hw for-light" iconId="sun" />
+              )}
             </div>
             Dark-Mode
             <FormGroup switch>
@@ -122,12 +117,17 @@ const Settings = () => {
             </FormGroup>
           </li>
 
-          <li className="chat-item" onClick={handleInviteMembersClick}>
+          <li className="chat-item">
             <SvgIcon className="common-svg-hw dnd" iconId="dnd" />
             Do Not Disturb
             <FormGroup switch>
               <Input type="switch" checked={true} />
             </FormGroup>
+          </li>
+
+          <li className="chat-item" onClick={handleInviteMembersClick}>
+            <SvgIcon className="common-svg-hw dnd" iconId="dnd" />
+            Intive Team
           </li>
 
           <li className="chat-item" onClick={handleInviteMembersClick}>

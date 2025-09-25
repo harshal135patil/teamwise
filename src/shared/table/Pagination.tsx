@@ -43,7 +43,7 @@ const CommonPagination: FC<CommonPaginationProps> = ({ currentPage, itemsPerPage
 
   return (
     <div className="table-pagination">
-      <Pagination className="pagination pagination-secondary pagin-border-secondary-color" aria-label="Pagination">
+      <Pagination className="pagination pagination-primary pagin-border-secondary-color" aria-label="Pagination">
         {/* First Page Button */}
         <PaginationItem disabled={safeCurrentPage === 1}>
           <PaginationLink

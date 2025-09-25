@@ -1,144 +1,151 @@
-import { Field, Form, Formik } from 'formik'
-import { ChangeEvent, FC } from 'react'
-import { useTranslation } from 'react-i18next'
-import { Col, FormGroup, Input, Label, Row } from 'reactstrap'
+import { Form, Formik } from 'formik'
+import * as Yup from 'yup'
+import { mutations, queries } from '../../../../../api'
 import { SolidButton } from '../../../../../shared/button/SolidButton'
-import { PhoneInput } from '../../../../../shared/form-fields'
-import { SvgIcon } from '../../../../../shared/icons'
-import { Image } from '../../../../../shared/image'
-import { EditProfileFormValues } from '../../../../../types'
-import { nameSchema, phoneSchema, yupObject } from '../../../../../utils/validation-schemas'
+import { TextInput, SearchableSelectInput } from '../../../../../shared/form-fields'
+import { toaster } from '../../../../../utils/custom-functions'
+import { OptionType } from '../../../../../types'
 
 interface UserCustomFieldsProps {
-  user: any
-  hasAvatar: boolean
-  avatarPreview: string | null
-  onAvatarChange: (e: ChangeEvent<HTMLInputElement>) => void
-  onRemoveAvatar: () => void
-  onSubmit: (values: EditProfileFormValues) => Promise<void>
-  isPending: boolean
+  customFieldValues: Record<string, any>
 }
 
-const UserCustomFields: FC<UserCustomFieldsProps> = ({
-  user,
-  hasAvatar,
-  avatarPreview,
-  onAvatarChange,
-  onRemoveAvatar,
-  onSubmit,
-  isPending,
-}) => {
-  const { t } = useTranslation()
+const UserCustomFields = ({customFieldValues}: UserCustomFieldsProps) => {
+  const { mutate: updateCustomFields, isPending: isCustomFieldsPending } = mutations.useUpdateCustomFields()
+  const {data} = queries.useGetCustomFieldList()
+  const { refetch } = queries.useGetUserDetails()
+
+  console.log("🚀 ~ UserCustomFields ~ data:", data)
+  console.log("🚀 ~ UserCustomFields ~ customFieldValues:", customFieldValues)
+
+  // Helper function to get field by name
+  const getFieldByName = (fieldName: string) => {
+    return data?.fields?.find(field => field.field_name === fieldName)
+  }
+
+  // Create validation schema based on mandatory fields
+  const createValidationSchema = () => {
+    const schema: Record<string, any> = {}
+    
+    if (data?.fields) {
+      data.fields.forEach((field: any) => {
+        if (field.is_mandatory) {
+          schema[field.field_name] = Yup.string()
+            .required(`${field.field_name} is required`)
+            .test('not-empty', `${field.field_name} is required`, (value) => {
+              return value !== undefined && value !== null && value.trim() !== ''
+            })
+        }
+      })
+    }
+    
+    return Yup.object().shape(schema)
+  }
+
+  // Helper function to convert field values to options
+  const getFieldOptions = (field: any): OptionType[] => {
+    if (!field?.value) return []
+    
+    return field.value.split(',').map((option: string) => ({
+      label: option.trim(),
+      value: option.trim()
+    }))
+  }
+
+  // Helper function to get current value for a field
+  const getCurrentValue = (field: any, currentFormValue: any) => {
+    if (!currentFormValue || !field?.value) return null
+    
+    const options = getFieldOptions(field)
+    return options.find(option => option.value === currentFormValue) || null
+  }
 
   return (
-    <div className="profile-section mb-4">
-      {/* <div className="section-header d-flex align-items-center justify-content-between">
-                <h6 className="mb-0">Personal details</h6>
-            </div> */}
-      <Formik
-        initialValues={{
-          first_name: user?.name?.split(' ')[0] || '',
-          last_name: user?.name?.split(' ')[1] || '',
-          phone: user?.phone || '',
-          country_code: user?.country_code || '',
-          email: user?.email || '',
-        }}
-        validationSchema={yupObject({
-          first_name: nameSchema(t('first_name')),
-          last_name: nameSchema(t('last_name')),
-          phone: phoneSchema,
-        })}
-        enableReinitialize
-        onSubmit={onSubmit}
-      >
-        {({ values, errors, touched, submitForm }) => (
-          <Form>
-            <div className="profile-avatar-section d-flex align-items-start mt-3">
-              <div className="avatar-upload-container position-relative me-3">
-                <div className="profile-avatar">
-                  {hasAvatar ? (
-                    <Image src={avatarPreview!} alt="Profile" className="rounded-circle" />
-                  ) : (
-                    <div className="profile-placeholder rounded-circle d-flex align-items-center justify-content-center">
-                      {(values.first_name || values.last_name || 'U').charAt(0).toUpperCase()}
-                    </div>
-                  )}
-                </div>
-                <Input
-                  type="file"
-                  id="avatar-upload"
-                  accept="image/*"
-                  onChange={onAvatarChange}
-                  style={{ display: 'none' }}
-                />
-                <label htmlFor="avatar-upload" className="avatar-upload-btn">
-                  <SvgIcon iconId="camera" className="common-svg-hw" />
-                </label>
-                {hasAvatar && (
-                  <button
-                    type="button"
-                    className="avatar-remove-btn position-absolute"
-                    onClick={onRemoveAvatar}
-                    title="Remove image"
-                  >
-                    ×
-                  </button>
+    <Formik
+      enableReinitialize
+      initialValues={customFieldValues}
+      validationSchema={createValidationSchema()}
+      onSubmit={(values, { setSubmitting }) => {
+        updateCustomFields(
+          { value: JSON.stringify(values) },
+          {
+            onSuccess: () => {
+              toaster('success', 'Custom fields updated successfully')
+              setSubmitting(false)
+              refetch()
+            },
+            onError: (err: any) => {
+              toaster('error', err?.message || 'Failed to update custom fields')
+              setSubmitting(false)
+            },
+          },
+        )
+      }}
+    >
+      {({ isSubmitting, setFieldValue, values, errors, touched }) => (
+        <Form className="p-2">
+          {Object.keys(customFieldValues).map((fieldKey) => {
+            const field = getFieldByName(fieldKey)
+            const hasPredefinedValues = field?.value && field.value.trim() !== ''
+            const currentFormValue = values[fieldKey]
+            const isMandatory = (field as any)?.is_mandatory || false
+            const fieldError = errors[fieldKey] as string | undefined
+            const fieldTouched = touched[fieldKey] as boolean | undefined
+            
+            console.log(`🚀 ~ Field ${fieldKey}:`, {
+              field,
+              hasPredefinedValues,
+              currentFormValue,
+              isMandatory,
+              options: hasPredefinedValues ? getFieldOptions(field) : null,
+              fieldError,
+              fieldTouched
+            })
+            
+            return (
+              <div className="mb-3" key={fieldKey}>
+                {hasPredefinedValues ? (
+                  <SearchableSelectInput
+                    layout="vertical"
+                    label={`${fieldKey}${isMandatory ? ' *' : ''}`}
+                    name={fieldKey}
+                    options={getFieldOptions(field)}
+                    value={getCurrentValue(field, currentFormValue)}
+                    onOptionChange={(selectedOption) => {
+                      const value = Array.isArray(selectedOption) 
+                        ? selectedOption[0]?.value 
+                        : selectedOption?.value
+                      setFieldValue(fieldKey, value || '')
+                    }}
+                    placeholder={`Select ${fieldKey}${isMandatory ? ' (required)' : ''}`}
+                    isClearable={true}
+                    error={fieldError}
+                    touched={fieldTouched}
+                  />
+                ) : (
+                  <TextInput
+                    layout="vertical"
+                    label={`${fieldKey}${isMandatory ? ' *' : ''}`}
+                    name={fieldKey}
+                    type="text"
+                    placeholder={`Enter ${fieldKey}${isMandatory ? ' (required)' : ''}`}
+                    error={fieldError}
+                    touched={fieldTouched}
+                  />
                 )}
               </div>
-              <div className="flex-grow-1">
-                <Row>
-                  <Col md={6}>
-                    <FormGroup>
-                      <Label>First Name</Label>
-                      <Field
-                        name="first_name"
-                        as={Input}
-                        placeholder="First Name"
-                        className="custom-input"
-                        invalid={!!(errors.first_name && touched.first_name)}
-                      />
-                      {errors.first_name && touched.first_name && (
-                        <div className="text-danger small">{errors.first_name as string}</div>
-                      )}
-                    </FormGroup>
-                  </Col>
-                  <Col md={6}>
-                    <FormGroup>
-                      <Label>Last Name</Label>
-                      <Field
-                        name="last_name"
-                        as={Input}
-                        placeholder="Last Name"
-                        className="custom-input"
-                        invalid={!!(errors.last_name && touched.last_name)}
-                      />
-                      {errors.last_name && touched.last_name && (
-                        <div className="text-danger small">{errors.last_name as string}</div>
-                      )}
-                    </FormGroup>
-                  </Col>
-                </Row>
-                <Row>
-                  <Col md={12}>
-                    <PhoneInput codeName="country_code" name="phone" label={t('phone')} />
-                  </Col>
-                </Row>
-              </div>
-            </div>
-
-            <div className="d-flex justify-content-end mt-3">
-              <SolidButton
-                loading={isPending}
-                title={t('save')}
-                type="button"
-                color="primary"
-                onClick={() => submitForm()}
-              />
-            </div>
-          </Form>
-        )}
-      </Formik>
-    </div>
+            )
+          })}
+          <SolidButton
+            type="submit"
+            color="primary"
+            className="mt-2"
+            title="Save"
+            loading={isSubmitting || isCustomFieldsPending}
+          />
+        </Form>
+      )}
+    </Formik>
   )
 }
 

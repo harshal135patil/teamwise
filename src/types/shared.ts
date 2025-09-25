@@ -752,3 +752,4 @@ export interface TagInputProps {
   formGroupClass?: string
   labelClass?: string
 }
+

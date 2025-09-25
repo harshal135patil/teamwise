@@ -1,7 +1,7 @@
 import { Form, Formik } from 'formik'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { post, queries } from '../../../../api'
+import { post } from '../../../../api'
 import { STORAGE_KEYS, URL_KEYS } from '../../../../constants'
 import { SolidButton } from '../../../../shared/button'
 import { TextInput } from '../../../../shared/form-fields'
@@ -10,7 +10,6 @@ import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { loginSuccess } from '../../../../store/slices/authSlice'
 import { hideLoader, showLoader } from '../../../../store/slices/loaderSlice'
 import { setScreen } from '../../../../store/slices/screenSlice'
-import { setTeam, setTeamRole } from '../../../../store/slices/teamSlice'
 import { LoginPayload, LoginResponse } from '../../../../types'
 import { getStorage } from '../../../../utils'
 import { errorMessage, toaster } from '../../../../utils/custom-functions'
@@ -23,33 +22,35 @@ const PasswordForm = () => {
   const storage = getStorage()
   const checkEmail = storage.getItem(STORAGE_KEYS.CHECK_EMAIL) || null
   const { t } = useTranslation()
-  const { refetch: fetchTeams } = queries.useGetTeamList()
 
   const handleSubmit = async (values: LoginPayload) => {
     try {
       dispatch(showLoader())
       const result: LoginResponse = await post(URL_KEYS.Auth.Login, values)
-      dispatch(setTeam(result))
-      dispatch(setTeamRole(result.teamMemberRole))
+      // dispatch(setTeam(result))
+      // dispatch(setTeamRole(result.teamMemberRole))
       dispatch(loginSuccess(result))
 
       if (result.showTeamsScreen) {
-        const { data: updatedTeamList } = await fetchTeams()
+        // const { data: updatedTeamList } = await fetchTeams()
+        dispatch(setScreen('welcome'))
 
-        if (updatedTeamList?.teams?.length && updatedTeamList.teams.length > 1) {
-          dispatch(setScreen('welcome'))
-        } else if (!result.teamId) {
-          dispatch(setScreen('createTeam'))
-        } else {
-          dispatch(setScreen('webScreen'))
-        }
-      } else {
-        if (!result.teamId) {
-          dispatch(setScreen('createTeam'))
-        } else {
-          dispatch(setScreen('webScreen'))
-        }
+        // if (updatedTeamList?.teams?.length ) {
+        // }
+        // else if (!result.teamId) {
+        //   dispatch(setScreen('createTeam'))
+        // } else {
+        //   dispatch(setScreen('webScreen'))
+        // }
       }
+       
+      // else {
+      //   if (!result.teamId) {
+      //     dispatch(setScreen('createTeam'))
+      //   } else {
+      //     dispatch(setScreen('webScreen'))
+      //   }
+      // }
       // dispatch(setScreen('customFields'))
 
       dispatch(hideLoader())

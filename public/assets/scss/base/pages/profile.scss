@@ -3,11 +3,13 @@
 ==========================**/
 @use "../variables.scss";
 
+
+
 .user-profile {
   .profile-bg {
     .user-image {
       border-radius: 5px;
-      background-color: rgba(var(--secondary-color), 0.09);
+      background-color: rgba(var(--primary-color), 0.09);
       position: relative;
 
       .avatar {
@@ -26,7 +28,6 @@
           position: absolute;
           top: 38px;
         }
-
         .profile-placeholder {
           border-radius: 50%;
           height: 100px;
@@ -59,6 +60,8 @@
           height: 20px;
           width: 20px;
           cursor: pointer;
+          stroke: rgba(var(--primary-color),1) !important;
+          fill: none !important;
         }
       }
     }

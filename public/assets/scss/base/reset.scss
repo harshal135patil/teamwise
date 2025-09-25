@@ -108,7 +108,7 @@
     }
 
     .show {
-      >.nav-link {
+      > .nav-link {
         color: rgba(var(--white), 1);
         background-color: rgba(var(--primary-color), 1);
       }
@@ -145,10 +145,10 @@
         width: 20px;
         height: 20px;
         border-radius: 50%;
-        background-color: var(--danger-color);
-        color: var(--white-color);
+        background-color: rgba(var(--danger-color),1);
+        color: rgba(var(--white),1);
         border: none;
-        font-size: 12px;
+        font-size: 20px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -509,7 +509,9 @@
 
 /*======= Button-color  ======= */
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color)) {
+  $btn-color
+    in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color))
+{
   .btn-#{$btn-name} {
     border-color: $btn-color;
     color: rgba(var(--white), 1);
@@ -532,7 +534,9 @@ $btn-color in ((primary, variables.$primary-color), (secondary, variables.$secon
 
 /*======= Button-lg-settings ======= */
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color)) {
+  $btn-color
+    in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color))
+{
   .btn-lg-#{$btn-name} {
     border-color: $btn-color;
     color: rgba(var(--white), 1) !important;
@@ -587,26 +591,26 @@ $btn-color in ((primary, variables.$primary-color), (secondary, variables.$secon
     display: none;
     appearance: none;
 
-    &:checked+.radio-label::before {
+    &:checked + .radio-label::before {
       border-color: variables.$secondary-color;
       box-shadow: 0 0 0 1px variables.$secondary-color;
     }
 
-    &:checked+.radio-label::after {
+    &:checked + .radio-label::after {
       transform: translateY(-50%) scale(1);
       opacity: 1;
     }
 
-    &:focus+.radio-label::before {
+    &:focus + .radio-label::before {
       border-color: variables.$secondary-color;
     }
 
-    &:disabled+.radio-label::before {
+    &:disabled + .radio-label::before {
       background-color: rgba(var(--light-gray-color), 1);
       border-color: rgba(var(--light-gray-color), 1);
     }
 
-    &:disabled+.radio-label::after {
+    &:disabled + .radio-label::after {
       background-color: variables.$white;
       opacity: 0.5;
     }
@@ -649,61 +653,61 @@ $btn-color in ((primary, variables.$primary-color), (secondary, variables.$secon
   }
 
   &.radio-secondary {
-    .radio-input:checked+.radio-label::before {
+    .radio-input:checked + .radio-label::before {
       border-color: variables.$secondary-color;
       box-shadow: 0 0 0 1px variables.$secondary-color;
     }
 
-    .radio-input:checked+.radio-label::after {
+    .radio-input:checked + .radio-label::after {
       background-color: variables.$secondary-color;
     }
 
-    .radio-input:focus+.radio-label::before {
+    .radio-input:focus + .radio-label::before {
       border-color: variables.$secondary-color;
     }
   }
 
   &.radio-primary {
-    .radio-input:checked+.radio-label::before {
+    .radio-input:checked + .radio-label::before {
       border-color: rgba(var(--primary-color), 1);
       box-shadow: 0 0 0 1px rgba(var(--primary-color), 1);
     }
 
-    .radio-input:checked+.radio-label::after {
+    .radio-input:checked + .radio-label::after {
       background-color: rgba(var(--primary-color), 1);
     }
 
-    .radio-input:focus+.radio-label::before {
+    .radio-input:focus + .radio-label::before {
       border-color: rgba(var(--primary-color), 1);
     }
   }
 
   &.radio-danger {
-    .radio-input:checked+.radio-label::before {
+    .radio-input:checked + .radio-label::before {
       border-color: variables.$danger-color;
       box-shadow: 0 0 0 1px variables.$danger-color;
     }
 
-    .radio-input:checked+.radio-label::after {
+    .radio-input:checked + .radio-label::after {
       background-color: variables.$danger-color;
     }
 
-    .radio-input:focus+.radio-label::before {
+    .radio-input:focus + .radio-label::before {
       border-color: variables.$danger-color;
     }
   }
 
   &.radio-success {
-    .radio-input:checked+.radio-label::before {
+    .radio-input:checked + .radio-label::before {
       border-color: variables.$success-color;
       box-shadow: 0 0 0 1px variables.$success-color;
     }
 
-    .radio-input:checked+.radio-label::after {
+    .radio-input:checked + .radio-label::after {
       background-color: variables.$success-color;
     }
 
-    .radio-input:focus+.radio-label::before {
+    .radio-input:focus + .radio-label::before {
       border-color: variables.$success-color;
     }
   }
@@ -942,10 +946,14 @@ $theme-colors: (
 /*=========== Button Opacity Styles ===========*/
 
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $btn-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .btn-bg-#{$btn-name} {
     color: $btn-color;
     background-color: rgba($btn-color, 0.07);
@@ -1162,7 +1170,7 @@ $btn-color in ((primary, variables.$primary-color),
       max-height: 200px !important;
 
       body.dark & {
-        background-color: rgba(var(--dark-color), 1);
+        background-color: rgba(var(--darkest-color), 1);
         color: rgba(var(--white), 1);
       }
     }
@@ -1230,7 +1238,6 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   .btn-danger {
-
     &:active &:focus-visible,
     &:focus,
     &.disable {
@@ -1259,14 +1266,14 @@ $btn-color in ((primary, variables.$primary-color),
       position: relative;
 
       &.info {
-        background: rgba(var(--secondary-color), 0.1) !important;
+        background: rgba(var(--primary-color), 0.1) !important;
 
         svg {
-          color: rgba(var(--secondary-color), 1);
+          color: rgba(var(--primary-color), 1);
         }
 
         &::before {
-          background: rgba(var(--secondary-color), 0.1) !important;
+          background: rgba(var(--primary-color), 0.1) !important;
         }
       }
 
@@ -1276,7 +1283,7 @@ $btn-color in ((primary, variables.$primary-color),
         height: 100%;
         border-radius: 50%;
         background: rgba(var(--danger-color), 0.1);
-        position: absolute;
+        position: absolute; 
         z-index: 0;
         left: 0px;
         top: 0px;
@@ -1290,7 +1297,7 @@ $btn-color in ((primary, variables.$primary-color),
       // }
 
       .delete-icon {
-        position: absolute;
+        position: absolute; 
         top: 13px;
         left: 13px;
         stroke: rgba(var(--danger-color), 1) !important;
@@ -1479,7 +1486,8 @@ $btn-color in ((primary, variables.$primary-color),
     border-bottom-right-radius: 8px;
   }
 
-  .file-preview-container {}
+  .file-preview-container {
+  }
 }
 
 .custom-vertical-tab-card {
@@ -1888,7 +1896,6 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 @keyframes right {
-
   0%,
   100% {
     transform: translateY(-10px);
@@ -1900,7 +1907,6 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 @keyframes left {
-
   0%,
   100% {
     transform: translateY(10px);
@@ -1962,7 +1968,7 @@ $btn-color in ((primary, variables.$primary-color),
       }
     }
 
-    input[type='checkbox']:checked+.custom-checkbox {
+    input[type='checkbox']:checked + .custom-checkbox {
       &::before {
         background-color: rgba(var(--white), 1);
         border-color: rgba(var(--search-input-color), 1);
@@ -2407,7 +2413,6 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   @keyframes typing-bounce {
-
     0%,
     80%,
     100% {
@@ -2465,10 +2470,14 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $btn-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .btn-outline-badge-#{$btn-name} {
     color: $btn-color;
     background-color: rgba($btn-color, 0.09) !important;
@@ -2976,7 +2985,7 @@ $btn-color in ((primary, variables.$primary-color),
                 background-color: rgba(var(--primary-color), 0.09);
               }
 
-              +li {
+              + li {
                 border-top: 1px solid rgba(var(--input-border), 0.5);
               }
             }
@@ -3952,7 +3961,21 @@ $btn-color in ((primary, variables.$primary-color),
   flex: 1;
   padding: 20px;
   overflow-y: auto;
-
+  .form-section {
+    .close-btn-icon {
+      height: 20px;
+      width: 20px; 
+      stroke: none;
+      cursor: pointer;
+      fill: rgba(var(--text-title-color), 1) !important; 
+    }
+    .form-section-title { 
+      margin-bottom: 8px;
+      .form-label {
+        margin-bottom: 0px;
+      }
+    }
+  }
   .react-select__control {
     margin-bottom: 8px;
 
@@ -4675,7 +4698,7 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 .fill-none {
-  fill: unset !important;
+  fill: none !important;
 }
 
 .image-close-icon {
@@ -4684,7 +4707,7 @@ $btn-color in ((primary, variables.$primary-color),
   position: absolute;
   top: 10px;
   right: 10px;
-  color: white !important;
+  color: rgba(var(--white),1) !important;
   cursor: pointer !important;
   background-color: rgba(255, 255, 255, 0.8);
   padding: 10px;
@@ -4904,7 +4927,7 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 .section-item-created-by {
-  background-color: #f4f4f4;
+  background-color: rgba(var(--bg-dark-light), 1);
   border-radius: 5px;
   padding: 10px;
   padding-bottom: 40px;
@@ -5496,25 +5519,25 @@ $btn-color in ((primary, variables.$primary-color),
   }
 }
 
-.pin-message {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  padding: 15px;
-  flex-direction: column;
+// .pin-message {
+//   display: flex;
+//   align-items: start;
+//   justify-content: space-between;
+//   padding: 15px;
+//   flex-direction: column;
 
-  .pin-message-img {
-    display: flex;
-    align-items: start;
-    justify-content: center;
-    gap: 10px;
-  }
+//   .pin-message-img {
+//     display: flex;
+//     align-items: start;
+//     justify-content: center;
+//     gap: 10px;
+//   }
 
-  .pin-message-icon {
-    position: absolute;
-    right: 22px;
-  }
-}
+//   .pin-message-icon {
+//     position: absolute;
+//     right: 22px;
+//   }
+// }
 
 // .pin-message {
 //   display: flex;
@@ -5952,11 +5975,14 @@ $btn-color in ((primary, variables.$primary-color),
 .ql-mention-list-container {
   width: 195px;
   padding: 0px;
+
   body.dark & {
-    background-color: rgba(var(--dark-color), 1);
+    background-color: rgba(var(--darkest-color), 1);
     color: rgba(var(--white), 1);
     border-color: rgba(var(--white), 20%);
+
     .ql-mention-list-item {
+
       &.selected,
       &:hover {
         background-color: rgba(var(--primary-color), 0.1);
@@ -6635,7 +6661,7 @@ $btn-color in ((primary, variables.$primary-color),
     }
 
     .message-align {
-      max-width: 50% !important;
+      // max-width: 50% !important;
 
       .avatar {
         min-height: 45px;
@@ -6924,6 +6950,7 @@ $btn-color in ((primary, variables.$primary-color),
             }
           }
         }
+
         .chat-date-description {
           p {
             color: rgba(var(--light-gry-color), 1);
@@ -6941,7 +6968,7 @@ $btn-color in ((primary, variables.$primary-color),
   display: inline-flex;
   justify-content: flex-end;
   position: relative;
-  max-width: 50%;
+  max-width: 47.875rem;
 }
 
 .admin-back-btn-badge {
@@ -6963,15 +6990,18 @@ $btn-color in ((primary, variables.$primary-color),
     fill: rgba(var(--primary-color), 1);
   }
 }
+
 .favmsg {
   overflow-y: auto;
   height: calc(100vh - 66px);
   padding: 20px 0 !important;
-  > .fw-medium {
+
+  >.fw-medium {
     padding: 10px 10px;
     margin: 10px;
     border-radius: 8px;
     background-color: rgba(var(--white), 1);
+
     .fav-aligns {
       display: flex;
       justify-content: space-between;
@@ -6981,28 +7011,39 @@ $btn-color in ((primary, variables.$primary-color),
       padding: 6px;
       border-radius: 8px;
       border-left: 4px solid rgba(var(--primary-color), 1);
+
       .profile-aligns {
         display: flex;
         justify-content: center;
         align-items: center;
         gap: 6px;
       }
+
       .time-aligns {
         display: flex;
         justify-content: center;
         align-items: center;
         gap: 6px;
+
         .chat-time {
           color: rgba(var(--gray-medium), 1);
         }
+
         svg {
           fill: rgba(var(--light-yellow-color), 1);
         }
       }
     }
+
     .message-audio {
       audio {
         width: 100% !important;
+      }
+    }
+    .message-video {
+      video {
+        width: 100%;
+        height: unset;
       }
     }
     .message-sub-title {
@@ -7012,9 +7053,11 @@ $btn-color in ((primary, variables.$primary-color),
       }
     }
   }
+
   .react-select__control {
     background-color: rgba(var(--white), 1) !important;
     padding: 7px 0;
+
     .react-select__value-container {
       .react-select__single-value {
         .rounded-circle {
@@ -7023,6 +7066,7 @@ $btn-color in ((primary, variables.$primary-color),
       }
     }
   }
+
   button {
     background-color: rgba(var(--primary-color), 1);
     border: unset !important;
@@ -7035,15 +7079,18 @@ $btn-color in ((primary, variables.$primary-color),
     padding: 5px 10px;
   }
 }
+
 .pin-message {
   overflow-y: auto;
   height: calc(100vh - 66px);
   padding: 20px 0 !important;
-  > .fw-medium {
+
+  >.fw-medium {
     padding: 10px 10px;
     margin: 10px;
     border-radius: 8px;
     background-color: rgba(var(--white), 1);
+
     .pin-aligns {
       display: flex;
       justify-content: space-between;
@@ -7053,30 +7100,36 @@ $btn-color in ((primary, variables.$primary-color),
       padding: 6px;
       border-radius: 8px;
       border-left: 4px solid rgba(var(--primary-color), 1);
+
       .profile-aligns {
         display: flex;
         justify-content: center;
         align-items: center;
         gap: 6px;
       }
+
       .time-aligns {
         display: flex;
         justify-content: center;
         align-items: center;
         gap: 6px;
+
         .chat-time {
           color: rgba(var(--gray-medium), 1);
         }
+
         svg {
           fill: rgba(var(--gray-medium), 1);
         }
       }
     }
+
     .message-audio {
       audio {
         width: 100% !important;
       }
     }
+
     .message-sub-title {
       p {
         margin: 0;
@@ -7084,9 +7137,11 @@ $btn-color in ((primary, variables.$primary-color),
       }
     }
   }
+
   .react-select__control {
     background-color: rgba(var(--white), 1) !important;
     padding: 7px 0;
+
     .react-select__value-container {
       .react-select__single-value {
         .rounded-circle {
@@ -7095,6 +7150,7 @@ $btn-color in ((primary, variables.$primary-color),
       }
     }
   }
+
   button {
     background-color: rgba(var(--primary-color), 1);
     border: unset !important;
@@ -7105,5 +7161,42 @@ $btn-color in ((primary, variables.$primary-color),
     margin-inline: auto;
     margin-block: 16px 0;
     padding: 5px 10px;
+  }
+}
+
+.mention-side { 
+  right: -5px;
+  top: 12px;
+  position: absolute;
+  font-size: 14px;
+  color: rgba(var(--danger-color), 1);
+}
+.counter-mention{
+  .unread-badge{
+    right: 20px !important;
+  }
+  .mention-side{
+    right: 4px;
+  }
+}
+.toolsidebar-toggle {
+  position: absolute;
+  top: 94px;
+  z-index: 2;
+  height: 30px;
+  width: 30px;
+  left: -14px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  display: none;
+  svg{
+    fill: rgba(var(--danger-color), 1);
+    height: 30px;
+    width: 30px;
+  }
+  @media (max-width: 575px) {
+     display: block;
   }
 }

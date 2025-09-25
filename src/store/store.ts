@@ -9,6 +9,7 @@ import channelSlice from './slices/channelSlice'
 import themeCustomizerSlice from './slices/themeCustomizerSlice'
 import userStatusSlice from './slices/userStatusSlice'
 import teamSettingSlice from './slices/teamSettingSlice'
+import shortCutKeySlice from './slices/shortCutKeySlice'
 
 const Store = configureStore({
   reducer: {
@@ -21,7 +22,8 @@ const Store = configureStore({
     channel: channelSlice,
     theme: themeCustomizerSlice,
     userStatus: userStatusSlice,
-    teamSetting: teamSettingSlice
+    teamSetting: teamSettingSlice,
+    shortCutKey: shortCutKeySlice,
   },
 })
 

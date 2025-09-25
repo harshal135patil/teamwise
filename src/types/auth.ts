@@ -21,7 +21,8 @@ export interface LoginResponse {
   token: string
   showTeamsScreen: boolean
   teamId: number | null
-  teamMemberRole: string | null
+  teamMemberRole: string | null,
+  teamCustomField:  any
   user?: {
     id: number
     name: string

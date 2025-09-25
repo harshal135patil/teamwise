@@ -17,6 +17,8 @@ export const TableHeader = <T extends Record<string, any>>({
   isAllSelected: boolean
   hasActions: boolean
 }) => {
+  console.log('🚀 ~ TableHeader ~ visibleColumns:', visibleColumns)
+  console.log('🚀 ~ TableHeader ~ columns:', columns)
   const { t } = useTranslation()
 
   return (

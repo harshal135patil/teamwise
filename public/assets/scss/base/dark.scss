@@ -10,7 +10,7 @@ body {
 
             .popover-container {
               .user-profile-popover {
-                background-color: rgba(var(--dark-color), 1);
+                background-color: rgba(var(--darkest-color), 1);
                 border-color: rgba(var(--white), 12%);
                 .popover-header {
                   border-color: rgba(var(--white), 12%);
@@ -34,7 +34,7 @@ body {
                 .popover-actions {
                   .action-btn {
                     color: rgba(var(--white), 1);
-                    border-color: rgba(var(--white), 12%);
+                    border-color: rgba(var(--white), 12%); 
                     background-color: #262730;
                     .btn-icon {
                       stroke: rgba(var(--white), 1) !important;
@@ -53,11 +53,11 @@ body {
             .user-info {
               .text-group {
                 .name {
-                  color: rgba(var(--white), 1) !important;
+                  color: rgba(var(--white), 1) !important; 
                 }
 
                 .status {
-                  color: rgba(var(--white), 58%) !important;
+                  color: rgba(var(--white), 58%) !important; 
                 }
               }
             }
@@ -65,7 +65,7 @@ body {
             .header-utilities {
               .header-right-wrapper {
                 .search-full {
-                  background-color: rgba(var(--dark-color), 1);
+                  background-color: rgba(var(--darkest-color), 1);
                   input {
                     &::placeholder {
                       color: rgba(var(--white), 1);
@@ -216,7 +216,7 @@ body {
                         .chat-messages-width {
                           .file-message-container {
                             .file-attachment {
-                              background-color: rgba(var(--dark-color), 1);
+                              background-color: rgba(var(--darkest-color), 1);
                               border-color: rgba(var(--white), 20%);
                               .file-info-section {
                                 .file-name-text {
@@ -281,7 +281,7 @@ body {
                         }
                       }
                       .forwarded-indicator {
-                        background-color: rgba(var(--dark-color), 1);
+                        background-color: rgba(var(--darkest-color), 1);
                         color: rgba(var(--white), 1);
                         svg {
                           fill: rgba(var(--white), 1);
@@ -289,6 +289,13 @@ body {
                       }
                     }
                   }
+                }
+              }
+              .tap-bottom{
+                background-color: rgba(var(--darkest-color), 1);
+                border-color: rgba(var(--white), 20%);
+                svg{
+                  fill: rgba(var(--white), 1) !important;
                 }
               }
               .chat-date-divider {
@@ -440,8 +447,8 @@ body {
                     &.active,
                     &:hover {
                       background: linear-gradient(rgb(29, 29, 29), #1d1d1d, rgba(255, 255, 255, 0));
-                      border: unset;
-                      border-image: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 30%) 1;
+                      border: 1px solid transparent;
+                      // border-image: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 30%) 1;
                       -webkit-backdrop-filter: blur(36px);
                       backdrop-filter: blur(36px);
                       box-shadow:
@@ -635,7 +642,7 @@ body {
             }
             .reminder-section {
               .custom-reminder-section {
-                background-color: rgba(var(--dark-color), 1);
+                background-color: rgba(var(--darkest-color), 1);
                 .reminder-header {
                   color: rgba(var(--white), 1);
                 }
@@ -644,7 +651,7 @@ body {
                 }
               }
               .create-reminder-container {
-                .create-reminder-content {
+                .create-reminder-content { 
                   .form-section {
                     label {
                       color: rgba(var(--white), 1);
@@ -653,9 +660,9 @@ body {
                       background-color: rgb(18 19 22) !important;
                       border-color: rgba(var(--white), 30%) !important;
                       .react-select__placeholder {
-                        color: rgba(var(--white), 60%);
-                        .fw-medium {
-                          color: rgba(var(--white), 1) !important;
+                        color: rgba(var(--white), 60%); 
+                        .fw-medium { 
+                          color: rgba(var(--white), 1) !important; 
                         }
                       }
                     }
@@ -696,16 +703,16 @@ body {
                 }
               }
               .custom-reminder-calendar {
-                background-color: rgba(var(--dark-color), 1);
+                background-color: rgba(var(--darkest-color), 1);
                 .react-datepicker__header {
-                  background-color: rgba(var(--dark-color), 1);
+                  background-color: rgba(var(--darkest-color), 1);
                   .react-datepicker__current-month {
                     color: rgba(var(--white), 1);
                   }
                 }
               }
               .react-select__menu-list {
-                background-color: rgba(var(--dark-color), 1);
+                background-color: rgba(var(--darkest-color), 1);
               }
               .react-select__single-value {
                 color: rgba(var(--white), 60%);
@@ -720,7 +727,7 @@ body {
             .files-accordion-container {
               .files-accordion-section {
                 .files-accordion-header {
-                  background-color: rgba(var(--dark-color), 1);
+                  background-color: rgba(var(--darkest-color), 1);
                   .accordion-header-left {
                     svg {
                       fill: rgba(var(--white), 1);
@@ -742,10 +749,10 @@ body {
                     .file-grid-item {
                       border-color: rgba(var(--white), 12%);
                       .file-preview {
-                        background-color: rgba(var(--dark-color), 1);
+                        background-color: rgba(var(--darkest-color), 1);
                       }
                       .files-details {
-                        background-color: rgba(var(--dark-color), 1);
+                        background-color: rgba(var(--darkest-color), 1);
                         border-color: rgba(var(--white), 12%);
                         .file-info {
                           .file-name {
@@ -804,12 +811,12 @@ body {
                 color: rgba(var(--white), 1);
               }
               .phone-input .react-select__menu .react-select__menu-list {
-                background-color: rgba(var(--dark-color), 1);
+                background-color: rgba(var(--darkest-color), 1);
               }
               .react-datepicker-wrapper {
                 .react-datepicker__input-container {
                   input {
-                    background-color: rgba(var(--dark-color), 1);
+                    background-color: rgba(var(--darkest-color), 1);
                     color: rgba(var(--white), 1);
                     border-color: rgba(var(--white), 12%);
                     &::placeholder {
@@ -819,7 +826,7 @@ body {
                 }
               }
               .react-select__control {
-                background-color: rgba(var(--dark-color), 1) !important;
+                background-color: rgba(var(--darkest-color), 1) !important;
                 color: rgba(var(--white), 1);
                 border-color: rgba(var(--white), 12%) !important;
                 box-shadow: unset !important;
@@ -829,7 +836,7 @@ body {
               }
               .react-select__menu {
                 .react-select__menu-list {
-                  background-color: rgba(var(--dark-color), 1) !important;
+                  background-color: rgba(var(--darkest-color), 1) !important;
                   .react-select__option {
                     span {
                       color: rgba(var(--white), 1);
@@ -840,22 +847,22 @@ body {
               .search-input-section {
                 .search-box {
                   input {
-                    background-color: rgba(var(--dark-color), 1);
+                    background-color: rgba(var(--darkest-color), 1);
                   }
                 }
               }
               .react-datepicker__month-container {
-                background-color: rgba(var(--dark-color), 1);
+                background-color: rgba(var(--darkest-color), 1);
 
                 .react-datepicker__header {
-                  background-color: rgba(var(--dark-color), 1);
+                  background-color: rgba(var(--darkest-color), 1);
                   border-color: rgba(var(--white), 20%);
                   .react-datepicker__current-month {
                     color: rgba(var(--white), 1);
                   }
                 }
                 .react-datepicker__day-names {
-                  background-color: rgba(var(--dark-color), 1);
+                  background-color: rgba(var(--darkest-color), 1);
                   .react-datepicker__day-name {
                     span {
                       color: rgba(var(--white), 1);
@@ -932,12 +939,12 @@ body {
                 .about-section {
                   .section-item {
                     textarea {
-                      background-color: rgba(var(--dark-color), 1);
+                      background-color: rgba(var(--darkest-color), 1);
                       color: rgba(var(--white), 1);
                     }
                   }
                   .section-item-created-by {
-                    background-color: rgba(var(--dark-color), 1);
+                    background-color: rgba(var(--darkest-color), 1);
                     .danger-zone {
                       background-color: #262730 !important;
                       border-color: rgba(var(--white), 20%);
@@ -979,7 +986,7 @@ body {
               color: rgba(var(--white), 1);
             }
             input {
-              background-color: rgba(var(--dark-color), 1);
+              background-color: rgba(var(--darkest-color), 1);
               border-color: rgba(var(--white), 12%);
               color: rgba(var(--white), 1) !important;
               &::placeholder {
@@ -1003,7 +1010,7 @@ body {
             ul {
               li {
                 a {
-                  background-color: rgba(var(--dark-color), 1);
+                  background-color: rgba(var(--darkest-color), 1);
                   border-color: rgba(var(--white), 20%);
                   color: rgba(var(--white), 1);
                   &.active {
@@ -1017,7 +1024,7 @@ body {
             }
             .account-section {
               .account-info {
-                background-color: rgba(var(--dark-color), 1);
+                background-color: rgba(var(--darkest-color), 1);
                 border: 1px solid rgba(var(--white), 20%);
                 small {
                   color: rgba(var(--white), 72%) !important;
@@ -1033,7 +1040,7 @@ body {
     }
     .phone-input .react-select__control {
       border-color: rgba(var(--white), 20%) !important;
-      background-color: rgba(var(--dark-color), 1) !important;
+      background-color: rgba(var(--darkest-color), 1) !important;
       .react-select__single-value {
         span {
           color: rgba(var(--white), 1) !important;
@@ -1044,7 +1051,7 @@ body {
       &.missed-call,
       &.answered-call,
       &.joinable-call {
-        background-color: rgba(var(--dark-color), 1);
+        background-color: rgba(var(--darkest-color), 1);
         .call-message-content {
           .call-details {
             .call-type {
@@ -1122,7 +1129,7 @@ body {
     }
     .favmsg {
       .react-select__control {
-        background-color: rgba(var(--dark-color), 1) !important;
+        background-color: rgba(var(--darkest-color), 1) !important;
         border-color: rgba(var(--white), 20%) !important;
         &.react-select__control--menu-is-open,
         &.react-select__control--is-focused {
@@ -1130,17 +1137,17 @@ body {
         }
       }
       .react-select__menu-list {
-        background-color: rgba(var(--dark-color), 1) !important;
+        background-color: rgba(var(--darkest-color), 1) !important;
         color: rgba(var(--white), 1) !important;
       }
       .fw-medium {
-        background-color: rgba(var(--dark-color), 1) !important;
+        background-color: rgba(var(--dark-estcolor), 1) !important;
         color: rgba(var(--white), 1) !important;
       }
     }
     .pin-message {
       .react-select__control {
-        background-color: rgba(var(--dark-color), 1) !important;
+        background-color: rgba(var(--darkest-color), 1) !important;
         border-color: rgba(var(--white), 20%) !important;
         &.react-select__control--menu-is-open,
         &.react-select__control--is-focused {
@@ -1148,13 +1155,16 @@ body {
         }
       }
       .react-select__menu-list {
-        background-color: rgba(var(--dark-color), 1) !important;
+        background-color: rgba(var(--darkest-color), 1) !important;
         color: rgba(var(--white), 1) !important;
       }
       .fw-medium {
-        background-color: rgba(var(--dark-color), 1) !important;
+        background-color: rgba(var(--darkest-color), 1) !important;
         color: rgba(var(--white), 1) !important;
       }
+    }
+    .main-navigation.on{
+      background-color: rgba(var(--darkest-color), 1) !important;
     }
   }
 }

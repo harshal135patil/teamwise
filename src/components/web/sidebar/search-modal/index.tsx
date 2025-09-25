@@ -5,11 +5,12 @@ import { queries } from '../../../../api'
 import { Channel, DM } from '../../../../constants'
 import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
 import { SimpleModal } from '../../../../shared/modal'
-import { useAppSelector } from '../../../../store/hooks'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { ExtendedChatItem } from '../../../../types'
 import { ID } from '../../../../types/common'
 import { getPlainTextFromMessage } from '../../../../utils'
 import { useGlobalRedirect } from '../../../../utils/hooks/useGlobalRedirect'
+import { setSearchModal } from '../../../../store/slices/shortCutKeySlice'
 
 type SearchParams = {
   query?: string
@@ -50,13 +51,7 @@ type SearchResponse = {
   }
 }
 
-const SearchModal = ({
-  searchModal,
-  setSearchModal,
-}: {
-  searchModal: boolean
-  setSearchModal: (val: boolean) => void
-}) => {
+const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
   const [searchTerm, setSearchTerm] = useState<string>('')
   const [searchedChat, setSearchedChat] = useState<any>(null)
   const [selectedSender, setSelectedSender] = useState<any>(null)
@@ -69,6 +64,7 @@ const SearchModal = ({
   const [pagination, setPagination] = useState<SearchResponse['pagination'] | null>(null)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [searchTimestamp, setSearchTimestamp] = useState<number>(0)
+  const dispatch = useAppDispatch()
 
   const maxDate = new Date()
 
@@ -234,14 +230,14 @@ const SearchModal = ({
     redirectToMessage(String(message?.id), chat)
 
     // Close the search modal
-    setSearchModal(false)
+    dispatch(setSearchModal())
   }
 
   return (
     <SimpleModal
       className={`custom-channel search-modal-container ${isDatePickerOpen ? 'date-picker-modal' : ''}`}
       isOpen={searchModal}
-      onClose={() => setSearchModal(false)}
+      onClose={() => dispatch(setSearchModal())}
       title={'Search Messages'}
       size="lg"
     >

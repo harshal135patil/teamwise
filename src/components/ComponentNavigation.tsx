@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { useDispatch } from 'react-redux'
 import WebLayout from '../layout/web'
 import Error403 from '../pages/ErrorPage403'
+import { useAppSelector } from '../store/hooks'
 import { setSidebarToggle } from '../store/slices/admin/layoutSlice'
 import { setScreen } from '../store/slices/screenSlice'
-import { RootState } from '../store/store'
 import { Screen } from '../types'
 import { getStorage } from '../utils'
 import Email from './authentication/auth-pages/email'
@@ -16,6 +16,7 @@ import ChannelBanner from './authentication/channel-pages/channel-banner'
 import CreateChannel from './authentication/channel-pages/create-channel'
 import InviteMembers from './authentication/channel-pages/invite-channel'
 import CreateTeam from './authentication/team-pages/create-team'
+import CustomFields from './authentication/team-pages/custom-fields'
 import DiscoverTeam from './authentication/team-pages/discover-team'
 import InviteTeam from './authentication/team-pages/invite-team'
 import JoinTeam from './authentication/team-pages/join-team'
@@ -23,13 +24,12 @@ import ReturningUser from './authentication/team-pages/returning-user'
 import SetupProfile from './authentication/team-pages/setup-profile'
 import TermReview from './authentication/team-pages/term-review'
 import WelcomeTeam from './authentication/team-pages/welcome-team'
-import CustomFields from './authentication/team-pages/custom-fields'
 
 const authScreens: Screen[] = ['email', 'password', 'forgotPassword', 'otp', 'resetPassword']
 
 const ComponentNavigation = () => {
   const dispatch = useDispatch()
-  const screen = useSelector((state: RootState) => state.screen.screen)
+  const screen = useAppSelector((store) => store.screen.screen)
   const [isScreenLoaded, setIsScreenLoaded] = useState(false)
   const storage = getStorage()
 

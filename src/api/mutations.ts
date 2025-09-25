@@ -88,7 +88,7 @@ const mutations = {
 
   //team-admin
   useTeamStatusUpdate: () =>
-    useApiPost<{ user_id: number; action: string }, void>([KEYS.TEAM_STATUS], (input) =>
+    useApiPost<{ user_id: number; action: string }, void>([KEYS.TEAM_STATUS, KEYS.ALL_USERS], (input) =>
       put(URL_KEYS.Team.TeamUpdateStatus, input),
     ),
   useCreateCustomField: () =>

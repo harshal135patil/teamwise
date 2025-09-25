@@ -103,6 +103,8 @@ const TeamsTable = () => {
     },
     {
       title: t('display_name'),
+      sortable: true,
+      sortField: 'display_name',
       dataField: [
         {
           field: 'display_name',
@@ -111,6 +113,8 @@ const TeamsTable = () => {
     },
     {
       title: t('created_at'),
+      sortable: true,
+      sortField: 'created_at',
       dataField: [
         {
           field: 'created_at',

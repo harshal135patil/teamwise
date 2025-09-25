@@ -14,13 +14,14 @@ import { useGlobalRedirect } from '../../../../utils/hooks/useGlobalRedirect'
 import { isChatMuted } from '../../../../utils/mute-utils'
 import ChannelDetailsModal from '../modals/ChannelDetailsModal'
 import MuteChatModal from '../modals/MuteChatModal'
+import { setSearchInput } from '../../../../store/slices/shortCutKeySlice'
 
 const ChatHeader = () => {
   const { selectedChat, mutedChats } = useAppSelector((store) => store.chat)
   const { userStatus } = useAppSelector((store) => store.userStatus)
   const { user } = useAppSelector((store) => store.auth)
   const dispatch = useAppDispatch()
-  const [isOpen, setIsOpen] = useState(false)
+  const { searchInput } = useAppSelector((state) => state.shortCutKey)
   const [addMembersModal, setAddMembersModal] = useState(false)
 
   const userStatusData = selectedChat?.id ? userStatus[selectedChat.id] : { status: 'offline', lastSeen: null }
@@ -207,7 +208,7 @@ const ChatHeader = () => {
   const searchParams = getSearchParams()
   const { data: searchResults, isLoading: isSearchLoading } = queries.useSearchMessages(
     { ...searchParams },
-    { enabled: !!searchTerm && searchTerm.length >= 2 && isOpen && !!searchParams },
+    { enabled: !!searchTerm && searchTerm.length >= 2 && searchInput && !!searchParams },
   )
 
   // Highlight function from reference
@@ -236,16 +237,16 @@ const ChatHeader = () => {
   // Handle click on result
   const handleResultClick = (message: Message) => {
     redirectToMessage(String(message.id), selectedChat)
-    setIsOpen(false) // Close search after click
+    dispatch(setSearchInput()) // Close search after click
     setSearchTerm('') // Clear search
   }
 
   // Clear search when closing
   useEffect(() => {
-    if (!isOpen) {
+    if (!searchInput) {
       setSearchTerm('')
     }
-  }, [isOpen])
+  }, [searchInput])
 
   return (
     <>
@@ -297,7 +298,7 @@ const ChatHeader = () => {
 
         <div className="common-flex header-utilities">
           <div className="header-right-wrapper">
-            <div className={`search-full ${isOpen ? 'active' : ''}`}>
+            <div className={`search-full ${searchInput ? 'active' : ''}`}>
               <div className="form-group w-100">
                 <div className="Typeahead">
                   <div className="u-posRelative">
@@ -306,12 +307,12 @@ const ChatHeader = () => {
                       type="text"
                       placeholder="Search anything .."
                       name="q"
-                      autoFocus={isOpen}
+                      autoFocus={searchInput}
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                     />
-                    {isOpen && (
-                      <button type="button" className="close-search" onClick={() => setIsOpen(false)}>
+                    {searchInput && (
+                      <button type="button" className="close-search" onClick={() => dispatch(setSearchInput())}>
                         ✕
                       </button>
                     )}
@@ -320,7 +321,7 @@ const ChatHeader = () => {
               </div>
 
               {/* Search Results Dropdown */}
-              {isOpen && searchTerm.length >= 2 && (
+              {searchInput && searchTerm.length >= 2 && (
                 <div className="search-results-dropdown">
                   {isSearchLoading ? (
                     <div className="loading">Searching...</div>
@@ -342,7 +343,7 @@ const ChatHeader = () => {
                 </div>
               )}
             </div>
-            <span className="header-search" onClick={() => setIsOpen(true)}>
+            <span className="header-search" onClick={() => dispatch(setSearchInput())}>
               <SvgIcon iconId="search-sidebar" className="search-bar" />
             </span>
           </div>

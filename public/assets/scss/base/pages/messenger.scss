@@ -20,9 +20,9 @@
         background-color: rgba(var(--white), 1);
 
         // background-color: #000;
-        body.dark & {
-          background-color: rgba(var(--dark-color), 1);
-        }
+        // body.dark & {
+        //   background-color: rgba(var(--dark-color), 1);
+        // }
       }
     }
 
@@ -33,6 +33,41 @@
       overflow: auto;
       overflow-x: hidden;
       overflow-y: auto;
+      // body.dark & {
+      //   background-color: rgba(var(--dark-color), 1);
+      // }
+      transition: all 0.4s ease-in-out;
+
+      @media (max-width: '575px') {
+        position: absolute;
+        z-index: 2;
+        background-color: rgba(var(--white), 1) !important;
+      }
+      &.close-nav-toggle {
+        display: none;
+        width: 0;
+        ~ .messenger-left-sidebar {
+          left: 0;
+          transition: all 0.3s ease-in-out;
+          .recent-default {
+            width: 322px;
+            min-width: 322px;
+          }
+        }
+      }
+
+      // &.open-nav-toggle {
+      //   display: block;
+      //   width: 66px;
+      //   ~ .messenger-left-sidebar {
+      //     left: 66px;
+      //     transition: all 0.3s ease-in-out;
+      //     .recent-default {
+      //       width: 256px;
+      //       min-width: 256px;
+      //     }
+      //   }
+      // }
 
       &::-webkit-scrollbar {
         width: 0px;
@@ -51,7 +86,7 @@
         }
 
         body.dark & {
-          background-color: rgba(var(--dark-color), 1);
+          background-color: rgba(var(--darkest-color), 1);
         }
       }
 
@@ -186,12 +221,12 @@
       }
 
       .apps-toggle-icon {
-        background-color: rgba(var(--primary-color), 1);
+        // background-color: rgba(var(--primary-color), 1);
         position: absolute;
         top: 56px;
         z-index: 2;
-        height: 20px;
-        width: 20px;
+        height: 30px;
+        width: 30px;
         left: 97%;
         border-radius: 8px;
         display: flex;
@@ -199,11 +234,11 @@
         justify-content: center;
 
         svg {
-          height: 18px;
-          width: 18px;
+          height: 30px;
+          width: 30px;
           cursor: pointer;
           transform: rotate(180deg);
-          fill: rgba(var(--white), 1);
+          fill: rgba(var(--primary-color), 1);
         }
       }
     }
@@ -212,6 +247,7 @@
       height: 100vh;
       max-height: 100vh;
       position: relative;
+      transition: all 0.3s ease-in-out;
 
       .recent-default {
         // min-height: calc(100vh);
@@ -534,6 +570,7 @@
               border: 1px solid transparent;
               transition: all 0.4s ease-in-out;
               border-radius: 8px;
+              overflow: hidden !important;
               // &:first-child {
               //   margin-top: -12px;
               // }
@@ -544,6 +581,10 @@
                   opacity: 1;
                   visibility: visible;
                   z-index: 0;
+                }
+
+                .mention-side{
+                  display: none;
                 }
 
                 .chat-text {
@@ -593,7 +634,7 @@
               }
 
               .pin-icon {
-                right: -32px;
+                right: -16px;
                 top: 13px;
                 position: absolute;
                 z-index: -1;
@@ -976,6 +1017,8 @@
             .avatar {
               width: 32px;
               height: 32px;
+              min-width: 32px;
+              border-radius: 8px;
             }
 
             .status-dot {
@@ -2682,6 +2725,9 @@
       opacity: 0;
       pointer-events: none;
       z-index: 1;
+      svg {
+        fill: rgba(var(--light-gry-color), 0.75);
+      }
 
       .badge-btn {
         // padding: 0px 7px;
@@ -2694,7 +2740,7 @@
         border-radius: 14px;
         top: -10px;
         color: rgba(var(--white), 1);
-        background-color: rgba(var(--secondary-color), 1);
+        background-color: rgba(var(--primary-color), 1);
       }
 
       &.show {
@@ -2990,7 +3036,8 @@
             align-items: start;
             flex-direction: column;
             background: rgba(var(--white-bg-header), 1);
-            padding: calc(6px + (10 - 6) * ((100vw - 320px) / (1920 - 320))) calc(12px + (15 - 12) * ((100vw - 320px) / (1920 - 320)));
+            padding: calc(6px + (10 - 6) * ((100vw - 320px) / (1920 - 320)))
+              calc(12px + (15 - 12) * ((100vw - 320px) / (1920 - 320)));
             border-radius: 16px !important;
 
             // max-width: 50%;
@@ -3148,12 +3195,15 @@
       .messenger-left-sidebar {
         position: absolute;
         z-index: 2;
-        left: 79px;
+        left: 66px;
         top: -3px;
       }
 
       .messenger-right {
-        width: calc(100% - 80px) !important;
+        width: calc(100% - 66px) !important;
+        @media (max-width: 575px) {
+          width: 100% !important;
+        }
 
         .user-profile-header {
           .user-info {
@@ -3223,14 +3273,14 @@
       .apps-toggle {
         &.open-toggle {
           .apps-toggle-icon {
-            top: 59px;
-            left: -4%;
+            top: 52px;
+            left: -5%;
           }
         }
 
         .apps-toggle-icon {
           top: 52px;
-          left: 0px;
+          left: 20px;
         }
       }
 
@@ -3340,8 +3390,8 @@
 
       .messenger-left-sidebar {
         .recent-default {
-          min-width: 240px;
-          width: 240px;
+          min-width: 256px;
+          width: 256px;
         }
       }
     }

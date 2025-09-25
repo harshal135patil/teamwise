@@ -1,20 +1,23 @@
-import { useState, useEffect } from 'react'
-import { NavLink, useSearchParams, useNavigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import { NavLink, useNavigate, useSearchParams } from 'react-router-dom'
 import { SvgIcon } from '../../../../shared/icons'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setCurrentTab } from '../../../../store/slices/screenSlice'
+import { setSearchModal } from '../../../../store/slices/shortCutKeySlice'
 import SearchModal from '../search-modal'
 import AppLogo from './AppLogo'
 
 const ToolSidebar = () => {
   const { currentTab } = useAppSelector((state) => state.screen)
+  const { searchModal } = useAppSelector((state) => state.shortCutKey)
+  const { toolSidebarToggle } = useAppSelector((store) => store.admin_layout)
+
   const dispatch = useAppDispatch()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const [searchModal, setSearchModal] = useState(false)
   const menuItems = [
     { icon: 'home', label: 'Home', key: 'home' },
-    { icon: 'search-sidebar', label: 'Search', key: 'Search', actions: () => setSearchModal(!searchModal) },
+    { icon: 'search-sidebar', label: 'Search', key: 'Search', actions: () => dispatch(setSearchModal()) },
     { icon: 'folder-open', label: 'Files', key: 'files' },
     { icon: 'reminder', label: 'Reminder', key: 'reminder' },
     // { icon: 'Notes', label: 'Notes', key: 'notes' },
@@ -52,7 +55,9 @@ const ToolSidebar = () => {
 
   return (
     <>
-      <nav className="main-navigation custom-scrollbar on">
+      <nav
+        className={`main-navigation custom-scrollbar on ${!toolSidebarToggle ? 'close-nav-toggle' : 'open-nav-toggle'}`}
+      >
         <AppLogo />
         <div className="main-sidebar">
           <ul className="top-sidebar">
@@ -77,7 +82,7 @@ const ToolSidebar = () => {
           {/* <Mode /> */}
         </div>
       </nav>
-      <SearchModal searchModal={searchModal} setSearchModal={setSearchModal} />
+      <SearchModal searchModal={searchModal} />
     </>
   )
 }

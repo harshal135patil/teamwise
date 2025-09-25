@@ -1,7 +1,9 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from 'reactstrap'
 import { queries } from '../../../../api'
 import { SvgIcon } from '../../../../shared/icons'
+import { Hint } from '../../../../shared/tooltip'
 import { useAppDispatch } from '../../../../store/hooks'
 import { setScreen } from '../../../../store/slices/screenSlice'
 import { setTeam, setTeamRole } from '../../../../store/slices/teamSlice'
@@ -12,17 +14,22 @@ const WelcomeTeamForm = () => {
   const dispatch = useAppDispatch()
   const { data: teamList, refetch: fetchTeams } = queries.useGetTeamList()
   const { t } = useTranslation()
+
   const handleOpenTeam = (team: Team) => {
     dispatch(setTeam(team))
     dispatch(setTeamRole(team?.role))
-    dispatch(setScreen('webScreen'))
+    if (team.teamCustomField) {
+      dispatch(setScreen('customFields'))
+    } else if (team.teamCustomField == null && team.fields?.length) {
+      dispatch(setScreen('customFields'))
+    }
   }
 
-  useEffect(() => {
-    if (teamList?.teams?.length === 1) {
-      dispatch(setScreen('webScreen'))
-    }
-  }, [teamList, dispatch])
+  // useEffect(() => {
+  //   if (teamList?.teams?.length === 1) {
+  //     dispatch(setScreen('webScreen'))
+  //   }
+  // }, [teamList, dispatch])
 
   useEffect(() => {
     fetchTeams()
@@ -31,7 +38,7 @@ const WelcomeTeamForm = () => {
   return (
     <>
       {teamList?.teams
-        ?.filter((team: Team) => team.status === 'active')
+        // ?.filter((team: Team) => team.status === 'active')
         .map((team: Team) => (
           <div className="team-data team-records" key={team.id}>
             <div className="team-des">
@@ -42,10 +49,28 @@ const WelcomeTeamForm = () => {
                 <h5>{team.name}</h5>
               </div>
             </div>
-            <div className="team-link-text btn-outline-primary gap-2 flex-between" onClick={() => handleOpenTeam(team)}>
-              {t('open')}
-              <SvgIcon className="base-svg-hw" iconId="left-arrow" />
-            </div>
+
+            {team.status == 'deactivated' ? (
+              <Hint label="Your account has been deactivated">
+                <Button
+                  className="team-link-text btn-outline-primary gap-2 flex-between"
+                  disabled={team.status == 'deactivated'}
+                  onClick={() => handleOpenTeam(team)}
+                >
+                  {t('open')}
+                  <SvgIcon className="base-svg-hw" iconId="left-arrow" />
+                </Button>
+              </Hint>
+            ) : (
+              <Button
+                className="team-link-text btn-outline-primary gap-2 flex-between"
+                disabled={team.status == 'deactivated'}
+                onClick={() => handleOpenTeam(team)}
+              >
+                {t('open')}
+                <SvgIcon className="base-svg-hw" iconId="left-arrow" />
+              </Button>
+            )}
           </div>
         ))}
     </>

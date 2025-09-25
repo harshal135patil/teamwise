@@ -14,6 +14,7 @@ const ChannelsTab = ({
   onChannelSelect,
   onResetPagination,
 }: ChannelsTabProps) => {
+  
   const { checkPermission } = useTeamPermissions()
   const { t } = useTranslation()
   const [createChannelModal, setCreateChannelModal] = useState(false)

@@ -32,8 +32,6 @@ const ChatArea = ({
   const { selectedChatMessages, selectedChat, targetMessageId, unreadCounts, hasUnreadMentions } = useAppSelector(
     (store) => store.chat,
   )
-  console.log('🚀 ~ ChatArea ~ hasUnreadMentions:', hasUnreadMentions)
-  console.log('🚀 ~ ChatArea ~ unreadCounts:', unreadCounts)
   const { typingUsers } = useTypingIndicator()
   const { user } = useAppSelector((store) => store.auth)
   const dispatch = useAppDispatch()

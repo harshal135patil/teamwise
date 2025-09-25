@@ -25,7 +25,7 @@ export interface LoaderState {
 
 export interface ScreenState {
   screen: Screen
-  currentTab:string
+  currentTab: string
 }
 
 export interface UserStatus {
@@ -35,4 +35,9 @@ export interface UserStatus {
 
 export interface UserStatusState {
   userStatus: Record<string, UserStatus>
+}
+
+export interface ShortCutKeyState {
+  searchModal: boolean
+  searchInput: boolean
 }

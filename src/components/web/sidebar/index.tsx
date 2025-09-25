@@ -116,28 +116,26 @@
 // export default ChatSidebar
 
 import { useEffect, useState } from 'react'
-import { useSelector } from 'react-redux'
 import { useSearchParams } from 'react-router-dom'
 import { queries } from '../../../api'
 import { SvgIcon } from '../../../shared/icons'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
-import { setSidebarToggle } from '../../../store/slices/admin/layoutSlice'
+import { setSidebarToggle, setToolSidebarToggle } from '../../../store/slices/admin/layoutSlice'
 import { setCurrentTab } from '../../../store/slices/screenSlice'
-import { RootState } from '../../../store/store'
 import Directory from './directory'
+import Favorite from './favorite'
 import Files from './files'
+import Pin from './pin'
 import Reminders from './reminders'
 import Settings from './settings'
 import ToolSidebar from './tools-sidebar'
 import UserChannelSidebar from './user-channel-sidebar'
 import UserProfile from './user-channel-sidebar/user-profile'
-import Pin from './pin'
-import Favorite from './favorite'
 
 const ChatSidebar = () => {
   const { currentTab } = useAppSelector((state) => state.screen)
   const { data: userData } = queries.useGetUserDetails()
-  const { sidebarToggle } = useSelector((state: RootState) => state.admin_layout)
+  const { sidebarToggle, toolSidebarToggle } = useAppSelector((store) => store.admin_layout)
   const [searchParams] = useSearchParams()
   const dispatch = useAppDispatch()
   const [isTabChanging, setIsTabChanging] = useState(false)
@@ -224,10 +222,17 @@ const ChatSidebar = () => {
     dispatch(setSidebarToggle(!sidebarToggle))
   }
 
+  const onToolSidebarToggle = () => {
+    dispatch(setToolSidebarToggle(!toolSidebarToggle))
+  }
+
   return (
     <>
       <ToolSidebar />
       <aside className={`messenger-left-sidebar`}>
+        <div className="apps-toggle-icon toolsidebar-toggle" onClick={onToolSidebarToggle}>
+          <SvgIcon iconId="arrow-right" className="apps-menu-icon" />
+        </div>
         <div className={`apps-toggle ${!sidebarToggle ? 'close-toggle' : 'open-toggle'}`}>
           <div className="apps-toggle-icon" onClick={onToggle}>
             <SvgIcon iconId="arrow-right" className="apps-menu-icon" />

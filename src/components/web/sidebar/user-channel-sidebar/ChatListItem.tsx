@@ -45,10 +45,13 @@ const ChatListItem = memo(
         </div>
         <div className="chat-meta">
           {(chat.unread_count ?? 0) > 0 && user.id !== chat.id && (
-            <div className={`unread-badge ${shouldShowMentionBadge ? 'mention-badge' : ''}`}>
-              <span className="unread-badge-text" aria-label={`${chat.unread_count ?? 0} unread messages`}>
-                {(chat.unread_count ?? 0) > 9 ? '9+' : chat.unread_count}
-              </span>
+            <div className={`${hasUnreadMention ? 'counter-mention' : ''}`}>
+              <div className={`unread-badge ${shouldShowMentionBadge ? 'mention-badge' : ''}`}>
+                <div className="unread-badge-text" aria-label={`${chat.unread_count ?? 0} unread messages`}>
+                  {(chat.unread_count ?? 0) > 9 ? '9+' : chat.unread_count}
+                </div>
+              </div>
+              <div className="mention-side">{hasUnreadMention ? '@' : ''}</div>
             </div>
           )}
           <div className={`pin-icon ${chat.pinned ? 'pinned' : ''}`} onClick={onPin}>

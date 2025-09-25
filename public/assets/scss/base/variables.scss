@@ -14,7 +14,7 @@
   --light-yellow-color: 255, 201, 0; //#ffc900
   --header-bg-color: 241, 241, 241; //#F1F1F1
   --search-text-color: 0, 0, 0, 0.631; // #000000A1
-  --gray-medium: 136, 136, 136; //#888888
+  --gray-medium: 136, 136, 136; //#888888form-section
   --bs-emphasis-color-rgb: #f4f4f4;
   --bs-table-hover-bg: #fafafa;
   --btn-disabled-bg: #6c757d;
@@ -69,6 +69,7 @@
   --input-border-color: rgba(85, 121, 248, 0.169); // #5579F82B;
   --light-login-background: linear-gradient(90deg, #f5f5f5 100%, #5579f8 55%);
   --time-text-color: 213, 213, 213; //#d5d5d5
+  --bg-dark-light: 232, 232, 232 ; //#e8e8e8 
   // --1: #fad2e2;
   // --2: #fceecb;
   // --3: #fcc699;
@@ -106,13 +107,13 @@
   // --24: #8cf1aa;
   // --25: #e0d59f;
   // --26: #ea8295;
-}
 
-body[class='dark'] {
+  --darkest-color: 18, 19, 22; //rgba(var(--dark-color),1)
+
+}
   //   --white: 255, 255, 255; //#ffffff
   //   --white-bg-header: 0, 58, 87; //#003B58
-  --dark-color: 18, 19, 22; //rgba(var(--dark-color),1)
-}
+
 
 /*=========== Theme Colors Variables ===========*/
 // --- old -color code

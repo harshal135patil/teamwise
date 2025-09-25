@@ -54,7 +54,7 @@ const ThreadPreview: FC<ThreadPreviewProps> = ({
               {message?.isFavorite && (
                 <SvgIcon className={`common-svg-hw-btn ${message.isFavorite ? 'star-svg' : ''}`} iconId="star" />
               )}
-              {showStatus && (
+              {/* {showStatus && (
                 <div className="d-flex gap-2">
                   {message?.statuses?.some((s: ExtendedChatItem) => s.status === 'seen') ? (
                     <div className="letter-box-light">R</div>
@@ -62,7 +62,7 @@ const ThreadPreview: FC<ThreadPreviewProps> = ({
                     <div className="letter-box-secondary">D</div>
                   ) : null}
                 </div>
-              )}
+              )} */}
             </div>
           )}
         </div>

@@ -17,7 +17,7 @@ export const processActions = <T extends Record<string, any>>(
             actionToPerform: 'edit',
             renderer: (row: T) => (
               <SolidButton
-                className="btn-bg-secondary"
+                className="btn-bg-primary"
                 onClick={() => onActionPerform?.({ actionToPerform: 'edit', data: row })}
               >
                 <SvgIcon className="common-svg-hw" iconId="table-edit" />
