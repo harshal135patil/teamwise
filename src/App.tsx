@@ -18,12 +18,15 @@ import { setUserTeamData } from './store/slices/teamSlice'
 import Store from './store/store'
 import { getToken } from './utils'
 import { useAccountSockets } from './utils/hooks'
+import { setToolSidebarToggle } from './store/slices/admin/layoutSlice'
 
 function AppContent() {
   const isAdmin = window.location.pathname.startsWith('/admin')
   const dispatch = useDispatch()
-  const { permissionModal } = useAppSelector((state) => state.teamSetting)
+  const { permissionModal,teamSetting } = useAppSelector((state) => state.teamSetting)
+  console.log("🚀 ~ AppContent ~ teamSetting:", teamSetting)
   const { mixBackgroundLayout, adminMode } = useAppSelector((store) => store.theme)
+  const { toolSidebarToggle } = useAppSelector((store) => store.admin_layout)
   const token = getToken()
   const { data } = queries.useGetUserDetails({ enabled: !!token })
 
@@ -57,9 +60,14 @@ function AppContent() {
   useHotkeys('ctrl+shift+f', () => dispatch(setSearchModal()))
   useHotkeys('shift+f', () => dispatch(setSearchInput()))
 
+  const onToolSidebarToggle = () => {
+    dispatch(setToolSidebarToggle(!toolSidebarToggle))
+  }
+
   return (
     <InternetConnectionWrapper>
       <SocketProvider>
+        <div onClick={onToolSidebarToggle} className={`bg-overlay ${toolSidebarToggle ? 'show' : ''}`} />
         {isAdmin ? (
           <RouterProvider router={Router} />
         ) : (

@@ -39,6 +39,7 @@ import {
 export const useSocketHandlers = () => {
   const dispatch = useAppDispatch()
   const { user } = useAppSelector((store) => store.auth)
+  const { userTeamData } = useAppSelector((store) => store.team)
   const { selectedChatMessages, selectedChat } = useAppSelector((store) => store.chat)
   const queryClient = useQueryClient()
 
@@ -324,7 +325,7 @@ export const useSocketHandlers = () => {
         isMessageForUser = newMessage.recipient_id === currentUserId
       }
 
-      shouldNotify = isMessageForUser && newMessage.sender_id !== currentUserId
+      shouldNotify = !userTeamData.do_not_disturb && isMessageForUser && newMessage.sender_id !== currentUserId
 
       if (newMessage.message_type === MessageType.Call) {
         shouldNotify = false
@@ -390,9 +391,9 @@ export const useSocketHandlers = () => {
           const senderName = newMessage.sender?.name || 'Someone'
           const notificationIcon = getNotificationIcon(newMessage.sender)
           const notificationTitle = newMessage.channel_id
-            ? `New message in ${currentSelectedChat?.name || 'Channel'}`
-            : `${senderName} sent a message`
-          const plainPreview = getPlainTextFromContent(newMessage.content).substring(0, 30) + '...'
+            ? `${currentSelectedChat?.name || 'Channel'}`
+            : `${senderName}`
+          const plainPreview = getPlainTextFromContent(newMessage.content).substring(0, 30)
           NotificationService.showBrowserNotification(notificationTitle, {
             body: plainPreview,
             icon: notificationIcon,

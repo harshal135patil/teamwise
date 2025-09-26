@@ -157,6 +157,7 @@ class WebRTCService {
     chatType: 'dm' | 'channel',
     callType: 'audio' | 'video',
     currentUser: any,
+    teamId?: string | number,
   ): Promise<boolean> {
     if (this.callState.isInCall || this.callState.callStatus !== 'idle') {
       console.warn('Already in a call or call in progress')
@@ -164,21 +165,28 @@ class WebRTCService {
       return false
     }
     try {
-      const stream = await this.getUserMedia(callType === 'video')
+      const requestedVideo = callType === 'video'
+      const stream = await this.getUserMedia(requestedVideo)
       if (!stream) return false
       const callId = this.generateCallId()
       this.localStream = stream
+
+      // Check if we got video when it was requested
+      const hasVideo = stream.getVideoTracks().length > 0
+      const actualVideoEnabled = requestedVideo && hasVideo
+      const actualCallType = actualVideoEnabled ? 'video' : 'audio'
+
       this.callState = {
         ...initialCallState,
         callId,
         isInCall: true,
         isInitiator: true,
-        callType,
+        callType: actualCallType,
         chatType,
         chatId,
         chatName,
         localStream: stream,
-        isVideoEnabled: callType === 'video',
+        isVideoEnabled: actualVideoEnabled,
         isAudioEnabled: true,
         callStartTime: null,
         individualJoinTime: new Date(),
@@ -191,7 +199,7 @@ class WebRTCService {
         socketId: socket.id!,
         name: currentUser.name,
         avatar: currentUser.avatar,
-        isVideoEnabled: this.callState.isVideoEnabled,
+        isVideoEnabled: actualVideoEnabled,
         isAudioEnabled: this.callState.isAudioEnabled,
         stream,
         joinedAt: new Date(),
@@ -201,14 +209,15 @@ class WebRTCService {
           callId: this.callState.callId,
           chatId,
           chatType,
-          callType,
+          callType: actualCallType,
           chatName,
           initiator: {
             userId: currentUser.id,
             name: currentUser.name,
             avatar: currentUser.avatar,
+            team_id: teamId,
             isAudioEnabled: this.callState.isAudioEnabled,
-            isVideoEnabled: this.callState.isVideoEnabled,
+            isVideoEnabled: actualVideoEnabled,
           },
         })
       }
@@ -237,21 +246,25 @@ class WebRTCService {
 
     try {
       NotificationService.stopCallSound()
-      const stream = await this.getUserMedia(this.callState.callType === 'video')
+      const requestedVideo = this.callState.callType === 'video'
+      const stream = await this.getUserMedia(requestedVideo)
       if (!stream) return false
 
       this.localStream = stream
+      const hasVideo = stream.getVideoTracks().length > 0
+      const actualVideoEnabled = requestedVideo && hasVideo
 
       this.callState = {
         ...this.callState,
         isInCall: true,
         isInitiator: false,
         localStream: stream,
-        isVideoEnabled: this.callState.callType === 'video',
+        isVideoEnabled: actualVideoEnabled,
         isAudioEnabled: true,
         callStartTime: new Date(),
         individualJoinTime: new Date(),
         callStatus: 'connected',
+        callType: actualVideoEnabled ? 'video' : 'audio',
       }
 
       this.callState.participants.set(currentUser.id, {
@@ -259,7 +272,7 @@ class WebRTCService {
         socketId: socket.id!,
         name: currentUser.name,
         avatar: currentUser.avatar,
-        isVideoEnabled: this.callState.isVideoEnabled,
+        isVideoEnabled: actualVideoEnabled,
         isAudioEnabled: this.callState.isAudioEnabled,
         stream,
         joinedAt: new Date(),
@@ -273,7 +286,7 @@ class WebRTCService {
             name: currentUser.name,
             avatar: currentUser.avatar,
             isAudioEnabled: this.callState.isAudioEnabled,
-            isVideoEnabled: this.callState.isVideoEnabled,
+            isVideoEnabled: actualVideoEnabled,
           },
         })
       }
@@ -296,6 +309,8 @@ class WebRTCService {
   async updateCallStateForRejoin(callId: string, user: any, participants: any[], chatName?: string) {
     await this.cleanupPeerConnections()
 
+    const requestedVideo = user.callType === 'video'
+
     this.callState = {
       ...initialCallState,
       callId,
@@ -306,7 +321,7 @@ class WebRTCService {
       isInCall: true,
       isInitiator: false,
       localStream: null,
-      isVideoEnabled: user.callType === 'video',
+      isVideoEnabled: requestedVideo,
       isAudioEnabled: true,
       callStartTime: new Date(user.callStartTime),
       individualJoinTime: new Date(),
@@ -332,7 +347,7 @@ class WebRTCService {
       socketId: socket.id!,
       name: user.name,
       avatar: user.avatar,
-      isVideoEnabled: this.callState.isVideoEnabled,
+      isVideoEnabled: requestedVideo,
       isAudioEnabled: this.callState.isAudioEnabled,
       stream: null,
       joinedAt: new Date(),
@@ -341,15 +356,23 @@ class WebRTCService {
     this.notifyStateChange()
     this.notifyParticipantUpdate()
 
-    this.mediaPromise = this.getUserMedia(this.callState.callType === 'video')
+    this.mediaPromise = this.getUserMedia(requestedVideo)
     this.mediaPromise
       .then((stream) => {
         if (stream) {
           this.localStream = stream
           this.callState.localStream = stream
+
+          const hasVideo = stream.getVideoTracks().length > 0
+          const actualVideoEnabled = requestedVideo && hasVideo
+
+          this.callState.isVideoEnabled = actualVideoEnabled
+          this.callState.callType = actualVideoEnabled ? 'video' : 'audio'
+
           const selfParticipant = this.callState.participants.get(user.userId)
           if (selfParticipant) {
             selfParticipant.stream = stream
+            selfParticipant.isVideoEnabled = actualVideoEnabled
             this.callState.participants.set(user.userId, selfParticipant)
           }
           this.saveActiveCall()
@@ -359,6 +382,8 @@ class WebRTCService {
           // If stream fails, ensure localStream is null to avoid lingering tracks
           this.localStream = null
           this.callState.localStream = null
+          this.callState.isVideoEnabled = false
+          this.callState.callType = 'audio'
         }
         this.mediaPromise = undefined
       })
@@ -366,6 +391,8 @@ class WebRTCService {
         console.error('Error getting media for rejoin:', error)
         this.localStream = null
         this.callState.localStream = null
+        this.callState.isVideoEnabled = false
+        this.callState.callType = 'audio'
         this.mediaPromise = undefined
       })
   }
@@ -665,16 +692,42 @@ class WebRTCService {
       return stream
     } catch (error: any) {
       console.error('Error getting user media:', error)
-      toaster('error', error.message)
-      try {
-        const fallbackConstraints: MediaStreamConstraints = {
-          audio: true,
-          video: includeVideo ? true : false,
+
+      if (includeVideo) {
+        console.warn('Video access denied or not available, falling back to audio-only')
+        toaster('warn', 'Camera not available. Continuing with audio-only call.')
+
+        try {
+          const audioOnlyConstraints: MediaStreamConstraints = {
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true,
+            },
+            video: false,
+          }
+          const audioStream = await navigator.mediaDevices.getUserMedia(audioOnlyConstraints)
+          this.callState.isVideoEnabled = false
+          this.callState.callType = 'audio'
+          return audioStream
+        } catch (audioError: any) {
+          console.error('Audio access also failed:', audioError)
+          toaster('error', 'Microphone access denied. Cannot start call.')
+          return null
         }
-        return await navigator.mediaDevices.getUserMedia(fallbackConstraints)
-      } catch (fallbackError) {
-        console.error('Fallback getUserMedia also failed:', fallbackError)
-        return null
+      } else {
+        try {
+          const fallbackConstraints: MediaStreamConstraints = {
+            audio: true,
+            video: false,
+          }
+          const stream = await navigator.mediaDevices.getUserMedia(fallbackConstraints)
+          return stream
+        } catch (fallbackError) {
+          console.error('Fallback getUserMedia also failed:', fallbackError)
+          toaster('error', 'Microphone access denied. Cannot start call.')
+          return null
+        }
       }
     }
   }

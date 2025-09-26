@@ -62,6 +62,7 @@ export const useDirectoryData = (activeTab: string) => {
         avatar: member.avatar || null,
         latest_message_at: null,
         pinned: false,
+        profile_color: member.profile_color,
       }),
     )
   }, [allTeamMembers])

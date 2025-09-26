@@ -58,7 +58,7 @@
 
       &.otp-screen {
         background-image: url('../public/assets/svg/otp-screen.svg');
-        top: 176px;
+        top: 30px;
         // width: calc(100% - 317px);
         // width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
         width: calc(335px + (548 - 335) * ((100vw - 320px) / (1920 - 320)));
@@ -395,7 +395,7 @@
           }
         }
 
-         .login-input {
+        .login-input {
           position: relative;
 
           &.email-input {
@@ -528,7 +528,7 @@
             .team-des {
               .user-info {
                 .common-svg-hw {
-                  animation: tada 1.5s ease infinite;
+                  animation: tada 1.5s ease infinite; 
                 }
               }
             }
@@ -547,7 +547,7 @@
             width: 55px;
             height: 55px;
             display: flex;
-            align-items: center; 
+            align-items: center;
             justify-content: center;
 
             span {
@@ -614,7 +614,7 @@
         .login-form {
           .login-input {
             position: relative;
-            
+
             .password-wrap {
               position: absolute;
               right: calc(10px + (14 - 10) * ((100vw - 320px) / (1920 - 320)));
@@ -787,9 +787,9 @@
 
         &.team-records {
           padding: 11px 15px;
-          background-color: rgba(var(--input-border-color), 1);
+          background-color: rgba(var(--input-border-color), 1) !important;
           border-radius: 5px;
-          border: 1px solid rgba(var(--search-input-color), 1);
+          border: 1px solid rgba(var(--search-input-color), 1) !important;
 
           @media (max-width: 767px) {
             padding: 10px 8px;
@@ -833,7 +833,14 @@
             transition: all 0.4s ease-in-out;
             background-color: rgba(var(--primary-color), 0.1);
             padding: 8px;
-            border-radius: 12px;
+            border-radius: 12px; 
+            
+            &:active {
+              background-color: rgba(var(--primary-color), 0.1) !important;
+              border-color: rgba(var(--primary-color), 1) !important;
+              color: rgba(var(--primary-color), 1) !important; 
+            }
+
             svg {
               fill: none !important;
               stroke: rgba(var(--primary-color), 1);
@@ -1106,9 +1113,32 @@
     }
   }
 
+  &.custom-fields {
+    .login-card {
+      p {
+        line-height: 28px;
+        width: 79%;
+      }
+
+      .login-form {
+        .input-group {
+          flex-wrap: nowrap;
+
+          .form-group {
+            width: 100%;
+
+            .form-control {
+              padding: 8px 12px;
+              line-height: 32.96px;
+            }
+          }
+        }
+      }
+    }
+  }
+
   &.invite-channel {
     .common-flex {
-
       .back-btn-badge {
         display: flex;
         align-items: center;

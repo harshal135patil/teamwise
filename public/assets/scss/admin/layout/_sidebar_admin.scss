@@ -60,7 +60,6 @@
                 .common-svg-hw {
                   cursor: pointer;
                   animation: swing 1.5s ease infinite;
-                  stroke: none;
                 }
 
                 .badge {
@@ -431,7 +430,7 @@
 
   .page-body {
     margin-left: 253px;
-    padding: 89px 6px;
+    padding: 89px 6px 0;
     min-height: calc(100vh - 55px);
     background-color: rgba(var(--header-bg-color), 1);
   }

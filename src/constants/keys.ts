@@ -64,4 +64,6 @@ export const KEYS = {
   MUTE_CHAT: 'mute-chat',
   UNMUTE_CHAT: 'unmute-chat',
   GET_MUTED_CHATS: 'get-muted-chats',
+  //DND
+  DO_NOT_DISTURB: 'do-not-disturb',
 } as const

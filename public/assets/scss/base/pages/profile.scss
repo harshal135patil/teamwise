@@ -164,10 +164,9 @@
 
     &.team-records {
       padding: 15px 22px;
-      background-color: variables.$input-bg;
+      background-color: variables.$input-bg ;
       border-radius: 5px;
       border: 1px solid rgba(var(--search-input-color), 1);
-
 
       &::before {
         display: none !important;

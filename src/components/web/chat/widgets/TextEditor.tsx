@@ -706,7 +706,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
                 </EmojiWrapper>
                 {variant !== 'update' && (
                   <Hint label="Record Audio">
-                    <Button disabled={disabled} size="iconSm" onClick={handleRecordClick}>
+                    <Button disabled={disabled} size="iconSm" color='transparent' onClick={handleRecordClick}>
                       <SvgIcon className="editor-svg-hw mic" iconId="mic" />
                     </Button>
                   </Hint>

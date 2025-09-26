@@ -13,16 +13,14 @@ import { useSocketHandlers } from './hooks/useSocketHandlers'
 const WebLayout = () => {
   const { user } = useAppSelector((store) => store.auth)
   const { userTeamData } = useAppSelector((store) => store.team)
-  const { data: teamSettingData, refetch } = queries.useGetTeamSetting()
+  const { data: teamSettingData } = queries.useGetTeamSetting()
   const dispatch = useAppDispatch()
 
   useEffect(() => {
-    if (userTeamData && userTeamData.member?.team_id) {
-      refetch().then(() => {
-        dispatch(setTeamSetting(teamSettingData?.teamSetting as any))
-      })
+    if (userTeamData && userTeamData?.team_id && teamSettingData) {
+      dispatch(setTeamSetting(teamSettingData?.teamSetting as any))
     }
-  }, [userTeamData])
+  }, [userTeamData, teamSettingData])
 
   useAwayDetector(user?.id ?? null)
   useSocketHandlers()

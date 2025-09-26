@@ -3,12 +3,16 @@ import { SvgIcon } from '../../../../shared/icons'
 import CreateReminder from './CreateReminder'
 import { SolidButton } from '../../../../shared/button'
 import { format, isToday, isTomorrow } from 'date-fns'
-import { queries } from '../../../../api'
+import { queries, mutations } from '../../../../api'
+import { ConfirmModal } from '../../../../shared/modal'
 
 const Reminders = () => {
   const [reminderState, setReminderState] = useState('reminder')
   const [showCompleted, setShowCompleted] = useState(false)
+  const [showCancelModal, setShowCancelModal] = useState(false)
+  const [selectedReminder, setSelectedReminder] = useState<any>(null)
   const { data: reminders = [], isLoading } = queries.useGetReminders()
+  const cancelReminderMutation = mutations.useCancelReminder()
 
   const handleBackToReminder = () => {
     setReminderState('reminder')
@@ -16,6 +20,30 @@ const Reminders = () => {
 
   const toggleShowCompleted = () => {
     setShowCompleted(!showCompleted)
+  }
+
+  const handleCancelReminder = (reminder: any) => {
+    setSelectedReminder(reminder)
+    setShowCancelModal(true)
+  }
+
+  const handleConfirmCancel = async () => {
+    if (selectedReminder) {
+      try {
+        await cancelReminderMutation.mutateAsync({
+          reminder_id: selectedReminder.id
+        })
+        setShowCancelModal(false)
+        setSelectedReminder(null)
+      } catch (error) {
+        console.error('Failed to cancel reminder:', error)
+      }
+    }
+  }
+
+  const handleCloseCancelModal = () => {
+    setShowCancelModal(false)
+    setSelectedReminder(null)
   }
 
   const formatReminderTime = (dateStr: string) => {
@@ -76,9 +104,11 @@ const Reminders = () => {
             {upcomingReminders.length > 0 ? (
               upcomingReminders.map((rem) => (
                 <div key={rem.id} className="reminder-item">
+                  <SvgIcon iconId="close-btn-icon" className="close-btn-icon"  />
                   <div className="reminder-note">{rem.note}</div>
                   <div className="reminder-type">{getReminderForDisplay(rem)}</div>
                   <div className="reminder-time">{formatReminderTime(rem.remind_at)}</div>
+                    <div onClick={() => handleCancelReminder(rem)}>Cancel reminder</div>
                 </div>
               ))
             ) : (
@@ -124,6 +154,19 @@ const Reminders = () => {
       ) : (
         <CreateReminder onBack={handleBackToReminder} />
       )}
+
+      <ConfirmModal
+        isOpen={showCancelModal}
+        onClose={handleCloseCancelModal}
+        onConfirm={handleConfirmCancel}
+        isLoading={cancelReminderMutation.isPending}
+        title="Cancel Reminder"
+        subtitle="Are you sure you want to cancel this reminder? This action cannot be undone."
+        confirmText="Cancel Reminder"
+        cancelText="Keep Reminder"
+        variant="warning"
+        loadingText="Cancelling reminder..."
+      />
     </div>
   )
 }

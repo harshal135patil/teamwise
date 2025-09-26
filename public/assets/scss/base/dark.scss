@@ -6,7 +6,7 @@ body {
           background-color: #262730;
 
           .user-profile-header {
-            background-color: #1d1f25;
+            background-color: #1d1f25; 
             border-bottom: unset !important;
 
             .popover-container {
@@ -19,7 +19,7 @@ body {
 
                   .popover-user-info {
                     .popover-username {
-                      color: rgba(var(--white), 1);
+                      color: rgba(var(--white), 1) !important;
                     }
                   }
                 }
@@ -28,12 +28,12 @@ body {
                   border-color: rgba(var(--white), 12%);
 
                   .detail-item {
-                    .detail-icon {
+                    .detail-icon { 
                       stroke: rgba(var(--white), 1) !important;
                     }
 
                     .detail-text {
-                      color: rgba(var(--white), 1);
+                      color: rgba(var(--white), 1); 
                     }
                   }
                 }
@@ -98,6 +98,7 @@ body {
             .settings {
               svg {
                 stroke: rgba(var(--white), 1) !important;
+
                 &.user-add {
                   fill: rgba(var(--white), 1);
                   stroke: none !important;
@@ -276,14 +277,16 @@ body {
 
                           .message-audio {
                             audio {
-
                               // .phase-ready{
                               &::-webkit-media-controls-enclosure {
                                 background: linear-gradient(rgb(29, 29, 29), #1d1d1d, rgba(255, 255, 255, 0));
                                 border: unset;
-                                border-image: linear-gradient(135deg,
+                                border-image: linear-gradient(
+                                    135deg,
                                     rgba(255, 255, 255, 0.4) 0%,
-                                    rgba(255, 255, 255, 0) 30%) 1;
+                                    rgba(255, 255, 255, 0) 30%
+                                  )
+                                  1;
                                 -webkit-backdrop-filter: blur(36px);
                                 backdrop-filter: blur(36px);
                                 box-shadow:
@@ -340,9 +343,11 @@ body {
                   }
                 }
               }
+
               .tap-bottom {
                 background-color: rgba(var(--darkest-color), 1);
                 border-color: rgba(var(--white), 20%);
+
                 svg {
                   fill: rgba(var(--white), 1) !important;
                 }
@@ -394,7 +399,7 @@ body {
                   }
                 }
 
-                ~.message-editor {
+                ~ .message-editor {
                   .editor-box {
                     .editor-controls {
                       .ql-container {
@@ -427,7 +432,7 @@ body {
                 border-top-right-radius: 16px;
 
                 &.display {
-                  ~.ql-container {
+                  ~ .ql-container {
                     border-radius: 0 0 0 0 !important;
                   }
                 }
@@ -471,7 +476,7 @@ body {
                 }
               }
 
-              ~.editor-controls .ql-container {
+              ~ .editor-controls .ql-container {
                 border-radius: 0 0 0 0 !important;
               }
             }
@@ -497,6 +502,13 @@ body {
               background-color: #1d1f25;
               border-color: rgba(var(--white), 12%);
 
+              .user-info {
+                .avatar {
+                  span {
+                    color: rgba(var(--white), 1) !important;
+                  }
+                }
+              }
               .name {
                 color: rgba(var(--white), 1) !important;
               }
@@ -514,7 +526,6 @@ body {
 
                 .chat-list {
                   .chat-item {
-
                     &.active,
                     &:hover {
                       background: linear-gradient(rgb(29, 29, 29), #1d1d1d, rgba(255, 255, 255, 0));
@@ -535,7 +546,8 @@ body {
                         color: rgba(var(--white), 1);
                       }
 
-                      .chat-message {}
+                      .chat-message {
+                      }
                     }
                   }
                 }
@@ -571,15 +583,18 @@ body {
 
             .setting-list {
               color: rgba(var(--white), 1);
+              ul {
+                li {
+                  svg {
+                    fill: rgba(var(--white), 1) !important;
 
-              svg {
-                stroke: rgba(var(--white), 1);
-
-                &.shortcut,
-                &.version,
-                &.dnd {
-                  stroke: none;
-                  fill: rgba(var(--white), 1);
+                    &.shortcut,
+                    &.version,
+                    &.dnd {
+                      stroke: none;
+                      fill: rgba(var(--white), 1);
+                    }
+                  }
                 }
               }
 
@@ -620,7 +635,6 @@ body {
               .tab-content {
                 .tab-pane {
                   .recent-chats {
-
                     .recent-dms-section,
                     .recent-channels-section {
                       .section-title {
@@ -681,7 +695,8 @@ body {
                         input {
                           background: linear-gradient(rgb(29, 29, 29), #1d1d1d, rgba(255, 255, 255, 0));
                           border: unset;
-                          border-image: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 30%) 1;
+                          border-image: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 30%)
+                            1;
                           -webkit-backdrop-filter: blur(36px);
                           backdrop-filter: blur(36px);
                           box-shadow:
@@ -745,14 +760,17 @@ body {
                 .reminder-action {
                   border-color: rgba(var(--white), 20%);
                 }
+
                 .upcoming-reminder {
                   background-color: rgba(var(--darkest-color), 1);
                 }
+
                 .hide-completed-toggle {
                   .toggle-text {
                     color: rgba(var(--white), 1) !important;
                   }
                 }
+
                 .completed-reminders-section {
                   .reminder-item {
                     border-color: rgba(var(--white), 20%) !important;
@@ -777,6 +795,7 @@ body {
 
                       .react-select__placeholder {
                         color: rgba(var(--white), 60%);
+
                         .fw-medium {
                           color: rgba(var(--white), 1) !important;
                         }
@@ -915,6 +934,30 @@ body {
         }
       }
     }
+
+    .search-modal-container {
+      .modal-content {
+        .modal-body {
+          .search-modal {
+            .react-datepicker-popper[data-placement^=bottom] {
+              .react-datepicker__triangle {
+                fill: rgba(var(--darkest-color), 1);
+                border-color: rgba(var(--darkest-color), 1) !important;
+                stroke: rgba(var(--darkest-color), 1) !important;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    .react-datepicker-popper[data-placement^=bottom] {
+      .react-datepicker__triangle {
+        fill: rgba(var(--darkest-color), 1) !important;
+        color: rgba(var(--white), 18%) !important;
+      }
+    }
+
 
     .modal-dialog {
       &.custom-channel {
@@ -1239,7 +1282,6 @@ body {
     }
 
     .call-message {
-
       &.missed-call,
       &.answered-call,
       &.joinable-call {
@@ -1280,7 +1322,6 @@ body {
           1px 6px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
 
         .toast-body {
-
           // background-color: rgba(var(--dark-color),1);
           .call-details {
             h6 {
@@ -1351,6 +1392,7 @@ body {
         background-color: rgba(var(--dark-estcolor), 1) !important;
         color: rgba(var(--white), 1) !important;
       }
+
       P {
         &.text-muted {
           color: rgba(var(--white), 1) !important;
@@ -1378,28 +1420,64 @@ body {
         background-color: rgba(var(--darkest-color), 1) !important;
         color: rgba(var(--white), 1) !important;
       }
+
       P {
         &.text-muted {
           color: rgba(var(--white), 1) !important;
         }
       }
     }
+
     .main-navigation.on {
       background-color: rgba(var(--darkest-color), 1) !important;
+    }
+    .typing-indicator {
+      background-color: rgba(var(--darkest-color-3), 1) !important;
     }
 
     //  Admin-dark-scss
     .page-wrapper.compact-wrapper {
       .page-body-wrapper {
+        background-color: transparent !important;
         div.sidebar-wrapper {
           background-color: rgba(var(--darkest-color), 1);
+          .sidebar-main {
+            .sidebar-links {
+              li {
+                &.sidebar-main-title {
+                  h6 {
+                    color: rgba(var(--white), 1) !important;
+                  }
+                }
+                &.sidebar-list {
+                  a {
+                    span {
+                      color: rgba(var(--white), 1) !important;
+                    }
+                    svg {
+                      stroke: rgba(var(--white), 1) !important;
+                    }
+                  }
+                  &.active,
+                  &:hover {
+                    svg {
+                      stroke: rgba(var(--primary-color), 1) !important;
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
+
         .logo-wrapper {
+          border-color: rgba(var(--white), 12%) !important;
           .toggle-sidebar {
             .sidebar-toggle {
               background-color: rgba(236, 243, 250, 0.09) !important;
+
               svg {
-                stroke: rgba(var(--white),1) !important;
+                stroke: rgba(var(--white), 1) !important;
               }
             }
           }

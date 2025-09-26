@@ -80,7 +80,7 @@ export interface AccountResponse {
     user_id: ID
     role: TeamRole.Admin | TeamRole.Member
     display_name: string
-    custom_field: string |null
+    custom_field: string | null
     do_not_disturb: boolean
     do_not_disturb_until: string
     status: string
@@ -137,6 +137,7 @@ export interface SingleTeam {
   admins: TeamUser[]
   latest_message_at?: string | null
   avatar?: string | null
+  profile_color: string
 }
 
 export interface TeamCount {
@@ -412,6 +413,11 @@ export interface MuteChatPayload {
   target_type: string
   duration?: '1h' | '8h' | '1w' | 'forever'
   value?: boolean
+}
+
+export interface DoNotDisturbPayload {
+  duration?: '1h' | '8h' | '1w' | 'forever'
+  value: boolean
 }
 
 export interface UnmuteChatPayload {

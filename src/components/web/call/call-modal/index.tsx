@@ -347,15 +347,17 @@ const CallModal: FC<CallModalProps> = ({
               <div className="video-grid custom-scrollbar">
                 {/* Local Video */}
                 <div className="video-container local-video">
-                  <video
-                    ref={localVideoRef}
-                    autoPlay
-                    muted
-                    playsInline
-                    className={`video-element ${!callState.isVideoEnabled ? 'video-disabled' : ''}`}
-                    onError={(e) => console.error('Local video error:', e.nativeEvent)}
-                  />
-                  {!callState.isVideoEnabled && (
+                  {callState.localStream && callState.localStream.getVideoTracks().length > 0 ? (
+                    <video
+                      ref={localVideoRef}
+                      autoPlay
+                      muted
+                      playsInline
+                      className={`video-element ${!callState.isVideoEnabled ? 'video-disabled' : ''}`}
+                      onError={(e) => console.error('Local video error:', e.nativeEvent)}
+                    />
+                  ) : null}
+                  {(!callState.isVideoEnabled || !callState.localStream?.getVideoTracks().length) && (
                     <div className="video-placeholder">
                       <div className="avatar-placeholder">{user?.name?.charAt(0)}</div>
                     </div>
@@ -363,23 +365,28 @@ const CallModal: FC<CallModalProps> = ({
                   <div className="video-overlay">
                     <span className="participant-name">You</span>
                     {!callState.isAudioEnabled && <SvgIcon iconId="mic-off" className="muted-indicator" />}
+                    {callState.callType === 'video' && !callState.isVideoEnabled && (
+                      <SvgIcon iconId="video-off" className="video-off-indicator" />
+                    )}
                   </div>
                 </div>
 
                 {/* Remote Videos */}
                 {remoteParticipants.map((participant) => (
                   <div key={participant.userId} className="video-container remote-video">
-                    <video
-                      ref={(el) => {
-                        if (el) {
-                          remoteVideosRef.current.set(participant.userId, el)
-                        }
-                      }}
-                      autoPlay
-                      playsInline
-                      className={`video-element ${!participant.isVideoEnabled ? 'video-disabled' : ''}`}
-                    />
-                    {!participant.isVideoEnabled && (
+                    {participant.stream && participant.stream.getVideoTracks().length > 0 ? (
+                      <video
+                        ref={(el) => {
+                          if (el) {
+                            remoteVideosRef.current.set(participant.userId, el)
+                          }
+                        }}
+                        autoPlay
+                        playsInline
+                        className={`video-element ${!participant.isVideoEnabled ? 'video-disabled' : ''}`}
+                      />
+                    ) : null}
+                    {(!participant.isVideoEnabled || !participant.stream?.getVideoTracks().length) && (
                       <div className="video-placeholder">
                         <div className="avatar-placeholder">{participant.name.charAt(0)}</div>
                       </div>
@@ -387,6 +394,9 @@ const CallModal: FC<CallModalProps> = ({
                     <div className="video-overlay">
                       <span className="participant-name">{participant.name}</span>
                       {!participant.isAudioEnabled && <SvgIcon iconId="mic-off" className="muted-indicator" />}
+                      {callState.callType === 'video' && !participant.isVideoEnabled && (
+                        <SvgIcon iconId="video-off" className="video-off-indicator" />
+                      )}
                     </div>
                   </div>
                 ))}
@@ -410,6 +420,16 @@ const CallModal: FC<CallModalProps> = ({
                         )}
                       </div>
                       <span className="participant-name">{participant.name}</span>
+                      <audio
+                        ref={(el) => {
+                          if (el) {
+                            remoteAudiosRef.current.set(participant.userId, el)
+                          }
+                        }}
+                        autoPlay
+                        playsInline
+                        style={{ display: 'none' }}
+                      />
                       {!participant.isAudioEnabled && <SvgIcon iconId="mic-off" className="muted-indicator" />}
                     </div>
                   ))}

@@ -70,7 +70,7 @@ const TeamsTable = () => {
     { id: '4', label: 'deactivated', count: tabCounts?.deactivated ?? 0 },
   ]
 
-  const columns: Column<SingleTeam>[] = [
+  const baseColumns: Column<SingleTeam>[] = [
     {
       title: t('name'),
       sortable: true,
@@ -122,26 +122,46 @@ const TeamsTable = () => {
         },
       ],
     },
-    {
-      title: t('status'),
-      dataField: [
-        {
-          field: 'status',
-          type: COLUMN_TYPE.StatusSwitch,
-          formatOptions: {
-            statusSwitch: {
-              actionMap: {
-                deactivate: 'deactivate',
-                activate: 'reactivate',
-              },
-              activeValue: 'active',
-              inactiveValue: 'deactivated',
+    // {
+    //   title: t('status'),
+    //   dataField: [
+    //     {
+    //       field: 'status',
+    //       type: COLUMN_TYPE.StatusSwitch,
+    //       formatOptions: {
+    //         statusSwitch: {
+    //           actionMap: {
+    //             deactivate: 'deactivate',
+    //             activate: 'reactivate',
+    //           },
+    //           activeValue: 'active',
+    //           inactiveValue: 'deactivated',
+    //         },
+    //       },
+    //     },
+    //   ],
+    // },
+  ]
+
+  const statusColumn: Column<SingleTeam> = {
+    title: t('status'),
+    dataField: [
+      {
+        field: 'status' as keyof SingleTeam, // Cast to keyof SingleTeam
+        type: COLUMN_TYPE.StatusSwitch,
+        formatOptions: {
+          statusSwitch: {
+            actionMap: {
+              deactivate: 'deactivate',
+              activate: 'reactivate',
             },
+            activeValue: 'active',
+            inactiveValue: 'deactivated',
           },
         },
-      ],
-    },
-  ]
+      },
+    ],
+  }
 
   const actionsDropDown: (Action<SingleTeam> | string)[] =
     activeTab === '3'
@@ -365,6 +385,11 @@ const TeamsTable = () => {
         break
     }
   }, [activeTab])
+
+  const activeTabItem = tabItems.find((tab) => tab.id === activeTab)
+  const isPendingRequestsTab = activeTabItem?.label === 'pending_requests'
+
+  const columns: Column<SingleTeam>[] = !isPendingRequestsTab ? [...baseColumns, statusColumn] : baseColumns
 
   const config: TableConfig<SingleTeam> = {
     columns,

@@ -283,7 +283,6 @@ const ChatArea = ({
           .filter((entry) => entry.isIntersecting)
           .map((entry) => entry.target.getAttribute('data-message-id'))
           .filter(Boolean) as string[]
-        console.log('🚀 ~ ChatArea ~ visibleMessageIds:', visibleMessageIds)
 
         if (!visibleMessageIds.length) return
 
@@ -464,11 +463,11 @@ const ChatArea = ({
       <li
         key={`message-${message.id}-${sectionLabel}-${msgIndex}`}
         data-message-id={message.id}
-        className={`chat-item-data flex-items-end msg-hover ${isMyMessage ? 'sent' : 'received'} ${message.message_type == 'reminder' ? 'reminder-message' : ''} ${
-          message.isPinned ? 'message-pinned' : ''
+        className={`chat-item-data flex-items-end msg-hover ${message.reactions.length > 0 ? 'message-reactions-added' : ''} ${isMyMessage ? 'sent' : 'received'} ${message.message_type == 'reminder' ? 'reminder-message' : ''} ${
+          message.isPinned ? 'message-pinned' : '' 
         } chat-content-list`}
       >
-        {/* <div> */}
+        {/* <div> */} 
         {messageContent}
         {children.length > 0 && (
           <ul className="grouped-messages ps-0">
@@ -568,7 +567,7 @@ const ChatArea = ({
           </ul>
           {isUserScrolledUp && (
             <div className={`tap-bottom ${isUserScrolledUp ? 'show' : ''}`} onClick={forceScrollToBottom}>
-              {unreadMessagesCount > 0 && (
+              {unreadMessagesCount > 0 && user.id !== selectedChat.id && (
                 <div className={`unread-badge ${shouldShowMentionBadge ? 'mention-badge' : ''}`}>
                   <span className="badge-btn" aria-label={`${unreadMessagesCount} unread messages`}>
                     {unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}

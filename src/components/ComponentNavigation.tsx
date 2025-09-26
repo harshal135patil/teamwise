@@ -81,7 +81,7 @@ const ComponentNavigation = () => {
   useEffect(() => {
     const handleResize = () => {
       const width = window.innerWidth
-      dispatch(setSidebarToggle(width >= 991))
+      dispatch(setSidebarToggle(width >= 768))
     }
 
     handleResize()

@@ -2,6 +2,7 @@ import { memo, MouseEvent, useCallback, useEffect, useMemo, useState } from 'rea
 import { mutations, queries } from '../../../../api'
 import { DM, STORAGE_KEYS } from '../../../../constants'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
+import { setSidebarToggle } from '../../../../store/slices/admin/layoutSlice'
 import { addNewChat, selectChat, togglePinChat } from '../../../../store/slices/chatSlice'
 import { ChatItem, ExtendedChatItem } from '../../../../types'
 import { getStorage } from '../../../../utils'
@@ -138,6 +139,8 @@ const UserChannelSidebar = () => {
   const handleSelectChat = useCallback(
     (chat: ExtendedChatItem) => {
       dispatch(selectChat(chat))
+      const width = window.innerWidth
+      dispatch(setSidebarToggle(width >= 768))
       storage.setItem(STORAGE_KEYS.SELECTED_CHAT, chat)
     },
     [dispatch, storage],

@@ -1,7 +1,7 @@
 import { Form, Formik } from 'formik'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { post } from '../../../../api'
+import { post, queries } from '../../../../api'
 import { STORAGE_KEYS, URL_KEYS } from '../../../../constants'
 import { SolidButton } from '../../../../shared/button'
 import { TextInput } from '../../../../shared/form-fields'
@@ -22,6 +22,7 @@ const PasswordForm = () => {
   const storage = getStorage()
   const checkEmail = storage.getItem(STORAGE_KEYS.CHECK_EMAIL) || null
   const { t } = useTranslation()
+  const { refetch: fetchTeams } = queries.useGetTeamList()
 
   const handleSubmit = async (values: LoginPayload) => {
     try {
@@ -32,18 +33,17 @@ const PasswordForm = () => {
       dispatch(loginSuccess(result))
 
       if (result.showTeamsScreen) {
-        // const { data: updatedTeamList } = await fetchTeams()
-        dispatch(setScreen('welcome'))
+        const { data: updatedTeamList } = await fetchTeams()
 
-        // if (updatedTeamList?.teams?.length ) {
-        // }
-        // else if (!result.teamId) {
-        //   dispatch(setScreen('createTeam'))
-        // } else {
-        //   dispatch(setScreen('webScreen'))
-        // }
+        if (result.teamId || updatedTeamList?.teams?.length) {
+          dispatch(setScreen('welcome'))
+        } else if (!result.teamId) {
+          dispatch(setScreen('createTeam'))
+        } else {
+          dispatch(setScreen('webScreen'))
+        }
       }
-       
+
       // else {
       //   if (!result.teamId) {
       //     dispatch(setScreen('createTeam'))

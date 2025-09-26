@@ -2,40 +2,21 @@ import { Form, Formik } from 'formik'
 import { FC } from 'react'
 import * as Yup from 'yup'
 import { mutations } from '../../../../api'
+import { Channel } from '../../../../constants'
 import { SolidButton } from '../../../../shared/button'
 import { TextInput } from '../../../../shared/form-fields'
 import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
 import { SimpleModal } from '../../../../shared/modal'
-import { useAppSelector } from '../../../../store/hooks'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
+import { selectChat } from '../../../../store/slices/chatSlice'
 import { CreateChannelFormValues, CreateChannelProps } from '../../../../types'
 import { dynamicNameSchema } from '../../../../utils/validation-schemas'
 
 const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateChannelModal }) => {
   const { mutate, isPending } = mutations.useChannelCreate()
   const { user } = useAppSelector((state) => state.auth)
+  const dispatch = useAppDispatch()
   const authUserId = user?.id
-
-  // Fetch team members without search term (rely on UserChannelSelector's internal search)
-  // const { data: allTeamMembers } = queries.useGetTeamMembersList({ search: '' })
-
-  // Map team members to options format expected by UserChannelSelector
-  // const memberOptions = useMemo(
-  //   () =>
-  //     allTeamMembers?.members
-  //       ?.filter((member) => member.id !== authUserId)
-  //       .map((member) => ({
-  //         label: member.name,
-  //         value: String(member.id),
-  //         data: {
-  //           id: String(member.id),
-  //           type: 'user',
-  //           name: member.name,
-  //           avatar: member.avatar || undefined,
-  //           email: member.email || undefined,
-  //         },
-  //       })) || [],
-  //   [allTeamMembers, authUserId],
-  // )
 
   const handleSubmit = async (values: CreateChannelFormValues) => {
     const memberIds = Array.isArray(values.members) ? values.members.map((member: any) => Number(member.value)) : []
@@ -48,7 +29,22 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
         member_ids: memberIds,
       },
       {
-        onSuccess: () => {
+        onSuccess: (data: any) => {
+          const { channel } = data
+          dispatch(
+            selectChat({
+              type: Channel,
+              id: channel.id,
+              name: channel?.name || `Channel ${channel?.id}`,
+              email: null,
+              avatar: channel?.avatar || null,
+              latest_message_at: channel.created_at || new Date().toISOString(),
+              pinned: false,
+              last_message: null,
+              members: channel?.members || [],
+              unread_count: 1,
+            }),
+          )
           setCreateChannelModal(false)
         },
       },

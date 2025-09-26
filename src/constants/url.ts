@@ -25,6 +25,7 @@ const URL = {
     TeamList: 'team',
     FindTeam: 'team/find',
     JoinTeam: 'team/join',
+    DoNotDisturb: 'team/update/do-not-disturb',
     InviteTeamMembers: 'team/invite/member',
     CreateChannel: 'channel/create',
     AddToChannel: 'channel/members/add',

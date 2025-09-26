@@ -15,15 +15,18 @@ import { isChatMuted } from '../../../../utils/mute-utils'
 import ChannelDetailsModal from '../modals/ChannelDetailsModal'
 import MuteChatModal from '../modals/MuteChatModal'
 import { setSearchInput } from '../../../../store/slices/shortCutKeySlice'
+import { setSidebarToggle } from '../../../../store/slices/admin/layoutSlice'
 
 const ChatHeader = () => {
   const { selectedChat, mutedChats } = useAppSelector((store) => store.chat)
   const { userStatus } = useAppSelector((store) => store.userStatus)
   const { user } = useAppSelector((store) => store.auth)
+  const { team } = useAppSelector((store) => store.team)  
   const dispatch = useAppDispatch()
   const { searchInput } = useAppSelector((state) => state.shortCutKey)
   const searchInputRef = useRef<HTMLInputElement>(null)
   const [addMembersModal, setAddMembersModal] = useState(false)
+  const { sidebarToggle } = useAppSelector((store) => store.admin_layout)
 
   const userStatusData = selectedChat?.id ? userStatus[selectedChat.id] : { status: 'offline', lastSeen: null }
   const status = userStatusData?.status || 'offline'
@@ -49,13 +52,13 @@ const ChatHeader = () => {
   const handleStartVideoCall = async () => {
     if (!selectedChat || !user || isInCall) return
     const chatType = selectedChat.type === Channel ? 'channel' : 'dm'
-    await webrtcService.initiateCall(selectedChat?.id, selectedChat?.name, chatType, 'video', user)
+    await webrtcService.initiateCall(selectedChat?.id, selectedChat?.name, chatType, 'video', user, team?.id)
   }
 
   const handleStartAudioCall = async () => {
     if (!selectedChat || !user || isInCall) return
     const chatType = selectedChat.type === Channel ? 'channel' : 'dm'
-    await webrtcService.initiateCall(selectedChat?.id, selectedChat?.name, chatType, 'audio', user)
+    await webrtcService.initiateCall(selectedChat?.id, selectedChat?.name, chatType, 'audio', user, team?.id)
   }
 
   const handleOpenDetailsModal = () => {
@@ -255,9 +258,18 @@ const ChatHeader = () => {
     }
   }, [searchInput])
 
+  const onToggle = () => {
+    dispatch(setSidebarToggle(!sidebarToggle))
+  }
+
   return (
     <>
       <div className="user-profile-header">
+      <div className={`apps-toggle ${!sidebarToggle ? 'close-toggle' : 'open-toggle'}`}>
+          <div className="apps-toggle-icon" onClick={onToggle}>
+            <SvgIcon iconId="arrow-right" className="apps-menu-icon" />
+          </div>
+        </div>
         {shouldShowPopover ? (
           <DynamicPopover
             triggerType="click"
@@ -265,13 +277,14 @@ const ChatHeader = () => {
             trigger={
               <div className="user-info avatar-container clickable">
                 <div className="user-profile">
-                  <ChatAvatar
-                    data={selectedChat?.type === Channel ? { avatar: '#' } : selectedChat}
-                    name={selectedChat?.type === Channel ? { name: '#' } : selectedChat}
-                    customClass="avatar"
-                  />
-                  {!isMyChat && selectedChat?.type !== Channel && <span className={`status-dot ${status}`} />}
-
+                  <div className="position-relative">
+                    <ChatAvatar
+                      data={selectedChat?.type === Channel ? { avatar: '#' } : selectedChat}
+                      name={selectedChat?.type === Channel ? { name: '#' } : selectedChat}
+                      customClass="avatar"
+                    />
+                    {!isMyChat && selectedChat?.type !== Channel && <span className={`status-dot ${status}`} />}
+                  </div>
                   <div className="text-group">
                     <div className="name">
                       {`${selectedChat?.name} ${isMyChat ? '(ME)' : ''}`}
@@ -377,11 +390,11 @@ const ChatHeader = () => {
           )}
           {!isMyChat && (
             <button
-              className="settings mute-chat"
+              className="settings mute-chat "
               onClick={isMuted ? handleUnmuteClick : handleMuteClick}
               title={isMuted ? 'Unmute chat' : 'Mute chat'}
             >
-              <SvgIcon iconId={isMuted ? 'unmute' : 'mute-chat'} />
+              <SvgIcon className='fill-none' iconId={isMuted ? 'unmute' : 'mute-chat'} />
             </button>
           )}
           {selectedChat?.type === Channel && currentUserRole === RoleType.Admin && (

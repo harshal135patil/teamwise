@@ -22,7 +22,7 @@ const CustomFields = () => {
   }
 
   return (
-    <OnboardingWrapper>
+    <OnboardingWrapper wrapperClass="custom-fields">
       <div className="content-title">
         <h1>{t('custom_fields')}</h1>
       </div>
@@ -31,7 +31,7 @@ const CustomFields = () => {
       <CustomFieldForm onSubmit={handleCustomFieldsSubmit} />
 
       <div className="mt-3 text-center">
-        <button type="button" className="btn btn-link text-muted" onClick={handleSkip}>
+        <button type="button" className="link-text btn btn-link text-muted" onClick={handleSkip}>
           {t('skip_for_now')}
         </button>
       </div>

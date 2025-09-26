@@ -170,12 +170,12 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
     }
 
     // Handle ended calls with duration
-    if (callStatus === 'ended' && durationSec && durationSec > 1 && hasUserEverJoinedThisCall) {
+    if (callStatus === 'ended' && durationSec && durationSec >= 1 && hasUserEverJoinedThisCall) {
       return formatDuration(durationSec)
     }
 
     // Handle ended calls without duration (no answer/missed)
-    if (callStatus === 'ended' && (!durationSec || durationSec <= 1 || !hasUserEverJoinedThisCall)) {
+    if (callStatus === 'ended' && (!durationSec || durationSec <= 0 || !hasUserEverJoinedThisCall)) {
       if (isCurrentUserSender) {
         return 'No answer'
       } else {
@@ -214,7 +214,7 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
     const isMissedCall =
       recipientView === 'missed' ||
       callStatus === 'missed' ||
-      (callStatus === 'ended' && (!durationSec || durationSec <= 1)) ||
+      (callStatus === 'ended' && (!durationSec || durationSec <= 0)) ||
       (callStatus === 'ended' && !hasUserEverJoinedThisCall)
 
     if (isMissedCall) return 'missed-call'
@@ -237,11 +237,11 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
     const isMissedCall =
       recipientView === 'missed' ||
       callStatus === 'missed' ||
-      (callStatus === 'ended' && (!durationSec || durationSec <= 1)) ||
+      (callStatus === 'ended' && (!durationSec || durationSec <= 0)) ||
       (callStatus === 'ended' && !hasUserEverJoinedThisCall)
 
     if (isMissedCall) return 'missed-call'
-    if (callStatus === 'ended' && durationSec && durationSec > 1) return 'answered-call'
+    if (callStatus === 'ended' && durationSec && durationSec >= 1) return 'answered-call'
     return 'no-answer-call'
   }
 

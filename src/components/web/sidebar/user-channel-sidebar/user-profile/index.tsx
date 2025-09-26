@@ -7,8 +7,10 @@ const UserProfile = () => {
   return (
     <div className="user-profile-header">
       <div className="user-info">
-        <ChatAvatar data={user} name={user} customClass="avatar" />
-        <span className="status-dot online" />
+        <div className="position-relative">
+          <ChatAvatar data={user} name={user} customClass="avatar" />
+          <span className="status-dot online" />
+        </div>
         <div className="text-group">
           <div className="name">
             {user?.name}
