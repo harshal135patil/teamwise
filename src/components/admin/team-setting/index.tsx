@@ -67,13 +67,13 @@ const TeamSetting = () => {
       {() => (
         <Container fluid>
           <Row>
-            <Col xl="12">
+            <Col xl="12"> 
               <CardWrapper
                 heading={{
                   title: 'team_permissions',
                 }}
               >
-                <Form className="login-form vertical-tabs">
+                <Form className="login-form vertical-tabs ">
                   <Row>
                     <Accordion open={open} toggle={toggle}>
                       <AccordionItem>
@@ -131,10 +131,10 @@ const TeamSetting = () => {
                           <GeneralTab />
                         </AccordionBody>
                       </AccordionItem> */}
-                    </Accordion>
+                    </Accordion> 
 
                     <div className="form-actions">
-                      <SolidButton loading={isPending} color="secondary" title="submit" type="submit" />
+                      <SolidButton loading={isPending} color="primary" title="submit" type="submit" />
                     </div>
                   </Row>
                 </Form>

@@ -24,14 +24,16 @@ const MembersTab = ({
         <div className="loading">Loading team members...</div>
       ) : filteredMembers.length > 0 ? (
         <ul className="chat-list custom-scrollbar">
-          {filteredMembers.map((member: ChatItem) => (
-            <UserItem
-              key={`member_${member.id}`}
-              chat={member}
-              onSelect={() => onMemberSelect(member)}
-              hideDot={false}
-            />
-          ))}
+          {[...filteredMembers]
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .map((member: ChatItem) => (
+              <UserItem
+                key={`member_${member.id}`}
+                chat={member}
+                onSelect={() => onMemberSelect(member)}
+                hideDot={false}
+              />
+            ))}
         </ul>
       ) : searchTerm ? (
         <div className="no-data">No members found matching "{searchTerm}"</div>

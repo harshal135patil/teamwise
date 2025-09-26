@@ -1,3 +1,4 @@
+import { TeamRole } from '../constants'
 import { ID, Status } from './common'
 import { ChatItem } from './components'
 
@@ -73,6 +74,18 @@ export interface AccountResponse {
     country_code: null
     email: string | null
     role: string | null
+  }
+  member: {
+    team_id: ID
+    user_id: ID
+    role: TeamRole.Admin | TeamRole.Member
+    display_name: string
+    custom_field: string |null
+    do_not_disturb: boolean
+    do_not_disturb_until: string
+    status: string
+    created_at: string
+    updated_at: string
   }
 }
 
@@ -172,7 +185,6 @@ export interface SetupProfileResponse {
   showTeamsScreen?: boolean
   teamId?: number
 }
-
 
 export interface SingleCustomField {
   id: number
@@ -325,6 +337,7 @@ export interface Channel {
   created_at: string
   type?: string
   created_by?: string
+  avatar?: string
 }
 
 export interface ChannelState {
@@ -407,5 +420,5 @@ export interface UnmuteChatPayload {
 }
 
 export interface CustomFieldPayload {
-  value:string
+  value: string
 }

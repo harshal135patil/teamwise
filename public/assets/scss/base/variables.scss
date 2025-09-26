@@ -25,7 +25,7 @@
   --toastify-icon-color-success: #0daf7c;
   --toastify-icon-color-warning: #e98724;
   --toastify-color-warning: #e98724;
-  --toastify-icon-color-info: #0894d9;
+  --toastify-icon-color-info: #0894d9; 
   --toastify-color-info: #0894d9;
   --toastify-color-primary: #004567;
   --toastify-color-error: #e23625;
@@ -108,8 +108,9 @@
   // --25: #e0d59f;
   // --26: #ea8295;
 
-  --darkest-color: 18, 19, 22; //rgba(var(--dark-color),1)
-
+  --darkest-color: 18, 19, 22; //#121316
+  --darkest-color-2: 25, 27, 31; //#191b1f
+  --darkest-color-3:
 }
   //   --white: 255, 255, 255; //#ffffff
   //   --white-bg-header: 0, 58, 87; //#003B58

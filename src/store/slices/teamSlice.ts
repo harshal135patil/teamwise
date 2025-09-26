@@ -9,6 +9,7 @@ const initialState = {
   team: storage.getItem(STORAGE_KEYS.Team) || null,
   teamRole: storage.getItem(STORAGE_KEYS.Team_Member_Role) || null,
   isTeamAdmin: storage.getItem(STORAGE_KEYS.Team_Member_Role) == TeamRole.Admin || false,
+  userTeamData: storage.getItem(STORAGE_KEYS.USER_TEAM_DATA) || null,
 }
 
 const teamSlice = createSlice({
@@ -41,9 +42,30 @@ const teamSlice = createSlice({
       state.teamRole = null
       storage.removeItem(STORAGE_KEYS.Team_Member_Role)
     },
+    setUserTeamData: (state, action) => {
+      state.userTeamData = action.payload
+      storage.setItem(STORAGE_KEYS.USER_TEAM_DATA, action.payload)
+      const isAdmin = action?.payload?.role == TeamRole.Admin
+      state.isTeamAdmin = isAdmin
+      state.teamRole = action.payload?.role
+      storage.setItem(STORAGE_KEYS.Team_Member_Role, action?.payload?.role)
+    },
+    removeUserTeamData: (state) => {
+      state.userTeamData = null
+      storage.removeItem(STORAGE_KEYS.USER_TEAM_DATA)
+    },
   },
 })
 
-export const { setTeamName, removeTeamName, setTeam, removeTeam, setTeamRole, removeTeamRole } = teamSlice.actions
+export const {
+  setUserTeamData,
+  removeUserTeamData,
+  setTeamName,
+  removeTeamName,
+  setTeam,
+  removeTeam,
+  setTeamRole,
+  removeTeamRole,
+} = teamSlice.actions
 
 export default teamSlice.reducer

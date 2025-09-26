@@ -4,6 +4,7 @@ body {
       .messenger-box {
         .messenger-right {
           background-color: #262730;
+
           .user-profile-header {
             background-color: #1d1f25;
             border-bottom: unset !important;
@@ -12,30 +13,37 @@ body {
               .user-profile-popover {
                 background-color: rgba(var(--darkest-color), 1);
                 border-color: rgba(var(--white), 12%);
+
                 .popover-header {
                   border-color: rgba(var(--white), 12%);
+
                   .popover-user-info {
                     .popover-username {
                       color: rgba(var(--white), 1);
                     }
                   }
                 }
+
                 .popover-details {
                   border-color: rgba(var(--white), 12%);
+
                   .detail-item {
                     .detail-icon {
                       stroke: rgba(var(--white), 1) !important;
                     }
+
                     .detail-text {
                       color: rgba(var(--white), 1);
                     }
                   }
                 }
+
                 .popover-actions {
                   .action-btn {
                     color: rgba(var(--white), 1);
-                    border-color: rgba(var(--white), 12%); 
+                    border-color: rgba(var(--white), 12%);
                     background-color: #262730;
+
                     .btn-icon {
                       stroke: rgba(var(--white), 1) !important;
                     }
@@ -53,11 +61,11 @@ body {
             .user-info {
               .text-group {
                 .name {
-                  color: rgba(var(--white), 1) !important; 
+                  color: rgba(var(--white), 1) !important;
                 }
 
                 .status {
-                  color: rgba(var(--white), 58%) !important; 
+                  color: rgba(var(--white), 58%) !important;
                 }
               }
             }
@@ -66,15 +74,18 @@ body {
               .header-right-wrapper {
                 .search-full {
                   background-color: rgba(var(--darkest-color), 1);
+
                   input {
                     &::placeholder {
                       color: rgba(var(--white), 1);
                     }
                   }
+
                   button {
                     filter: invert(1);
                   }
                 }
+
                 .header-search {
                   .search-bar {
                     stroke: rgba(var(--white), 1);
@@ -87,9 +98,14 @@ body {
             .settings {
               svg {
                 stroke: rgba(var(--white), 1) !important;
+                &.user-add {
+                  fill: rgba(var(--white), 1);
+                  stroke: none !important;
+                }
               }
             }
           }
+
           .contact-chat {
             .contact-talk-section {
               .contact-chat-sub {
@@ -100,27 +116,34 @@ body {
                         .message-title {
                           color: rgba(var(--white), 1);
                         }
+
                         .chat-messages {
                           .message-sub-title {
                             background-color: #191b1f;
                             color: rgba(var(--white), 72%);
                           }
+
                           .chat-messages-icon {
                             .dropdown {
                               .dropdown-menu {
                                 background-color: #191b1f;
+
                                 .dropdown-item {
                                   color: rgba(var(--white), 1);
+
                                   svg {
                                     fill: rgba(var(--white), 1) !important;
+
                                     &.copied-success {
                                       fill: none !important;
                                       stroke: rgba(var(--white), 1) !important;
                                     }
+
                                     &.delete {
                                       fill: none !important;
                                       stroke: rgba(var(--danger-color), 1) !important;
                                     }
+
                                     &.star-svg {
                                       fill: rgba(var(--light-yellow-color), 1) !important;
                                     }
@@ -130,9 +153,11 @@ body {
                             }
                           }
                         }
+
                         .message-reactions {
                           .reaction-emoji {
                             border-color: rgba(var(--white), 25%);
+
                             .count {
                               color: rgba(var(--white), 1);
                             }
@@ -140,33 +165,41 @@ body {
                         }
                       }
                     }
+
                     &.sent {
                       .chat-content {
                         .message-reactions {
                           .reaction-emoji {
                             border-color: rgba(var(--white), 25%);
+
                             .count {
                               color: rgba(var(--white), 1);
                             }
                           }
                         }
+
                         .chat-messages {
                           .chat-messages-icon {
                             .dropdown {
                               .dropdown-menu {
                                 background-color: #191b1f;
+
                                 .dropdown-item {
                                   color: rgba(var(--white), 1);
+
                                   svg {
                                     fill: rgba(var(--white), 1) !important;
+
                                     &.copied-success {
                                       fill: none !important;
                                       stroke: rgba(var(--white), 1) !important;
                                     }
+
                                     &.delete {
                                       fill: none !important;
                                       stroke: rgba(var(--danger-color), 1) !important;
                                     }
+
                                     &.star-svg {
                                       fill: rgba(var(--light-yellow-color), 1) !important;
                                     }
@@ -178,6 +211,7 @@ body {
                         }
                       }
                     }
+
                     .chat-content {
                       .chat-messages-icon {
                         background: linear-gradient(rgb(29, 29, 29), #1d1d1d, rgba(255, 255, 255, 0));
@@ -191,10 +225,12 @@ body {
                           -2px -3px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
                           4px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
                           1px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+
                         svg {
                           fill: rgba(var(--white), 1);
                         }
                       }
+
                       .chat-messages {
                         &.replied-message {
                           .reply-preview {
@@ -203,46 +239,51 @@ body {
                                 svg {
                                   stroke: rgba(var(--white), 1) !important;
                                 }
+
                                 .reply-sender {
                                   color: rgba(var(--white), 1);
                                 }
                               }
+
                               span {
                                 color: rgba(var(--white), 1);
                               }
                             }
                           }
                         }
+
                         .chat-messages-width {
                           .file-message-container {
                             .file-attachment {
                               background-color: rgba(var(--darkest-color), 1);
                               border-color: rgba(var(--white), 20%);
+
                               .file-info-section {
                                 .file-name-text {
                                   color: rgba(var(--white), 1);
                                 }
+
                                 .file-download-hint {
                                   color: rgba(var(--white), 90%);
                                 }
                               }
+
                               .download-indicator {
                                 color: rgba(var(--white), 1);
                               }
                             }
                           }
+
                           .message-audio {
                             audio {
+
                               // .phase-ready{
                               &::-webkit-media-controls-enclosure {
                                 background: linear-gradient(rgb(29, 29, 29), #1d1d1d, rgba(255, 255, 255, 0));
                                 border: unset;
-                                border-image: linear-gradient(
-                                    135deg,
+                                border-image: linear-gradient(135deg,
                                     rgba(255, 255, 255, 0.4) 0%,
-                                    rgba(255, 255, 255, 0) 30%
-                                  )
-                                  1;
+                                    rgba(255, 255, 255, 0) 30%) 1;
                                 -webkit-backdrop-filter: blur(36px);
                                 backdrop-filter: blur(36px);
                                 box-shadow:
@@ -252,25 +293,31 @@ body {
                                   -3px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
                                   2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
                               }
+
                               &::-webkit-media-controls-play-button,
                               &::-webkit-media-controls-mute-button {
                                 filter: invert(1);
                               }
+
                               &::-webkit-media-controls-current-time-display,
                               &::-webkit-media-controls-time-remaining-display {
                                 color: rgba(var(--white), 1) !important;
                               }
+
                               &::-internal-media-controls-segmented-track {
                                 background-color: rgba(var(--white), 1) !important;
                               }
+
                               // }
                             }
                           }
+
                           .reminder-message-content {
                             span {
                               color: rgba(var(--white), 1) !important;
                             }
                           }
+
                           .reply-preview {
                             .reply-content {
                               .reply-text {
@@ -280,9 +327,11 @@ body {
                           }
                         }
                       }
+
                       .forwarded-indicator {
                         background-color: rgba(var(--darkest-color), 1);
                         color: rgba(var(--white), 1);
+
                         svg {
                           fill: rgba(var(--white), 1);
                         }
@@ -291,15 +340,17 @@ body {
                   }
                 }
               }
-              .tap-bottom{
+              .tap-bottom {
                 background-color: rgba(var(--darkest-color), 1);
                 border-color: rgba(var(--white), 20%);
-                svg{
+                svg {
                   fill: rgba(var(--white), 1) !important;
                 }
               }
+
               .chat-date-divider {
                 background-color: unset;
+
                 .date-badge {
                   background-color: #191b1f;
                   border-color: #191b1f;
@@ -315,14 +366,18 @@ body {
               }
             }
           }
+
           .message-editor-chat-bg {
             background-color: #24252b;
+
             .message-editor-chat {
               border-color: #bcbcbc33;
               background-color: #191b1f;
+
               .reply-indicator-bar {
                 background: #191b1f;
                 border-radius: 16px 16px 0 0;
+
                 .reply-indicator-content {
                   .reply-info {
                     .reply-info-sender {
@@ -330,6 +385,7 @@ body {
                         color: rgba(var(--white), 1);
                       }
                     }
+
                     .message-reply {
                       .reply-preview-text {
                         color: rgba(var(--white), 1);
@@ -337,7 +393,8 @@ body {
                     }
                   }
                 }
-                ~ .message-editor {
+
+                ~.message-editor {
                   .editor-box {
                     .editor-controls {
                       .ql-container {
@@ -368,8 +425,9 @@ body {
                   1px 6px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
                 border-top-left-radius: 16px;
                 border-top-right-radius: 16px;
+
                 &.display {
-                  ~ .ql-container {
+                  ~.ql-container {
                     border-radius: 0 0 0 0 !important;
                   }
                 }
@@ -378,26 +436,32 @@ body {
               .ql-container {
                 // background-color: #191b1f !important;
                 border-radius: 16px 16px 0 0;
+
                 &.ql-snow {
                   border-color: #bcbcbc33;
                 }
               }
             }
+
             .file-preview-container {
               border-radius: 16px 16px 0 0;
               border-top: 1px solid transparent !important;
               background-color: #191b1f !important;
+
               .file-preview-header {
                 color: rgba(var(--white), 1) !important;
               }
+
               .file-preview-list {
                 .file-preview-item {
                   background-color: #262730 !important;
                   border-color: rgba(var(--white), 12%) !important;
+
                   .file-info {
                     .file-name {
                       color: rgba(var(--white), 1) !important;
                     }
+
                     .file-details {
                       span {
                         color: rgba(var(--white), 60%);
@@ -407,14 +471,16 @@ body {
                 }
               }
 
-              ~ .editor-controls .ql-container {
+              ~.editor-controls .ql-container {
                 border-radius: 0 0 0 0 !important;
               }
             }
+
             .editor-toolbar-wrapper {
               background-color: #191b1f;
               border-bottom-left-radius: 16px;
               border-bottom-right-radius: 16px;
+
               .editor-toolbar-box {
                 background-color: #191b1f !important;
                 border-radius: 16px;
@@ -430,20 +496,25 @@ body {
             .user-profile-header {
               background-color: #1d1f25;
               border-color: rgba(var(--white), 12%);
+
               .name {
                 color: rgba(var(--white), 1) !important;
               }
             }
+
             .chat-sidebar {
               background-color: #191b1f;
+
               .chat-sidebar-menu {
                 .sidebar-header {
                   span {
                     color: rgba(var(--white), 1);
                   }
                 }
+
                 .chat-list {
                   .chat-item {
+
                     &.active,
                     &:hover {
                       background: linear-gradient(rgb(29, 29, 29), #1d1d1d, rgba(255, 255, 255, 0));
@@ -458,16 +529,18 @@ body {
                         -3px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
                         2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
                     }
+
                     .chat-text {
                       .chat-name {
                         color: rgba(var(--white), 1);
                       }
-                      .chat-message {
-                      }
+
+                      .chat-message {}
                     }
                   }
                 }
               }
+
               .search-box {
                 input {
                   background: linear-gradient(rgb(29, 29, 29), #1d1d1d, rgba(255, 255, 255, 0));
@@ -482,10 +555,12 @@ body {
                     -3px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
                     2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
                   color: rgba(var(--white), 1);
+
                   &::placeholder {
                     color: rgba(var(--white), 1);
                   }
                 }
+
                 .search-icon {
                   svg {
                     stroke: rgba(var(--white), 1);
@@ -493,10 +568,13 @@ body {
                 }
               }
             }
+
             .setting-list {
               color: rgba(var(--white), 1);
+
               svg {
                 stroke: rgba(var(--white), 1);
+
                 &.shortcut,
                 &.version,
                 &.dnd {
@@ -504,6 +582,7 @@ body {
                   fill: rgba(var(--white), 1);
                 }
               }
+
               .chat-list {
                 .chat-item {
                   &:hover {
@@ -522,8 +601,10 @@ body {
                 }
               }
             }
+
             .custom-channel-details {
               color: rgba(var(--white), 1);
+
               .tab-section {
                 .tabs-wrapper {
                   .nav-tabs {
@@ -535,14 +616,17 @@ body {
                   }
                 }
               }
+
               .tab-content {
                 .tab-pane {
                   .recent-chats {
+
                     .recent-dms-section,
                     .recent-channels-section {
                       .section-title {
                         color: rgba(var(--white), 1);
                       }
+
                       .chat-list {
                         .chat-item {
                           .chat-text {
@@ -554,6 +638,7 @@ body {
                       }
                     }
                   }
+
                   .team-members {
                     .search-box {
                       input {
@@ -568,14 +653,17 @@ body {
                           2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
                           -3px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
                           2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+
                         &::placeholder {
                           color: rgba(var(--white), 1);
                         }
                       }
                     }
+
                     svg {
                       stroke: rgba(var(--white), 1);
                     }
+
                     .chat-list {
                       .chat-item {
                         .chat-text {
@@ -586,14 +674,14 @@ body {
                       }
                     }
                   }
+
                   .channels {
                     .input-aligns {
                       .search-box {
                         input {
                           background: linear-gradient(rgb(29, 29, 29), #1d1d1d, rgba(255, 255, 255, 0));
                           border: unset;
-                          border-image: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 30%)
-                            1;
+                          border-image: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 30%) 1;
                           -webkit-backdrop-filter: blur(36px);
                           backdrop-filter: blur(36px);
                           box-shadow:
@@ -602,18 +690,21 @@ body {
                             2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
                             -3px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
                             2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+
                           &::placeholder {
                             color: rgba(var(--white), 1);
                           }
                         }
+
                         svg {
                           stroke: rgba(var(--white), 1);
                         }
                       }
+
                       button {
                         background: linear-gradient(rgb(29, 29, 29), #1d1d1d, rgba(255, 255, 255, 0));
-                        border: 1px 0 0 1px solid;
-                        border-image: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 30%) 1;
+                        border: unset;
+                        // border-image: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 30%) 1;
                         -webkit-backdrop-filter: blur(36px);
                         backdrop-filter: blur(36px);
                         box-shadow:
@@ -622,11 +713,13 @@ body {
                           1px 2px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
                           4px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
                           1px 6px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+
                         &:hover {
                           background-color: unset !important;
                         }
                       }
                     }
+
                     .chat-list {
                       .chat-item {
                         .chat-text {
@@ -640,45 +733,73 @@ body {
                 }
               }
             }
+
             .reminder-section {
               .custom-reminder-section {
                 background-color: rgba(var(--darkest-color), 1);
+
                 .reminder-header {
                   color: rgba(var(--white), 1);
                 }
+
                 .reminder-action {
                   border-color: rgba(var(--white), 20%);
                 }
+                .upcoming-reminder {
+                  background-color: rgba(var(--darkest-color), 1);
+                }
+                .hide-completed-toggle {
+                  .toggle-text {
+                    color: rgba(var(--white), 1) !important;
+                  }
+                }
+                .completed-reminders-section {
+                  .reminder-item {
+                    border-color: rgba(var(--white), 20%) !important;
+                    border-left: 3px solid rgba(var(--warning-color), 1) !important;
+                    .reminder-note , .reminder-time , .reminder-type{
+                      color: rgba(var(--white), 1) !important;
+                    }
+                  }
+                }
               }
+
               .create-reminder-container {
-                .create-reminder-content { 
+                .create-reminder-content {
                   .form-section {
                     label {
                       color: rgba(var(--white), 1);
                     }
+
                     .react-select__control {
                       background-color: rgb(18 19 22) !important;
                       border-color: rgba(var(--white), 30%) !important;
+
                       .react-select__placeholder {
-                        color: rgba(var(--white), 60%); 
-                        .fw-medium { 
-                          color: rgba(var(--white), 1) !important; 
+                        color: rgba(var(--white), 60%);
+                        .fw-medium {
+                          color: rgba(var(--white), 1) !important;
                         }
                       }
                     }
+
                     .react-select__indicator-separator {
                       background-color: rgba(var(--white), 20%);
                     }
+
                     input {
                       background-color: rgb(18 19 22) !important;
                       border-color: rgba(var(--white), 30%) !important;
+
                       &::placeholder {
                         color: rgba(var(--white), 60%);
                       }
                     }
+
                     .time-options-grid {
                       .time-option {
                         border-color: rgba(var(--white), 20%);
+
                         &.selected {
                           border-color: rgba(var(--primary-color), 1);
 
@@ -686,15 +807,18 @@ body {
                             color: rgba(var(--primary-color), 1);
                           }
                         }
+
                         .time-value {
                           color: rgba(var(--white), 1);
                         }
                       }
                     }
+
                     .custom-time-toggle {
                       span {
                         color: rgba(var(--white), 1);
                       }
+
                       svg {
                         stroke: rgba(var(--white), 1);
                       }
@@ -702,58 +826,74 @@ body {
                   }
                 }
               }
+
               .custom-reminder-calendar {
                 background-color: rgba(var(--darkest-color), 1);
+
                 .react-datepicker__header {
                   background-color: rgba(var(--darkest-color), 1);
+
                   .react-datepicker__current-month {
                     color: rgba(var(--white), 1);
                   }
                 }
               }
+
               .react-select__menu-list {
                 background-color: rgba(var(--darkest-color), 1);
               }
+
               .react-select__single-value {
                 color: rgba(var(--white), 60%);
+
                 .fw-medium {
                   color: rgba(var(--white), 1) !important;
                 }
+
                 span {
                   color: rgba(var(--white), 1) !important;
                 }
               }
             }
+
             .files-accordion-container {
               .files-accordion-section {
                 .files-accordion-header {
                   background-color: rgba(var(--darkest-color), 1);
+
                   .accordion-header-left {
                     svg {
                       fill: rgba(var(--white), 1);
                     }
+
                     span {
                       color: rgba(var(--white), 1);
                     }
                   }
+
                   .accordion-header-right {
                     .chevron-icon {
                       fill: rgba(var(--white), 1);
                     }
                   }
                 }
+
                 .files-accordion-content {
                   background-color: #262730;
                   border-color: rgba(var(--white), 12%);
+
                   .files-grid {
                     .file-grid-item {
                       border-color: rgba(var(--white), 12%);
+
                       .file-preview {
                         background-color: rgba(var(--darkest-color), 1);
                       }
+
                       .files-details {
                         background-color: rgba(var(--darkest-color), 1);
                         border-color: rgba(var(--white), 12%);
+
                         .file-info {
                           .file-name {
                             color: rgba(var(--white), 1);
@@ -775,6 +915,7 @@ body {
         }
       }
     }
+
     .modal-dialog {
       &.custom-channel {
         .modal-content {
@@ -789,54 +930,66 @@ body {
             1px 2px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
             4px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
             1px 6px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+
           .modal-header {
             border-color: rgba(var(--white), 20%) !important;
+
             .modal-title {
               .modal-title-container {
                 .modal-title {
                   color: rgba(var(--white), 1);
                 }
               }
+
               .btn-close {
                 filter: invert !important;
               }
             }
           }
+
           .modal-body {
             .search-modal {
               label {
                 color: rgba(var(--white), 1);
               }
+
               label {
                 color: rgba(var(--white), 1);
               }
+
               .phone-input .react-select__menu .react-select__menu-list {
                 background-color: rgba(var(--darkest-color), 1);
               }
+
               .react-datepicker-wrapper {
                 .react-datepicker__input-container {
                   input {
                     background-color: rgba(var(--darkest-color), 1);
                     color: rgba(var(--white), 1);
                     border-color: rgba(var(--white), 12%);
+
                     &::placeholder {
                       color: rgba(var(--white), 1);
                     }
                   }
                 }
               }
+
               .react-select__control {
                 background-color: rgba(var(--darkest-color), 1) !important;
                 color: rgba(var(--white), 1);
                 border-color: rgba(var(--white), 12%) !important;
                 box-shadow: unset !important;
+
                 .react-select__placeholder {
                   color: rgba(var(--white), 1);
                 }
               }
+
               .react-select__menu {
                 .react-select__menu-list {
                   background-color: rgba(var(--darkest-color), 1) !important;
+
                   .react-select__option {
                     span {
                       color: rgba(var(--white), 1);
@@ -844,6 +997,7 @@ body {
                   }
                 }
               }
+
               .search-input-section {
                 .search-box {
                   input {
@@ -851,18 +1005,22 @@ body {
                   }
                 }
               }
+
               .react-datepicker__month-container {
                 background-color: rgba(var(--darkest-color), 1);
 
                 .react-datepicker__header {
                   background-color: rgba(var(--darkest-color), 1);
                   border-color: rgba(var(--white), 20%);
+
                   .react-datepicker__current-month {
                     color: rgba(var(--white), 1);
                   }
                 }
+
                 .react-datepicker__day-names {
                   background-color: rgba(var(--darkest-color), 1);
+
                   .react-datepicker__day-name {
                     span {
                       color: rgba(var(--white), 1);
@@ -870,6 +1028,7 @@ body {
                   }
                 }
               }
+
               .react-datepicker__navigation {
                 .react-datepicker__navigation-icon {
                   &::before {
@@ -877,6 +1036,7 @@ body {
                   }
                 }
               }
+
               .react-datepicker {
                 border-color: rgb(0 0 0 / 74%);
               }
@@ -885,6 +1045,7 @@ body {
         }
       }
     }
+
     .modal {
       .modal-dialog {
         .modal-content {
@@ -899,22 +1060,27 @@ body {
             1px 2px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
             4px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
             1px 6px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+
           .modal-header {
             border-color: rgba(var(--white), 12%);
+
             .modal-title {
               color: rgba(var(--white), 1);
             }
+
             button {
               &.btn-close {
                 filter: invert(1);
               }
             }
+
             .modal-title-container {
               .modal-subtitle {
                 color: rgba(var(--white), 60%) !important;
               }
             }
           }
+
           .modal-body {
             .custom-channel-details {
               .tab-section {
@@ -923,9 +1089,11 @@ body {
                     li {
                       a {
                         color: rgba(var(--white), 1);
+
                         &.active {
                           color: rgba(var(--primary-color), 1);
                         }
+
                         span {
                           background-color: rgba(var(--primary-color), 1) !important;
                           color: rgba(var(--white), 1) !important;
@@ -935,6 +1103,7 @@ body {
                   }
                 }
               }
+
               .tab-content {
                 .about-section {
                   .section-item {
@@ -943,23 +1112,29 @@ body {
                       color: rgba(var(--white), 1);
                     }
                   }
+
                   .section-item-created-by {
                     background-color: rgba(var(--darkest-color), 1);
+
                     .danger-zone {
                       background-color: #262730 !important;
                       border-color: rgba(var(--white), 20%);
+
                       .text-muted {
                         color: rgba(var(--white), 1) !important;
                       }
                     }
+
                     .section-label {
                       color: rgba(var(--white), 1) !important;
                     }
+
                     p {
                       color: rgba(var(--white), 72%) !important;
                     }
                   }
                 }
+
                 .members-list {
                   .member-item {
                     .chat-item {
@@ -967,6 +1142,7 @@ body {
                         color: rgba(var(--white), 1);
                       }
                     }
+
                     .member-actions {
                       svg {
                         fill: rgba(var(--white), 1);
@@ -976,27 +1152,33 @@ body {
                 }
               }
             }
+
             ul {
               li {
                 color: rgba(var(--white), 1) !important;
                 border-color: rgba(var(--white), 20%);
               }
             }
+
             label {
               color: rgba(var(--white), 1);
             }
+
             input {
               background-color: rgba(var(--darkest-color), 1);
               border-color: rgba(var(--white), 12%);
               color: rgba(var(--white), 1) !important;
+
               &::placeholder {
                 color: rgba(var(--white), 1);
               }
             }
+
             .margin-b-25 {
               h4 {
                 color: rgba(var(--white), 1);
               }
+
               span {
                 color: rgba(var(--white), 60%);
               }
@@ -1004,6 +1186,7 @@ body {
           }
         }
       }
+
       .edit-profile-modal {
         .modal-content {
           .modal-body {
@@ -1013,22 +1196,27 @@ body {
                   background-color: rgba(var(--darkest-color), 1);
                   border-color: rgba(var(--white), 20%);
                   color: rgba(var(--white), 1);
+
                   &.active {
                     background-color: rgba(var(--primary-color), 1);
                   }
+
                   svg {
                     stroke: rgba(var(--white), 1);
                   }
                 }
               }
             }
+
             .account-section {
               .account-info {
                 background-color: rgba(var(--darkest-color), 1);
                 border: 1px solid rgba(var(--white), 20%);
+
                 small {
                   color: rgba(var(--white), 72%) !important;
                 }
+
                 p {
                   color: rgba(var(--white), 1) !important;
                 }
@@ -1038,37 +1226,45 @@ body {
         }
       }
     }
+
     .phone-input .react-select__control {
       border-color: rgba(var(--white), 20%) !important;
       background-color: rgba(var(--darkest-color), 1) !important;
+
       .react-select__single-value {
         span {
           color: rgba(var(--white), 1) !important;
         }
       }
     }
+
     .call-message {
+
       &.missed-call,
       &.answered-call,
       &.joinable-call {
         background-color: rgba(var(--darkest-color), 1);
+
         .call-message-content {
           .call-details {
             .call-type {
               color: rgba(var(--white), 1) !important;
             }
+
             .call-status {
               color: rgba(var(--white), 1) !important;
             }
           }
         }
       }
+
       &.answered-call {
         .call-icon-wrapper {
           background-color: rgba(var(--success-color), 1);
         }
       }
     }
+
     .call-notification-overlay {
       .call-notification-toast {
         background: linear-gradient(rgb(29, 29, 29), #1d1d1d, rgba(255, 255, 255, 0));
@@ -1082,12 +1278,15 @@ body {
           1px 2px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
           4px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
           1px 6px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+
         .toast-body {
+
           // background-color: rgba(var(--dark-color),1);
           .call-details {
             h6 {
               color: rgba(var(--white), 1) !important;
             }
+
             .call-description {
               color: rgba(var(--white), 72%);
             }
@@ -1095,21 +1294,25 @@ body {
         }
       }
     }
+
     .react-select__control {
       .react-select__value-container {
         .react-select__single-value {
           .fw-medium {
             color: rgba(var(--white), 1) !important;
           }
+
           .text-muted {
             color: rgba(var(--white), 1) !important;
           }
+
           &.css-1dimb5e-singleValue {
             color: rgba(var(--white), 1) !important;
           }
         }
       }
     }
+
     .popover-container {
       .flex {
         &.flex-column {
@@ -1127,44 +1330,83 @@ body {
         }
       }
     }
+
     .favmsg {
       .react-select__control {
         background-color: rgba(var(--darkest-color), 1) !important;
         border-color: rgba(var(--white), 20%) !important;
+
         &.react-select__control--menu-is-open,
         &.react-select__control--is-focused {
           box-shadow: unset !important;
         }
       }
+
       .react-select__menu-list {
         background-color: rgba(var(--darkest-color), 1) !important;
         color: rgba(var(--white), 1) !important;
       }
+
       .fw-medium {
         background-color: rgba(var(--dark-estcolor), 1) !important;
         color: rgba(var(--white), 1) !important;
       }
+      P {
+        &.text-muted {
+          color: rgba(var(--white), 1) !important;
+        }
+      }
     }
+
     .pin-message {
       .react-select__control {
         background-color: rgba(var(--darkest-color), 1) !important;
         border-color: rgba(var(--white), 20%) !important;
+
         &.react-select__control--menu-is-open,
         &.react-select__control--is-focused {
           box-shadow: unset !important;
         }
       }
+
       .react-select__menu-list {
         background-color: rgba(var(--darkest-color), 1) !important;
         color: rgba(var(--white), 1) !important;
       }
+
       .fw-medium {
         background-color: rgba(var(--darkest-color), 1) !important;
         color: rgba(var(--white), 1) !important;
       }
+      P {
+        &.text-muted {
+          color: rgba(var(--white), 1) !important;
+        }
+      }
     }
-    .main-navigation.on{
+    .main-navigation.on {
       background-color: rgba(var(--darkest-color), 1) !important;
     }
+
+    //  Admin-dark-scss
+    .page-wrapper.compact-wrapper {
+      .page-body-wrapper {
+        div.sidebar-wrapper {
+          background-color: rgba(var(--darkest-color), 1);
+        }
+        .logo-wrapper {
+          .toggle-sidebar {
+            .sidebar-toggle {
+              background-color: rgba(236, 243, 250, 0.09) !important;
+              svg {
+                stroke: rgba(var(--white),1) !important;
+              }
+            }
+          }
+        }
+        
+      }
+    }
+
   }
 }

@@ -1,14 +1,28 @@
+import { useEffect } from 'react'
+import { queries } from '../../api'
 import CallManager from '../../components/web/call/CallManager'
 import ChatSection from '../../components/web/chat'
 import { useAwayDetector } from '../../components/web/chat/hooks'
 import ChatSidebar from '../../components/web/sidebar'
-import { useAppSelector } from '../../store/hooks'
+import { useAppDispatch, useAppSelector } from '../../store/hooks'
+import { setTeamSetting } from '../../store/slices/teamSettingSlice'
 import NotificationProvider from './components/NotificationProvider'
 import { useNotifications } from './hooks/useNotifications'
 import { useSocketHandlers } from './hooks/useSocketHandlers'
 
 const WebLayout = () => {
   const { user } = useAppSelector((store) => store.auth)
+  const { userTeamData } = useAppSelector((store) => store.team)
+  const { data: teamSettingData, refetch } = queries.useGetTeamSetting()
+  const dispatch = useAppDispatch()
+
+  useEffect(() => {
+    if (userTeamData && userTeamData.member?.team_id) {
+      refetch().then(() => {
+        dispatch(setTeamSetting(teamSettingData?.teamSetting as any))
+      })
+    }
+  }, [userTeamData])
 
   useAwayDetector(user?.id ?? null)
   useSocketHandlers()
@@ -16,15 +30,15 @@ const WebLayout = () => {
 
   return (
     // <SocketProvider>
-      <NotificationProvider>
-        <div className="sidebar-active main-page">
-          <div className="messenger-box sidebar-toggle">
-            <ChatSidebar />
-            <ChatSection />
-          </div>
-          <CallManager />
+    <NotificationProvider>
+      <div className="sidebar-active main-page">
+        <div className="messenger-box sidebar-toggle">
+          <ChatSidebar />
+          <ChatSection />
         </div>
-      </NotificationProvider>
+        <CallManager />
+      </div>
+    </NotificationProvider>
     // </SocketProvider>
   )
 }

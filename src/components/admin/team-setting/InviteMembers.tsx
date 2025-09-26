@@ -35,7 +35,7 @@ const InviteMembers = () => {
         error={typeof errors.invitation_permission === 'string' ? errors.invitation_permission : undefined}
         touched={!!touched.themeChoice}
         isSearchable={false}
-        isClearable={false}
+        isClearable={false} 
       />
     </Container>
   )

@@ -5,7 +5,7 @@ import { getStorage, getToken } from '../utils'
 export const PrivateRoutes = () => {
   const location = useLocation()
   const storage = getStorage()
-  const role = storage.getItem(STORAGE_KEYS.Team_Member_Role) || storage.getItem(STORAGE_KEYS.Team)?.teamRole
+  const role = storage.getItem(STORAGE_KEYS.Team_Member_Role) || storage.getItem(STORAGE_KEYS.USER_TEAM_DATA)?.role
 
   const token = getToken()
   const isAuthenticated = !!token

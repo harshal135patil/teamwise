@@ -33,7 +33,6 @@ const MessageInput = ({
   const { mutate } = mutations.useStartConversation()
   const { selectedChat } = useAppSelector((store) => store.chat)
   const editorRef = useRef<EditorRef>(null)
-  const { data } = queries.useGetUserDetails()
   const [isTyping, setIsTyping] = useState(false)
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const plainText = replyingTo?.content ? extractTextWithMentions(replyingTo.content) : ''
@@ -231,7 +230,7 @@ const MessageInput = ({
           file_type: null,
           metadata: metadata, // Include metadata if needed
           parent_id: replyingTo?.id || null,
-          sender: data?.user,
+          sender: user,
           sender_id: user?.id,
           statuses: [],
           mentions: mentionIds,

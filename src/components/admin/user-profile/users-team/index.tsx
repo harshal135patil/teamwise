@@ -15,9 +15,10 @@ const UserTeams = () => {
   return (
     <Col xl="12">
       <CardWrapper
+      cardClassName="custom-team"
         className="custom-according"
-        heading={{
-          title: 'my_teams',
+        heading={{ 
+          title: 'my_teams', 
           subtitle: `this_account_is_connected_to_teams`,
         }}
       >
@@ -33,8 +34,8 @@ const UserTeams = () => {
                     <h5>{team.name}</h5>
                     <span className="divider-text">
                       {team.memberCount} {team.memberCount > 1 ? t('members') : t('member')}
-                    </span>
-                  </div>
+                    </span> 
+                  </div> 
                 </div>
                 {/* <SolidButton
                         loading={isPending}

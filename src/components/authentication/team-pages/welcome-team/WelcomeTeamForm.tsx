@@ -16,21 +16,14 @@ const WelcomeTeamForm = () => {
   const { t } = useTranslation()
 
   const handleOpenTeam = (team: Team) => {
-    console.log('🚀 ~ handleOpenTeam ~ team:', team)
     dispatch(setTeam(team))
     dispatch(setTeamRole(team?.role))
-    if (team.fields?.length && team.teamCustomField == null) {
-      dispatch(setScreen('customFields'))
-    } else {
+    if (team.teamCustomField) {
       dispatch(setScreen('webScreen'))
+    } else if (team.fields?.length) {
+      dispatch(setScreen('customFields'))
     }
   }
-
-  // useEffect(() => {
-  //   if (teamList?.teams?.length === 1) {
-  //     dispatch(setScreen('webScreen'))
-  //   }
-  // }, [teamList, dispatch])
 
   useEffect(() => {
     fetchTeams()

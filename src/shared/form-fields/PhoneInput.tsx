@@ -34,7 +34,7 @@ const PhoneInput = ({ label, name, codeName, formGroupClass = '' }: PhoneInputGr
             }}
             onBlur={() => codeHelpers.setTouched(true)}
             isClearable={false}
-            isSearchable 
+            isSearchable
             classNamePrefix="react-select" 
             placeholder={t('select')} 
             formatOptionLabel={(option) => (
@@ -61,7 +61,7 @@ const PhoneInput = ({ label, name, codeName, formGroupClass = '' }: PhoneInputGr
             placeholder={t('type_a_number')}
             invalid={phoneMeta.touched && !!phoneMeta.error}
             pattern="[0-9]*" 
-            inputMode="numeric" 
+            inputMode="numeric"
             onKeyDown={(e) => {
               const allowedKeys = ['Backspace', 'ArrowLeft', 'ArrowRight', 'Tab']
               if (!/[0-9]/.test(e.key) && !allowedKeys.includes(e.key)) {

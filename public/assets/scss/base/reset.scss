@@ -108,7 +108,7 @@
     }
 
     .show {
-      > .nav-link {
+      >.nav-link {
         color: rgba(var(--white), 1);
         background-color: rgba(var(--primary-color), 1);
       }
@@ -145,8 +145,8 @@
         width: 20px;
         height: 20px;
         border-radius: 50%;
-        background-color: rgba(var(--danger-color),1);
-        color: rgba(var(--white),1);
+        background-color: rgba(var(--danger-color), 1);
+        color: rgba(var(--white), 1);
         border: none;
         font-size: 20px;
         display: flex;
@@ -199,6 +199,9 @@
     padding: 12px;
     background-color: rgba(var(--gray-light), 1);
     border-radius: 6px;
+    p { 
+      color: rgba(var(--svg-stroke-color), 1);
+    }
   }
 }
 
@@ -509,9 +512,7 @@
 
 /*======= Button-color  ======= */
 @each $btn-name,
-  $btn-color
-    in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color))
-{
+$btn-color in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color)) {
   .btn-#{$btn-name} {
     border-color: $btn-color;
     color: rgba(var(--white), 1);
@@ -534,9 +535,7 @@
 
 /*======= Button-lg-settings ======= */
 @each $btn-name,
-  $btn-color
-    in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color))
-{
+$btn-color in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color)) {
   .btn-lg-#{$btn-name} {
     border-color: $btn-color;
     color: rgba(var(--white), 1) !important;
@@ -591,26 +590,26 @@
     display: none;
     appearance: none;
 
-    &:checked + .radio-label::before {
+    &:checked+.radio-label::before {
       border-color: variables.$secondary-color;
       box-shadow: 0 0 0 1px variables.$secondary-color;
     }
 
-    &:checked + .radio-label::after {
+    &:checked+.radio-label::after {
       transform: translateY(-50%) scale(1);
       opacity: 1;
     }
 
-    &:focus + .radio-label::before {
+    &:focus+.radio-label::before {
       border-color: variables.$secondary-color;
     }
 
-    &:disabled + .radio-label::before {
+    &:disabled+.radio-label::before {
       background-color: rgba(var(--light-gray-color), 1);
       border-color: rgba(var(--light-gray-color), 1);
     }
 
-    &:disabled + .radio-label::after {
+    &:disabled+.radio-label::after {
       background-color: variables.$white;
       opacity: 0.5;
     }
@@ -653,61 +652,61 @@
   }
 
   &.radio-secondary {
-    .radio-input:checked + .radio-label::before {
+    .radio-input:checked+.radio-label::before {
       border-color: variables.$secondary-color;
       box-shadow: 0 0 0 1px variables.$secondary-color;
     }
 
-    .radio-input:checked + .radio-label::after {
+    .radio-input:checked+.radio-label::after {
       background-color: variables.$secondary-color;
     }
 
-    .radio-input:focus + .radio-label::before {
+    .radio-input:focus+.radio-label::before {
       border-color: variables.$secondary-color;
     }
   }
 
   &.radio-primary {
-    .radio-input:checked + .radio-label::before {
+    .radio-input:checked+.radio-label::before {
       border-color: rgba(var(--primary-color), 1);
       box-shadow: 0 0 0 1px rgba(var(--primary-color), 1);
     }
 
-    .radio-input:checked + .radio-label::after {
+    .radio-input:checked+.radio-label::after {
       background-color: rgba(var(--primary-color), 1);
     }
 
-    .radio-input:focus + .radio-label::before {
+    .radio-input:focus+.radio-label::before {
       border-color: rgba(var(--primary-color), 1);
     }
   }
 
   &.radio-danger {
-    .radio-input:checked + .radio-label::before {
+    .radio-input:checked+.radio-label::before {
       border-color: variables.$danger-color;
       box-shadow: 0 0 0 1px variables.$danger-color;
     }
 
-    .radio-input:checked + .radio-label::after {
+    .radio-input:checked+.radio-label::after {
       background-color: variables.$danger-color;
     }
 
-    .radio-input:focus + .radio-label::before {
+    .radio-input:focus+.radio-label::before {
       border-color: variables.$danger-color;
     }
   }
 
   &.radio-success {
-    .radio-input:checked + .radio-label::before {
+    .radio-input:checked+.radio-label::before {
       border-color: variables.$success-color;
       box-shadow: 0 0 0 1px variables.$success-color;
     }
 
-    .radio-input:checked + .radio-label::after {
+    .radio-input:checked+.radio-label::after {
       background-color: variables.$success-color;
     }
 
-    .radio-input:focus + .radio-label::before {
+    .radio-input:focus+.radio-label::before {
       border-color: variables.$success-color;
     }
   }
@@ -946,14 +945,10 @@ $theme-colors: (
 /*=========== Button Opacity Styles ===========*/
 
 @each $btn-name,
-  $btn-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$btn-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .btn-bg-#{$btn-name} {
     color: $btn-color;
     background-color: rgba($btn-color, 0.07);
@@ -1131,15 +1126,17 @@ $theme-colors: (
 .phone-input {
   color: rgba(var(--title-color), 1);
 
+  .react-select__menu {
+    z-index: 2;
+  }
   .react-select__control {
     cursor: pointer;
     background-color: variables.$input-bg;
     border: 1px solid rgba(var(--search-input-color), 1);
-
     &:focus,
     &:focus-visible,
     &:hover {
-      border: 1px solid rgba(var(--search-input-color), 1);
+      border: 1px solid rgba(var(--search-input-color), 1); 
       box-shadow: none;
     }
 
@@ -1238,6 +1235,7 @@ $theme-colors: (
   }
 
   .btn-danger {
+
     &:active &:focus-visible,
     &:focus,
     &.disable {
@@ -1283,7 +1281,7 @@ $theme-colors: (
         height: 100%;
         border-radius: 50%;
         background: rgba(var(--danger-color), 0.1);
-        position: absolute; 
+        position: absolute;
         z-index: 0;
         left: 0px;
         top: 0px;
@@ -1297,7 +1295,7 @@ $theme-colors: (
       // }
 
       .delete-icon {
-        position: absolute; 
+        position: absolute;
         top: 13px;
         left: 13px;
         stroke: rgba(var(--danger-color), 1) !important;
@@ -1486,8 +1484,7 @@ $theme-colors: (
     border-bottom-right-radius: 8px;
   }
 
-  .file-preview-container {
-  }
+  .file-preview-container {}
 }
 
 .custom-vertical-tab-card {
@@ -1896,6 +1893,7 @@ $theme-colors: (
 }
 
 @keyframes right {
+
   0%,
   100% {
     transform: translateY(-10px);
@@ -1907,6 +1905,7 @@ $theme-colors: (
 }
 
 @keyframes left {
+
   0%,
   100% {
     transform: translateY(10px);
@@ -1968,7 +1967,7 @@ $theme-colors: (
       }
     }
 
-    input[type='checkbox']:checked + .custom-checkbox {
+    input[type='checkbox']:checked+.custom-checkbox {
       &::before {
         background-color: rgba(var(--white), 1);
         border-color: rgba(var(--search-input-color), 1);
@@ -2139,7 +2138,7 @@ $theme-colors: (
       width: 11px;
       height: 11px;
       border-radius: 50%;
-      top: 44px;
+      top: calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320)));
 
       &.online {
         background: rgba(var(--success-color), 1) !important;
@@ -2413,6 +2412,7 @@ $theme-colors: (
   }
 
   @keyframes typing-bounce {
+
     0%,
     80%,
     100% {
@@ -2470,14 +2470,10 @@ $theme-colors: (
 }
 
 @each $btn-name,
-  $btn-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$btn-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .btn-outline-badge-#{$btn-name} {
     color: $btn-color;
     background-color: rgba($btn-color, 0.09) !important;
@@ -2561,6 +2557,11 @@ $theme-colors: (
               margin-left: auto;
             }
           }
+        }
+      }
+      .mention {
+        &.mention-current-user {
+          color: rgba(var(--danger-color), 1) !important;
         }
       }
     }
@@ -2985,7 +2986,7 @@ $theme-colors: (
                 background-color: rgba(var(--primary-color), 0.09);
               }
 
-              + li {
+              +li {
                 border-top: 1px solid rgba(var(--input-border), 0.5);
               }
             }
@@ -3593,19 +3594,18 @@ $theme-colors: (
 }
 
 .header-utilities {
-  gap: 14px;
-
+  gap: calc(8px + (14 - 8) * ((100vw - 320px) / (1920 - 320)));
   .header-right-wrapper {
     .header-search {
       &::after {
         height: 22px;
-        top: 9px;
-        right: -8px;
+        top: calc(3px + (9 - 3) * ((100vw - 320px) / (1920 - 320)));
+        right: calc(-5px + (-8 - -5) * ((100vw - 320px) / (1920 - 320)));
       }
 
       .search-bar {
-        height: 24px !important;
-        width: 24px !important;
+        height: calc(18px + (24 - 18) * ((100vw - 320px) / (1920 - 320))) !important;
+        width: calc(18px + (24 - 18) * ((100vw - 320px) / (1920 - 320))) !important;
         stroke: rgba(var(--text-title-color), 1);
         fill: none;
       }
@@ -3622,13 +3622,19 @@ $theme-colors: (
       fill: unset !important;
       stroke: rgba(var(--text-title-color), 1) !important;
     }
+
+    &.user-add {
+      fill: rgba(var(--text-title-color), 1);
+    }
   }
 
   @media (max-width: 480px) {
     .header-right-wrapper {
-      .search-bar {
-        height: 18px !important;
-        width: 18px !important;
+      .header-search {
+        .search-bar {
+          height: 18px !important;
+          width: 18px !important;
+        }
       }
     }
 
@@ -3819,8 +3825,8 @@ $theme-colors: (
   justify-content: center;
   border-radius: 8px;
   padding: 4px;
-  height: 38px;
-  width: 38px;
+  min-height: calc(18px + (38 - 18) * ((100vw - 320px) / (1920 - 320)));
+  min-width: calc(18px + (38 - 18) * ((100vw - 320px) / (1920 - 320)));
   position: relative;
   box-shadow: unset;
   border: unset;
@@ -3831,7 +3837,7 @@ $theme-colors: (
     content: '';
     position: absolute;
     background-color: rgba(var(--light-gray-color), 1);
-    top: 10%;
+    top: calc(5px + (9 - 5) * ((100vw - 320px) / (1920 - 320)));
     right: -5px;
     width: 1px;
     height: 82%;
@@ -3961,21 +3967,24 @@ $theme-colors: (
   flex: 1;
   padding: 20px;
   overflow-y: auto;
+
   .form-section {
     .close-btn-icon {
       height: 20px;
-      width: 20px; 
+      width: 20px;
       stroke: none;
       cursor: pointer;
-      fill: rgba(var(--text-title-color), 1) !important; 
+      fill: rgba(var(--text-title-color), 1) !important;
     }
-    .form-section-title { 
+    .form-section-title {
       margin-bottom: 8px;
+
       .form-label {
         margin-bottom: 0px;
       }
     }
   }
+
   .react-select__control {
     margin-bottom: 8px;
 
@@ -4692,8 +4701,8 @@ $theme-colors: (
 }
 
 .chat-media-video {
-  width: 400px;
-  height: 200px;
+  width: calc(250px + (400 - 250) * ((100vw - 320px) / (1920 - 320)));
+  height: calc(150px + (200 - 150) * ((100vw - 320px) / (1920 - 320)));
   border-radius: 10px;
 }
 
@@ -4707,7 +4716,7 @@ $theme-colors: (
   position: absolute;
   top: 10px;
   right: 10px;
-  color: rgba(var(--white),1) !important;
+  color: rgba(var(--white), 1) !important;
   cursor: pointer !important;
   background-color: rgba(255, 255, 255, 0.8);
   padding: 10px;
@@ -5982,7 +5991,6 @@ $theme-colors: (
     border-color: rgba(var(--white), 20%);
 
     .ql-mention-list-item {
-
       &.selected,
       &:hover {
         background-color: rgba(var(--primary-color), 0.1);
@@ -6032,15 +6040,15 @@ $theme-colors: (
 .call-message-content {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: calc(8px + (12 - 8) * ((100vw - 320px) / (1920 - 320)));
 }
 
 .call-icon-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: calc(30px + (40 - 30) * ((100vw - 320px) / (1920 - 320)));
+  height: calc(30px + (40 - 30) * ((100vw - 320px) / (1920 - 320)));
   border-radius: 50%;
   background-color: rgba(255, 255, 255, 0.1);
 }
@@ -6179,15 +6187,15 @@ $theme-colors: (
 .call-message-content {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: calc(8px + (12 - 8) * ((100vw - 320px) / (1920 - 320)));
 }
 
 .call-icon-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: calc(30px + (40 - 30) * ((100vw - 320px) / (1920 - 320)));
+  height: calc(30px + (40 - 30) * ((100vw - 320px) / (1920 - 320)));
   border-radius: 50%;
   background-color: rgba(0, 0, 0, 0.1);
 }
@@ -6526,7 +6534,9 @@ $theme-colors: (
         .chat-content {
           .chat-messages {
             .message-sub-title {
-              border-radius: 16px 16px 16px 0 !important;
+              border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320)))
+                calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320)))
+                calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) 0 !important;
             }
           }
         }
@@ -6576,7 +6586,7 @@ $theme-colors: (
         .chat-content {
           .chat-messages {
             .message-sub-title {
-              border-radius: 16px 16px 16px 16px !important;
+              border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
             }
           }
         }
@@ -6639,7 +6649,9 @@ $theme-colors: (
         .chat-content {
           .chat-messages {
             .message-sub-title {
-              border-radius: 16px 16px 0 16px !important;
+              border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320)))
+                calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) 0
+                calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
             }
           }
         }
@@ -6720,7 +6732,7 @@ $theme-colors: (
         .chat-content {
           .chat-messages {
             .message-sub-title {
-              border-radius: 16px 16px 16px 16px !important;
+              border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
             }
           }
         }
@@ -6735,7 +6747,9 @@ $theme-colors: (
           .chat-content {
             .chat-messages {
               .message-sub-title {
-                border-radius: 16px 16px 16px 0 !important;
+                border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320)))
+                  calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320)))
+                  calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) 0 !important;
               }
             }
           }
@@ -6783,6 +6797,14 @@ $theme-colors: (
         .contact-chat-sub {
           .chat-list {
             max-height: calc(100vh - 83px - 186px + 40px);
+            @media (max-width: '480px') {
+              max-height: unset;
+              // min-height: calc(100vh - 155px);
+            }
+            @media (max-width: '425px') {
+              padding-bottom: 0;
+              // min-height: calc(100vh - 155px);
+            }
           }
         }
       }
@@ -6824,12 +6846,16 @@ $theme-colors: (
         .chat-messages {
           gap: 4px;
 
+          &:has(> .common-flex > .d-flex:empty) {
+            gap: 0;
+          }
+
           &.replied-message {
             padding: 0px 0px 4px 5px !important;
           }
 
           .message-sub-title {
-            border-radius: 16px !important;
+            border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
           }
 
           &.replied-message {
@@ -6853,6 +6879,14 @@ $theme-colors: (
               }
             }
           }
+
+          > .common-flex {
+            > .d-flex {
+              &:empty {
+                display: none !important;
+              }
+            }
+          }
         }
 
         &:has(.chat-messages.replied-message) {
@@ -6873,7 +6907,9 @@ $theme-colors: (
         .chat-content {
           .chat-messages {
             .message-sub-title {
-              border-radius: 16px 16px 0 16px !important;
+              border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320)))
+                calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) 0
+                calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
             }
           }
         }
@@ -6883,7 +6919,7 @@ $theme-colors: (
 
   &.received {
     .grouped-messages {
-      padding-left: 65px !important;
+      padding-left: calc(37px + (65 - 37) * ((100vw - 320px) / (1920 - 320))) !important;
     }
 
     .common-flex-start {
@@ -6968,7 +7004,8 @@ $theme-colors: (
   display: inline-flex;
   justify-content: flex-end;
   position: relative;
-  max-width: 47.875rem;
+  max-width: 600px;
+  max-width: calc(18.75rem + (47.875 - 18.75) * ((100vw - 37.5rem) / (120 - 37.5)));
 }
 
 .admin-back-btn-badge {
@@ -6996,7 +7033,7 @@ $theme-colors: (
   height: calc(100vh - 66px);
   padding: 20px 0 !important;
 
-  >.fw-medium {
+  > .fw-medium {
     padding: 10px 10px;
     margin: 10px;
     border-radius: 8px;
@@ -7040,12 +7077,14 @@ $theme-colors: (
         width: 100% !important;
       }
     }
+
     .message-video {
       video {
         width: 100%;
         height: unset;
       }
     }
+
     .message-sub-title {
       p {
         margin: 0;
@@ -7085,7 +7124,7 @@ $theme-colors: (
   height: calc(100vh - 66px);
   padding: 20px 0 !important;
 
-  >.fw-medium {
+  > .fw-medium {
     padding: 10px 10px;
     margin: 10px;
     border-radius: 8px;
@@ -7164,21 +7203,22 @@ $theme-colors: (
   }
 }
 
-.mention-side { 
+.mention-side {
   right: -5px;
   top: 12px;
   position: absolute;
   font-size: 14px;
   color: rgba(var(--danger-color), 1);
 }
-.counter-mention{
-  .unread-badge{
+.counter-mention {
+  .unread-badge {
     right: 20px !important;
   }
-  .mention-side{
+  .mention-side {
     right: 4px;
   }
 }
+
 .toolsidebar-toggle {
   position: absolute;
   top: 94px;
@@ -7191,12 +7231,13 @@ $theme-colors: (
   align-items: center;
   justify-content: center;
   display: none;
-  svg{
+  svg {
     fill: rgba(var(--danger-color), 1);
     height: 30px;
     width: 30px;
   }
+
   @media (max-width: 575px) {
-     display: block;
+    display: block;
   }
 }

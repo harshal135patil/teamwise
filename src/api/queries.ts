@@ -35,7 +35,8 @@ const queries = {
       ...options,
     }),
 
-  useGetUserDetails: () => useApiGet<AccountResponse>([KEYS.USER], () => get(URL_KEYS.Profile.Details)),
+  useGetUserDetails: (options?: any) =>
+    useApiGet<AccountResponse>([KEYS.USER], () => get(URL_KEYS.Profile.Details), options),
 
   useGetCustomFieldList: (params?: Params) =>
     useApiGet<CustomFieldListResponse>([KEYS.GET_CUSTOM_FIELD, params], () =>

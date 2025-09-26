@@ -44,6 +44,14 @@ const authSlice = createSlice({
       storage.removeItem(STORAGE_KEYS.FORGOT_PASSWORD_EMAIL)
       storage.removeItem(STORAGE_KEYS.OTP)
     },
+    setUserData: (state, action) => {
+      storage.setItem(STORAGE_KEYS.USER, action.payload)
+      state.user = action.payload
+    },
+    removeUserData: (state) => {
+      storage.removeItem(STORAGE_KEYS.USER)
+      state.user = null
+    },
   },
 })
 
@@ -54,6 +62,8 @@ export const {
   setForgotPasswordEmail,
   clearForgotPasswordEmail,
   createTeamSuccess,
+  setUserData,
+  removeUserData,
 } = authSlice.actions
 
 export default authSlice.reducer

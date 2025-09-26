@@ -42,6 +42,7 @@ export interface CardWrapperProps {
   footer?: {
     content: ReactNode
   }
+  cardClassName?:string
   className?: string
   children?: ReactNode
   cardProps?: ComponentProps<typeof Card>

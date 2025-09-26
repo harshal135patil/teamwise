@@ -233,7 +233,7 @@
 
     @media (max-width: 991px) {
       background-color: rgba(var(--primary-color), 1);
-      background-image: url(/public/assets/svg/login-2.svg);
+      // background-image: url(/public/assets/svg/login-2.svg);
       background-size: cover;
       background-repeat: no-repeat;
       position: relative;
@@ -395,7 +395,7 @@
           }
         }
 
-        z .login-input {
+         .login-input {
           position: relative;
 
           &.email-input {
@@ -444,7 +444,7 @@
 
           .form-icon {
             position: absolute;
-            z-index: 0;
+            z-index: 1;
             left: 15px;
             top: 15px;
             width: calc(18px + (20 - 18) * ((100vw - 320px) / (1920 - 320)));
@@ -547,7 +547,7 @@
             width: 55px;
             height: 55px;
             display: flex;
-            align-items: center;
+            align-items: center; 
             justify-content: center;
 
             span {

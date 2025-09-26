@@ -11,8 +11,8 @@ const initialState: ChatSliceType = {
   allChats: [],
   allTeamMembers: [],
   selectedChatMessages: [],
-  selectedPinMessages:[],
-  selectedFavMessages:[],
+  selectedPinMessages: [],
+  selectedFavMessages: [],
   unreadCounts: {},
   lastReadTimestamps: {},
   targetMessageId: null,
@@ -182,8 +182,7 @@ const chatSlice = createSlice({
           state.allChats.unshift(newChannelChat)
           const chatKey = `channel_${newMessage.channel_id}`
           state.unreadCounts[chatKey] = 1
-        } 
-        else {
+        } else {
           const isFromCurrentUser = newMessage.sender_id === currentUserId
           const newChat = {
             type: 'dm',

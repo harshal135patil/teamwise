@@ -5,6 +5,7 @@ const initialState = {
   layoutType: 'ltr',
   sidebarTypes: 'compact-wrapper',
   mixBackgroundLayout: ConfigDB.color.mixBackgroundLayout,
+  adminMode:ConfigDB.color.adminMixBackgroundLayout,
   sideBarIconType: 'stroke',
   colors: {
     primaryColor: '',
@@ -70,6 +71,18 @@ const ThemeCustomizerSlice = createSlice({
         document.body.classList.remove('light', 'dark')
       }
     },
+    setAdminMode: (state, action) => {
+      ConfigDB.color.adminMixBackgroundLayout = action.payload
+      state.adminMode = action.payload
+      localStorage.setItem('adminMode', action.payload)
+      if (state.adminMode === 'light') {
+        document.body.classList.add('light')
+        document.body.classList.remove('dark')
+      } else if (state.adminMode === 'dark') {
+        document.body.classList.add('dark')
+        document.body.classList.remove('light')
+      } 
+    },
     addColor: (state, action) => {
       ConfigDB.color.primaryColor = action.payload.colorBackground1
       ConfigDB.color.secondaryColor = action.payload.colorBackground2
@@ -88,6 +101,7 @@ export const {
   scrollToRight,
   addSidebarIconType,
   addSideBarBackGround,
+  setAdminMode,
   addColor,
 } = ThemeCustomizerSlice.actions
 

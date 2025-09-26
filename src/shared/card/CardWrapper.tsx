@@ -15,6 +15,7 @@ import AddChannelMember from '../../components/web/chat/modals/AddChannelMember'
 
 const CardWrapper: FC<CardWrapperProps> = ({
   heading,
+  cardClassName,
   className,
   footer,
   children,
@@ -74,10 +75,10 @@ const CardWrapper: FC<CardWrapperProps> = ({
   }
 
   return (
-    <Card {...cardProps} className="card-height-equal">
+    <Card {...cardProps} className={`card-height-equal ${backBtn ? "managechannel" : ""} ${cardClassName ? cardClassName : ""}`}>
       {(heading?.title || heading?.subtitle || heading?.headerChildren) && (
         <CardHeader className={`flex-between ${className ? className : ''}`} {...headerProps}>
-          <div className="d-flex">
+          <div>
             {backBtn && (
               <div className="admin-back-btn-badge me-3" onClick={handleBack}>
                 <SvgIcon iconId="back-arrow-icon" />

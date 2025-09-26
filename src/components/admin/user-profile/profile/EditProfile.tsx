@@ -8,10 +8,12 @@ import { EditProfileFormValues, EditProfileProps } from '../../../../types'
 import { toaster } from '../../../../utils/custom-functions'
 import { nameSchema, phoneSchema, yupObject } from '../../../../utils/validation-schemas'
 import { useTranslation } from 'react-i18next'
+import { useAppSelector } from '../../../../store/hooks'
 
 const EditProfileForm: FC<EditProfileProps> = ({ profileImageFile }) => {
   const { mutate: updateProfile, isPending } = mutations.useUpdateProfile()
-  const { data, refetch} = queries.useGetUserDetails()
+  const { refetch } = queries.useGetUserDetails()
+  const { user } = useAppSelector((store) => store.auth)
   const { t } = useTranslation()
 
   const handleSubmit = async (values: EditProfileFormValues) => {
@@ -36,11 +38,11 @@ const EditProfileForm: FC<EditProfileProps> = ({ profileImageFile }) => {
   return (
     <Formik
       initialValues={{
-        first_name: data?.user?.name?.split(' ')[0] || '',
-        last_name: data?.user?.name?.split(' ')[1] || '',
-        country_code: data?.user?.country_code || '',
-        phone: data?.user?.phone || '',
-        email: data?.user?.email || '',
+        first_name: user?.name?.split(' ')[0] || '',
+        last_name: user?.name?.split(' ')[1] || '',
+        country_code: user?.country_code || '',
+        phone: user?.phone || '',
+        email: user?.email || '',
       }}
       validationSchema={yupObject({
         first_name: nameSchema(t('first_name')),
@@ -55,7 +57,7 @@ const EditProfileForm: FC<EditProfileProps> = ({ profileImageFile }) => {
           <Row className="margin-b-12">
             <Col xs="12" md="6">
               <TextInput
-              layout='vertical'
+                layout="vertical"
                 className="custom-input"
                 label={t('first_name')}
                 name="first_name"
@@ -65,8 +67,7 @@ const EditProfileForm: FC<EditProfileProps> = ({ profileImageFile }) => {
             </Col>
             <Col xs="12" md="6">
               <TextInput
-              layout='vertical'
-
+                layout="vertical"
                 className="custom-input"
                 label={t('last_name')}
                 name="last_name"

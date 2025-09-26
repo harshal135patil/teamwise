@@ -14,7 +14,6 @@ const TermReviewForm = () => {
   const storage = getStorage()
   const { mutate: addNewTeam, isPending } = mutations.useAddNewTeam()
   const isAddingTeam = storage.getItem(STORAGE_KEYS.ADDING_TEAM) || false
-  // const teamName = storage.getItem(STORAGE_KEYS.TEAM_NAME) || null
   const { teamName } = useAppSelector((store) => store.team)
   const { t } = useTranslation()
 

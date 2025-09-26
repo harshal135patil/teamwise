@@ -283,6 +283,7 @@ const ChatArea = ({
           .filter((entry) => entry.isIntersecting)
           .map((entry) => entry.target.getAttribute('data-message-id'))
           .filter(Boolean) as string[]
+        console.log('🚀 ~ ChatArea ~ visibleMessageIds:', visibleMessageIds)
 
         if (!visibleMessageIds.length) return
 
@@ -326,6 +327,11 @@ const ChatArea = ({
                 }),
               )
             }
+            socket.emit('mark-last-message-seen', {
+              lastMessageId: visibleMessageIds[visibleMessageIds?.length - 1],
+              channelId: selectedChat?.type == Channel ? selectedChat?.id : null,
+              recipientId: selectedChat?.type != Channel ? selectedChat?.id : null,
+            })
           }
         }
       },

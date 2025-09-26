@@ -289,93 +289,87 @@ const CreateReminder: FC<{ onBack: () => void }> = ({ onBack }) => {
     }
 
     return (
-        <div className="create-reminder-container">
-            <div className="create-reminder-content custom-scrollbar">
-                <div className="form-section">
-                    <div className='flex-between common-flex form-section-title'>
-                        <label className="form-label">Reminder for (Channel or contacts)</label>
-                        <SvgIcon iconId="close-btn-icon" className="close-btn-icon" />
-                    </div> 
-                    <UserChannelSelector  
-                        name="groupMembers"
-                        placeholder="Select chats to remind..."
-                        isMulti={false}
-                        includeUsers={true} 
-                        includeChannels={true} 
-                        maxInitialItems={6}
-                        value={reminderFor}
-                        onSelectionChange={(selected) => setReminderFor(selected as OptionTypeWithData)}
-                    />
-                </div>
-
-                <div className="form-section">
-                    <TextInput
-                        label="Reminder about"
-                        layout="vertical"
-                        name="reminderAbout"
-                        placeholder="A task, meeting or some  thing else..."
-                        value={reminderAbout}
-                        onChange={(e) => setReminderAbout(e.target.value)}
-                        className="reminder-about-input"
-                    />
-                </div>
-
-                {/* Remind In Section */}
-                <div className="form-section margin-b-0">
-                    <label className="form-label">Remind in</label>
-
-                    {/* Quick Time Options */}
-                    <QuickTimeOptions
-                        selectedTime={selectedTime}
-                        selectedTimeUnit={selectedTimeUnit}
-                        onTimeSelection={handleTimeSelection}
-                    />
-
-                    {/* Custom Time Toggle */}
-                    <button className={`custom-time-toggle ${showCustomTime ? 'active' : ''}`} onClick={toggleCustomTime}>
-                        <span>Select custom time and repeat</span>
-                        <SvgIcon iconId={showCustomTime ? 'drop-down-menu' : 'drop-down-menu'} className="common-svg-hw" />
-                    </button>
-
-                    {/* Custom Time Section */}
-                    {showCustomTime && (
-                        <div className="custom-time-section">
-                            <div className="custom-date-time-container">
-                                <CustomDatePicker
-                                    customDate={customDate}
-                                    onDateChange={setCustomDate}
-                                />
-
-                                <AlarmTimePicker
-                                    selectedHour={selectedHour}
-                                    selectedMinute={selectedMinute}
-                                    selectedPeriod={selectedPeriod}
-                                    onHourChange={setSelectedHour}
-                                    onMinuteChange={setSelectedMinute}
-                                    onPeriodChange={setSelectedPeriod}
-                                />
-                                <RepeatSelector
-                                    repeatOption={repeatOption}
-                                    onRepeatChange={setRepeatOption}
-                                />
-                            </div>
-
-                            <TimePreview previewText={getPreviewTime()} />
-                        </div>
-                    )}
-                </div>
-                <div className="form-actions margin-t-0">
-                    <SolidButton
-                        color="primary"
-                        className="w-100 set-reminder-btn"
-                        onClick={handleSubmit}
-                        disabled={isSubmitting}
-                    >
-                        {isSubmitting ? 'Setting Reminder...' : 'Set Reminder'}
-                    </SolidButton>
-                </div>
+      <div className="create-reminder-container">
+        <div className="create-reminder-content custom-scrollbar">
+          <div className="form-section">
+            <div className="flex-between common-flex form-section-title">
+              <label className="form-label">Reminder for (Channel or contacts)</label>
+              <SvgIcon iconId="close-btn-icon" className="close-btn-icon" onClick={onBack} />
             </div>
+            <UserChannelSelector
+              name="groupMembers"
+              placeholder="Select chats to remind..."
+              isMulti={false}
+              includeUsers={true}
+              includeChannels={true}
+              maxInitialItems={6}
+              value={reminderFor}
+              onSelectionChange={(selected) => setReminderFor(selected as OptionTypeWithData)}
+            />
+          </div>
+
+          <div className="form-section">
+            <TextInput
+              label="Reminder about"
+              layout="vertical"
+              name="reminderAbout"
+              placeholder="A task, meeting or some  thing else..."
+              value={reminderAbout}
+              onChange={(e) => setReminderAbout(e.target.value)}
+              className="reminder-about-input"
+            />
+          </div>
+
+          {/* Remind In Section */}
+          <div className="form-section margin-b-0">
+            <label className="form-label">Remind in</label>
+
+            {/* Quick Time Options */}
+            <QuickTimeOptions
+              selectedTime={selectedTime}
+              selectedTimeUnit={selectedTimeUnit}
+              onTimeSelection={handleTimeSelection}
+            />
+
+            {/* Custom Time Toggle */}
+            <button className={`custom-time-toggle ${showCustomTime ? 'active' : ''}`} onClick={toggleCustomTime}>
+              <span>Select custom time and repeat</span>
+              <SvgIcon iconId={showCustomTime ? 'drop-down-menu' : 'drop-down-menu'} className="common-svg-hw" />
+            </button>
+
+            {/* Custom Time Section */}
+            {showCustomTime && (
+              <div className="custom-time-section">
+                <div className="custom-date-time-container">
+                  <CustomDatePicker customDate={customDate} onDateChange={setCustomDate} />
+
+                  <AlarmTimePicker
+                    selectedHour={selectedHour}
+                    selectedMinute={selectedMinute}
+                    selectedPeriod={selectedPeriod}
+                    onHourChange={setSelectedHour}
+                    onMinuteChange={setSelectedMinute}
+                    onPeriodChange={setSelectedPeriod}
+                  />
+                  <RepeatSelector repeatOption={repeatOption} onRepeatChange={setRepeatOption} />
+                </div>
+
+                <TimePreview previewText={getPreviewTime()} />
+              </div>
+            )}
+          </div>
+          <div className="form-actions margin-t-0">
+            <SolidButton
+              color="primary"
+              className="w-100 set-reminder-btn"
+              onClick={handleSubmit}
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Setting Reminder...' : 'Set Reminder'}
+            </SolidButton>
+          </div>
         </div>
+      </div>
     )
 }
 

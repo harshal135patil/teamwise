@@ -19,7 +19,7 @@ const JoinTeamForm = () => {
             <span>Powered by esther howard</span>
           </div>
         </div>
-        <SolidButton title="join" className="btn-outline-primary" />
+        <SolidButton title="join" className="btn-outline-primary" color='transparent' />
       </div>
       <div className="teams-data">
         <span className="text-muted text-center  consent-footer">{t('couldnt_find_the_team_you_are_looking_for')}</span>

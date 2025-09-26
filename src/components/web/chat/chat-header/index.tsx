@@ -1,5 +1,5 @@
 import { formatDistanceToNow } from 'date-fns' // Import date-fns for formatting
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { mutations, queries } from '../../../../api'
 import { Channel, DM, RoleType } from '../../../../constants'
 import { webrtcService } from '../../../../services/webrtc.service'
@@ -22,6 +22,7 @@ const ChatHeader = () => {
   const { user } = useAppSelector((store) => store.auth)
   const dispatch = useAppDispatch()
   const { searchInput } = useAppSelector((state) => state.shortCutKey)
+  const searchInputRef = useRef<HTMLInputElement>(null)
   const [addMembersModal, setAddMembersModal] = useState(false)
 
   const userStatusData = selectedChat?.id ? userStatus[selectedChat.id] : { status: 'offline', lastSeen: null }
@@ -108,6 +109,12 @@ const ChatHeader = () => {
         return 'Offline'
     }
   }
+
+  useEffect(() => {
+    if (searchInput && searchInputRef.current) {
+      searchInputRef.current.focus()
+    }
+  }, [searchInput])
 
   const renderPopoverContent = () => {
     if (selectedChat?.type === Channel || isMyChat) {
@@ -303,6 +310,7 @@ const ChatHeader = () => {
                 <div className="Typeahead">
                   <div className="u-posRelative">
                     <input
+                      ref={searchInputRef}
                       className="search-input form-control-plaintext w-100"
                       type="text"
                       placeholder="Search anything .."
@@ -378,7 +386,7 @@ const ChatHeader = () => {
           )}
           {selectedChat?.type === Channel && currentUserRole === RoleType.Admin && (
             <button className="settings" onClick={() => setAddMembersModal(true)}>
-              <SvgIcon iconId="user-add" className="common-svg-hw" />
+              <SvgIcon iconId="user-add" className="common-svg-hw user-add" />
             </button>
           )}
         </div>

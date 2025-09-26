@@ -135,7 +135,14 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                 </Row>
               </div>
             </div>
-
+            <div className="account-section">
+              <div className="account-info">
+                <div>
+                  <small className="text-muted">Logged in as -</small>
+                  <p className="mb-1">{user?.email}</p>
+                </div>
+              </div>
+            </div>
             <div className="d-flex justify-content-end mt-3">
               <SolidButton
                 loading={isPending}

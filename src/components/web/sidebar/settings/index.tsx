@@ -99,16 +99,16 @@ const Settings = () => {
           )}
 
           <li className="chat-item" onClick={handleEditProfileClick}>
-            <SvgIcon className="common-svg-hw" iconId="edit-profile" />
+            <SvgIcon className="common-svg-hw" iconId="editprofile" />
             Edit Profile
           </li>
 
           <li className="chat-item" onClick={() => darkModeHandler(mixBackgroundLayout !== 'light' ? 'light' : 'dark')}>
             <div className={`mode ${mixBackgroundLayout !== 'light' ? 'active' : ''}`}>
               {mixBackgroundLayout === 'dark' ? (
-                <SvgIcon className="common-svg-hw for-dark" iconId="moon" />
+                <SvgIcon className="common-svg-hw for-dark" iconId="light-mode" />
               ) : (
-                <SvgIcon className="common-svg-hw for-light" iconId="sun" />
+                <SvgIcon className="common-svg-hw for-light" iconId="dark-mode" />
               )}
             </div>
             Dark-Mode

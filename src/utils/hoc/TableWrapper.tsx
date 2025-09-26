@@ -62,7 +62,7 @@ const TableWrapper = ({
   const endItem = hasData ? Math.min(pagination.page * pagination.size, pagination.total) : 0
 
   return (
-    <>
+    <> 
       <div className="custom-selection-box flex-between margin-b-18">
         <div className="table-controls-left common-flex-start gap-3">
           <PerPage itemsPerPage={pagination.size} onChange={pagination.onSizeChange} />
@@ -76,11 +76,11 @@ const TableWrapper = ({
                 <SvgIcon iconId="table-delete" className="common-svg-hw danger-fill-stroke" />
                 {t('Delete')} ({selectedRowsCount})
               </SolidButton>
-            )}
+            )} 
 
             {importExportConfig && (
               <ImportExport
-                importExport={{
+                importExport={{ 
                   importUrl: importExportConfig.importUrl,
                   exportUrl: importExportConfig.exportUrl,
                   paramsProps: importExportConfig.paramsProps,
@@ -101,12 +101,12 @@ const TableWrapper = ({
               <FormGroup className="text-start">
                 <Input
                   placeholder={search.placeholder}
-                  type="text"
+                  type="text" 
                   value={searchText}
                   onChange={(e) => setSearchText(e.target.value)}
                 />
-                <SvgIcon className="form-icon" iconId="search-header" />
-              </FormGroup>
+                <SvgIcon className="form-icon" iconId="search-bar" />
+              </FormGroup> 
             </div>
           </div>
         )}

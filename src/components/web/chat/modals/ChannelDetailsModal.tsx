@@ -38,12 +38,10 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
   const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false)
   const [confirmRemoveMemberOpen, setConfirmRemoveMemberOpen] = useState(false)
   const [memberToRemove, setMemberToRemove] = useState<ChatItem | null>(null)
-  const [isEditingName, setIsEditingName] = useState(false)
-  const [isEditingDescription, setIsEditingDescription] = useState(false)
+  const [isEditingChannelInfo, setIsEditingChannelInfo] = useState(false)
   const [editedName, setEditedName] = useState('')
   const [editedDescription, setEditedDescription] = useState('')
-
-  const { data: channelData } = queries.useGetChannelById(
+  const { data: channelData, refetch: refetchChannel } = queries.useGetChannelById(
     { id: selectedChat?.id },
     { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
   )
@@ -70,7 +68,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
       setEditedName(currentChannel?.name || '')
       setEditedDescription(currentChannel?.description || '')
     }
-  }, [currentChannel])
+  }, [currentChannel, detailsModal])
 
   useEffect(() => {
     if (!selectedChat?.id || selectedChat.type !== 'channel') return
@@ -168,119 +166,77 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
     }
   }, [tabItems, activeTab])
 
-  const handleSaveName = () => {
+  const handleSaveChannelInfo = () => {
     if (
-      editedName.trim() &&
-      editedName !== currentChannel?.name &&
       selectedChat?.id &&
-      currentChannel?.name &&
-      currentChannel?.type
+      currentChannel?.type &&
+      (editedName.trim() !== currentChannel?.name || editedDescription.trim() !== currentChannel?.description)
     ) {
       updateChannelMutate(
         {
           id: selectedChat.id,
           name: editedName.trim(),
-          description: currentChannel.description || '',
+          description: editedDescription.trim(),
           type: currentChannel.type,
         },
         {
           onSuccess: () => {
             const trimmedName = editedName.trim()
-            setIsEditingName(false)
+            const trimmedDescription = editedDescription.trim()
+            setIsEditingChannelInfo(false)
+
+            // Refetch channel data to ensure modal has latest data
+            refetchChannel()
 
             dispatch((dispatch) => {
               dispatch(
                 setCurrentChannel({
                   ...currentChannel,
                   name: trimmedName,
-                }),
-              )
-
-              dispatch(
-                updateChatName({
-                  id: selectedChat.id,
-                  type: selectedChat.type,
-                  name: trimmedName,
-                }),
-              )
-            })
-          },
-          onError: (error) => {
-            console.error('Failed to update channel name:', error)
-            setEditedName(currentChannel?.name || '')
-          },
-        },
-      )
-    } else {
-      setIsEditingName(false)
-      setEditedName(currentChannel?.name || '')
-    }
-  }
-
-  const handleSaveDescription = () => {
-    if (
-      editedDescription !== currentChannel?.description &&
-      selectedChat?.id &&
-      currentChannel?.name &&
-      currentChannel?.type
-    ) {
-      updateChannelMutate(
-        {
-          id: selectedChat.id,
-          name: currentChannel.name,
-          description: editedDescription.trim(),
-          type: currentChannel.type,
-        },
-        {
-          onSuccess: () => {
-            const trimmedDescription = editedDescription.trim()
-            setIsEditingDescription(false)
-
-            if (currentChannel) {
-              dispatch(
-                setCurrentChannel({
-                  ...currentChannel,
                   description: trimmedDescription,
                 }),
               )
-            }
+
+              if (trimmedName !== currentChannel?.name) {
+                dispatch(
+                  updateChatName({
+                    id: selectedChat.id,
+                    type: selectedChat.type,
+                    name: trimmedName,
+                  }),
+                )
+              }
+            })
           },
           onError: (error) => {
-            console.error('Failed to update channel description:', error)
+            console.error('Failed to update channel info:', error)
+            setEditedName(currentChannel?.name || '')
             setEditedDescription(currentChannel?.description || '')
           },
         },
       )
     } else {
-      setIsEditingDescription(false)
+      setIsEditingChannelInfo(false)
+      setEditedName(currentChannel?.name || '')
       setEditedDescription(currentChannel?.description || '')
     }
   }
 
-  const handleCancelNameEdit = () => {
-    setIsEditingName(false)
+  const handleCancelEdit = () => {
+    setIsEditingChannelInfo(false)
     setEditedName(currentChannel?.name || '')
-  }
-
-  const handleCancelDescriptionEdit = () => {
-    setIsEditingDescription(false)
     setEditedDescription(currentChannel?.description || '')
   }
 
   const handleNameKeyPress = (e: ReactKeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      handleSaveName()
-    } else if (e.key === 'Escape') {
-      handleCancelNameEdit()
+    if (e.key === 'Escape') {
+      handleCancelEdit()
     }
   }
 
   const handleDescriptionKeyPress = (e: ReactKeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      handleSaveDescription()
-    } else if (e.key === 'Escape') {
-      handleCancelDescriptionEdit()
+    if (e.key === 'Escape') {
+      handleCancelEdit()
     }
   }
 
@@ -503,117 +459,74 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
               <div className="about-section">
                 {/* Channel Name Section */}
                 <div className="section-item mb-4">
-                  <h6 className="section-label mb-2">Channel Name</h6>
+                  <h6 className="section-label mb-2 text-secondary">Channel Name</h6>
                   <div className="position-relative">
-                    <div className="d-flex align-items-center">
-                      <div className="flex-grow-1 position-relative">
-                        <input
-                          type="text"
-                          className={`form-control ${!isEditingName ? 'border-0' : ''}`}
-                          value={isEditingName ? editedName : currentChannel?.name || ''}
-                          onChange={isEditingName ? (e) => setEditedName(e.target.value) : undefined}
-                          onKeyDown={isEditingName ? handleNameKeyPress : undefined}
-                          readOnly={!isEditingName}
-                          placeholder="Enter channel name"
-                          style={{
-                            paddingRight: isEditingName ? '80px' : '60px',
-                            cursor: !isEditingName ? 'default' : 'text',
-                          }}
-                        />
-                        {isCurrentUserAdmin && (
-                          <div className="position-absolute top-50 end-0 translate-middle-y me-2">
-                            {isEditingName ? (
-                              <div className="d-flex gap-1">
-                                <button
-                                  className="btn btn-link btn-sm text-success p-0"
-                                  onClick={handleSaveName}
-                                  disabled={!editedName.trim()}
-                                  style={{ fontSize: '12px' }}
-                                >
-                                  Save
-                                </button>
-                                <button
-                                  className="btn btn-link btn-sm text-secondary p-0"
-                                  onClick={handleCancelNameEdit}
-                                  style={{ fontSize: '12px' }}
-                                >
-                                  Cancel
-                                </button>
-                              </div>
-                            ) : (
-                              <button
-                                className="btn btn-link btn-sm text-primary p-0"
-                                onClick={() => setIsEditingName(true)}
-                                style={{ fontSize: '12px' }}
-                              >
-                                Edit
-                              </button>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </div>
+                    <input
+                      type="text"
+                      className={`form-control ${!isEditingChannelInfo ? 'border-0' : ''}`}
+                      value={isEditingChannelInfo ? editedName : currentChannel?.name || editedName || ''}
+                      onChange={isEditingChannelInfo ? (e) => setEditedName(e.target.value) : undefined}
+                      onKeyDown={isEditingChannelInfo ? handleNameKeyPress : undefined}
+                      readOnly={!isEditingChannelInfo}
+                      placeholder="Enter channel name"
+                      style={{
+                        cursor: !isEditingChannelInfo ? 'default' : 'text',
+                      }}
+                    />
                   </div>
                 </div>
 
                 {/* Description Section */}
                 <div className="section-item mb-4">
-                  <h6 className="section-label mb-2">Description</h6>
+                  <h6 className="section-label mb-2 text-secondary">Description</h6>
                   <div className="position-relative">
                     <textarea
-                      className={`form-control ${!isEditingDescription ? 'border-0' : ''}`}
-                      value={isEditingDescription ? editedDescription : currentChannel?.description || ''}
-                      onChange={isEditingDescription ? (e) => setEditedDescription(e.target.value) : undefined}
-                      onKeyDown={isEditingDescription ? handleDescriptionKeyPress : undefined}
-                      readOnly={!isEditingDescription}
+                      className={`form-control ${!isEditingChannelInfo ? 'border-0' : ''}`}
+                      value={
+                        isEditingChannelInfo
+                          ? editedDescription
+                          : currentChannel?.description || editedDescription || ''
+                      }
+                      onChange={isEditingChannelInfo ? (e) => setEditedDescription(e.target.value) : undefined}
+                      onKeyDown={isEditingChannelInfo ? handleDescriptionKeyPress : undefined}
+                      readOnly={!isEditingChannelInfo}
                       placeholder="Add a description"
                       rows={3}
                       style={{
-                        paddingRight: isEditingDescription ? '80px' : '60px',
-                        cursor: !isEditingDescription ? 'default' : 'text',
+                        cursor: !isEditingChannelInfo ? 'default' : 'text',
                         resize: 'none',
                         overflowY: 'scroll',
                         msOverflowStyle: 'none',
                         scrollbarWidth: 'none',
                       }}
                     />
-                    {isCurrentUserAdmin && (
-                      <div className="position-absolute top-0 end-0 me-2 mt-2">
-                        {isEditingDescription ? (
-                          <div className="d-flex flex-column gap-1">
-                            <button
-                              className="btn btn-link btn-sm text-success p-0"
-                              onClick={handleSaveDescription}
-                              style={{ fontSize: '12px' }}
-                            >
-                              Save
-                            </button>
-                            <button
-                              className="btn btn-link btn-sm text-secondary p-0"
-                              onClick={handleCancelDescriptionEdit}
-                              style={{ fontSize: '12px' }}
-                            >
-                              Cancel
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            className="btn btn-link btn-sm text-primary p-0"
-                            onClick={() => setIsEditingDescription(true)}
-                            style={{ fontSize: '12px' }}
-                          >
-                            Edit
-                          </button>
-                        )}
-                      </div>
+                  </div>
+                  {isEditingChannelInfo && <small className="text-muted d-block mt-1">Press Esc to cancel</small>}
+                </div>
+
+                {/* Edit/Save Button */}
+                {isCurrentUserAdmin && (
+                  <div className="d-flex gap-2 mb-4">
+                    {isEditingChannelInfo ? (
+                      <>
+                        <button
+                          className="btn btn-primary btn-sm"
+                          onClick={handleSaveChannelInfo}
+                          disabled={!editedName.trim()}
+                        >
+                          Save
+                        </button>
+                        <button className="btn btn-outline-secondary btn-sm" onClick={handleCancelEdit}>
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <button className="btn btn-outline-primary btn-sm" onClick={() => setIsEditingChannelInfo(true)}>
+                        Edit
+                      </button>
                     )}
                   </div>
-                  {isEditingDescription && (
-                    <small className="text-muted d-block mt-1">
-                      Press Enter to save, Shift+Enter for new line, Esc to cancel
-                    </small>
-                  )}
-                </div>
+                )}
 
                 {/* Created by Section */}
                 <div className="section-item-created-by">

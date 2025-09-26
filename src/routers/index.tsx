@@ -11,10 +11,12 @@ const Error404 = lazy(() => import('../pages/ErrorPage404'))
 
 const storage = getStorage()
 const userRole =
-  storage.getItem(STORAGE_KEYS.Team_Member_Role) || storage.getItem(STORAGE_KEYS.Team)?.teamRole || TeamRole.Member
+  storage.getItem(STORAGE_KEYS.Team_Member_Role) ||
+  storage.getItem(STORAGE_KEYS.USER_TEAM_DATA)?.role ||
+  TeamRole.Member
+console.log("🚀 ~ userRole:", userRole,storage.getItem(STORAGE_KEYS.Team_Member_Role))
 const isAdmin = userRole === TeamRole.Admin
 
-// Loading component for Suspense
 const LoadingSpinner = () => (
   <div className="flex items-center justify-center min-h-screen">
     <div className="spinner" />

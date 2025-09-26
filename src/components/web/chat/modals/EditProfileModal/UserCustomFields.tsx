@@ -2,31 +2,27 @@ import { Form, Formik } from 'formik'
 import * as Yup from 'yup'
 import { mutations, queries } from '../../../../../api'
 import { SolidButton } from '../../../../../shared/button/SolidButton'
-import { TextInput, SearchableSelectInput } from '../../../../../shared/form-fields'
-import { toaster } from '../../../../../utils/custom-functions'
+import { SearchableSelectInput, TextInput } from '../../../../../shared/form-fields'
 import { OptionType } from '../../../../../types'
+import { toaster } from '../../../../../utils/custom-functions'
 
 interface UserCustomFieldsProps {
   customFieldValues: Record<string, any>
 }
 
-const UserCustomFields = ({customFieldValues}: UserCustomFieldsProps) => {
+const UserCustomFields = ({ customFieldValues }: UserCustomFieldsProps) => {
   const { mutate: updateCustomFields, isPending: isCustomFieldsPending } = mutations.useUpdateCustomFields()
-  const {data} = queries.useGetCustomFieldList()
+  const { data } = queries.useGetCustomFieldList()
   const { refetch } = queries.useGetUserDetails()
 
-  console.log("🚀 ~ UserCustomFields ~ data:", data)
-  console.log("🚀 ~ UserCustomFields ~ customFieldValues:", customFieldValues)
-
-  // Helper function to get field by name
   const getFieldByName = (fieldName: string) => {
-    return data?.fields?.find(field => field.field_name === fieldName)
+    return data?.fields?.find((field) => field.field_name === fieldName)
   }
 
   // Create validation schema based on mandatory fields
   const createValidationSchema = () => {
     const schema: Record<string, any> = {}
-    
+
     if (data?.fields) {
       data.fields.forEach((field: any) => {
         if (field.is_mandatory) {
@@ -38,26 +34,26 @@ const UserCustomFields = ({customFieldValues}: UserCustomFieldsProps) => {
         }
       })
     }
-    
+
     return Yup.object().shape(schema)
   }
 
   // Helper function to convert field values to options
   const getFieldOptions = (field: any): OptionType[] => {
     if (!field?.value) return []
-    
+
     return field.value.split(',').map((option: string) => ({
       label: option.trim(),
-      value: option.trim()
+      value: option.trim(),
     }))
   }
 
   // Helper function to get current value for a field
   const getCurrentValue = (field: any, currentFormValue: any) => {
     if (!currentFormValue || !field?.value) return null
-    
+
     const options = getFieldOptions(field)
-    return options.find(option => option.value === currentFormValue) || null
+    return options.find((option) => option.value === currentFormValue) || null
   }
 
   return (
@@ -91,7 +87,7 @@ const UserCustomFields = ({customFieldValues}: UserCustomFieldsProps) => {
             const isMandatory = (field as any)?.is_mandatory || false
             const fieldError = errors[fieldKey] as string | undefined
             const fieldTouched = touched[fieldKey] as boolean | undefined
-            
+
             console.log(`🚀 ~ Field ${fieldKey}:`, {
               field,
               hasPredefinedValues,
@@ -99,9 +95,9 @@ const UserCustomFields = ({customFieldValues}: UserCustomFieldsProps) => {
               isMandatory,
               options: hasPredefinedValues ? getFieldOptions(field) : null,
               fieldError,
-              fieldTouched
+              fieldTouched,
             })
-            
+
             return (
               <div className="mb-3" key={fieldKey}>
                 {hasPredefinedValues ? (
@@ -112,9 +108,7 @@ const UserCustomFields = ({customFieldValues}: UserCustomFieldsProps) => {
                     options={getFieldOptions(field)}
                     value={getCurrentValue(field, currentFormValue)}
                     onOptionChange={(selectedOption) => {
-                      const value = Array.isArray(selectedOption) 
-                        ? selectedOption[0]?.value 
-                        : selectedOption?.value
+                      const value = Array.isArray(selectedOption) ? selectedOption[0]?.value : selectedOption?.value
                       setFieldValue(fieldKey, value || '')
                     }}
                     placeholder={`Select ${fieldKey}${isMandatory ? ' (required)' : ''}`}

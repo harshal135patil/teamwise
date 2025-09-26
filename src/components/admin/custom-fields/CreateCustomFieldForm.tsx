@@ -378,7 +378,7 @@ const CreateCustomFieldForm = () => {
   const location = useLocation()
   const customFieldData = location.state?.customField
   const isEdit = !!customFieldData?.id
-  const { team } = useAppSelector((store) => store.team)
+  const { userTeamData } = useAppSelector((store) => store.team)
   const { data } = queries.useGetCustomFieldList()
   const { mutate: createCustomField, isPending } = mutations.useCreateCustomField()
   const { mutate: updateCustomField } = mutations.useCustomFieldUpdate()
@@ -493,8 +493,8 @@ const CreateCustomFieldForm = () => {
       is_mandatory: values.is_mandatory,
       is_user_editable: values.is_user_editable,
       parent_field_condition: parentConditionsFormatted.length > 0 ? parentConditionsFormatted : null,
-      team_id: team.teamId,
-      user_id: team?.userId,
+      team_id: userTeamData?.member.team_id,
+      user_id: userTeamData?.member?.user_id,
       action: isEdit ? 'update' : 'create',
     }
 

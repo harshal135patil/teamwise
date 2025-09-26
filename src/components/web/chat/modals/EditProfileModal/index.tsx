@@ -6,6 +6,7 @@ import { mutations, queries } from '../../../../../api'
 import { ImageBaseUrl } from '../../../../../constants'
 import { SimpleModal } from '../../../../../shared/modal'
 import TabHeader from '../../../../../shared/tab/TabHeader'
+import { useAppSelector } from '../../../../../store/hooks'
 import { EditProfileFormValues, UpdatePasswordFormValues } from '../../../../../types'
 import { EditProfileModalProps } from '../../../../../types/common'
 import { toaster } from '../../../../../utils/custom-functions'
@@ -16,8 +17,9 @@ import PersonalDetails from './PersonalDetails'
 import UserCustomFields from './UserCustomFields'
 
 const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
-  const { data, refetch } = queries.useGetUserDetails()
-  const user = data?.user
+  const { refetch } = queries.useGetUserDetails()
+  const { user } = useAppSelector((store) => store.auth)
+  const { userTeamData } = useAppSelector((store) => store.team)
   const { mutate: updateProfile, isPending } = mutations.useUpdateProfile()
   const { mutate: updatePassword, isPending: isPasswordPending } = mutations.useUpdatePassword()
   const [avatar, setAvatar] = useState<File | null>(null)
@@ -27,7 +29,7 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
   const [activeTab, setActiveTab] = useState('1')
 
   // Safely parse member custom fields (may be null or JSON string or object)
-  const rawCustomField = (data as any)?.member?.custom_field as unknown
+  const rawCustomField = (userTeamData as any)?.custom_field as unknown
   const customFieldValues = useMemo<Record<string, string>>(() => {
     if (!rawCustomField) return {}
     if (typeof rawCustomField === 'object') {
@@ -198,17 +200,17 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
           <TabPane tabId="3">
             <UserCustomFields customFieldValues={customFieldValues} />
           </TabPane>
-        )}
+        )} 
       </TabContent>
 
-      <div className="account-section">
-        <div className="account-info">
+      {/* <div className="account-section">
+        <div className="account-info"> 
           <div>
             <small className="text-muted">Logged in as -</small>
             <p className="mb-1">{user?.email}</p>
           </div>
         </div>
-      </div>
+      </div> */}
     </SimpleModal>
   )
 }

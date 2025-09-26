@@ -252,7 +252,7 @@ const Files: FC<FilesProps> = () => {
               <span className="section-label">{section.label}</span>
             </div>
             <div className="accordion-header-right">
-              <span className="section-count">{section.count}</span>
+              {section.count > 0 && <span className="section-count">{section.count}</span>}
               <SvgIcon
                 iconId="chevron-down"
                 className={`chevron-icon ${expandedSection === section.key ? 'rotated' : ''}`}

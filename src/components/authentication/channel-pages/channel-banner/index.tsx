@@ -12,7 +12,7 @@ const ChannelBanner = () => {
 
   return (
     <Container fluid className="login-wrapper channels  auth-background">
-      <Row className="g-0 min-vh-100">
+      <Row className="g-0 min-vh-100"> 
         <Col className="common-flex card-flex">
           <div className="login-card text-center p-4">
             <div className="back-btn-badge" onClick={() => dispatch(setScreen('inviteTeam'))}>
@@ -22,7 +22,7 @@ const ChannelBanner = () => {
               <Image src="/logo/logo.png" alt="ChatLogo" />
             </div>
             <div className="content-title">
-              <h1>{t('chat_in_channels')}</h1>
+              <h1>{t('chat_in_channels')}</h1> 
             </div>
             <p className="margin-b-30">{t('chat_in_channels_subtitle')}</p>
             <span className="d-flex divider-text margin-b-12">{t('choose_a_topic_to_discuss_on_your_channel')}</span>
@@ -41,7 +41,7 @@ const ChannelBanner = () => {
                     <h5>{item?.heading}</h5>
                     <span className="divider-text">{item?.example}</span>
                   </div>
-                </div>
+                </div> 
 
                 <div
                   className="team-link-text btn-outline-primary  gap-2 flex-between"
