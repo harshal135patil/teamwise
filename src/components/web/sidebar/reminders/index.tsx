@@ -31,7 +31,7 @@ const Reminders = () => {
     if (selectedReminder) {
       try {
         await cancelReminderMutation.mutateAsync({
-          reminder_id: selectedReminder.id
+          reminder_id: selectedReminder.id,
         })
         setShowCancelModal(false)
         setSelectedReminder(null)
@@ -92,23 +92,27 @@ const Reminders = () => {
       {isLoading ? (
         'Loading Reminders...'
       ) : reminderState === 'reminder' ? (
-
         <div className="custom-reminder-section">
-          {upcomingReminders?.length ? <div className="reminder-action">
-            <SolidButton color="primary" className="w-100" onClick={() => setReminderState('create-reminder')}>
-              <SvgIcon iconId="plus" className="common-svg-btn" /> Create a Reminder
-            </SolidButton>
-          </div> : null}
-          <div className='upcoming-reminder'>
+          {upcomingReminders?.length ? (
+            <div className="reminder-action">
+              <SolidButton color="primary" className="w-100" onClick={() => setReminderState('create-reminder')}>
+                <SvgIcon iconId="plus" className="common-svg-btn" /> Create a Reminder
+              </SolidButton>
+            </div>
+          ) : null}
+          <div className="upcoming-reminder">
             <div className="reminder-header">Upcoming Reminders</div>
             {upcomingReminders.length > 0 ? (
               upcomingReminders.map((rem) => (
                 <div key={rem.id} className="reminder-item">
-                  <SvgIcon iconId="close-btn-icon" className="close-btn-icon"  />
+                  <SvgIcon
+                    iconId="close-btn-icon"
+                    className="close-btn-icon"
+                    onClick={() => handleCancelReminder(rem)}
+                  />
                   <div className="reminder-note">{rem.note}</div>
                   <div className="reminder-type">{getReminderForDisplay(rem)}</div>
                   <div className="reminder-time">{formatReminderTime(rem.remind_at)}</div>
-                    <div onClick={() => handleCancelReminder(rem)}>Cancel reminder</div>
                 </div>
               ))
             ) : (
@@ -127,7 +131,6 @@ const Reminders = () => {
                     <SvgIcon iconId="plus" className="common-svg-btn" /> Create a Reminder
                   </SolidButton>
                 </div>
-
               </>
             )}
           </div>
