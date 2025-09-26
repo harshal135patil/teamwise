@@ -18,7 +18,7 @@ const WelcomeTeamForm = () => {
   const handleOpenTeam = (team: Team) => {
     dispatch(setTeam(team))
     dispatch(setTeamRole(team?.role))
-    if (team.teamCustomField) {
+    if (team.teamCustomField || !team.fields?.length) {
       dispatch(setScreen('webScreen'))
     } else if (team.fields?.length) {
       dispatch(setScreen('customFields'))
