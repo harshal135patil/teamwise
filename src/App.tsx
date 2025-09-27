@@ -11,6 +11,7 @@ import SocketProvider from './layout/web/components/SocketProvider'
 import Router from './routers'
 import { AcknowledgementModal } from './shared/modal'
 import { useAppSelector } from './store/hooks'
+import { setToolSidebarToggle } from './store/slices/admin/layoutSlice'
 import { setUserData } from './store/slices/authSlice'
 import { setSearchInput, setSearchModal } from './store/slices/shortCutKeySlice'
 import { hidePermissionModal } from './store/slices/teamSettingSlice'
@@ -18,13 +19,11 @@ import { setUserTeamData } from './store/slices/teamSlice'
 import Store from './store/store'
 import { getToken } from './utils'
 import { useAccountSockets } from './utils/hooks'
-import { setToolSidebarToggle } from './store/slices/admin/layoutSlice'
 
 function AppContent() {
   const isAdmin = window.location.pathname.startsWith('/admin')
   const dispatch = useDispatch()
-  const { permissionModal,teamSetting } = useAppSelector((state) => state.teamSetting)
-  console.log("🚀 ~ AppContent ~ teamSetting:", teamSetting)
+  const { permissionModal } = useAppSelector((state) => state.teamSetting)
   const { mixBackgroundLayout, adminMode } = useAppSelector((store) => store.theme)
   const { toolSidebarToggle } = useAppSelector((store) => store.admin_layout)
   const token = getToken()
@@ -53,7 +52,7 @@ function AppContent() {
       document.body.classList.add('dark')
       document.body.classList.remove('dark-sidebar', 'light')
     }
-  }, [])
+  }, [adminMode])
 
   useAccountSockets()
 

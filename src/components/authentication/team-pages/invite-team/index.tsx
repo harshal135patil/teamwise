@@ -1,17 +1,26 @@
 import InviteTeamForm from './InviteTeamForm'
 import { useTranslation } from 'react-i18next'
 import OnboardingWrapper from '../../widgets/OnboardingWrapper'
+import { useAppDispatch } from '../../../../store/hooks'
+import { setScreen } from '../../../../store/slices/screenSlice'
 
 const InviteTeam = () => {
   const { t } = useTranslation()
+  const dispatch = useAppDispatch()
 
   return (
     <OnboardingWrapper wrapperClass="invite-user">
       <div className="content-title">
         <h1>{t('invite_your_team')}</h1>
-      </div> 
+      </div>
       <p className="margin-b-30">{t('invite_team_subtitle')}</p>
       <InviteTeamForm />
+      <span className="text-center w-100 common-flex custom-subtitle">
+        {t('looking_for_a_fresh_start')}
+        <div className="link-text ms-1" onClick={() => dispatch(setScreen('email'))}>
+          {t('begin_now')}
+        </div>
+      </span>
     </OnboardingWrapper>
   )
 }

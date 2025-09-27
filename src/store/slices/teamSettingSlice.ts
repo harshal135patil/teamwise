@@ -27,7 +27,6 @@ const teamSettingSlice = createSlice({
   initialState,
   reducers: {
     setTeamSetting: (state, action: PayloadAction<TeamSettingField>) => {
-      console.log("🚀 ~ action:", action.payload)
       state.teamSetting = {
         ...action.payload,
         approved_domains:

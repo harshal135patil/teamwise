@@ -30,6 +30,7 @@ export const KEYS = {
   IMPORT_CSV: 'import-csv',
   EXPORT_CSV: 'export-csv',
   CUSTOM_FIELDS: 'custom-fields',
+  LEAVE_TEAM: 'team/leave',
   // chat
   GET_CONVERSATIONS: 'get-conversations',
   GET_MESSAGES: '/message',

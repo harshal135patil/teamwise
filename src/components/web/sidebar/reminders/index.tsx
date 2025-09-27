@@ -1,10 +1,10 @@
-import { useState } from 'react'
-import { SvgIcon } from '../../../../shared/icons'
-import CreateReminder from './CreateReminder'
-import { SolidButton } from '../../../../shared/button'
 import { format, isToday, isTomorrow } from 'date-fns'
-import { queries, mutations } from '../../../../api'
+import { useState } from 'react'
+import { mutations, queries } from '../../../../api'
+import { SolidButton } from '../../../../shared/button'
+import { SvgIcon } from '../../../../shared/icons'
 import { ConfirmModal } from '../../../../shared/modal'
+import CreateReminder from './CreateReminder'
 
 const Reminders = () => {
   const [reminderState, setReminderState] = useState('reminder')
@@ -105,11 +105,9 @@ const Reminders = () => {
             {upcomingReminders.length > 0 ? (
               upcomingReminders.map((rem) => (
                 <div key={rem.id} className="reminder-item">
-                  <SvgIcon
-                    iconId="close-btn-icon"
-                    className="close-btn-icon"
-                    onClick={() => handleCancelReminder(rem)}
-                  />
+                  <div onClick={() => handleCancelReminder(rem)}>
+                    <SvgIcon iconId="close-btn-icon" className="close-btn-icon" />
+                  </div>
                   <div className="reminder-note">{rem.note}</div>
                   <div className="reminder-type">{getReminderForDisplay(rem)}</div>
                   <div className="reminder-time">{formatReminderTime(rem.remind_at)}</div>

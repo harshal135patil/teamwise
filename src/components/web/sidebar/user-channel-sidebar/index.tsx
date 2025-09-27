@@ -16,12 +16,9 @@ const UserChannelSidebar = () => {
   const dispatch = useAppDispatch()
   const storage = getStorage()
   const [searchResults, setSearchResults] = useState<any[]>([])
-  const [chatSearchResults, setChatSearchResults] = useState<ExtendedChatItem[]>([])
-  const [showResults, setShowResults] = useState(false)
-  const { mutate: pinUnpinChat } = mutations.usePinUnpinChat()
-
   const [search, setSearch] = useState('')
   const debouncedSearch = useDebounce(search, 500)
+  const {mutate:pinUnpinChat} = mutations.usePinUnpinChat()
   const { data: allTeamMembers } = queries.useGetTeamMembersList(
     {
       search: debouncedSearch,
@@ -41,7 +38,6 @@ const UserChannelSidebar = () => {
     })
   }, [allChats, unreadCounts])
 
-  // Update your pinned/unpinned chats to use enhancedChats
   const { pinnedChats, unpinnedChats } = useMemo(() => {
     const pinned: ChatItem[] = []
     const unpinned: ChatItem[] = []
@@ -57,27 +53,20 @@ const UserChannelSidebar = () => {
     return { pinnedChats: pinned, unpinnedChats: unpinned }
   }, [enhancedChats])
 
-  // const { pinnedChats, unpinnedChats } = useMemo(() => {
-  //   const pinned: ChatItem[] = []
-  //   const unpinned: ChatItem[] = []
-
-  //   allChats?.forEach((chat) => {
-  //     if (chat.pinned) {
-  //       pinned.push(chat)
-  //     } else {
-  //       unpinned.push(chat)
-  //     }
-  //   })
-
-  //   return { pinnedChats: pinned, unpinnedChats: unpinned }
-  // }, [allChats])
-
   const filterChats = useCallback(
     (chats: ChatItem[]) => {
-      return chats.filter((chat) => chat.name?.toLowerCase().includes(search?.toLowerCase()))
+      const lowerSearch = search?.toLowerCase() || '';
+      return chats.filter((chat) =>
+        chat.name?.toLowerCase().includes(lowerSearch) ||
+        chat.email?.toLowerCase().includes(lowerSearch)
+      )
     },
     [search],
   )
+
+  const filteredPinned = useMemo(() => filterChats(pinnedChats), [filterChats, pinnedChats])
+  const filteredUnpinned = useMemo(() => filterChats(unpinnedChats), [filterChats, unpinnedChats])
+  const totalFiltered = filteredPinned.length + filteredUnpinned.length
 
   const handleStartNewChat = useCallback(
     (user: any) => {
@@ -96,7 +85,6 @@ const UserChannelSidebar = () => {
       dispatch(addNewChat(newChat))
       dispatch(selectChat(newChat))
       setSearch('')
-      setShowResults(false)
     },
     [dispatch],
   )
@@ -148,31 +136,20 @@ const UserChannelSidebar = () => {
 
   useEffect(() => {
     if (!debouncedSearch.trim()) {
-      setShowResults(false)
       setSearchResults([])
-      setChatSearchResults([])
       return
     }
 
-    // Filter existing chats that match the search
-    const matchingChats =
-      allChats?.filter((chat) => chat.name?.toLowerCase().includes(debouncedSearch.toLowerCase())) || []
-
-    setChatSearchResults(matchingChats)
-
-    // Filter team members that aren't already in chats
+    // Filter team members that aren't already in chats (only check DM chats to avoid ID collisions with channels)
     const newMembers = (allTeamMembers?.members || []).filter(
-      (member) => !allChats?.some((chat) => chat.id === member.id),
+      (member) => !allChats?.some((chat) => chat.id === member.id && chat.type === DM),
     )
 
     setSearchResults(newMembers)
-    setShowResults(newMembers.length > 0 || matchingChats.length > 0)
   }, [debouncedSearch, allChats, allTeamMembers])
 
   useEffect(() => {
     setSearchResults([])
-    setChatSearchResults([])
-    setShowResults(false)
     setSearch('')
   }, [selectedChat?.id])
 
@@ -242,103 +219,71 @@ const UserChannelSidebar = () => {
       <div className="chat-sidebar">
         <SearchBox value={search} onChange={setSearch} />
         <div className="custom-scrollbar chat-sidebar-menu">
-          {showResults ? (
-            <div className="search-results">
-              {/* Show matching existing chats */}
-              {chatSearchResults.length > 0 && (
-                <>
-                  <div className="sidebar-header">
-                    <span>Existing Chats</span>
-                    {/* <SvgIcon iconId="vertical-dots" className=" vertical-dots-icon" /> */}
-                  </div>
-                  <ul className="chat-list custom-scrollbar">
-                    {chatSearchResults.map((chat, i) => (
-                      <ChatListItem
-                        key={`search-${i}`}
-                        chat={chat}
-                        isActive={selectedChat?.id === chat.id && selectedChat?.type === chat?.type}
-                        onSelect={() => handleSelectChat(chat)}
-                        onPin={(e) => handlePinUnpinChat(e, chat)}
-                      />
-                    ))}
-                  </ul>
-                </>
-              )}
-
-              {/* Show new team members to chat with */}
-              {searchResults.length > 0 && (
-                <>
-                  <div className="sidebar-header">Connect with new team members </div>
-                  <ul className="chat-list custom-scrollbar">
-                    {searchResults.map((member) => (
-                      <SearchResultItem
-                        key={member.id}
-                        member={member}
-                        onStartChat={() => handleStartNewChat(member)}
-                      />
-                    ))}
-                  </ul>
-                </>
-              )}
-
-              {/* Show no results message if nothing matches */}
-              {chatSearchResults.length === 0 && searchResults.length === 0 && (
-                <div className="sidebar-header">No Results found</div>
-              )}
-            </div>
-          ) : (
+          {/* Pinned Chats Section */}
+          {filteredPinned.length > 0 && (
             <>
-              {/* <div className='search-not-found-icon'>
-            <SvgIcon iconId='search-not-found' className='not-found-icon'/>
-            <span className='search-not-found-text'>
-              No Search Data 
-            </span> 
-          </div> */}
-              <div className="custom-scrollbar chat-sidebar-menu">
-                {/* Pinned Chats Section */}
-                {pinnedChats.length > 0 && (
-                  <>
-                    {filterChats(pinnedChats)?.length ? (
-                      <div className="sidebar-header">
-                        <span>Priority Chats & Channels </span>
-                        {/* <SvgIcon iconId="vertical-dots" className="vertical-dots-icon" /> */}
-                      </div>
-                    ) : null}
-                    <ul className="chat-list custom-scrollbar">
-                      {filterChats(pinnedChats).map((chat, i) => (
-                        <ChatListItem
-                          key={`pinned-${i}`}
-                          chat={chat}
-                          isActive={selectedChat?.id === chat.id && selectedChat?.type === chat?.type}
-                          onSelect={() => handleSelectChat(chat)}
-                          onPin={(e) => handlePinUnpinChat(e, chat)}
-                        />
-                      ))}
-                    </ul>
-                  </>
-                )}
-
-                {/* All Chats Section */}
-                {filterChats(unpinnedChats)?.length ? (
-                  <div className="sidebar-header">
-                    <span>Chats & Channels </span>
-                    {/* <SvgIcon iconId="vertical-dots" className="vertical-dots-icon" /> */}
-                  </div>
-                ) : null}
-                <ul className="chat-list custom-scrollbar">
-                  {filterChats(unpinnedChats).map((chat, i) => (
-                    <ChatListItem
-                      key={`unpinned-${i}`}
-                      chat={chat}
-                      isActive={selectedChat?.id === chat.id && selectedChat?.type === chat?.type}
-                      onSelect={() => handleSelectChat(chat)}
-                      onPin={(e) => handlePinUnpinChat(e, chat)}
-                    />
-                  ))}
-                </ul>
+              <div className="sidebar-header">
+                <span>Priority Chats & Channels </span>
+                {/* <SvgIcon iconId="vertical-dots" className="vertical-dots-icon" /> */}
               </div>
+              <ul className="chat-list custom-scrollbar">
+                {filteredPinned.map((chat, i) => (
+                  <ChatListItem
+                    key={`pinned-${i}`}
+                    chat={chat}
+                    isActive={selectedChat?.id === chat.id && selectedChat?.type === chat?.type}
+                    onSelect={() => handleSelectChat(chat)}
+                    onPin={(e) => handlePinUnpinChat(e, chat)}
+                  />
+                ))}
+              </ul>
             </>
           )}
+
+          {/* All Chats Section */}
+          {filteredUnpinned.length > 0 && (
+            <>
+              <div className="sidebar-header">
+                <span>Chats & Channels </span>
+                {/* <SvgIcon iconId="vertical-dots" className="vertical-dots-icon" /> */}
+              </div>
+              <ul className="chat-list custom-scrollbar">
+                {filteredUnpinned.map((chat, i) => (
+                  <ChatListItem
+                    key={`unpinned-${i}`}
+                    chat={chat}
+                    isActive={selectedChat?.id === chat.id && selectedChat?.type === chat?.type}
+                    onSelect={() => handleSelectChat(chat)}
+                    onPin={(e) => handlePinUnpinChat(e, chat)}
+                  />
+                ))}
+              </ul>
+            </>
+          )}
+
+          {/* New team members to chat with */}
+          {searchResults.length > 0 && (
+            <>
+              <div className="sidebar-header">Connect with new team members </div>
+              <ul className="chat-list custom-scrollbar">
+                {searchResults.map((member) => (
+                  <SearchResultItem
+                    key={member.id}
+                    member={member}
+                    onStartChat={() => handleStartNewChat(member)}
+                  />
+                ))}
+              </ul>
+            </>
+          )}
+
+          {/* No results message if nothing matches (only after search settles) */}
+          {search.trim() &&
+            debouncedSearch === search &&
+            totalFiltered === 0 &&
+            searchResults.length === 0 && (
+              <div className="sidebar-header">No Results found</div>
+            )}
         </div>
       </div>
     </>

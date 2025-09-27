@@ -34,7 +34,6 @@ const useInternetConnection = (): UseInternetConnectionReturn => {
             signal: controller.signal
           })
           success = true
-          console.log(`✅ Internet connection verified via ${endpoint}`)
           break
         } catch (e) {
           console.log(`❌ Failed to connect via ${endpoint}:`, e)

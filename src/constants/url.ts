@@ -40,6 +40,7 @@ const URL = {
     UpdateCustomField: 'custom-field/update',
     UpdateTeamSetting: 'team-setting/update',
     UserCustomFields: 'custom-field/user/value',
+    LeaveTeam: 'team/leave',
   },
   Chat: {
     GetConversations: 'message/conversations',

@@ -242,7 +242,9 @@ const MessageStatus: FC<MessageStatusProps> = ({ message, isLastMessage }) => {
         }
       } else {
         const hasSeenStatus = recipientStatuses.some((s) => s.status === 'seen')
+        console.log("🚀 ~ MessageStatus ~ hasSeenStatus:", hasSeenStatus)
         const hasDeliveredStatus = recipientStatuses.some((s) => s.status === 'delivered')
+        console.log("🚀 ~ MessageStatus ~ hasDeliveredStatus:", hasDeliveredStatus)
 
         if (hasDeliveredStatus && message.id === lastDeliveredMessageId) {
           return <div className="letter-box-secondary">D</div>

@@ -3,7 +3,7 @@ import { useDispatch } from 'react-redux'
 import WebLayout from '../layout/web'
 import Error403 from '../pages/ErrorPage403'
 import { useAppSelector } from '../store/hooks'
-import { setSidebarToggle } from '../store/slices/admin/layoutSlice'
+import { setSidebarToggle, setToolSidebarToggle } from '../store/slices/admin/layoutSlice'
 import { setScreen } from '../store/slices/screenSlice'
 import { Screen } from '../types'
 import { getStorage } from '../utils'
@@ -82,6 +82,7 @@ const ComponentNavigation = () => {
     const handleResize = () => {
       const width = window.innerWidth
       dispatch(setSidebarToggle(width >= 768))
+      dispatch(setToolSidebarToggle(width >= 768))
     }
 
     handleResize()

@@ -4,12 +4,16 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MessageType } from '../../../../constants'
 import { useAppSelector } from '../../../../store/hooks'
 import { RendererProps } from '../../../../types'
+import { SvgIcon } from '../../../../shared/icons'
 
-const Renderer = memo(({ value, mentions = [], message, hideTime = false }: RendererProps) => {
+const Renderer = memo(({ value, mentions = [], message, hideIcon = false }: RendererProps) => {
   const [isEmpty, setIsEmpty] = useState(false)
   const [isEmojiOnly, setIsEmojiOnly] = useState(false)
   const rendererRef = useRef<HTMLDivElement>(null)
   const { user } = useAppSelector((store) => store.auth)
+  const [expanded, setExpanded] = useState(false)
+  const [needsClamp, setNeedsClamp] = useState(false)
+  const msgTime = message?.created_at ? format(new Date(message.created_at), 'hh:mm a') : ''
 
   const isEdited = useMemo(
     () =>
@@ -72,14 +76,6 @@ const Renderer = memo(({ value, mentions = [], message, hideTime = false }: Rend
           }
           container.innerHTML = html
 
-          if (!hideTime) {
-            const msgTime = message?.created_at ? format(new Date(message.created_at), 'hh:mm a') : ''
-            const timeSpan = document.createElement('span')
-            timeSpan.className = 'visible-chat-time'
-            timeSpan.textContent = msgTime
-            container.appendChild(timeSpan)
-          }
-
           if (isEdited) {
             const pTags = Array.from(container.querySelectorAll('p'))
 
@@ -94,6 +90,11 @@ const Renderer = memo(({ value, mentions = [], message, hideTime = false }: Rend
               editedSpan.textContent = '(edited)'
               lastValidP.appendChild(editedSpan)
             }
+          }
+          if (container.innerText.length > 500) {
+            setNeedsClamp(true)
+          } else {
+            setNeedsClamp(false)
           }
 
           if (emojiOnly) {
@@ -138,9 +139,33 @@ const Renderer = memo(({ value, mentions = [], message, hideTime = false }: Rend
     }
   }, [value, user?.id, user?.name, mentions])
 
+  useEffect(() => {
+    setExpanded(false)
+  }, [value])
+
   if (isEmpty) return null
 
-  return <div className={`message-sub-title ${isEmojiOnly ? 'emoji-only-message' : ''}`} ref={rendererRef} />
+  return (
+    <div className={`message-sub-title ${isEmojiOnly ? 'emoji-only-message' : ''}`}>
+      <div ref={rendererRef} className={`message-content${needsClamp && !expanded ? ' message-clamped' : ''}`}></div>
+      <div className="w-100 justify-content-between">
+        {needsClamp && (
+          <span style={{ cursor: 'pointer', marginRight: 8 }} onClick={() => setExpanded((e) => !e)}>
+            {expanded ? 'Read less' : 'Read more'}
+          </span>
+        )}
+        {message?.isPinned && !hideIcon && (
+          <div className="chat-content-pinned">
+            <SvgIcon iconId="pin" className="common-svg-hw-btn" />
+          </div>
+        )}
+        {message?.isFavorite && !hideIcon && (
+          <SvgIcon className={`common-svg-hw-btn ${message?.isFavorite ? 'star-svg' : ''}`} iconId="star" />
+        )}
+        {!hideIcon && <span className="visible-chat-time">{msgTime}</span>}
+      </div>
+    </div>
+  )
 })
 
 // Add this helper function

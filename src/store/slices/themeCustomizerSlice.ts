@@ -5,7 +5,7 @@ const initialState = {
   layoutType: 'ltr',
   sidebarTypes: 'compact-wrapper',
   mixBackgroundLayout: ConfigDB.color.mixBackgroundLayout,
-  adminMode:ConfigDB.color.adminMixBackgroundLayout,
+  adminMode:ConfigDB.color.adminMixBackgroundLayout || 'light',
   sideBarIconType: 'stroke',
   colors: {
     primaryColor: '',
@@ -72,6 +72,7 @@ const ThemeCustomizerSlice = createSlice({
       }
     },
     setAdminMode: (state, action) => {
+      console.log("🚀 ~ action:", action.payload)
       ConfigDB.color.adminMixBackgroundLayout = action.payload
       state.adminMode = action.payload
       localStorage.setItem('adminMode', action.payload)

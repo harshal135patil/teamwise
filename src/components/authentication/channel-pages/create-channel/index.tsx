@@ -26,6 +26,12 @@ const CreateChannel = () => {
             </div>
             <p className="margin-b-15">{t('create_channel_subtitle')}</p>
             <CreateChannelForm />
+            <span className="text-center w-100 common-flex custom-subtitle">
+              {t('looking_for_a_fresh_start')}
+              <div className="link-text ms-1" onClick={() => dispatch(setScreen('email'))}>
+                {t('begin_now')}
+              </div>
+            </span>
           </div>
         </Col> 
       </Row>

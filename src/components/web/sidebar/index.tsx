@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { SvgIcon } from '../../../shared/icons'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
-import { setToolSidebarToggle } from '../../../store/slices/admin/layoutSlice'
 import { setCurrentTab } from '../../../store/slices/screenSlice'
 import Directory from './directory'
 import Favorite from './favorite'
@@ -16,7 +14,7 @@ import UserProfile from './user-channel-sidebar/user-profile'
 
 const ChatSidebar = () => {
   const { currentTab } = useAppSelector((state) => state.screen)
-  const { sidebarToggle, toolSidebarToggle } = useAppSelector((store) => store.admin_layout)
+  const { sidebarToggle } = useAppSelector((store) => store.admin_layout)
   const [searchParams] = useSearchParams()
   const dispatch = useAppDispatch()
   const [isTabChanging, setIsTabChanging] = useState(false)
@@ -99,17 +97,13 @@ const ChatSidebar = () => {
     }
   }
 
-  const onToolSidebarToggle = () => {
-    dispatch(setToolSidebarToggle(!toolSidebarToggle))
-  }
-
   return (
     <>
       <ToolSidebar />
       <aside className={`messenger-left-sidebar`}>
-        <div className="apps-toggle-icon toolsidebar-toggle" onClick={onToolSidebarToggle}>
+        {/* <div className="apps-toggle-icon toolsidebar-toggle" onClick={onToolSidebarToggle}>
           <SvgIcon iconId="arrow-right" className="apps-menu-icon" />
-        </div>
+        </div> */}
         <div
           className={`recent-default dynemic-sidebar custom-scrollbar ${!sidebarToggle ? 'close-sidebar' : 'open-sidebar'}`}
         >

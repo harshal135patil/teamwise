@@ -122,11 +122,9 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
     return (
       <>
         <div
-          className={`${groupWithPrevious ? 'flex-items-start' : 'common-flex-start'} ${
-            message?.isPinned ? 'message-pinned' : ''
-          } ${message?.isFavorite ? 'message-favorite' : ''} ${!groupWithPrevious ? 'message-align' : ''} msg-hover chat-item ${
-            groupWithPrevious ? 'chat-content-list' : ''
-          } ${isEditing ? 'message-editor' : ''}`}
+          className={`${groupWithPrevious ? 'flex-items-start' : 'common-flex-start'} ${message?.isPinned ? 'message-pinned' : ''
+            } ${message?.isFavorite ? 'message-favorite' : ''} ${!groupWithPrevious ? 'message-align' : ''} msg-hover chat-item ${groupWithPrevious ? 'chat-content-list' : ''
+            } ${isEditing ? 'message-editor' : ''}`}
           onMouseEnter={() => setIsHovered(true)} // Set hover state
           onMouseLeave={() => setIsHovered(false)}
         >
@@ -154,7 +152,7 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
                 <EditMessageInput message={message} onCancel={handleCancelEdit} onSave={handleCancelEdit} />
               ) : (
                 <div
-                  className='chat-messages-width'
+                  className="chat-messages-width"
                   // style={{
                   //   display: 'inline-flex',
                   //   justifyContent: 'end',
@@ -164,7 +162,7 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
                 >
                   {children}
                   {/* {!isEditing && !hideActions && isHovered && ( */}
-                     {!isEditing && !hideActions && (
+                  {!isEditing && !hideActions && (
                     <MessageActions
                       actionPermission={actionPermission}
                       onReply={onReply}
@@ -173,6 +171,8 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
                       onMessageHoverChange={setIsHovered}
                     />
                   )}
+                  {children}
+                  {/* {!isEditing && !hideActions && isHovered && ( */}
                 </div>
               )}
 
@@ -187,15 +187,15 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
 
               {!hideStatus && !parentMessage && (
                 <div className="common-flex gap-2">
-                  {message.isPinned && (
+                  {/* {message.isPinned && (
                     <div className="chat-content-pinned">
                       <SvgIcon iconId="pin" className="common-svg-hw-btn" />
                     </div>
-                  )}
+                  )} */}
                   {/* <span className="visible-chat-time">{format(new Date(message.created_at), 'HH:mm')}</span> */}
-                  {message?.isFavorite && (
+                  {/* {message?.isFavorite && (
                     <SvgIcon className={`common-svg-hw-btn ${message?.isFavorite ? 'star-svg' : ''}`} iconId="star" />
-                  )}
+                  )} */}
                   {user?.id == message?.sender_id && user?.id !== selectedChat?.id && (
                     <MessageStatus message={message} isLastMessage={isLastMessage} />
                   )}

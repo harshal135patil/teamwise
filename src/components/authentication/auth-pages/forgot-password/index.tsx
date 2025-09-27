@@ -12,12 +12,12 @@ const ForgotPassword = () => {
     dispatch(setScreen('password'))
   }
   return (
-    <AuthWrapper bg='forget-password'>
+    <AuthWrapper bg="forget-password">
       <div className="content-title">
-        <div className='back-btn-badge' onClick={handleRedirectToPassword}>
+        <div className="back-btn-badge" onClick={handleRedirectToPassword}>
           <SvgIcon className="back-btn-icon" iconId="back-arrow-icon" />
         </div>
-        <h1>{t('need_a_password_reset')}</h1>
+        <h1>{t('trouble_signing_in')}</h1>
       </div>
       <p className="w-100">{t('forget_your_password_lets_reset_it_just_a_few_steps')}</p>
       <ForgotPasswordForm />

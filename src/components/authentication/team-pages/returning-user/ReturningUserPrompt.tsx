@@ -77,8 +77,8 @@ const ReturningUserPrompt = () => {
       <p className="text-center w-100 common-flex">
         {t('looking_for_a_fresh_start')}
         <div className="link-text ms-1" onClick={() => dispatch(setScreen('email'))}>
-          {t('begin_now')}
-        </div>
+          {t('begin_now')} 
+        </div> 
       </p>
     </>
   )

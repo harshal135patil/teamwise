@@ -4,6 +4,7 @@ import { queries } from '../../api'
 import { useAppSelector } from '../../store/hooks'
 import SearchableSelectInput from './SearchableSelectInput'
 import { ID } from '../../types/common'
+import { Image } from '../image'
 
 export interface UserChannelSelectorProps {
   label?: string
@@ -76,10 +77,12 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
   ...rest
 }) => {
   const [searchTerm, setSearchTerm] = useState('')
+  const [hasError, setHasError] = useState(false)
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('')
 
   // Store data: allChats is an array of channel/user chats; allTeamMembers is the object with .members[]
   const { allChats, allTeamMembers } = useAppSelector((state) => state.chat)
+  console.log('🚀 ~ UserChannelSelector ~ allChats:', allChats)
 
   // Search API for additional users when needed
   const { data: searchedUsersRaw, isLoading: isSearchingUsers } = queries.useGetTeamMembersList(
@@ -122,7 +125,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
         ...item,
         id: idStr,
         type: isChannel ? 'channel' : 'user',
-        avatar: item.avatar ?? (isChannel ? '#' : undefined),
+        avatar: item.avatar || (isChannel ? '#' : undefined),
         email: !isChannel ? item.email : undefined,
       },
     }
@@ -229,6 +232,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
   )
 
   const formatOptionLabel = useCallback((option: any) => {
+    console.log('🚀 ~ UserChannelSelector ~ option:', option)
     const isChannel = option.data?.type === 'channel'
     return (
       <div className="d-flex align-items-center ">
@@ -242,10 +246,27 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
             </div>
           ) : (
             <div
-              className="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center"
-              style={{ width: '24px', height: '24px', fontSize: '10px' }}
+              className="rounded-circle text-white d-flex align-items-center justify-content-center"
+              style={{
+                width: '24px',
+                height: '24px',
+                fontSize: '10px',
+                backgroundColor: option.data?.profile_color ? option.data?.profile_color : '#5579F8',
+              }}
             >
-              {option.label.charAt(0).toUpperCase()}
+              {!hasError && option.data.avatar ? (
+                <Image
+                  src={option.data.avatar}
+                  fallbackSrc={option.data.avatar}
+                  height={50}
+                  width={50}
+                  alt={option.data.name}
+                  onError={() => setHasError(true)}
+                  className="avtar-sm"
+                />
+              ) : (
+                option.label.charAt(0).toUpperCase()
+              )}
             </div>
           )}
         </div>

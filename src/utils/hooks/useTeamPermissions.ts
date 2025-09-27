@@ -7,7 +7,6 @@ const useTeamPermissions = () => {
   const { isTeamAdmin } = useAppSelector((store) => store.team)
   const { user } = useAppSelector((state) => state.auth)
   const { teamSetting } = useAppSelector((state) => state.teamSetting)
-  console.log("🚀 ~ useTeamPermissions ~ teamSetting:", teamSetting)
 
   const hasPermission = (action: string): boolean => {
     if (!teamSetting || !user) return false
@@ -68,7 +67,7 @@ const useTeamPermissions = () => {
     modalConfig?: { title: string; content: string; variant?: 'info' | 'warning' | 'success' | 'danger' },
   ) => {
     const allowed = hasPermission(action)
-    console.log("🚀 ~ checkPermission ~ allowed:", allowed)
+    console.log('🚀 ~ checkPermission ~ allowed:', allowed)
     if (!allowed && modalConfig) {
       dispatch(showPermissionModal(modalConfig))
     }

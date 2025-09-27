@@ -78,7 +78,7 @@ const CardWrapper: FC<CardWrapperProps> = ({
     <Card {...cardProps} className={`card-height-equal ${backBtn ? "managechannel" : ""} ${cardClassName ? cardClassName : ""}`}>
       {(heading?.title || heading?.subtitle || heading?.headerChildren) && (
         <CardHeader className={`flex-between ${className ? className : ''}`} {...headerProps}>
-          <div>
+          <div className='d-flex'>
             {backBtn && (
               <div className="admin-back-btn-badge me-3" onClick={handleBack}>
                 <SvgIcon iconId="back-arrow-icon" />

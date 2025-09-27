@@ -93,14 +93,10 @@
 
 /*======= Button-color css ends  ======= */
 @each $btn-name,
-  $btn-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$btn-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .btn-#{$btn-name} {
     border-color: $btn-color;
     color: rgba(var(--white), 1);
@@ -132,14 +128,10 @@
 /*=======  outline buttons ======= */
 
 @each $btn-name,
-  $btn-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$btn-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .btn-outline-#{$btn-name} {
     border-color: $btn-color;
     color: $btn-color;
@@ -164,14 +156,10 @@
 
 /*======= Badge-color css starts  ======= */
 @each $badge-name,
-  $badge-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$badge-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .badge-outline-lg-#{$badge-name} {
     color: $badge-color;
     border: 1px solid $badge-color;
@@ -187,14 +175,10 @@
 
 /*======= Badge-color Sm Scss starts  ======= */
 @each $badge-name,
-  $badge-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$badge-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .badge-outline-sm-#{$badge-name} {
     color: rgba(var(--white), 1);
     border: 1px solid $badge-color;
@@ -215,14 +199,10 @@
 
 /*======= Badge-color Md Scss starts  ======= */
 @each $badge-name,
-  $badge-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$badge-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .btn-outline-md-#{$badge-name} {
     color: $badge-color;
     border: 1px solid $badge-color;
@@ -243,14 +223,10 @@
 
 /*======= Badge-color css starts  ======= */
 @each $badge-name,
-  $badge-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$badge-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .badge-#{$badge-name} {
     color: $badge-color;
     background-color: rgba($badge-color, 0.9);
@@ -259,14 +235,10 @@
 
 /*======= Button opacity css ends  ======= */
 @each $btn-name,
-  $btn-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$btn-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .btn-bg-#{$btn-name} {
     color: $btn-color;
     background-color: rgba($btn-color, 0.07);
@@ -292,13 +264,13 @@
 
 /*======  common pagination ======*/
 
-$page-colors: (
-  primary: variables.$primary-color,
+$page-colors: (primary: variables.$primary-color,
   secondary: variables.$secondary-color,
   danger: variables.$danger-color,
 );
 
-@each $name, $color in $page-colors {
+@each $name,
+$color in $page-colors {
   .pagination-#{$name} {
     .page-item {
       .page-link {
@@ -615,6 +587,7 @@ $page-colors: (
 
             .user-action {
               .btn-outline-danger {
+
                 &:focus,
                 &:focus-visible,
                 &:active {
@@ -625,6 +598,7 @@ $page-colors: (
               }
 
               .btn-bg-secondary {
+
                 &:active,
                 &:focus,
                 &:focus-visible,
@@ -705,10 +679,18 @@ $page-colors: (
                 align-items: center;
                 justify-content: start;
                 margin-top: 9px;
+
                 .btn-bg-primary {
                   .common-svg-hw {
                     fill: none;
                     stroke: rgba(var(--primary-color), 1);
+                  }
+                }
+                svg{
+                  fill: none;
+                  stroke: rgba(var(--text-color), 1);
+                  body.dark & {
+                    stroke: rgba(var(--white), 1);
                   }
                 }
 
@@ -755,19 +737,23 @@ $page-colors: (
     }
   }
 }
+
 .custom-team {
   ul {
     padding: 0px !important;
+
     li {
       &:first-child {
         padding-top: 0px !important;
       }
     }
+
     .team-data {
       margin-bottom: 0px !important;
     }
   }
 }
+
 .custom-switch {
   position: relative;
   display: inline-block;
@@ -780,7 +766,7 @@ $page-colors: (
     height: 0;
 
     &:checked {
-      ~ .slider {
+      ~.slider {
         &::before {
           left: 11px;
         }
@@ -813,7 +799,7 @@ $page-colors: (
     }
   }
 
-  input:checked + .slider {
+  input:checked+.slider {
     background-color: rgba(var(--primary-color), 1);
     border-color: rgba(var(--primary-color), 1);
 
@@ -901,6 +887,7 @@ $page-colors: (
   svg {
     stroke: variables.$icon-header-stroke;
     fill: none;
+
     &.for-light {
       fill: variables.$icon-header-stroke;
       stroke: variables.$icon-header-stroke;
@@ -1406,9 +1393,9 @@ li {
       position: absolute;
       bottom: 0;
       right: 0;
-      width: 11px; 
+      width: 11px;
       height: 11px;
-      border: 2px solid rgba(var(--primary-color), 1);
+      border: 2px solid rgba(var(--white), 1);
       border-radius: 50%;
 
       &.online {
@@ -1433,7 +1420,7 @@ li {
     .modal-body {
       padding: 16px;
 
-      > div {
+      >div {
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -1477,8 +1464,7 @@ li {
 
     input {
       width: 336px !important;
-      padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320)))
-        calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
+      padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320))) calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
     }
 
     .form-icon {
@@ -1573,6 +1559,10 @@ li {
       .icon-eye {
         width: calc(18px + (20 - 18) * ((100vw - 320px) / (1920 - 320)));
         height: calc(18px + (20 - 18) * ((100vw - 320px) / (1920 - 320)));
+        fill: none !important;
+        body.dark & {
+          stroke: rgba(var(--white), 1);
+        }
       }
 
       &.password-box {
@@ -1668,6 +1658,7 @@ li {
 
     p {
       margin: 0;
+      color: rgba(var(--title-color), 1);
     }
   }
 }
@@ -1727,7 +1718,6 @@ li {
     top: 0;
     background-color: rgba(var(--white), 1);
     justify-items: center;
-
     .reminder-content {
       .reminder-icon {
         cursor: pointer;
@@ -1750,9 +1740,9 @@ li {
         text-align: center;
 
         h6 {
-          font-weight: 700;
+          font-weight: 700; 
           font-style: bold;
-          color: rgba(var(--subtitle-color), 1);
+          color: rgba(var(--text-title-color), 1);
         }
 
         span {
@@ -1863,10 +1853,7 @@ li {
       transition: all 0.2s ease;
     }
 
-    .hide-completed-toggle:hover {
-      background-color: rgba(255, 255, 255, 0.05);
-      color: rgba(var(--white), 1);
-    }
+  
 
     .toggle-text {
       flex: 1;
@@ -1893,7 +1880,7 @@ li {
   // border-radius: 8px;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: hidden; 
   width: 100%;
 }
 
@@ -1903,7 +1890,6 @@ li {
   justify-content: space-between;
   padding: 16px 20px;
   border-bottom: 1px solid rgba(var(--white), 10%);
-
   h3 {
     color: rgba(var(--white), 1);
     font-size: 18px;
@@ -1911,7 +1897,7 @@ li {
     margin: 0;
   }
 
-  .back-button,
+  .back-button, 
   .close-button {
     background: none;
     border: none;
@@ -2453,6 +2439,7 @@ li {
   }
 
   .react-datepicker__dropdown-container {
+
     .react-datepicker__month-dropdown,
     .react-datepicker__year-dropdown {
       max-height: 150px;

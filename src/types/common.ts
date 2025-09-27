@@ -61,8 +61,8 @@ export interface ExtendedChatAreaProps extends ChatAreaProps {
   isLoadingMore: boolean
   isLoading: boolean
   targetMessageId?: string | null
-  scrollToMessageRef?: RefObject<(messageId: string) => void>,
-   scrollToBottomRef?: RefObject<() => void>
+  scrollToMessageRef?: RefObject<(messageId: string) => void>
+  scrollToBottomRef?: RefObject<() => void>
 }
 
 export interface MessageInfoModalProps {
@@ -104,13 +104,13 @@ export interface BaseMessageProps {
   redirectToParentMes: (parentMessage: Message | null) => void
   handleEditMessage: (message: Message) => void
   handleCancelEdit: () => void
-  hideTime?:boolean
+  hideTime?: boolean
 }
 export interface MessageTypeProps {
   message: Message
   allMessages?: Message[]
-  hideTime?:boolean,
-  allChatMessages?:any[]
+  hideIcon?: boolean
+  allChatMessages?: any[]
 }
 
 export interface DeletedChannelPayload {
@@ -121,8 +121,8 @@ export interface DeletedChannelPayload {
 
 export interface FileItem {
   id: string
-  content:string
-  type: 'image' | 'video' | 'file'| 'link'
+  content: string
+  type: 'image' | 'video' | 'file' | 'link'
   fileName: string
   fileUrl: string
   fileSize?: number
@@ -134,14 +134,14 @@ export interface FileItem {
 }
 
 export interface GalleryItem {
-    src: string;
-    alt: string;
-    messageId: string;
-    fileName: string;
-    type?: string;
+  src: string
+  alt: string
+  messageId: string
+  fileName: string
+  type?: string
 }
 
 export interface ChatParams extends Params {
-    id: string | number;
-    type: string;
+  id: string | number
+  type: string
 }

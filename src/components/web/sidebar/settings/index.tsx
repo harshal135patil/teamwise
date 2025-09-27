@@ -22,10 +22,10 @@ const Settings = () => {
         {isTeamAdmin && (
           <li className="chat-item" onClick={redirectToTeamAdmin}>
             <SvgIcon className="common-svg-hw" iconId="administration" />
-            Team Administration
+            Team Administration 
           </li>
         )}
-        <EditProfile />
+        <EditProfile /> 
         <ThemeMode />
         <DoNotDisturb />
         <InviteTeam />

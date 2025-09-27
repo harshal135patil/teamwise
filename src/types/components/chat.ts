@@ -15,8 +15,8 @@ export interface LastMessage {
 
 export interface ChatItem {
   type: 'dm' | 'channel' | string
-  id: ID,
-  profile_color?:string|null,
+  id: ID
+  profile_color?: string | null
   name: string
   email?: string | null
   avatar?: string | null
@@ -56,7 +56,7 @@ export interface EditorRef {
   saveDraft: () => void
   insertMention: () => void
   setDragDropFiles?: (files: File[]) => void
-  setCursorToEnd?: () => void  // Add this line
+  setCursorToEnd?: () => void // Add this line
 }
 
 export interface JumpToMenuProps {
@@ -80,7 +80,8 @@ export interface RendererProps {
   value: string
   message?: Message
   mentions?: string[]
-  hideTime?:boolean
+  hideTime?: boolean
+  hideIcon?: boolean
 }
 
 export interface CreateChannelProps {

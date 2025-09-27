@@ -180,6 +180,11 @@ const mutations = {
       post(URL_KEYS.Channel.LeaveChannel, input),
     ),
 
+  useLeaveTeam: () =>
+    useApiPost<{ user_id: string; team_id: string }, void>([KEYS.LEAVE_TEAM], (input) =>
+      post(URL_KEYS.Team.LeaveTeam, input),
+    ),
+
   useUpdateChannel: () =>
     useApiPost<{ id: string; name: string; description: string | undefined; type: string }, void>(
       [URL_KEYS.Channel.UpdateChannel, KEYS.GET_CONVERSATIONS],
@@ -195,11 +200,13 @@ const mutations = {
     useApiPost<{ id: ID }, void>([KEYS.DELETE_CHANNEL], ({ id }) => del(`${URL_KEYS.Channel.DeleteChannel}/${id}`)),
   // Reminders
   useSetReminder: () =>
-    useApiPost<SetReminderPayload, void>([KEYS.SET_REMINDER,KEYS.GET_REMINDERS], (input) => post(URL_KEYS.Reminders.SetReminder, input)),
-    useCancelReminder: () =>
-      useApiPost<CancelReminderPayload, void>([KEYS.CANCEL_REMINDER,KEYS.GET_REMINDERS], (input) =>
-        post(URL_KEYS.Reminders.CancelReminder, input),
-      ),
+    useApiPost<SetReminderPayload, void>([KEYS.SET_REMINDER, KEYS.GET_REMINDERS], (input) =>
+      post(URL_KEYS.Reminders.SetReminder, input),
+    ),
+  useCancelReminder: () =>
+    useApiPost<CancelReminderPayload, void>([KEYS.CANCEL_REMINDER, KEYS.GET_REMINDERS], (input) =>
+      post(URL_KEYS.Reminders.CancelReminder, input),
+    ),
 
   useAddMembersToChannel: () =>
     useApiPost<AddMembersToChannelPayload, AddMembersToChannelResponse>(
@@ -217,7 +224,9 @@ const mutations = {
       post(URL_KEYS.Chat.UnmuteChat, input),
     ),
   useDoNotDisturb: () =>
-    useApiPost<DoNotDisturbPayload, void>([KEYS.DO_NOT_DISTURB,KEYS.USER], (input) => put(URL_KEYS.Team.DoNotDisturb, input)),
+    useApiPost<DoNotDisturbPayload, void>([KEYS.DO_NOT_DISTURB, KEYS.USER], (input) =>
+      put(URL_KEYS.Team.DoNotDisturb, input),
+    ),
   useUpdateCustomFields: () =>
     useApiPost<CustomFieldPayload, void>([KEYS.CUSTOM_FIELDS], (input) => put(URL_KEYS.Team.UserCustomFields, input)),
 }

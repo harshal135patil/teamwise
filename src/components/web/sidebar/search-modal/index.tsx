@@ -235,13 +235,27 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
 
   return (
     <SimpleModal
-      className={`custom-channel search-modal-container ${isDatePickerOpen ? 'date-picker-modal' : ''}`}
+      className={`custom-channel mb-2 search-modal-container ${isDatePickerOpen ? 'date-picker-modal' : ''}`}
       isOpen={searchModal}
       onClose={() => dispatch(setSearchModal())}
       title={'Search Messages'}
       size="lg"
     >
       <div className="search-modal">
+        <div className="search-input-section">
+          <div className="search-box">
+            <input
+              type="text"
+              placeholder={'Search messages...'}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+            />
+          </div>
+          <button className="btn btn-primary search-button" onClick={handleSearch} disabled={isLoading || !searchTerm}>
+            {isLoading ? 'Searching...' : 'Search'}
+          </button>
+        </div>
         <Row className="mb-3 gy-3">
           <Col xs="6">
             <div className="date-aligns">
@@ -311,20 +325,7 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
             />
           </Col>
         </Row>
-        <div className="search-input-section">
-          <div className="search-box">
-            <input
-              type="text"
-              placeholder={'Search messages...'}
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-            />
-          </div>
-          <button className="btn btn-primary search-button" onClick={handleSearch} disabled={isLoading || !searchTerm}>
-            {isLoading ? 'Searching...' : 'Search'}
-          </button>
-        </div>
+
 
         {/* Search Results Section */}
         {hasSearched && allMessages.length > 0 && (

@@ -69,14 +69,15 @@ const CallControls = ({ callState, onClose }: { callState: CallState; onClose: (
             </Button>
           )}
 
-          {callState.callStatus === 'connected' && callState.callType === 'video' && (
+          {callState.callStatus === 'connected' && (
             <Button
-              color="secondary"
+              color={callState.isScreenSharing ? 'primary' : 'secondary'}
               onClick={callState.isScreenSharing ? handleStopScreenShare : handleStartScreenShare}
-              className="control-btn"
-              title={callState.isScreenSharing ? 'Stop sharing' : 'Share screen'}
+              className="control-btn screen-share-btn"
+              title={callState.isScreenSharing ? 'Stop sharing screen' : 'Share screen'}
             >
               <SvgIcon iconId={callState.isScreenSharing ? 'monitor-off' : 'monitor'} />
+              {callState.isScreenSharing && <span className="sharing-indicator">●</span>}
             </Button>
           )}
           <Button color="danger" onClick={handleEndCall} className="control-btn end-call-btn" title="End call">

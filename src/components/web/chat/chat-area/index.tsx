@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { queries } from '../../../../api'
 import { Channel, SOCKET } from '../../../../constants'
 import { socket } from '../../../../services/socket-setup'
@@ -443,9 +443,7 @@ const ChatArea = ({
         <li
           key={`message-${message.id}-${sectionLabel}-${msgIndex}`}
           data-message-id={message.id}
-          className={`chat-item-data flex-items-end msg-hover ${message.isFavorite ? 'message-favorite' : ''} ${
-            message.isPinned ? 'message-pinned' : ''
-          }`}
+          className={`chat-item-data flex-items-end msg-hover ${message.reactions.length ? 'message-reactions-added' : ''} ${message.isFavorite ? 'message-favorite' : ''} ${message.isPinned ? 'message-pinned' : ''}`}
         >
           {messageContent}
         </li>
@@ -459,15 +457,14 @@ const ChatArea = ({
       nextIndex++
     }
 
+    console.log('message.reactions', message.reactions.length)
     return (
       <li
         key={`message-${message.id}-${sectionLabel}-${msgIndex}`}
         data-message-id={message.id}
-        className={`chat-item-data flex-items-end msg-hover ${message.reactions.length > 0 ? 'message-reactions-added' : ''} ${isMyMessage ? 'sent' : 'received'} ${message.message_type == 'reminder' ? 'reminder-message' : ''} ${
-          message.isPinned ? 'message-pinned' : '' 
-        } chat-content-list`}
+        className={`chat-item-data flex-items-end msg-hover ${message.reactions.length ? 'message-reactions-added' : ''} ${isMyMessage ? 'sent' : 'received'} ${message.message_type == 'reminder' ? 'reminder-message' : ''} ${message.isPinned ? 'message-pinned' : ''} chat-content-list`}
       >
-        {/* <div> */} 
+        {/* <div> */}
         {messageContent}
         {children.length > 0 && (
           <ul className="grouped-messages ps-0">
@@ -550,7 +547,7 @@ const ChatArea = ({
               </li>
             )}
             {selectedChatMessages?.map((section, index) => (
-              <Fragment key={`section-${section.label}-${index}`}>
+              <div className="dateSection" key={`section-${section.label}-${index}`}>
                 <li
                   className={`chat-date-divider chat-menu position-sticky z-100 ${isScrolling ? '' : ''}`}
                   data-section-id={section?.label}
@@ -562,7 +559,7 @@ const ChatArea = ({
                   if (shouldGroupWithPrevious(prevMessage, message)) return null
                   return renderMessageItem(message, section.label, msgIndex, section.messages)
                 })}
-              </Fragment>
+              </div>
             ))}
           </ul>
           {isUserScrolledUp && (

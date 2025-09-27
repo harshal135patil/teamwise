@@ -25,7 +25,6 @@ const ThreadPreview: FC<ThreadPreviewProps> = ({
   children,
   showHeaderIcon = true,
   headerText,
-  headerIconId = 'replay-msg',
   className = '',
   message,
   isLastMessage = false,
@@ -38,7 +37,7 @@ const ThreadPreview: FC<ThreadPreviewProps> = ({
       <div className="reply-content">
         {showHeaderIcon && (
           <div className="reply-content-box">
-            <SvgIcon iconId={headerIconId} className="common-svg-md reply-icon" />
+            {/* <SvgIcon iconId={headerIconId} className="common-svg-md reply-icon" /> */}
             {headerText && <span className="reply-sender">{headerText}</span>}
           </div>
         )}

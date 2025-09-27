@@ -63,9 +63,10 @@ const WelcomeTeamForm = () => {
               >
                 {t('open')}
                 <SvgIcon className="base-svg-hw" iconId="left-arrow" />
-              </Button>
+              </Button> 
             )}
           </div>
+          
         ))}
     </>
   )

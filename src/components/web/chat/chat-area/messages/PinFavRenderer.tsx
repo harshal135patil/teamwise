@@ -30,7 +30,7 @@ const PinFavRenderer: FC<PinFavRendererProps> = memo(
     try {
       switch (message.message_type) {
         case MessageType.Text:
-          return <TextMessage {...props} hideTime={true} />
+          return <TextMessage {...props} hideIcon={true} />
 
         case MessageType.Reminder:
           return <ReminderMessage {...props} />

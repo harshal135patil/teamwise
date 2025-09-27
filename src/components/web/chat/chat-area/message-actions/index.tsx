@@ -214,7 +214,7 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
             </DropdownItem>
 
             <DropdownItem onClick={handleFavoriteMessage}>
-              <SvgIcon className={`common-svg-hw-btn ${message.isFavorite ? 'star-svg' : ''}`} iconId="dropdown-star" />{' '}
+              <SvgIcon className={`common-svg-hw-btn star-svg-icon ${message.isFavorite ? 'star-svg' : ''}`} iconId="dropdown-star" />{' '}
               {`${message.isFavorite ? 'Unfavorite' : 'favorite'}`}
             </DropdownItem>
             {copyMsg && (
@@ -265,7 +265,7 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
         confirmText="Delete"
         cancelText="Cancel"
         variant="danger"
-        // showIcon={false}
+      // showIcon={false}
       />
       <UserSelectionModal
         isOpen={forwardModalOpen}
@@ -282,7 +282,7 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
         message={message}
         selectedChat={selectedChat}
         user={user}
-        // channelMembers={selectedChat?.type === Channel ? channelData?.channel?.members : undefined}
+      // channelMembers={selectedChat?.type === Channel ? channelData?.channel?.members : undefined}
       />
     </>
   )

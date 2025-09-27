@@ -356,7 +356,6 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
           dispatch(removeChannelFromChats({ channelId: selectedChat?.id }))
           dispatch(selectChat(null as unknown as ExtendedChatItem))
 
-          // Emit socket event to notify other users
           socket.emit(SOCKET.Emitters.Member_Left_Channel, {
             channelId: selectedChat?.id,
             userId: userData.id,
@@ -490,7 +489,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
                       onChange={isEditingChannelInfo ? (e) => setEditedDescription(e.target.value) : undefined}
                       onKeyDown={isEditingChannelInfo ? handleDescriptionKeyPress : undefined}
                       readOnly={!isEditingChannelInfo}
-                      placeholder="Add a description"
+                      placeholder="Add channel description"
                       rows={3}
                       style={{
                         cursor: !isEditingChannelInfo ? 'default' : 'text',

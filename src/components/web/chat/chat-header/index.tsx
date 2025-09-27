@@ -21,7 +21,7 @@ const ChatHeader = () => {
   const { selectedChat, mutedChats } = useAppSelector((store) => store.chat)
   const { userStatus } = useAppSelector((store) => store.userStatus)
   const { user } = useAppSelector((store) => store.auth)
-  const { team } = useAppSelector((store) => store.team)  
+  const { team } = useAppSelector((store) => store.team) 
   const dispatch = useAppDispatch()
   const { searchInput } = useAppSelector((state) => state.shortCutKey)
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -265,7 +265,7 @@ const ChatHeader = () => {
   return (
     <>
       <div className="user-profile-header">
-      <div className={`apps-toggle ${!sidebarToggle ? 'close-toggle' : 'open-toggle'}`}>
+        <div className={`apps-toggle ${!sidebarToggle ? 'close-toggle' : 'open-toggle'}`}>
           <div className="apps-toggle-icon" onClick={onToggle}>
             <SvgIcon iconId="arrow-right" className="apps-menu-icon" />
           </div>

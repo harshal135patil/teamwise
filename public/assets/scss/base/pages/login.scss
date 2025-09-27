@@ -21,7 +21,7 @@
     // background: linear-gradient(90deg, #F5F5F5 100%, #5579F8 55%); 
     // background-color: rgba(var(--primary-color), 1);
     position: relative;
-    overflow: hidden;
+    overflow: hidden; 
     background: linear-gradient(202deg, #F5F5F5 4%, #5579f83b);
 
 
@@ -45,14 +45,14 @@
         background-position: center;
         background-size: contain;
         width: calc(315px + (760 - 315) * ((100vw - 991px) / (1920 - 320)));
-        aspect-ratio: 2/3;
+        aspect-ratio: 2/3; 
         // width: calc(300px + (636 - 300) * ((100vw - 320px) / (1920 - 320)));
       }
 
       &.forget-password {
         background-image: url('../public/assets/svg/forget-pass.svg');
-        top: 208px;
-        width: calc(300px + (636 - 300) * ((100vw - 320px) / (1920 - 320)));
+        top: 0px;
+        width: calc(215px + (548 - 215) * ((100vw - 320px) / (1920 - 320)));
         aspect-ratio: 2/3;
       }
 
@@ -232,13 +232,14 @@
     }
 
     @media (max-width: 991px) {
-      background-color: rgba(var(--primary-color), 1);
+      background: linear-gradient(202deg, #F5F5F5 4%, #5579f83b);
+      // background-color: rgba(var(--primary-color), 1);
       // background-image: url(/public/assets/svg/login-2.svg);
       background-size: cover;
       background-repeat: no-repeat;
       position: relative;
       height: 100vh;
-      z-index: 1;
+      z-index: 1; 
 
       .bg-img {
         position: absolute;
@@ -528,7 +529,7 @@
             .team-des {
               .user-info {
                 .common-svg-hw {
-                  animation: tada 1.5s ease infinite; 
+                  animation: tada 1.5s ease infinite;
                 }
               }
             }
@@ -833,12 +834,12 @@
             transition: all 0.4s ease-in-out;
             background-color: rgba(var(--primary-color), 0.1);
             padding: 8px;
-            border-radius: 12px; 
-            
+            border-radius: 12px;
+
             &:active {
               background-color: rgba(var(--primary-color), 0.1) !important;
               border-color: rgba(var(--primary-color), 1) !important;
-              color: rgba(var(--primary-color), 1) !important; 
+              color: rgba(var(--primary-color), 1) !important;
             }
 
             svg {

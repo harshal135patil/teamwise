@@ -5,6 +5,7 @@ import { setScreen } from '../../../../store/slices/screenSlice'
 import { getStorage } from '../../../../utils'
 import OnboardingWrapper from '../../widgets/OnboardingWrapper'
 import CustomFieldForm from './CustomFieldsForm'
+import { SvgIcon } from '../../../../shared/icons'
 
 const CustomFields = () => {
   const { t } = useTranslation()
@@ -20,10 +21,17 @@ const CustomFields = () => {
   const handleSkip = () => {
     dispatch(setScreen('webScreen'))
   }
+  const handleRedirectToTeams = () => {
+    dispatch(setScreen('welcome'))
+  }
+  
 
   return (
     <OnboardingWrapper wrapperClass="custom-fields">
       <div className="content-title">
+        <div className='back-btn-badge' onClick={handleRedirectToTeams} >
+          <SvgIcon className="back-btn-icon" iconId="back-arrow-icon" />
+        </div>
         <h1>{t('custom_fields')}</h1>
       </div>
       <p>{t('please_fill_out_the_following_custom_fields')}</p>
@@ -35,6 +43,12 @@ const CustomFields = () => {
           {t('skip_for_now')}
         </button>
       </div>
+      <span className="text-center w-100 common-flex custom-subtitle">
+        {t('looking_for_a_fresh_start')}
+        <div className="link-text ms-1" onClick={() => dispatch(setScreen('email'))}>
+          {t('begin_now')}
+        </div>
+      </span>
     </OnboardingWrapper>
   )
 }
