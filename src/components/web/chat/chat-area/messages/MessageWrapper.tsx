@@ -171,7 +171,7 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
                       onMessageHoverChange={setIsHovered}
                     />
                   )}
-                  {children}
+                  {/* {children} */}
                   {/* {!isEditing && !hideActions && isHovered && ( */}
                 </div>
               )}

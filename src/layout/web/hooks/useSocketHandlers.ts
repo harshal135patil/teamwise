@@ -303,11 +303,14 @@ export const useSocketHandlers = () => {
       )
 
       if (newMessage.recipient_id === currentUserId) {
+        console.log('helllllo')
         socket.emit(SOCKET.Emitters.Message_Delivered, {
           messageId: newMessage.id,
           senderId: newMessage.sender_id,
         })
       } else if (newMessage.channel_id && newMessage.sender_id !== currentUserId) {
+        console.log('helllllo')
+
         socket.emit(SOCKET.Emitters.Message_Delivered, {
           messageId: newMessage.id,
           senderId: newMessage.sender_id,
@@ -538,13 +541,14 @@ export const useSocketHandlers = () => {
       status: string
       userId: string
     }) => {
-      dispatch(
-        updateMessageStatus({
-          messageId: messageId,
-          userId: userId,
-          status: status,
-        }),
-      )
+      console.log('🚀 ~ handleUpdateMessageUpdate ~ userId:', userId, messageId, status),
+        dispatch(
+          updateMessageStatus({
+            messageId: messageId,
+            userId: userId,
+            status: status,
+          }),
+        )
 
       if (status === 'seen') {
         const currentState = Store.getState().chat
