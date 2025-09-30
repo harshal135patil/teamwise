@@ -3,14 +3,14 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 const layoutSlice = createSlice({
   name: 'layoutSlice',
   initialState: {
-    isSidebarOpen: false,
+    isSidebarOpen: true,
     sidebarToggle: true,
     toolSidebarToggle: true,
     isFileModalOpen: false,
   },
   reducers: {
-    toggleSidebar: (state) => {
-      state.isSidebarOpen = !state.isSidebarOpen
+    toggleSidebar: (state,action: PayloadAction<boolean | undefined>) => {
+      state.isSidebarOpen = typeof action.payload === 'boolean' ? action.payload : !state.isSidebarOpen
     },
     setSidebarToggle: (state, action: PayloadAction<boolean | undefined>) => {
       state.sidebarToggle = typeof action.payload === 'boolean' ? action.payload : !state.sidebarToggle

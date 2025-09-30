@@ -45,9 +45,11 @@ const DiscoverTeamForm = () => {
       { email: checkEmail, team_id: teamId },
       {
         onSuccess: async (res: any) => {
-          if (showProfileScreen) {
+          if (showProfileScreen || res.isProfileUpdated) {
             dispatch(setScreen('welcome'))
-          } else if (res.status == 'active') {
+          }
+          // else if (res.status == 'active') {
+          else {
             setTimeout(() => dispatch(setScreen('setupProfile')), 700)
           }
           await refetch()

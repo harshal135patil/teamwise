@@ -1,6 +1,5 @@
 import { FC, ReactNode } from 'react'
 import { ExtendedChatItem } from '../../types'
-import { SvgIcon } from '../icons'
 
 interface ThreadPreviewProps {
   onClick?: () => void
@@ -45,14 +44,14 @@ const ThreadPreview: FC<ThreadPreviewProps> = ({
           <div className="common-flex">{children}</div>
           {(message?.isFavorite || showStatus) && (
             <div className="common-flex gap-2">
-              {message?.isPinned && (
+              {/* {message?.isPinned && (
                 <div className="chat-content-pinned">
                   <SvgIcon iconId="pin" className="common-svg-hw-btn" />
                 </div>
               )}
               {message?.isFavorite && (
                 <SvgIcon className={`common-svg-hw-btn ${message.isFavorite ? 'star-svg' : ''}`} iconId="star" />
-              )}
+              )} */}
               {/* {showStatus && (
                 <div className="d-flex gap-2">
                   {message?.statuses?.some((s: ExtendedChatItem) => s.status === 'seen') ? (

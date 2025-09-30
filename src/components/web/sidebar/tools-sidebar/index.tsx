@@ -6,6 +6,7 @@ import { setCurrentTab } from '../../../../store/slices/screenSlice'
 import { setSearchModal } from '../../../../store/slices/shortCutKeySlice'
 import SearchModal from '../search-modal'
 import AppLogo from './AppLogo'
+import { setSidebarToggle, setToolSidebarToggle } from '../../../../store/slices/admin/layoutSlice'
 
 const ToolSidebar = () => {
   const { currentTab } = useAppSelector((state) => state.screen)
@@ -50,6 +51,11 @@ const ToolSidebar = () => {
     } else {
       navigate(`?tab=${item.key}`, { replace: true })
       dispatch(setCurrentTab(item.key))
+      const width = window.innerWidth
+      if (width <= 767) {
+        dispatch(setToolSidebarToggle(false))
+        dispatch(setSidebarToggle(true))
+      }
     }
   }
 

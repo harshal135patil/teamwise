@@ -156,6 +156,10 @@ interface MessageStatusProps {
 const MessageStatus: FC<MessageStatusProps> = ({ message, isLastMessage }) => {
   const { user } = useAppSelector((store) => store.auth)
   const { selectedChat, selectedChatMessages } = useAppSelector((store) => store.chat)
+  const { userStatus } = useAppSelector((store) => store.userStatus)
+  const userStatusData = selectedChat?.id ? userStatus[selectedChat.id] : { status: 'offline', lastSeen: null }
+  const status = userStatusData?.status || 'offline'
+  console.log('🚀 ~ MessageStatus ~ status:', status)
 
   const { data: channelData } = queries.useGetChannelById(
     { id: selectedChat?.id },
@@ -221,35 +225,33 @@ const MessageStatus: FC<MessageStatusProps> = ({ message, isLastMessage }) => {
       if (message.sender_id !== user?.id) return null
 
       const recipientStatuses = message.statuses?.filter((s: Status) => s.user_id !== user.id) || []
-
       if (selectedChat?.type === 'channel') {
         const channelMembersCount = channelData?.channel?.members?.length || 0
         const expectedRecipients = Math.max(channelMembersCount - 1, 0)
-
         if (expectedRecipients === 0) {
           return <div className="letter-box-light">✓</div>
         }
 
         const seenCount = recipientStatuses.filter((s) => s.status === 'seen').length
         const deliveredCount = recipientStatuses.filter((s) => s.status === 'delivered').length
-
         if (seenCount >= expectedRecipients && message.id === lastReadMessageId) {
           return <div className="letter-box-light">R</div>
         } else if ((deliveredCount > 0 || seenCount > 0) && message.id === lastDeliveredMessageId) {
           return <div className="letter-box-secondary">D</div>
-        } else if (seenCount <= 0 && deliveredCount <= 0 && isLastMessage) {
+        } else if (deliveredCount <= 0 && isLastMessage) {
           return <div className="letter-box-light">✓</div>
         }
       } else {
         const hasSeenStatus = recipientStatuses.some((s) => s.status === 'seen')
         const hasDeliveredStatus = recipientStatuses.some((s) => s.status === 'delivered')
 
-        if (hasDeliveredStatus && message.id === lastDeliveredMessageId) {
-          return <div className="letter-box-secondary">D</div>
-        } else if (hasSeenStatus && message.id === lastReadMessageId) {
+        if (hasSeenStatus && message.id === lastReadMessageId) {
           return <div className="letter-box-light">R</div>
-        } else if (!hasSeenStatus && !hasDeliveredStatus && isLastMessage) {
+        }
+        if (status === 'offline' && isLastMessage) {
           return <div className="letter-box-light">✓</div>
+        } else if (hasDeliveredStatus && message.id === lastDeliveredMessageId) {
+          return <div className="letter-box-secondary">D</div>
         }
         return null
       }

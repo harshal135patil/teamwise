@@ -8,6 +8,7 @@ import {
   FindTeamResponse,
   Params,
   Reminder,
+  ReminderApiResponse,
   SettingsResponse,
   TeamListResponse,
   TeamSettingResponse,
@@ -161,7 +162,11 @@ const queries = {
   useSearchMessages: (params: Params, options?: any) =>
     useApiGet<any>([KEYS.SEARCH_MESSAGES, params], () => get(URL_KEYS.Chat.SearchMessages, params), { ...options }),
 
-  useGetReminders: () => useApiGet<Reminder[]>([KEYS.GET_REMINDERS], () => get(URL_KEYS.Reminders.GetReminder)),
+  useGetReminders: () =>
+    useApiGet<Reminder[]>([KEYS.GET_REMINDERS], async () => {
+      const response = await get<ReminderApiResponse>(URL_KEYS.Reminders.GetReminder)
+      return response.data
+    }),
 
   useGetAllFiles: (params: Params, options?: any) =>
     useApiGet<any>(

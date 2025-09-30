@@ -75,10 +75,13 @@ const CardWrapper: FC<CardWrapperProps> = ({
   }
 
   return (
-    <Card {...cardProps} className={`card-height-equal ${backBtn ? "managechannel" : ""} ${cardClassName ? cardClassName : ""}`}>
+    <Card
+      {...cardProps}
+      className={`${backBtn ? 'managechannel' : ''} ${cardClassName ? cardClassName : ''}`} //card-height-equal
+    >
       {(heading?.title || heading?.subtitle || heading?.headerChildren) && (
         <CardHeader className={`flex-between ${className ? className : ''}`} {...headerProps}>
-          <div className='d-flex'>
+          <div className="d-flex">
             {backBtn && (
               <div className="admin-back-btn-badge me-3" onClick={handleBack}>
                 <SvgIcon iconId="back-arrow-icon" />
@@ -86,7 +89,7 @@ const CardWrapper: FC<CardWrapperProps> = ({
             )}
             {heading?.title && <h4 className="card-title">{t(heading.title)}</h4>}
             {heading?.subtitle && <span className="card-subtitle">{t(heading.subtitle)}</span>}
-          </div> 
+          </div>
           {heading?.headerChildren}
           <div className="d-flex gap-3">
             {headerActions && headerActions?.showExport && (
@@ -117,17 +120,21 @@ const CardWrapper: FC<CardWrapperProps> = ({
               </SolidButton>
             )}
             {createChannelBtn && (
-              <button type="button" onClick={handleCreateChannelClick} className=" btn-outline-primary  btn-solid btn btn-  ">
+              <button
+                type="button"
+                onClick={handleCreateChannelClick}
+                className=" btn-outline-primary  btn-solid btn btn-  "
+              >
                 <SvgIcon className="editor-svg-hw" iconId="plus-icon" />
                 Add Channel
               </button>
             )}
             <CreateChannel createChannelModal={createChannelModal} setCreateChannelModal={setCreateChannelModal} />
-            {addMember && ( 
+            {addMember && (
               <div className="channel-actions d-flex gap-2">
                 <SvgIcon iconId="user-add" className="common-svg-hw" onClick={() => setAddMembersModal(true)} />
               </div>
-            )} 
+            )}
           </div>
         </CardHeader>
       )}
@@ -139,7 +146,7 @@ const CardWrapper: FC<CardWrapperProps> = ({
         onClose={() => setAddMembersModal(false)}
         title={`Add Members to Channel (${heading?.title})`}
       >
-        <AddChannelMember 
+        <AddChannelMember
           setAddMembersModal={setAddMembersModal}
           addMembersToChannelMutate={addMembersToChannelMutate}
           isAddingMembers={isAddingMembers}

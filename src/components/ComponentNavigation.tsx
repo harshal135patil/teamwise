@@ -3,7 +3,6 @@ import { useDispatch } from 'react-redux'
 import WebLayout from '../layout/web'
 import Error403 from '../pages/ErrorPage403'
 import { useAppSelector } from '../store/hooks'
-import { setSidebarToggle, setToolSidebarToggle } from '../store/slices/admin/layoutSlice'
 import { setScreen } from '../store/slices/screenSlice'
 import { Screen } from '../types'
 import { getStorage } from '../utils'
@@ -77,19 +76,7 @@ const ComponentNavigation = () => {
 
     setIsScreenLoaded(true)
   }, [dispatch])
-
-  useEffect(() => {
-    const handleResize = () => {
-      const width = window.innerWidth
-      dispatch(setSidebarToggle(width >= 768))
-      dispatch(setToolSidebarToggle(width >= 768))
-    }
-
-    handleResize()
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [dispatch])
-
+  
   useEffect(() => {
     if (screen && screen !== 'redirectScreen') {
       storage.setItem('currentScreen', screen)

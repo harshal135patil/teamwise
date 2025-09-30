@@ -21,7 +21,7 @@ const ChatHeader = () => {
   const { selectedChat, mutedChats } = useAppSelector((store) => store.chat)
   const { userStatus } = useAppSelector((store) => store.userStatus)
   const { user } = useAppSelector((store) => store.auth)
-  const { team } = useAppSelector((store) => store.team) 
+  const { team } = useAppSelector((store) => store.team)
   const dispatch = useAppDispatch()
   const { searchInput } = useAppSelector((state) => state.shortCutKey)
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -195,14 +195,18 @@ const ChatHeader = () => {
   const [searchTerm, setSearchTerm] = useState('')
   const { redirectToMessage } = useGlobalRedirect()
 
+  useEffect(() => {
+    dispatch(setSearchInput(false))
+  }, [selectedChat])
+
   // Determine search params based on selected chat
   const getSearchParams = () => {
-    if (!selectedChat || isMyChat) return null // Skip for self-chat if not applicable
+    if (!selectedChat) return null // Skip for self-chat if not applicable
 
     const params: any = {
       query: searchTerm,
       scope: selectedChat.type === Channel ? 'channel' : 'dm',
-      limit: 20,
+      limit: 5,
       offset: 0,
     }
 
@@ -218,7 +222,7 @@ const ChatHeader = () => {
   const searchParams = getSearchParams()
   const { data: searchResults, isLoading: isSearchLoading } = queries.useSearchMessages(
     { ...searchParams },
-    { enabled: !!searchTerm && searchTerm.length >= 2 && searchInput && !!searchParams },
+    { enabled: !!searchTerm && searchTerm.length >= 1 && searchInput && !!searchParams },
   )
 
   // Highlight function from reference
@@ -342,11 +346,11 @@ const ChatHeader = () => {
               </div>
 
               {/* Search Results Dropdown */}
-              {searchInput && searchTerm.length >= 2 && (
+              {searchInput && searchTerm.length > 0 && (
                 <div className="search-results-dropdown">
                   {isSearchLoading ? (
                     <div className="loading">Searching...</div>
-                  ) : searchResults?.messages?.length > 0 ? (
+                  ) : searchResults && searchResults?.messages?.length > 0 ? (
                     searchResults.messages.map((message: Message) => (
                       <div key={message.id} className="message-result" onClick={() => handleResultClick(message)}>
                         <div className="message-header">
@@ -358,8 +362,13 @@ const ChatHeader = () => {
                         </div>
                       </div>
                     ))
-                  ) : (
+                  ) : searchResults ? (
                     <div className="no-results">No messages found.</div>
+                  ) : null}
+                  {searchResults && searchResults.pagination.hasMore && (
+                    <button className="border-1 rounded-2 fs-7" onClick={() => ''}>
+                      Load More
+                    </button>
                   )}
                 </div>
               )}
@@ -394,7 +403,7 @@ const ChatHeader = () => {
               onClick={isMuted ? handleUnmuteClick : handleMuteClick}
               title={isMuted ? 'Unmute chat' : 'Mute chat'}
             >
-              <SvgIcon className='fill-none' iconId={isMuted ? 'unmute' : 'mute-chat'} />
+              <SvgIcon className="fill-none" iconId={isMuted ? 'unmute' : 'mute-chat'} />
             </button>
           )}
           {selectedChat?.type === Channel && currentUserRole === RoleType.Admin && (

@@ -10,7 +10,7 @@ const Sidebar = () => {
   const [activeMenu, setActiveMenu] = useState<MenuItem[]>([])
   const { isSidebarOpen } = useAppSelector((store) => store.admin_layout)
   return (
-    <div className={`sidebar-wrapper ${isSidebarOpen ? 'close_icon' : ''}`}>
+    <div className={`sidebar-wrapper ${!isSidebarOpen ? 'close_icon' : ''}`}>
       <LogoWrapper />
       <nav className="sidebar-main">
         <div className="left-arrow" id="left-arrow">

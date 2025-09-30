@@ -77,27 +77,29 @@ export const CommonTable = <T extends Record<string, any>>({
 
   return (
     <div
-      className={`common-table table-responsive table-scrollbar ${tableConfiguration?.data?.length <= 1 ? 'table-fixed-height' : ''}`}
+      className={`common-table table-scrollbar ${tableConfiguration?.data?.length <= 1 ? 'table-fixed-height' : ''}`}
     >
-      <Table hover className="mb-0">
-        <TableHeader
-          columns={tableConfiguration?.columns || []}
-          visibleColumns={visibleColumns}
-          toggleSort={toggleSort}
-          toggleAll={toggleAll}
-          isAllSelected={isAllSelected}
-          hasActions={tableConfiguration?.actionsDropDown?.length > 0}
-        />
-        <TableBody
-          data={tableConfiguration?.data || []}
-          columns={tableConfiguration?.columns || []}
-          visibleColumns={visibleColumns}
-          processedActions={processedActions}
-          onActionPerform={onActionPerform}
-          selectedRows={selectedRows}
-          toggleRowSelection={toggleRowSelection}
-        />
-      </Table>
+      <div className="table-responsive custom-scrollbar">
+        <Table hover className="mb-0">
+          <TableHeader
+            columns={tableConfiguration?.columns || []}
+            visibleColumns={visibleColumns}
+            toggleSort={toggleSort}
+            toggleAll={toggleAll}
+            isAllSelected={isAllSelected}
+            hasActions={tableConfiguration?.actionsDropDown?.length > 0}
+          />
+          <TableBody
+            data={tableConfiguration?.data || []}
+            columns={tableConfiguration?.columns || []}
+            visibleColumns={visibleColumns}
+            processedActions={processedActions}
+            onActionPerform={onActionPerform}
+            selectedRows={selectedRows}
+            toggleRowSelection={toggleRowSelection}
+          />
+        </Table>
+      </div>
     </div>
   )
 }

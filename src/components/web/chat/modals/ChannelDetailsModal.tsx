@@ -1,8 +1,9 @@
-import { KeyboardEvent as ReactKeyboardEvent, useEffect, useMemo, useState } from 'react'
+import { ChangeEvent, KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useMemo, useState } from 'react'
 import {
   DropdownItem,
   DropdownMenu,
   DropdownToggle,
+  Input,
   Nav,
   NavItem,
   NavLink,
@@ -11,7 +12,7 @@ import {
   UncontrolledDropdown,
 } from 'reactstrap'
 import { mutations, queries } from '../../../../api'
-import { ChannelRole, RoleType, SOCKET } from '../../../../constants'
+import { ChannelRole, ImageBaseUrl, RoleType, SOCKET } from '../../../../constants'
 import { socket } from '../../../../services/socket-setup'
 import { SvgIcon } from '../../../../shared/icons'
 import { ConfirmModal, SimpleModal } from '../../../../shared/modal'
@@ -27,6 +28,8 @@ import { removeChannelFromChats, selectChat, updateChatName } from '../../../../
 import { ChannelMember, ChatItem, ExtendedChatItem } from '../../../../types'
 import UserItem from '../widgets/UserItem'
 import AddChannelMember from './AddChannelMember'
+import { Image } from '../../../../shared/image'
+import { useImagePreview } from '../../../../utils/hooks'
 
 const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, setAddMembersModal }: any) => {
   const { selectedChat } = useAppSelector((store) => store.chat)
@@ -55,6 +58,41 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
   const dispatch = useAppDispatch()
   const owner = currentChannel?.members.find((member) => currentChannel?.created_by === member.user_id)
   const { user } = useAppSelector((store) => store.auth)
+  const { previewUrl: avatarPreview, handleFileSelect, clearPreview, setPreviewUrl } = useImagePreview()
+  const [removeAvatar, setRemoveAvatar] = useState<boolean>(false)
+  const hasAvatar = Boolean(avatarPreview && !removeAvatar)
+  const [avatar, setAvatar] = useState<File | null>(null)
+
+  const handleAvatarChange = useCallback(
+    (e: ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0]
+      if (file) {
+        setAvatar(file)
+        setRemoveAvatar(false)
+        handleFileSelect(file)
+      }
+    },
+    [handleFileSelect],
+  )
+
+  const handleRemoveAvatar = useCallback(() => {
+    setAvatar(null)
+    clearPreview()
+    setRemoveAvatar(true)
+    // Reset the file input
+    const fileInput = document.getElementById('avatar-upload') as HTMLInputElement
+    if (fileInput) {
+      fileInput.value = ''
+    }
+  }, [clearPreview])
+
+  useEffect(() => {
+    if (detailsModal && currentChannel) {
+      setPreviewUrl(currentChannel.avatar ? ImageBaseUrl + `${currentChannel.avatar}` : null)
+      setRemoveAvatar(false)
+      setAvatar(null)
+    }
+  }, [detailsModal, currentChannel, setPreviewUrl])
 
   useEffect(() => {
     if (channelData?.channel) {
@@ -166,59 +204,131 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
     }
   }, [tabItems, activeTab])
 
+  // const handleSaveChannelInfo = () => {
+  //   if (
+  //     selectedChat?.id &&
+  //     currentChannel?.type &&
+  //     (editedName.trim() !== currentChannel?.name || editedDescription.trim() !== currentChannel?.description)
+  //   ) {
+  //     updateChannelMutate(
+  //       {
+  //         id: selectedChat.id,
+  //         name: editedName.trim(),
+  //         description: editedDescription.trim(),
+  //         type: currentChannel.type,
+  //       },
+  //       {
+  //         onSuccess: () => {
+  //           const trimmedName = editedName.trim()
+  //           const trimmedDescription = editedDescription.trim()
+  //           setIsEditingChannelInfo(false)
+
+  //           // Refetch channel data to ensure modal has latest data
+  //           refetchChannel()
+
+  //           dispatch((dispatch) => {
+  //             dispatch(
+  //               setCurrentChannel({
+  //                 ...currentChannel,
+  //                 name: trimmedName,
+  //                 description: trimmedDescription,
+  //               }),
+  //             )
+
+  //             if (trimmedName !== currentChannel?.name) {
+  //               dispatch(
+  //                 updateChatName({
+  //                   id: selectedChat.id,
+  //                   type: selectedChat.type,
+  //                   name: trimmedName,
+  //                 }),
+  //               )
+  //             }
+  //           })
+  //         },
+  //         onError: (error) => {
+  //           console.error('Failed to update channel info:', error)
+  //           setEditedName(currentChannel?.name || '')
+  //           setEditedDescription(currentChannel?.description || '')
+  //         },
+  //       },
+  //     )
+  //   } else {
+  //     setIsEditingChannelInfo(false)
+  //     setEditedName(currentChannel?.name || '')
+  //     setEditedDescription(currentChannel?.description || '')
+  //   }
+  // }
+
   const handleSaveChannelInfo = () => {
     if (
       selectedChat?.id &&
       currentChannel?.type &&
-      (editedName.trim() !== currentChannel?.name || editedDescription.trim() !== currentChannel?.description)
+      (editedName.trim() !== currentChannel?.name ||
+        editedDescription.trim() !== currentChannel?.description ||
+        avatar ||
+        removeAvatar)
     ) {
-      updateChannelMutate(
-        {
-          id: selectedChat.id,
-          name: editedName.trim(),
-          description: editedDescription.trim(),
-          type: currentChannel.type,
-        },
-        {
-          onSuccess: () => {
-            const trimmedName = editedName.trim()
-            const trimmedDescription = editedDescription.trim()
-            setIsEditingChannelInfo(false)
+      const formData = new FormData()
+      formData.append('id', selectedChat.id)
+      formData.append('name', editedName.trim())
+      formData.append('description', editedDescription.trim())
+      formData.append('type', currentChannel.type)
 
-            // Refetch channel data to ensure modal has latest data
-            refetchChannel()
+      if (removeAvatar) {
+        formData.append('remove_avatar', 'true')
+      } else if (avatar instanceof File) {
+        formData.append('avatar', avatar)
+      }
+      console.log('🚀 ~ handleSaveChannelInfo ~ formData:', formData)
 
-            dispatch((dispatch) => {
+      updateChannelMutate(formData, {
+        onSuccess: (response: any) => {
+          console.log('🚀 ~ handleSaveChannelInfo ~ response:', response)
+          const trimmedName = editedName.trim()
+          const trimmedDescription = editedDescription.trim()
+          setIsEditingChannelInfo(false)
+          setAvatar(null)
+          setRemoveAvatar(false)
+
+          // Refetch channel data to ensure modal has latest data
+          refetchChannel()
+
+          dispatch((dispatch) => {
+            dispatch(
+              setCurrentChannel({
+                ...currentChannel,
+                name: trimmedName,
+                description: trimmedDescription,
+                avatar: response?.channel?.avatar || null, // Update with new avatar from response
+              }),
+            )
+
+            if (trimmedName !== currentChannel?.name) {
               dispatch(
-                setCurrentChannel({
-                  ...currentChannel,
+                updateChatName({
+                  id: selectedChat.id,
+                  type: selectedChat.type,
                   name: trimmedName,
-                  description: trimmedDescription,
                 }),
               )
-
-              if (trimmedName !== currentChannel?.name) {
-                dispatch(
-                  updateChatName({
-                    id: selectedChat.id,
-                    type: selectedChat.type,
-                    name: trimmedName,
-                  }),
-                )
-              }
-            })
-          },
-          onError: (error) => {
-            console.error('Failed to update channel info:', error)
-            setEditedName(currentChannel?.name || '')
-            setEditedDescription(currentChannel?.description || '')
-          },
+            }
+          })
         },
-      )
+        onError: (error) => {
+          console.error('Failed to update channel info:', error)
+          setEditedName(currentChannel?.name || '')
+          setEditedDescription(currentChannel?.description || '')
+          setAvatar(null)
+          setRemoveAvatar(false)
+        },
+      })
     } else {
       setIsEditingChannelInfo(false)
       setEditedName(currentChannel?.name || '')
       setEditedDescription(currentChannel?.description || '')
+      setAvatar(null)
+      setRemoveAvatar(false)
     }
   }
 
@@ -226,6 +336,9 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
     setIsEditingChannelInfo(false)
     setEditedName(currentChannel?.name || '')
     setEditedDescription(currentChannel?.description || '')
+    setAvatar(null)
+    setRemoveAvatar(false)
+    setPreviewUrl(currentChannel?.avatar ? ImageBaseUrl + `${currentChannel.avatar}` : null)
   }
 
   const handleNameKeyPress = (e: ReactKeyboardEvent<HTMLInputElement>) => {
@@ -455,7 +568,44 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
           <TabContent activeTab={activeTab}>
             {/* About Tab */}
             <TabPane tabId="1">
-              <div className="about-section">
+              <div className="about-section profile-section">
+                <div className="profile-avatar-section d-flex align-items-start">
+                  <div className="avatar-upload-container position-relative mb-3">
+                    <div className="profile-avatar">
+                      {hasAvatar ? (
+                        <Image src={avatarPreview!} alt="Profile" className="rounded-circle" />
+                      ) : (
+                        <div className="profile-placeholder rounded-circle d-flex align-items-center justify-content-center">
+                          #
+                        </div>
+                      )}
+                    </div>
+                    {isEditingChannelInfo && (
+                      <>
+                        <Input
+                          type="file"
+                          id="avatar-upload"
+                          accept="image/*"
+                          onChange={handleAvatarChange}
+                          style={{ display: 'none' }}
+                        />
+                        <label htmlFor="avatar-upload" className="avatar-upload-btn">
+                          <SvgIcon iconId="camera" className="common-svg-hw" />
+                        </label>
+                        {hasAvatar && (
+                          <button
+                            type="button"
+                            className="avatar-remove-btn position-absolute"
+                            onClick={handleRemoveAvatar}
+                            title="Remove image"
+                          >
+                            x
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </div>
                 {/* Channel Name Section */}
                 <div className="section-item mb-4">
                   <h6 className="section-label mb-2 text-secondary">Channel Name</h6>

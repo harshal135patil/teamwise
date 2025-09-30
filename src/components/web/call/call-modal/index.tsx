@@ -515,13 +515,17 @@ const CallModal: FC<CallModalProps> = ({
   // Helper function to attach local video or screen share stream
   const attachLocalStream = useCallback(() => {
     const video = localVideoRef.current
-    if (video && callState.callType === 'video' && (callState.localStream || callState.screenShareStream)) {
-      video.srcObject = callState.isScreenSharing && callState.screenShareStream ? callState.screenShareStream : callState.localStream
-      video.onloadedmetadata = () => {
-        video.play().catch((error) => console.warn('Local video play error:', error))
-      }
+    if (!video) return
+    video.srcObject = null
+
+    if (callState.isScreenSharing && callState.screenShareStream) {
+      video.srcObject = callState.screenShareStream
+    } else if (callState.callType === 'video' && callState.localStream && callState.isVideoEnabled) {
+      video.srcObject = callState.localStream
+    } else {
+      video.srcObject = null
     }
-  }, [callState.localStream, callState.screenShareStream, callState.callType, callState.isScreenSharing])
+  }, [callState.isScreenSharing, callState.screenShareStream, callState.callType, callState.localStream, callState.isVideoEnabled])
 
   // Helper function to attach remote video streams
   const attachRemoteVideos = useCallback(() => {
@@ -674,6 +678,19 @@ const CallModal: FC<CallModalProps> = ({
   const handleRestoreScreen = () => {
     setIsMaximized(false)
   }
+
+  useEffect(() => {
+    attachLocalStream()
+  }, [attachLocalStream])
+
+  useEffect(() => {
+    const video = localVideoRef.current
+    if (!video) return
+    if (!callState.isScreenSharing && !callState.isVideoEnabled) {
+      video.srcObject = null
+      video.load()
+    }
+  }, [callState.isScreenSharing, callState.isVideoEnabled])
 
   const getCallStatusText = () => {
     switch (callState.callStatus) {

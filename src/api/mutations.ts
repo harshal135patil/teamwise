@@ -5,6 +5,7 @@ import {
   AddMembersToChannelResponse,
   AddToChannelPayload,
   CancelReminderPayload,
+  ChannelProfilePayload,
   CustomFieldPayload,
   DoNotDisturbPayload,
   MessagePayload,
@@ -186,15 +187,27 @@ const mutations = {
     ),
 
   useUpdateChannel: () =>
-    useApiPost<{ id: string; name: string; description: string | undefined; type: string }, void>(
+    useApiPost<ChannelProfilePayload | FormData, void>(
       [URL_KEYS.Channel.UpdateChannel, KEYS.GET_CONVERSATIONS],
-      (input) =>
-        put(URL_KEYS.Channel.UpdateChannel.replace(':id', input.id), {
-          name: input.name,
-          description: input.description,
-          type: input.type,
-        }),
+      (input) => {
+        if (input instanceof FormData) {
+          throw new Error("Cannot build URL with FormData directly")
+        }
+    const url = URL_KEYS.Channel.UpdateChannel.replace(':id', String(input.id))
+        return put(url, input)
+      },
     ),
+
+  // useUpdateChannel: () =>
+  //   useApiPost<{ id: string; name: string; description: string | undefined; type: string }, void>(
+  //     [URL_KEYS.Channel.UpdateChannel, KEYS.GET_CONVERSATIONS],
+  //     (input) =>
+  //       put(URL_KEYS.Channel.UpdateChannel.replace(':id', input.id), {
+  //         name: input.name,
+  //         description: input.description,
+  //         type: input.type,
+  //       }),
+  //   ),
 
   useDeleteChannel: () =>
     useApiPost<{ id: ID }, void>([KEYS.DELETE_CHANNEL], ({ id }) => del(`${URL_KEYS.Channel.DeleteChannel}/${id}`)),

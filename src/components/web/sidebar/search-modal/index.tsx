@@ -242,22 +242,24 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
       size="lg"
     >
       <div className="search-modal">
-        <div className="search-input-section">
-          <div className="search-box">
-            <input
-              type="text"
-              placeholder={'Search messages...'}
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-            />
-          </div>
-          <button className="btn btn-primary search-button" onClick={handleSearch} disabled={isLoading || !searchTerm}>
-            {isLoading ? 'Searching...' : 'Search'}
-          </button>
-        </div>
-        <Row className="mb-3 gy-3">
-          <Col xs="6">
+        <Row className="g-sm-3 g-2">
+          <Col xs="12">
+            <div className="search-input-section">
+              <div className="search-box">
+                <input
+                  type="text"
+                  placeholder={'Search messages...'}
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                />
+              </div>
+              <button className="btn btn-primary search-button" onClick={handleSearch} disabled={isLoading || !searchTerm}>
+                {isLoading ? 'Searching...' : 'Search'}
+              </button>
+            </div>
+          </Col>
+          <Col lg="6">
             <div className="date-aligns">
               <label className="form-label">From Date :</label>
               <DatePicker
@@ -276,7 +278,7 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
             </div>
           </Col>
 
-          <Col xs="6">
+          <Col lg="6">
             <div className="date-aligns">
               <label className="form-label">To Date :</label>
               <DatePicker
@@ -294,7 +296,7 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
               />
             </div>
           </Col>
-          <Col xs="6">
+          <Col lg="6">
             <label className="form-label">Message Posted In :</label>
             <UserChannelSelector
               onMenuOpen={() => setIsDatePickerOpen(true)}
@@ -309,7 +311,7 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
               onSelectionChange={(selected) => setSearchedChat(selected)}
             />
           </Col>
-          <Col xs="6">
+          <Col lg="6">
             <label className="form-label">Message From :</label>
             <UserChannelSelector
               onMenuOpen={() => setIsDatePickerOpen(true)}

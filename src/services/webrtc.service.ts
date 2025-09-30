@@ -27,7 +27,7 @@ export interface CallState {
   chatName: string | null
   participants: Map<string, CallParticipant>
   localStream: MediaStream | null
-  screenShareStream: MediaStream | null,
+  screenShareStream: MediaStream | null
   isVideoEnabled: boolean
   isAudioEnabled: boolean
   isScreenSharing: boolean
@@ -193,7 +193,7 @@ class WebRTCService {
       chatId,
       chatName,
       localStream: stream,
-        isVideoEnabled: actualVideoEnabled,
+      isVideoEnabled: actualVideoEnabled,
       isAudioEnabled: true,
       callStartTime: null,
       individualJoinTime: new Date(),
@@ -206,7 +206,7 @@ class WebRTCService {
       socketId: socket.id!,
       name: currentUser.name,
       avatar: currentUser.avatar,
-        isVideoEnabled: actualVideoEnabled,
+      isVideoEnabled: actualVideoEnabled,
       isAudioEnabled: this.callState.isAudioEnabled,
       stream,
       joinedAt: new Date(),
@@ -224,15 +224,18 @@ class WebRTCService {
           avatar: currentUser.avatar,
           team_id: teamId,
           isAudioEnabled: this.callState.isAudioEnabled,
-            isVideoEnabled: actualVideoEnabled,
+          isVideoEnabled: actualVideoEnabled,
         },
       })
     }
 
-    // Show message if video was requested but camera not available
-    if (requestedVideo && !actualVideoEnabled) {
-      toaster('info', 'Camera not available. Video call started with your camera off. Others can still join with video.')
-    }
+      // Show message if video was requested but camera not available
+      // if (requestedVideo && !actualVideoEnabled) {
+      //   toaster(
+      //     'info',
+      //     'Camera not available. Video call started with your camera off. Others can still join with video.',
+      //   )
+      // }
 
     if (this.callingTimer) clearTimeout(this.callingTimer)
     this.callingTimer = setTimeout(() => {
@@ -271,7 +274,7 @@ class WebRTCService {
       isInCall: true,
       isInitiator: false,
       localStream: stream,
-        isVideoEnabled: actualVideoEnabled,
+      isVideoEnabled: actualVideoEnabled,
       isAudioEnabled: true,
       callStartTime: new Date(),
       individualJoinTime: new Date(),
@@ -284,7 +287,7 @@ class WebRTCService {
       socketId: socket.id!,
       name: currentUser.name,
       avatar: currentUser.avatar,
-        isVideoEnabled: actualVideoEnabled,
+      isVideoEnabled: actualVideoEnabled,
       isAudioEnabled: this.callState.isAudioEnabled,
       stream,
       joinedAt: new Date(),
@@ -298,7 +301,7 @@ class WebRTCService {
           name: currentUser.name,
           avatar: currentUser.avatar,
           isAudioEnabled: this.callState.isAudioEnabled,
-            isVideoEnabled: actualVideoEnabled,
+          isVideoEnabled: actualVideoEnabled,
         },
       })
     }
@@ -328,7 +331,7 @@ async updateCallStateForRejoin(callId: string, user: any, participants: any[], c
     callId,
     chatId: user.channelId,
     chatType: 'channel',
-      callType: user.callType || 'audio',
+    callType: user.callType || 'audio',
     chatName: chatName || user.chatName || '',
     isInCall: true,
     isInitiator: false,
@@ -379,7 +382,7 @@ async updateCallStateForRejoin(callId: string, user: any, participants: any[], c
         const actualVideoEnabled = requestedVideo && hasVideo
 
         this.callState.isVideoEnabled = actualVideoEnabled
-        
+
         // Don't change call type - keep it as video so UI shows video layout
         // This ensures other participants' video streams are displayed
 
@@ -389,11 +392,11 @@ async updateCallStateForRejoin(callId: string, user: any, participants: any[], c
           selfParticipant.isVideoEnabled = actualVideoEnabled
           this.callState.participants.set(user.userId, selfParticipant)
         }
-        
+
         // Show appropriate message if camera not available
-        if (requestedVideo && !actualVideoEnabled) {
-          toaster('warn', 'Camera not available. You joined with audio only, but can see others\' video.')
-        }
+        // if (requestedVideo && !actualVideoEnabled) {
+        //   toaster('warn', "Camera not available. You joined with audio only, but can see others' video.")
+        // }
         this.saveActiveCall()
         this.notifyStateChange()
         this.notifyParticipantUpdate()
@@ -632,31 +635,47 @@ async startScreenShare(): Promise<boolean> {
         audio: true,
       })
 
-      const originalStream = this.localStream
       const videoTrack = screenStream.getVideoTracks()[0]
 
       if (videoTrack) {
-        // Replace video track in all peer connections
-        const replacePromises = Array.from(this.peerConnections.entries()).map(async ([userId, pc]) => {
+        const trackPromises = Array.from(this.peerConnections.entries()).map(async ([userId, pc]) => {
           try {
             const sender = pc.getSenders().find((s) => s.track && s.track.kind === 'video')
-            if (sender) {
+            if (sender && sender.track) {
               await sender.replaceTrack(videoTrack)
+            } else {
+              pc.addTrack(videoTrack, screenStream)
             }
           } catch (error) {
-            console.error(`Error replacing track for ${userId}:`, error)
+            console.error(`Error handling video track for ${userId}:`, error)
           }
         })
 
-        await Promise.all(replacePromises)
+        await Promise.all(trackPromises)
 
         videoTrack.onended = () => {
-          this.stopScreenShare(originalStream)
+          this.stopScreenShare()
         }
 
-        this.callState.screenShareStream = screenStream  // Added: Store for local preview
+        this.callState.screenShareStream = screenStream
         this.callState.isScreenSharing = true
+        this.callState.isVideoEnabled = true
+        this.callState.participants.forEach((participant, userId) => {
+          if (participant.socketId === socket.id) {
+            participant.isVideoEnabled = true
+            this.callState.participants.set(userId, participant)
+          }
+        })
+
+        if (this.callState.callId) {
+          socket.emit(SOCKET.Emitters.Toggle_Video, {
+            callId: this.callState.callId,
+            isVideoEnabled: true,
+          })
+        }
+
         this.notifyStateChange()
+        this.notifyParticipantUpdate()
         return true
       }
     } catch (error) {
@@ -669,41 +688,83 @@ async stopScreenShare(originalStream?: MediaStream | null): Promise<void> {
     if (!this.callState.isScreenSharing) return
 
     try {
-      const cameraStream = originalStream || (await this.getUserMedia(this.callState.callType === 'video'))
-      if (!cameraStream) return
+      if (this.callState.screenShareStream) {
+        this.callState.screenShareStream.getTracks().forEach((track) => track.stop())
+        this.callState.screenShareStream = null
+      }
+      this.callState.isScreenSharing = false
+      let cameraStream: MediaStream | null = null
 
-      const videoTrack = cameraStream.getVideoTracks()[0]
-      if (videoTrack) {
-        // Replace screen share track back to camera
-        const replacePromises = Array.from(this.peerConnections.entries()).map(async ([userId, pc]) => {
-          try {
-            const sender = pc.getSenders().find((s) => s.track && s.track.kind === 'video')
-            if (sender) {
-              await sender.replaceTrack(videoTrack)
+      if (originalStream) {
+        cameraStream = originalStream
+      } else {
+        try {
+          cameraStream = await this.getUserMedia(this.callState.callType === 'video')
+        } catch (error) {
+      console.warn('Could not get camera stream after stopping screen share:', error)
+      }
+    }
+
+      const replacePromises = Array.from(this.peerConnections.entries()).map(async ([userId, pc]) => {
+        try {
+          const sender = pc.getSenders().find((s) => s.track && s.track.kind === 'video')
+          if (sender) {
+            if (cameraStream) {
+              const videoTrack = cameraStream.getVideoTracks()[0]
+              if (videoTrack) {
+                await sender.replaceTrack(videoTrack)
+              } else {
+                await sender.replaceTrack(null)
+              }
+            } else {
+              await sender.replaceTrack(null)
             }
-          } catch (error) {
-            console.error(`Error replacing track for ${userId}:`, error)
           }
-        })
+        } catch (error) {
+          console.error(`Error replacing track for ${userId}:`, error)
+        }
+      })
 
-        await Promise.all(replacePromises)
+      await Promise.all(replacePromises)
 
+      if (cameraStream) {
         if (!originalStream) {
           this.localStream = cameraStream
           this.callState.localStream = cameraStream
         }
 
-        // Stop and clear screen share stream
-        if (this.callState.screenShareStream) {
-          this.callState.screenShareStream.getTracks().forEach((track) => track.stop())
-          this.callState.screenShareStream = null
-        }
-
-        this.callState.isScreenSharing = false
-        this.notifyStateChange()
+        const hasVideo = cameraStream.getVideoTracks().length > 0
+        this.callState.isVideoEnabled = hasVideo && this.callState.callType === 'video'
+        this.callState.participants.forEach((participant, userId) => {
+          if (participant.socketId === socket.id) {
+            participant.isVideoEnabled = this.callState.isVideoEnabled
+            this.callState.participants.set(userId, participant)
+          }
+        })
+      } else {
+        this.callState.isVideoEnabled = false
+        this.callState.participants.forEach((participant, userId) => {
+          if (participant.socketId === socket.id) {
+            participant.isVideoEnabled = false
+            this.callState.participants.set(userId, participant)
+          }
+        })
       }
+
+      // Notify other participants about video state change
+      if (this.callState.callId) {
+        socket.emit(SOCKET.Emitters.Toggle_Video, {
+          callId: this.callState.callId,
+          isVideoEnabled: this.callState.isVideoEnabled,
+        })
+      }
+
+      this.notifyStateChange()
+      this.notifyParticipantUpdate()
     } catch (error) {
       console.error('Error stopping screen share:', error)
+      this.callState.isScreenSharing = false
+      this.notifyStateChange()
     }
   }
 
@@ -727,12 +788,8 @@ private async getUserMedia(includeVideo: boolean): Promise<MediaStream | null> {
     const stream = await navigator.mediaDevices.getUserMedia(constraints)
     return stream
   } catch (error: any) {
-    console.error('Error getting user media:', error)
-
+    toaster('warn', 'Camera not available. Video call started with your camera off.')
     if (includeVideo) {
-      console.warn('Video access denied or not available, falling back to audio-only')
-      toaster('warn', 'Camera not available. You will join with audio only, but can see others\' video.')
-
       try {
         const audioOnlyConstraints: MediaStreamConstraints = {
           audio: {
@@ -743,9 +800,6 @@ private async getUserMedia(includeVideo: boolean): Promise<MediaStream | null> {
           video: false,
         }
         const audioStream = await navigator.mediaDevices.getUserMedia(audioOnlyConstraints)
-        
-        // Important: Don't change the call type here - keep it as 'video' so others' video is displayed
-        // Only set local video state to false
         return audioStream
       } catch (audioError: any) {
         console.error('Audio access also failed:', audioError)

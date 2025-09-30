@@ -24,28 +24,39 @@ const SocketProvider = ({ children }: SocketProviderProps) => {
         socket.emit(SOCKET.Emitters.Join_Room, user.id)
       }
 
+      const handleConnectError = (error: Error) => {
+        console.error('Socket connection failed:', error)
+        // Optionally retry connection or notify user
+      }
+
       socket.on('connect', handleConnect)
+      socket.on('connect_error', handleConnectError)
+
+      // If socket is already connected, emit join-room immediately
       if (socket.connected) {
-        handleConnect()
+        socket.emit(SOCKET.Emitters.Join_Room, user.id)
       }
 
       // Set up heartbeat for status updates
-      if (socket.connected && user?.id) {
+      if (user?.id) {
         heartbeatInterval = setInterval(() => {
-          socket.emit(SOCKET.Emitters.Request_Status_Update)
+          if (socket.connected) {
+            socket.emit(SOCKET.Emitters.Request_Status_Update)
+          }
         }, CHAT_CONSTANTS.USER_STATUS_HEARTBEAT) // Every 5 minutes
       }
 
+      storage.removeItem(STORAGE_KEYS.ADDING_TEAM)
+
       return () => {
         socket.off('connect', handleConnect)
+        socket.off('connect_error', handleConnectError)
         if (heartbeatInterval) {
           clearInterval(heartbeatInterval)
         }
       }
     }
-    storage.removeItem(STORAGE_KEYS.ADDING_TEAM)
-  }, [user, token, socket, storage])
-
+  }, [user, user?.id, token, socket, storage])
   return <>{children}</>
 }
 

@@ -148,17 +148,25 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
               </div>
             )}
             <div className={`chat-messages ${!parentMessage ? 'flex-between' : 'replied-message'}`}>
+              {parentMessage && !isEditing && (
+                <ReplyMessagePreview
+                  parentMessage={parentMessage}
+                  onClick={() => redirectToParentMes(parentMessage)}
+                  isLastMessage={isLastMessage}
+                  message={message}
+                />
+              )}
               {isEditing ? (
                 <EditMessageInput message={message} onCancel={handleCancelEdit} onSave={handleCancelEdit} />
               ) : (
                 <div
                   className="chat-messages-width"
-                  // style={{
-                  //   display: 'inline-flex',
-                  //   justifyContent: 'end',
-                  //   position: 'relative',
-                  //   maxWidth: '50%',
-                  // }}
+                // style={{
+                //   display: 'inline-flex',
+                //   justifyContent: 'end',
+                //   position: 'relative',
+                //   maxWidth: '50%',
+                // }}
                 >
                   {children}
                   {/* {!isEditing && !hideActions && isHovered && ( */}
@@ -176,16 +184,7 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
                 </div>
               )}
 
-              {parentMessage && !isEditing && (
-                <ReplyMessagePreview
-                  parentMessage={parentMessage}
-                  onClick={() => redirectToParentMes(parentMessage)}
-                  isLastMessage={isLastMessage}
-                  message={message}
-                />
-              )}
-
-              {!hideStatus && !parentMessage && (
+              {!hideStatus && (
                 <div className="common-flex gap-2">
                   {/* {message.isPinned && (
                     <div className="chat-content-pinned">

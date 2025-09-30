@@ -80,8 +80,8 @@ const Reminders = () => {
   }
 
   const now = new Date()
-  const upcomingReminders = reminders.filter((reminder) => !reminder.is_sent && new Date(reminder.remind_at) > now)
-  const completedReminders = reminders.filter((reminder) => reminder.is_sent || new Date(reminder.remind_at) <= now)
+  const upcomingReminders = reminders?.filter((reminder) => !reminder?.is_sent && new Date(reminder?.remind_at) > now)
+  const completedReminders = reminders?.filter((reminder) => reminder?.is_sent || new Date(reminder?.remind_at) <= now)
 
   if (isLoading) {
     return <div className="reminder-section custom-scrollbar">Loading reminders...</div>

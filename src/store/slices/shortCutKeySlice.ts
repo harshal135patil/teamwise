@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit'
+import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 import { ShortCutKeyState } from '../../types'
 
 const initialState: ShortCutKeyState = {
@@ -13,8 +13,8 @@ const shortCutKeySlice = createSlice({
     setSearchModal(state) {
       state.searchModal = !state.searchModal
     },
-    setSearchInput(state) {
-      state.searchInput = !state.searchInput
+    setSearchInput(state, action: PayloadAction<boolean | undefined>) {
+      state.searchInput = typeof action.payload === 'boolean' ? action.payload : !state.searchInput
     },
   },
 })

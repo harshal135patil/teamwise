@@ -457,7 +457,6 @@ const ChatArea = ({
       nextIndex++
     }
 
-    console.log('message.reactions', message.reactions.length)
     return (
       <li
         key={`message-${message.id}-${sectionLabel}-${msgIndex}`}

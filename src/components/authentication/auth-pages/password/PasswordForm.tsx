@@ -38,6 +38,9 @@ const PasswordForm = () => {
         if (result.teamId || updatedTeamList?.teams?.length) {
           dispatch(setScreen('welcome'))
         } else if (!result.teamId) {
+          if (result.isProfileUpdated) {
+            storage.setItem(STORAGE_KEYS.ADDING_TEAM, true)
+          }
           dispatch(setScreen('createTeam'))
         } else {
           dispatch(setScreen('webScreen'))

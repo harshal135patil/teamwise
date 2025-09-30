@@ -11,7 +11,7 @@ import SocketProvider from './layout/web/components/SocketProvider'
 import Router from './routers'
 import { AcknowledgementModal } from './shared/modal'
 import { useAppSelector } from './store/hooks'
-import { setToolSidebarToggle } from './store/slices/admin/layoutSlice'
+import { setSidebarToggle, setToolSidebarToggle, toggleSidebar } from './store/slices/admin/layoutSlice'
 import { setUserData } from './store/slices/authSlice'
 import { setSearchInput, setSearchModal } from './store/slices/shortCutKeySlice'
 import { hidePermissionModal } from './store/slices/teamSettingSlice'
@@ -24,10 +24,13 @@ function AppContent() {
   const isAdmin = window.location.pathname.startsWith('/admin')
   const dispatch = useDispatch()
   const { permissionModal } = useAppSelector((state) => state.teamSetting)
+  const { screen } = useAppSelector((store) => store.screen)
+  const { team } = useAppSelector((store) => store.team)
+  console.log("🚀 ~ AppContent ~ team:", team)
   const { mixBackgroundLayout, adminMode } = useAppSelector((store) => store.theme)
   const { toolSidebarToggle } = useAppSelector((store) => store.admin_layout)
   const token = getToken()
-  const { data } = queries.useGetUserDetails({ enabled: !!token })
+  const { data, refetch } = queries.useGetUserDetails({ enabled: false })
 
   useEffect(() => {
     if (data) {
@@ -35,6 +38,10 @@ function AppContent() {
       dispatch(setUserData(data?.user))
     }
   }, [data])
+
+  useEffect(() => {
+    if (token) refetch()
+  }, [screen, team])
 
   useEffect(() => {
     if (isAdmin) {
@@ -52,9 +59,23 @@ function AppContent() {
       document.body.classList.add('dark')
       document.body.classList.remove('dark-sidebar', 'light')
     }
-  }, [adminMode])
+  }, [adminMode, mixBackgroundLayout])
 
   useAccountSockets()
+
+  useEffect(() => {
+    const handleResize = () => {
+      const width = window.innerWidth
+      if (width <= 991) dispatch(toggleSidebar(false))
+      dispatch(setSidebarToggle(width >= 768))
+      dispatch(setToolSidebarToggle(width >= 768))
+      dispatch(toggleSidebar(width >= 1200))
+    }
+
+    handleResize()
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [dispatch])
 
   useHotkeys('ctrl+shift+f', () => dispatch(setSearchModal()))
   useHotkeys('shift+f', () => dispatch(setSearchInput()))

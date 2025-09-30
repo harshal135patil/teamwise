@@ -35,7 +35,7 @@ const Profile = () => {
         }}
       >
         <Row>
-          <Col md="4">
+          <Col lg="4">
             <div className="profile-bg">
               <div className="user-image">
                 <div className="avatar position-relative mb-4">
@@ -80,7 +80,7 @@ const Profile = () => {
             </div>
           </Col>
 
-          <Col md="8">
+          <Col lg="8">
             <EditProfileForm profileImageFile={profileImageFile} />
           </Col>
         </Row>

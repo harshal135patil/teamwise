@@ -98,6 +98,14 @@ export interface AccountPayload {
   email?: string
 }
 
+export interface ChannelProfilePayload {
+  name?: string
+  avatar?: string
+  description: string
+  type: string
+  id: ID
+}
+
 export interface UpdatePasswordPayload {
   password: string
   old_password: string
@@ -427,4 +435,9 @@ export interface UnmuteChatPayload {
 
 export interface CustomFieldPayload {
   value: string
+}
+
+export interface ReminderApiResponse {
+  message: string
+  data: Reminder[]
 }

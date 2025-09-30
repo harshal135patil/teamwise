@@ -22,7 +22,8 @@ export interface LoginResponse {
   showTeamsScreen: boolean
   teamId: number | null
   teamMemberRole: string | null,
-  teamCustomField:  any
+  teamCustomField:  any,
+  isProfileUpdated:boolean
   user?: {
     id: number
     name: string

@@ -154,15 +154,17 @@ const Renderer = memo(({ value, mentions = [], message, hideIcon = false }: Rend
             {expanded ? 'Read less' : 'Read more'}
           </span>
         )}
-        {message?.isPinned && !hideIcon && (
-          <div className="chat-content-pinned">
-            <SvgIcon iconId="pin" className="common-svg-hw-btn" />
-          </div>
-        )}
-        {message?.isFavorite && !hideIcon && (
-          <SvgIcon className={`common-svg-hw-btn ${message?.isFavorite ? 'star-svg' : ''}`} iconId="star" />
-        )}
-        {!hideIcon && <span className="visible-chat-time">{msgTime}</span>}
+        <div className='chat-pinned-box'>
+          {message?.isPinned && !hideIcon && (
+            <div className="chat-content-pinned">
+              <SvgIcon iconId="pin" className="common-svg-hw-btn" />
+            </div>
+          )}
+          {message?.isFavorite && !hideIcon && (
+            <SvgIcon className={`common-svg-hw-btn ${message?.isFavorite ? 'star-svg' : ''}`} iconId="star" />
+          )}
+          {!hideIcon && <span className="visible-chat-time">{msgTime}</span>}
+        </div>
       </div>
     </div>
   )

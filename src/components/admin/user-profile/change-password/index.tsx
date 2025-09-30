@@ -70,7 +70,7 @@ const ChangePassword = () => {
                   <Form className="login-form">
                     <Container fluid className="mb-3">
                       <Row>
-                        <Col md="4">
+                        <Col lg="4">
                           <TextInput 
                             layout="vertical"
                             formGroupClass="margin-b-30"
@@ -92,7 +92,7 @@ const ChangePassword = () => {
                             </div>
                           </TextInput>
                         </Col>
-                        <Col md="4">
+                        <Col lg="4">
                           <TextInput
                             layout="vertical"
                             formGroupClass="margin-b-30"
@@ -114,7 +114,7 @@ const ChangePassword = () => {
                             </div>
                           </TextInput>
                         </Col>
-                        <Col md="4">
+                        <Col lg="4">
                           <TextInput
                             layout="vertical"
                             formGroupClass="margin-b-30"

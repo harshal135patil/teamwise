@@ -10,6 +10,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
+
+  &:empty {
+    display: none;
+  }
 }
 
 .common-flex-start {
@@ -19,7 +23,7 @@
 }
 
 .flex-items-end {
-  align-items: end; 
+  align-items: end;
 }
 
 .flex-items-center {
@@ -52,9 +56,10 @@
 }
 
 .avtar-md {
-  height: 45px;
-  width: 45px;
-  border-radius: 16px;
+  height: calc(38px + (45 - 38) * ((100vw - 320px) / (1920 - 320)));
+  padding: 0;
+  width: calc(38px + (45 - 38) * ((100vw - 320px) / (1920 - 320)));
+  border-radius: calc(6px + (16 - 6) * ((100vw - 320px) / (1920 - 320)));
 }
 
 .avtar-xs {
@@ -222,18 +227,18 @@
 
 /*=========== card-height ===========*/
 
-.card-height-equal {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
+// .card-height-equal {
+//   display: flex;
+//   flex-wrap: wrap;
+//   gap: 16px;
 
-  &.card {
-    flex: 1 1 calc(33.333% - 16px);
-    display: flex;
-    flex-direction: column;
-    background: rgba(var(--white), 1);
-  }
-}
+//   &.card {
+//     flex: 1 1 calc(33.333% - 16px);
+//     display: flex;
+//     flex-direction: column;
+//     background: rgba(var(--white), 1);
+//   }
+// }
 
 /*=========== SVG Styling Settings ===========*/
 
@@ -769,7 +774,8 @@ $btn-color in ((primary, variables.$primary-color), (secondary, variables.$secon
 }
 
 .form-label {
-  font-size: 16px;
+  font-size: calc(15px + (16 - 15) * ((100vw - 320px) / (1920 - 320)));
+  margin-bottom: calc(5px + (8 - 5) * ((100vw - 320px) / (1920 - 320)));
   font-weight: 500;
 }
 
@@ -819,8 +825,7 @@ input {
 
 /*======= Font-color css starts  ======= */
 
-$theme-colors: (
-  primary: variables.$primary-color,
+$theme-colors: (primary: variables.$primary-color,
   secondary: variables.$secondary-color,
   danger: variables.$danger-color,
 );
@@ -1408,8 +1413,9 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   .react-select__value-container {
-    padding: 4px 8px;
+    padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
     cursor: pointer;
+    font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
 
     .react-select__multi-value {
       background-color: variables.$tag-input-color;
@@ -1432,6 +1438,12 @@ $btn-color in ((primary, variables.$primary-color),
         padding: 8px 12px;
         cursor: pointer;
       }
+    }
+
+    .react-select__input-container {
+      margin: 0;
+      color: rgba(var(--title-color), 1);
+      padding: 0;
     }
   }
 }
@@ -1506,7 +1518,7 @@ $btn-color in ((primary, variables.$primary-color),
     border-bottom-right-radius: 8px;
   }
 
-  .file-preview-container {}
+  // .file-preview-container {}
 }
 
 .custom-vertical-tab-card {
@@ -2554,7 +2566,7 @@ $btn-color in ((primary, variables.$primary-color),
           .reminder-message-content {
             span {
               text-align: start;
-              color: rgba(var(--message-sub-title), 1);
+              color: rgba(var(--title-color), 1);
             }
           }
         }
@@ -2618,12 +2630,12 @@ $btn-color in ((primary, variables.$primary-color),
   .custom-reminder-section {
     padding: 20px 17px;
     border-radius: 8px;
-    margin-top: 0px; 
+    margin-top: 0px;
     position: absolute;
     width: 100%;
     top: 0;
     background-color: rgba(var(--white), 1);
-    justify-items: center; 
+    justify-items: center;
 
     .upcoming-reminder {
       width: 100%;
@@ -2652,10 +2664,12 @@ $btn-color in ((primary, variables.$primary-color),
     .hide-completed-toggle {
       padding: 0px !important;
       background-color: rgba(var(--primary-color), 1);
-      .common-svg-hw { 
-        fill: rgba(var(--white),1) !important;
-        stroke: unset !important; 
+
+      .common-svg-hw {
+        fill: rgba(var(--white), 1) !important;
+        stroke: unset !important;
       }
+
       &:hover {
         background-color: rgba(var(--primary-color), 1) !important;
 
@@ -2833,7 +2847,7 @@ $btn-color in ((primary, variables.$primary-color),
       justify-content: space-between;
       justify-items: center;
       padding: 12px 16px;
-      margin: 16px 0 8px 0; 
+      margin: 16px 0 8px 0;
       cursor: pointer;
       color: #8b8d98;
       font-size: 12px;
@@ -2844,7 +2858,7 @@ $btn-color in ((primary, variables.$primary-color),
       transition: all 0.2s ease;
     }
 
-    
+
 
     .toggle-text {
       flex: 1;
@@ -2873,7 +2887,7 @@ $btn-color in ((primary, variables.$primary-color),
       background-color: unset !important;
       display: flex;
       align-items: start;
-      flex-direction: column; 
+      flex-direction: column;
 
       .upcoming-reminder {
         margin-top: 0px;
@@ -2888,6 +2902,7 @@ $btn-color in ((primary, variables.$primary-color),
       .hide-completed-toggle {
         width: 100%;
         padding: 9px 19px 9px 15px !important;
+
         .toggle-text {
           color: rgba(var(--white), 1) !important;
         }
@@ -2915,10 +2930,12 @@ $btn-color in ((primary, variables.$primary-color),
     }
   }
 }
+
 .custom-subtitle {
   color: rgba(var(--text-color), 1);
-  cursor: pointer; 
+  cursor: pointer;
 }
+
 .reminder-loader {
   color: rgba(var(--white), 1) !important;
 }
@@ -3962,44 +3979,43 @@ $btn-color in ((primary, variables.$primary-color),
   display: flex;
   align-items: center;
   cursor: pointer;
-  padding: 2px 6px;
-  border-radius: 12px;
+  padding: calc(0px + (2 - 0) * ((100vw - 320px) / (1920 - 320))) 6px;
+  border-radius: calc(8px + (12 - 8) * ((100vw - 320px) / (1920 - 320)));
   border: 1px solid rgba(var(--border-color-tab), 1);
   background-color: rgba(var(--white), 1);
 
-}
+  .emoji {
+    font-size: 20px;
+    margin-right: calc(3px + (6 - 3) * ((100vw - 320px) / (1920 - 320)));
+  }
 
-.reaction-emoji .emoji {
-  font-size: 20px;
-  margin-right: 6px;
-}
-
-.reaction-emoji .count {
-  font-weight: 400;
-  font-size: 12px;
-  color: rgba(var(--tag-color), 1);
+  .count {
+    font-weight: 400;
+    font-size: 12px;
+    color: rgba(var(--tag-color), 1);
+  }
 }
 
 .reaction-details {
   display: flex;
   align-items: center;
   cursor: pointer;
-}
 
-.reaction-details .reactor-badge {
-  background: rgba(var(--secondary-color), 1);
-  color: rgba(var(--white), 1);
-  border-radius: 12px;
-  padding: 2px 8px;
-  font-size: 12px;
-  white-space: nowrap;
-  margin-right: 6px;
-}
+  .reactor-badge {
+    background: rgba(var(--secondary-color), 1);
+    color: rgba(var(--white), 1);
+    border-radius: 12px;
+    padding: 2px 8px;
+    font-size: 12px;
+    white-space: nowrap;
+    margin-right: 6px;
+  }
 
-.reaction-details .other-count {
-  color: rgba(var(--tag-color), 1);
-  font-size: 12px;
-  white-space: nowrap;
+  .other-count {
+    color: rgba(var(--tag-color), 1);
+    font-size: 12px;
+    white-space: nowrap;
+  }
 }
 
 .my-reaction {
@@ -4024,9 +4040,12 @@ $btn-color in ((primary, variables.$primary-color),
 .chat-item-data.sent {
   .chat-content {
     .message-reactions {
+      inset: unset;
       position: absolute;
-      right: -3px;
-      top: 50px;
+      right: 7px;
+      bottom: -10px;
+      margin: 0;
+      z-index: 1;
 
       .my-reaction {
         background-color: rgba(var(--white), 1);
@@ -4403,7 +4422,19 @@ $btn-color in ((primary, variables.$primary-color),
 
 .search-modal-container {
   .modal-header {
-    border-bottom: 1px solid rgba(var(--border-color-tab), 1) !important;
+    border-bottom: 1px solid rgba(var(--light-border-color), 1) !important;
+    padding: calc(12px + (16 - 12) * ((100vw - 320px) / (1920 - 320)));
+
+    .modal-title {
+      font-size: calc(20px + (22 - 20) * ((100vw - 320px) / (1920 - 320)));
+    }
+
+    .btn-close {
+      position: relative;
+      inset: unset;
+      margin: 0 0 0 auto;
+      background-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
+    }
   }
 
   .modal-content {
@@ -4412,15 +4443,15 @@ $btn-color in ((primary, variables.$primary-color),
     flex-direction: column;
 
     .modal-body {
-      padding: 16px !important;
+      padding: calc(12px + (16 - 12) * ((100vw - 320px) / (1920 - 320))) !important;
 
       .search-modal {
         .date-aligns {
-          display: flex;
-          gap: 10px;
-          align-items: start;
-          justify-content: space-between;
-          flex-direction: column;
+          // display: flex;
+          // // gap: 4px;
+          // align-items: start;
+          // justify-content: space-between;
+          // flex-direction: column;
 
           .react-datepicker-wrapper {
             width: 100%;
@@ -4431,11 +4462,44 @@ $btn-color in ((primary, variables.$primary-color),
           }
         }
 
+        .react-select__control {
+          border-color: rgba(var(--light-border-color), 1) !important;
+
+          .css-1u9des2-indicatorSeparator {
+            background-color: rgba(var(--light-border-color), 1) !important;
+          }
+        }
+
+        .react-datepicker {
+          border-color: rgba(var(--light-border-color), 1);
+
+        }
+
+        .react-datepicker__triangle {
+          stroke: rgba(var(--light-border-color), 1);
+        }
+
         .react-datepicker-popper[data-placement^='bottom'] {
           .react-datepicker__triangle {
             fill: rgba(var(--white), 1);
             color: rgba(var(--white), 1);
+            margin-bottom: -1px;
           }
+        }
+
+        .react-datepicker-popper[data-placement^=top] {
+          .react-datepicker__triangle {
+            margin-top: -1px;
+            fill: rgba(var(--white), 1);
+            color: rgba(var(--white), 1);
+          }
+        }
+
+        .form-control {
+          padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
+          border: 1px solid rgba(var(--search-input-color), 1);
+          border-radius: calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320)));
+          font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
         }
 
         // Header section
@@ -4544,13 +4608,16 @@ $btn-color in ((primary, variables.$primary-color),
           .react-datepicker__day {
             width: 36px;
             height: 36px;
-            line-height: 36px;
-            border-radius: 8px;
+            line-height: 1.3;
+            border-radius: calc(5px + (8 - 5) * ((100vw - 320px) / (1920 - 320)));
             font-size: 14px;
             color: rgba(var(--text-color), 1);
             margin: 2px;
             cursor: pointer;
             transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
 
             &:hover {
               background-color: rgba(var(--secondary-color), 0.1);
@@ -4605,6 +4672,7 @@ $btn-color in ((primary, variables.$primary-color),
 
 .search-input-section {
   display: flex;
+  // margin-bottom: 20px;
   align-items: center;
 
   .search-box {
@@ -4612,26 +4680,40 @@ $btn-color in ((primary, variables.$primary-color),
 
     input {
       width: 100%;
-      padding: 6px 13px;
-      border: 1px solid rgba(var(--primary-color), 0.5);
-      border-radius: 8px 0 0 8px;
+      padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
+      border: 1px solid rgba(var(--light-border-color), 1);
+      border-radius: calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320))) 0 0 calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320)));
       background-color: rgba(var(--white), 1);
-      color: rgba(var(--primary-color), 1);
+      color: rgba(var(--title-color), 1);
+      font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
 
       &:focus {
         outline: none;
       }
 
       &::placeholder {
-        color: rgba(var(--primary-color), 1);
+        color: rgba(var(--sidebar-text-color), 1);
       }
     }
   }
 
   button {
-    border-radius: 0 8px 8px 0;
+    border-radius: 0 calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320))) calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320))) 0;
+    padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
+    margin-left: -1px;
     background-color: rgba(var(--primary-color), 1) !important;
     border-color: rgba(var(--primary-color), 1) !important;
+    font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
+
+    &:hover,
+    &:active {
+      background-color: rgba(var(--white), 1) !important;
+      color: rgba(var(--primary-color), 1) !important;
+    }
+
+    &:focus-visible {
+      box-shadow: none;
+    }
   }
 }
 
@@ -4678,7 +4760,7 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 .message-content {
-  margin-bottom: 8px;
+  // margin-bottom: 8px;
   line-height: 1.4;
 }
 
@@ -5545,10 +5627,10 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 .recent-default {
-  .files-accordion-container {
-    height: 430px;
-    overflow-y: auto;
-  }
+  // .files-accordion-container {
+  //   height: 430px;
+  //   overflow-y: auto;
+  // }
 
   @media (max-width: 425px) {
     .files-accordion-container {
@@ -5560,7 +5642,7 @@ $btn-color in ((primary, variables.$primary-color),
 
 .files-accordion-content {
   padding: 16px;
-  height: 200px;
+  height: calc(100vh - 288px);
   overflow: auto;
   background: rgba(var(--white-bg-header), 1);
   border-top: 1px solid rgba(var(--white-bg-header), 1);
@@ -6596,15 +6678,15 @@ $btn-color in ((primary, variables.$primary-color),
 
   &.received {
     &:has(:not(.grouped-messages)) {
-      .message-align {
-        .chat-content {
-          .chat-messages {
-            .message-sub-title {
-              // border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) 0 !important;
-            }
-          }
-        }
-      }
+      // .message-align {
+      //   .chat-content {
+      //     .chat-messages {
+      //       .message-sub-title {
+      //         // border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) 0 !important;
+      //       }
+      //     }
+      //   }
+      // }
 
       .chat-content {
         .message-reactions {
@@ -6645,17 +6727,17 @@ $btn-color in ((primary, variables.$primary-color),
       }
     }
 
-    &:has(.grouped-messages) {
-      .message-align {
-        .chat-content {
-          .chat-messages {
-            .message-sub-title {
-              // border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
-            }
-          }
-        }
-      }
-    }
+    // &:has(.grouped-messages) {
+    //   .message-align {
+    //     .chat-content {
+    //       .chat-messages {
+    //         .message-sub-title {
+    //           // border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
+    //         }
+    //       }
+    //     }
+    //   }
+    // }
 
     &.reminder-message {
       // .chat-item {
@@ -6673,16 +6755,16 @@ $btn-color in ((primary, variables.$primary-color),
         align-items: center;
       }
 
-      .message-align {
-        .chat-content {
-          // .chat-messages-reminder {
-          //   justify-content: flex-end;
-          //   position: relative;
-          //   max-width: 100%;
-          //   flex-direction: column;
-          // }
-        }
-      }
+      // .message-align {
+      //   .chat-content {
+      //     // .chat-messages-reminder {
+      //     //   justify-content: flex-end;
+      //     //   position: relative;
+      //     //   max-width: 100%;
+      //     //   flex-direction: column;
+      //     // }
+      //   }
+      // }
     }
 
     .chat-item {
@@ -6714,17 +6796,17 @@ $btn-color in ((primary, variables.$primary-color),
       }
     }
 
-    &:has(:not(.grouped-messages)) {
-      .chat-item {
-        .chat-content {
-          .chat-messages {
-            .message-sub-title {
-              // border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) 0 calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
-            }
-          }
-        }
-      }
-    }
+    // &:has(:not(.grouped-messages)) {
+    //   .chat-item {
+    //     .chat-content {
+    //       .chat-messages {
+    //         .message-sub-title {
+    //           // border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) 0 calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
+    //         }
+    //       }
+    //     }
+    //   }
+    // }
 
     .chat-item {
       margin-left: auto;
@@ -6765,7 +6847,7 @@ $btn-color in ((primary, variables.$primary-color),
           background-color: rgba(var(--primary-color), 0.2);
 
           .chat-messages {
-            padding: 4px 7px 4px 5px !important;
+            padding: calc(8px + 5 * (100vw - 320px) / 1600) calc(10px + 5 * (100vw - 320px) / 1600) !important;
 
             .chat-messages-width {
               .reminder-message-content {
@@ -6776,6 +6858,12 @@ $btn-color in ((primary, variables.$primary-color),
                   -webkit-line-clamp: 1;
                   -webkit-box-orient: vertical;
                   white-space: normal;
+                }
+              }
+
+              .reply-preview {
+                &::before {
+                  background-color: rgba(var(--primary-color), 1);
                 }
               }
             }
@@ -6793,32 +6881,32 @@ $btn-color in ((primary, variables.$primary-color),
       margin: 0px;
     }
 
-    &:has(.grouped-messages) {
-      .chat-item {
-        .chat-content {
-          .chat-messages {
-            .message-sub-title {
-              // border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
-            }
-          }
-        }
-      }
-    }
+    // &:has(.grouped-messages) {
+    //   .chat-item {
+    //     .chat-content {
+    //       .chat-messages {
+    //         .message-sub-title {
+    //           // border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
+    //         }
+    //       }
+    //     }
+    //   }
+    // }
   }
 
   .grouped-messages {
     .chat-item-data {
-      &:last-child {
-        .chat-content-list {
-          .chat-content {
-            .chat-messages {
-              .message-sub-title {
-                // border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) 0 !important;
-              }
-            }
-          }
-        }
-      }
+      // &:last-child {
+      //   .chat-content-list {
+      //     .chat-content {
+      //       .chat-messages {
+      //         .message-sub-title {
+      //           // border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) 0 !important;
+      //         }
+      //       }
+      //     }
+      //   }
+      // }
 
       .chat-content-list {
         .chat-content {
@@ -6887,7 +6975,7 @@ $btn-color in ((primary, variables.$primary-color),
             width: 100%;
             justify-content: start;
             display: flex;
-            flex-direction: column-reverse;
+            flex-direction: column;
             align-items: start;
             gap: 6px;
           }
@@ -6926,15 +7014,15 @@ $btn-color in ((primary, variables.$primary-color),
             padding: 0px 0px 4px 5px !important;
           }
 
-          .message-sub-title {
-            // border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
-          }
+          // .message-sub-title {
+          //   // border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
+          // }
 
           &.replied-message {
             width: 100%;
             justify-content: end;
             display: flex;
-            flex-direction: column-reverse;
+            flex-direction: column;
             align-items: end;
 
             .reply-preview {
@@ -6971,6 +7059,33 @@ $btn-color in ((primary, variables.$primary-color),
           align-items: center;
           text-align: end;
           justify-content: end;
+
+          .chat-pinned-box {
+            display: flex;
+            align-items: center;
+            // flex-direction: row-reverse;
+            justify-content: flex-end;
+            gap: 4px;
+
+            .common-svg-hw-btn {
+              height: 16px;
+              width: 16px;
+            }
+
+            .chat-content-pinned {
+              font-size: unset;
+              line-height: 1;
+            }
+
+            .visible-chat-time {
+              margin: 0;
+              min-width: unset !important;
+              display: inline-block;
+              width: unset;
+              font-size: 12px;
+              line-height: 1;
+            }
+          }
         }
       }
     }
@@ -6981,17 +7096,18 @@ $btn-color in ((primary, variables.$primary-color),
       }
     }
 
-    &:has(:not(.grouped-messages)) {
-      .message-align {
-        .chat-content {
-          .chat-messages {
-            .message-sub-title {
-              // border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) 0 calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
-            }
-          }
-        }
-      }
-    }
+
+    // &:has(:not(.grouped-messages)) {
+    //   .message-align {
+    //     .chat-content {
+    //       .chat-messages {
+    //         .message-sub-title {
+    //           // border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) 0 calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
+    //         }
+    //       }
+    //     }
+    //   }
+    // }
   }
 
   &.received {
@@ -7000,8 +7116,32 @@ $btn-color in ((primary, variables.$primary-color),
 
       .message-reactions-added {
         .message-reactions {
-          position: absolute !important;
-          top: 52px !important;
+          // position: absolute !important;
+          // top: 52px !important;
+
+          inset: unset;
+          position: absolute;
+          left: 7px;
+          bottom: -10px;
+          margin: 0;
+          z-index: 1;
+
+          .my-reaction {
+            position: relative;
+            // z-index: 0;
+            overflow: hidden;
+
+            &::before {
+              content: "";
+              z-index: -1;
+              position: absolute;
+              top: 0;
+              left: 0;
+              width: 100%;
+              height: 100%;
+              background-color: rgba(var(--white), 1);
+            }
+          }
         }
       }
     }
@@ -7032,7 +7172,7 @@ $btn-color in ((primary, variables.$primary-color),
             width: 100%;
             justify-content: end;
             display: flex;
-            flex-direction: column-reverse;
+            flex-direction: column;
             align-items: end;
 
             .reply-preview {
@@ -7044,7 +7184,7 @@ $btn-color in ((primary, variables.$primary-color),
                   -webkit-line-clamp: 2;
                   -webkit-box-orient: vertical;
                   white-space: normal;
-                  text-align: start; 
+                  text-align: start;
                 }
               }
             }
@@ -7132,7 +7272,7 @@ $btn-color in ((primary, variables.$primary-color),
 .favmsg {
   overflow-y: auto;
   height: calc(100vh - 66px);
-  padding: 20px 0 !important;
+  padding: calc(8px + (20 - 8) * ((100vw - 320px) / (1920 - 320))) 0 calc(15px + (20 - 15) * ((100vw - 320px) / (1920 - 320))) !important;
 
   >.fw-medium {
     padding: 10px 10px;
@@ -7147,8 +7287,8 @@ $btn-color in ((primary, variables.$primary-color),
       margin-bottom: 6px;
       background-color: rgba(var(--primary-color), 0.1);
       padding: 6px;
-      border-radius: 8px;
-      border-left: 4px solid rgba(var(--primary-color), 1);
+      border-radius: calc(6px + (8 - 6) * ((100vw - 320px) / (1920 - 320)));
+      border-left: calc(3px + (4 - 3) * ((100vw - 320px) / (1920 - 320))) solid rgba(var(--primary-color), 1);
 
       .profile-aligns {
         display: flex;
@@ -7165,10 +7305,13 @@ $btn-color in ((primary, variables.$primary-color),
 
         .chat-time {
           color: rgba(var(--gray-medium), 1);
+          font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
         }
 
         svg {
           fill: rgba(var(--light-yellow-color), 1);
+          width: calc(14px + (18 - 14) * ((100vw - 320px) / (1920 - 320)));
+          height: calc(14px + (18 - 14) * ((100vw - 320px) / (1920 - 320)));
         }
       }
     }
@@ -7189,6 +7332,7 @@ $btn-color in ((primary, variables.$primary-color),
     .message-sub-title {
       p {
         margin: 0;
+        font-size: calc(15px + (16 - 15) * ((100vw - 320px) / (1920 - 320)));
         word-wrap: break-word;
       }
     }
@@ -7397,17 +7541,45 @@ $btn-color in ((primary, variables.$primary-color),
     .chat-list {
       .grouped-messages {
         .chat-item-data {
+          .chat-pinned-box {
+            display: flex;
+            align-items: center;
+            // flex-direction: row-reverse;
+            justify-content: flex-end;
+            gap: 4px;
+
+            .common-svg-hw-btn {
+              height: 16px;
+              width: 16px;
+              fill: rgba(var(--gray-medium), 1);
+            }
+
+            .chat-content-pinned {
+              font-size: unset;
+              line-height: 1;
+            }
+
+            .visible-chat-time {
+              margin: 0;
+              min-width: unset !important;
+              display: inline-block;
+              width: unset;
+              font-size: 12px;
+              line-height: 1;
+            }
+          }
+
           &:last-child {
             .chat-content {
               .message-sub-title {
-                border-radius: 16px 4px 16px 16px !important;
+                border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) !important;
               }
             }
           }
 
           .chat-content {
             .message-sub-title {
-              border-radius: 16px 4px 4px 16px !important;
+              border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px 4px calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) !important;
             }
           }
         }
@@ -7416,7 +7588,7 @@ $btn-color in ((primary, variables.$primary-color),
       .chat-item {
         .chat-content {
           .message-sub-title {
-            border-radius: 16px 16px 4px 16px !important;
+            border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) !important;
           }
         }
       }
@@ -7429,9 +7601,10 @@ $btn-color in ((primary, variables.$primary-color),
   text-overflow: ellipsis;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5; 
+  -webkit-line-clamp: 5;
   max-height: auto;
 }
+
 /* Screen Share Picture-in-Picture Modal Styles */
 .screen-share-pip-modal {
   position: fixed;
@@ -7464,6 +7637,7 @@ $btn-color in ((primary, variables.$primary-color),
     transform: translateX(100%);
     opacity: 0;
   }
+
   to {
     transform: translateX(0);
     opacity: 1;
@@ -7527,12 +7701,14 @@ $btn-color in ((primary, variables.$primary-color),
 .pip-video-container {
   position: relative;
   width: 100%;
-  height: 225px; /* 16:9 aspect ratio for 400px width */
+  height: 225px;
+  /* 16:9 aspect ratio for 400px width */
   background: #000;
 }
 
 .screen-share-pip-modal.fullscreen .pip-video-container {
-  height: calc(100% - 48px); /* Subtract header height */
+  height: calc(100% - 48px);
+  /* Subtract header height */
 }
 
 .pip-video {
@@ -7570,10 +7746,13 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 @keyframes pulse {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 1;
     transform: scale(1);
   }
+
   50% {
     opacity: 0.7;
     transform: scale(1.1);
@@ -7612,9 +7791,12 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 @keyframes fadeInOut {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.8;
   }
+
   50% {
     opacity: 0.4;
   }
@@ -7633,16 +7815,16 @@ $btn-color in ((primary, variables.$primary-color),
     right: 10px;
     top: 10px;
   }
-  
+
   .screen-share-pip-modal.fullscreen {
     width: 95vw;
     height: 70vh;
   }
-  
+
   .pip-video-container {
     height: 200px;
   }
-  
+
   .pip-header {
     padding: 10px 12px;
     font-size: 13px;
@@ -7655,7 +7837,7 @@ $btn-color in ((primary, variables.$primary-color),
     background: #2d3748;
     border-color: #4a5568;
   }
-  
+
   .pip-overlay {
     background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
   }

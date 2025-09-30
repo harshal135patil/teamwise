@@ -14,7 +14,6 @@ const userRole =
   storage.getItem(STORAGE_KEYS.Team_Member_Role) ||
   storage.getItem(STORAGE_KEYS.USER_TEAM_DATA)?.role ||
   TeamRole.Member
-console.log("🚀 ~ userRole:", userRole,storage.getItem(STORAGE_KEYS.Team_Member_Role))
 const isAdmin = userRole === TeamRole.Admin
 
 const LoadingSpinner = () => (

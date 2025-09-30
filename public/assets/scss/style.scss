@@ -70,10 +70,12 @@ body,
     margin-bottom: 8px;
     padding: 8px;
   }
+
   50% {
     opacity: 0.5;
     transform: translateX(-20px) scale(0.95);
   }
+
   100% {
     opacity: 0;
     transform: translateX(-50px) scale(0.9);
@@ -91,11 +93,13 @@ body,
     transform: translateX(0);
     filter: blur(0px);
   }
+
   50% {
     opacity: 0.6;
     transform: translateX(-15px);
     filter: blur(1px);
   }
+
   100% {
     opacity: 0;
     transform: translateX(-30px);
@@ -110,13 +114,16 @@ body,
 
 @keyframes contentCollapse {
   0% {
-    max-height: 200px; /* Adjust based on your typical message height */
+    max-height: 200px;
+    /* Adjust based on your typical message height */
     opacity: 1;
   }
+
   70% {
     max-height: 50px;
     opacity: 0.3;
   }
+
   100% {
     max-height: 0;
     opacity: 0;
@@ -131,13 +138,16 @@ body,
 }
 
 @keyframes deleteShake {
+
   0%,
   100% {
     transform: translateX(0);
   }
+
   25% {
     transform: translateX(-2px);
   }
+
   75% {
     transform: translateX(2px);
   }
@@ -161,6 +171,7 @@ body,
   0% {
     transform: translateX(-100%);
   }
+
   100% {
     transform: translateX(100%);
   }
@@ -181,10 +192,12 @@ body,
     opacity: 1;
     transform: scale(1);
   }
+
   50% {
     opacity: 0.7;
     transform: scale(0.98);
   }
+
   100% {
     opacity: 0;
     transform: scale(0.95);
@@ -206,11 +219,13 @@ body,
     filter: blur(0px) brightness(1);
     transform: translateY(0);
   }
+
   50% {
     opacity: 0.6;
     filter: blur(1px) brightness(0.9);
     transform: translateY(-2px);
   }
+
   100% {
     opacity: 0;
     filter: blur(3px) brightness(0.7);
@@ -239,6 +254,7 @@ body,
 
 /* Reduce motion for accessibility */
 @media (prefers-reduced-motion: reduce) {
+
   .message-deleting,
   .deleting-animation,
   .message-delete-shake,
@@ -261,6 +277,7 @@ body,
   padding: 2px 4px;
   font-weight: 500;
 }
+
 .chat-item-data {
   .system-message {
     color: rgba(var(--gray-medium), 1);
@@ -273,11 +290,11 @@ body,
     .system-message {
       color: rgba(var(--gray-medium), 1);
       line-height: 1.4;
-      font-size: 14px;
+      font-size: calc(13px + (14 - 13) * ((100vw - 320px) / (1920 - 320)));
       margin-bottom: 4px;
-      
+
       &:last-of-type {
-        margin-bottom: 8px;
+        margin-bottom: calc(5px + (8 - 5) * ((100vw - 320px) / (1920 - 320)));
       }
     }
 
@@ -285,26 +302,27 @@ body,
       background: rgba(var(--primary-color), 0.1);
       color: rgba(var(--primary-color), 1);
       border: 1px solid rgba(var(--primary-color), 0.2);
-      border-radius: 12px;
-      padding: 4px 12px;
+      border-radius: 100px;
+      padding: calc(3px + (4 - 3) * ((100vw - 320px) / (1920 - 320))) calc(10px + (12 - 10) * ((100vw - 320px) / (1920 - 320)));
       font-size: 12px;
       font-weight: 500;
       cursor: pointer;
       transition: all 0.2s ease;
-      margin-top: 4px;
-      
+      margin-top: calc(2px + (4 - 2) * ((100vw - 320px) / (1920 - 320)));
+
       &:hover {
         background: rgba(var(--primary-color), 0.15);
         border-color: rgba(var(--primary-color), 0.3);
         transform: translateY(-1px);
       }
-      
+
       &:active {
         transform: translateY(0);
       }
     }
   }
 }
+
 .mention {
   background-color: rgba(var(--light-gray-color), 1);
   color: rgba(var(--tag-color), 1);
@@ -337,6 +355,7 @@ body,
   color: #dc2626 !important;
   border: 1px solid #fca5a5 !important;
 }
+
 .text-red-500 {
   color: red;
 }
@@ -344,169 +363,171 @@ body,
 
 /* File Message Styles - like design */
 .file-message-container {
-    max-width: 320px;
-    margin: 4px 0;
+  max-width: 320px;
+  margin: 4px 0;
 }
 
 .file-attachment {
-    display: flex;
-    align-items: center;
-    padding: 12px 16px;
-    background: #ffffff;
-    border: 1px solid #e1e5e9;
-    border-radius: 8px;
-    transition: all 0.2s ease;
-    gap: 12px;
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  background: #ffffff;
+  border: 1px solid #e1e5e9;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  gap: 12px;
 }
 
 .file-attachment:hover {
-    border-color: rgba(var(--primary-color), 1);
-    background: #f8f9fa;
+  border-color: rgba(var(--primary-color), 1);
+  background: #f8f9fa;
 }
 
 .file-icon-container {
-    width: 40px;
-    height: 40px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .file-icon-emoji {
-    font-size: 20px;
-    line-height: 1;
+  font-size: 20px;
+  line-height: 1;
 }
 
 .file-info-section {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .file-name-row {
-    display: flex;
-    align-items: center;
+  display: flex;
+  align-items: center;
 }
 
 .file-name-text {
-    font-size: 14px;
-    font-weight: 600;
-    color: #1d1c1d;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow: hidden;
-    line-height: 1.2;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1d1c1d;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  line-height: 1.2;
 }
 
 .file-size-text {
-    font-size: 12px;
-    color: #616061;
-    line-height: 1.2;
+  font-size: 12px;
+  color: #616061;
+  line-height: 1.2;
 }
 
 .file-download-hint {
-    font-size: 11px;
-    color: #868686;
-    line-height: 1.2;
-    margin-top: 2px;
+  font-size: 11px;
+  color: #868686;
+  line-height: 1.2;
+  margin-top: 2px;
 }
 
 .download-indicator {
-    color: #868686;
-    flex-shrink: 0;
-    transition: color 0.2s ease;
+  color: #868686;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
 }
 
 .file-attachment:hover .download-indicator {
-    color: rgba(var(--primary-color), 1) ;
+  color: rgba(var(--primary-color), 1);
 }
 
 /* Responsive adjustments */
 @media (max-width: 480px) {
-    .file-message-container {
-        max-width: 280px;
-    }
-    
-    .file-attachment {
-        padding: 10px 12px;
-        gap: 10px;
-    }
-    
-    .file-icon-container {
-        width: 36px;
-        height: 36px;
-    }
-    
-    .file-icon-emoji {
-        font-size: 18px;
-    }
-    
-    .file-name-text {
-        font-size: 13px;
-    }
+  .file-message-container {
+    max-width: 280px;
+  }
+
+  .file-attachment {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .file-icon-container {
+    width: 36px;
+    height: 36px;
+  }
+
+  .file-icon-emoji {
+    font-size: 18px;
+  }
+
+  .file-name-text {
+    font-size: 13px;
+  }
 }
 
 // No Internet Connection Page Styles
 .no-internet-page {
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-    min-height: 100vh;
-    
-    .no-internet-icon {
-        opacity: 0.7;
-        animation: pulse 2s infinite;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  min-height: 100vh;
+
+  .no-internet-icon {
+    opacity: 0.7;
+    animation: pulse 2s infinite;
+  }
+
+  h2 {
+    font-weight: 600;
+    color: #495057;
+  }
+
+  p {
+    font-size: 1.1rem;
+    line-height: 1.5;
+  }
+
+  .btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
     }
-    
-    h2 {
-        font-weight: 600;
-        color: #495057;
-    }
-    
-    p {
-        font-size: 1.1rem;
-        line-height: 1.5;
-    }
-    
-    .btn {
-        border-radius: 8px;
-        font-weight: 500;
-        transition: all 0.3s ease;
-        
-        &:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
-        }
-    }
+  }
 }
 
 @keyframes pulse {
-    0% {
-        opacity: 0.7;
-    }
-    50% {
-        opacity: 1;
-    }
-    100% {
-        opacity: 0.7;
-    }
+  0% {
+    opacity: 0.7;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.7;
+  }
 }
 
 // Internet Connection Loading State
 .internet-connection-loading {
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-    min-height: 100vh;
-    
-    .spinner-border {
-        width: 3rem;
-        height: 3rem;
-        border-width: 0.3em;
-    }
-    
-    p {
-        font-size: 1.1rem;
-        font-weight: 500;
-    }
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  min-height: 100vh;
+
+  .spinner-border {
+    width: 3rem;
+    height: 3rem;
+    border-width: 0.3em;
+  }
+
+  p {
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
 }

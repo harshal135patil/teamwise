@@ -200,7 +200,7 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
           <TabPane tabId="3">
             <UserCustomFields customFieldValues={customFieldValues} />
           </TabPane>
-        )} 
+        )}
       </TabContent>
 
       {/* <div className="account-section">
