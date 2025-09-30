@@ -42,7 +42,7 @@ export interface CardWrapperProps {
   footer?: {
     content: ReactNode
   }
-  cardClassName?:string
+  cardClassName?: string
   className?: string
   children?: ReactNode
   cardProps?: ComponentProps<typeof Card>
@@ -192,7 +192,8 @@ export interface CheckboxProps {
 export interface AvatarProps {
   data?: {
     avatar?: string | null
-    profile_color?: string | null
+    profile_color?: string | null,
+    type:string |null
   }
   placeHolder?: string
   channel?: boolean
@@ -753,4 +754,3 @@ export interface TagInputProps {
   formGroupClass?: string
   labelClass?: string
 }
-

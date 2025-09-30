@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { SvgIcon } from '../../../../shared/icons'
-import EditProfileModal from '../../chat/modals/EditProfileModal'
+import EditProfileModal from '../../chat/modals/edit-profile'
 
 const EditProfile = () => {
   const [editProfileModal, setEditProfileModal] = useState(false)

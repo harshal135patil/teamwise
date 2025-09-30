@@ -3,36 +3,34 @@ import { FC, useState } from 'react'
 import { DM, ImageBaseUrl, ImagePath } from '../../../../../constants'
 import { SolidButton } from '../../../../../shared/button/SolidButton'
 import ChatAvatar from '../../../../../shared/image/ChatAvatar'
-import { ImageGallery, GalleryMedia } from '../../../../../shared/swiper'
+import { GalleryMedia, ImageGallery } from '../../../../../shared/swiper'
 import { useAppDispatch, useAppSelector } from '../../../../../store/hooks'
 import { addNewChat, selectChat } from '../../../../../store/slices/chatSlice'
-import { ExtendedChatItem } from '../../../../../types'
-import { Message } from '../../../../../types/common'
-
-interface UserChatPopoverProps {
-  message: Message
-  onMessageUser?: () => void
-}
+import { ExtendedChatItem, UserChatPopoverProps } from '../../../../../types'
 
 const UserChatPopover: FC<UserChatPopoverProps> = ({ message }) => {
   const { userStatus } = useAppSelector((store) => store.userStatus)
   const { allChats, selectedChat } = useAppSelector((store) => store.chat)
   const { user } = useAppSelector((store) => store.auth)
   const dispatch = useAppDispatch()
-  const userStatusData = message?.sender_id ? userStatus[message?.sender_id] : { status: 'offline', lastSeen: null };
-  const [showAvatarModal, setShowAvatarModal] = useState(false);
+  const userStatusData = message?.sender_id ? userStatus[message?.sender_id] : { status: 'offline', lastSeen: null }
+  const [showAvatarModal, setShowAvatarModal] = useState(false)
 
   // Prepare gallery data for the avatar
-  const avatarSrc = message?.sender?.avatar || `${ImagePath}/user/placeholder.png`;
-  const isPlaceholder = avatarSrc === `${ImagePath}/user/placeholder.png`;
-  
-  const galleryImages: GalleryMedia[] = isPlaceholder ? [] : [{
-    src: ImageBaseUrl + avatarSrc,
-    alt: message?.sender?.name || 'User Avatar',
-    messageId: message?.sender?.id?.toString(),
-    fileName: 'profile-photo',
-    type: 'image'
-  }];
+  const avatarSrc = message?.sender?.avatar || `${ImagePath}/user/placeholder.png`
+  const isPlaceholder = avatarSrc === `${ImagePath}/user/placeholder.png`
+
+  const galleryImages: GalleryMedia[] = isPlaceholder
+    ? []
+    : [
+        {
+          src: ImageBaseUrl + avatarSrc,
+          alt: message?.sender?.name || 'User Avatar',
+          messageId: message?.sender?.id?.toString(),
+          fileName: 'profile-photo',
+          type: 'image',
+        },
+      ]
 
   const isSelfMessage = message?.sender?.id === user?.id
   const isSelectedChat = selectedChat?.id === message?.sender?.id
@@ -76,15 +74,15 @@ const UserChatPopover: FC<UserChatPopoverProps> = ({ message }) => {
       default:
         return 'Offline'
     }
-  };
+  }
 
   const handleAvatarClick = () => {
-    setShowAvatarModal(true);
-  };
+    setShowAvatarModal(true)
+  }
 
   const handleCloseAvatarModal = () => {
-    setShowAvatarModal(false);
-  };
+    setShowAvatarModal(false)
+  }
 
   return (
     <div className="user-chat-popover-content">
@@ -136,15 +134,17 @@ const UserChatPopover: FC<UserChatPopoverProps> = ({ message }) => {
             <button className="image-close-button" onClick={handleCloseAvatarModal}>
               ✕
             </button>
-            <div style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              justifyContent: 'center', 
-              height: '100%',
-              color: '#fff', 
-              fontSize: '24px', 
-              textAlign: 'center' 
-            }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                height: '100%',
+                color: '#fff',
+                fontSize: '24px',
+                textAlign: 'center',
+              }}
+            >
               No profile photo
             </div>
           </div>

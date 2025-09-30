@@ -50,15 +50,44 @@ const teamSlice = createSlice({
       state.teamRole = action.payload?.role
       storage.setItem(STORAGE_KEYS.Team_Member_Role, action?.payload?.role)
     },
+    updateDndState: (
+      state,
+      action: {
+        payload: { userId: string | number; teamId: string | number; do_not_disturb: boolean; do_not_disturb_until: string | null }
+      },
+    ) => {
+      const { userId, do_not_disturb, do_not_disturb_until } = action.payload
+      // If this update is for the current logged-in user team data, update it locally
+      if (state.userTeamData && String(state.userTeamData.user_id) === String(userId)) {
+        state.userTeamData = {
+          ...state.userTeamData,
+          do_not_disturb,
+          do_not_disturb_until,
+        }
+        storage.setItem(STORAGE_KEYS.USER_TEAM_DATA, state.userTeamData)
+      }
+    },
     removeUserTeamData: (state) => {
       state.userTeamData = null
       storage.removeItem(STORAGE_KEYS.USER_TEAM_DATA)
+    },
+    updateMemberRoleLocal: (
+      state,
+      action: { payload: { userId: string | number; role: 'admin' | 'member' | string } },
+    ) => {
+      const { userId, role } = action.payload
+      if (state.userTeamData && String(state.userTeamData.user_id) === String(userId)) {
+        state.userTeamData = { ...state.userTeamData, role }
+        storage.setItem(STORAGE_KEYS.USER_TEAM_DATA, state.userTeamData)
+      }
     },
   },
 })
 
 export const {
   setUserTeamData,
+  updateDndState,
+  updateMemberRoleLocal,
   removeUserTeamData,
   setTeamName,
   removeTeamName,

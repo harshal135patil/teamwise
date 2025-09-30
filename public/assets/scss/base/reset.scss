@@ -113,7 +113,7 @@
     }
 
     .show {
-      >.nav-link {
+      > .nav-link {
         color: rgba(var(--white), 1);
         background-color: rgba(var(--primary-color), 1);
       }
@@ -480,9 +480,7 @@
 
 /*=========== Outline Button Styles ===========*/
 
-@each $btn-name,
-$btn-color in (primary, variables.$primary-color),
-(secondary, variables.$secondary-color) {
+@each $btn-name, $btn-color in (primary, variables.$primary-color), (secondary, variables.$secondary-color) {
   .btn-outline-#{$btn-name} {
     border-color: $btn-color;
     color: $btn-color;
@@ -505,9 +503,7 @@ $btn-color in (primary, variables.$primary-color),
 
 /*=========== Outline Button bg-light Styles ===========*/
 
-@each $btn-name,
-$btn-color in (primary, variables.$primary-color),
-(secondary, variables.$secondary-color) {
+@each $btn-name, $btn-color in (primary, variables.$primary-color), (secondary, variables.$secondary-color) {
   .btn-outline-bg-#{$btn-name} {
     border-color: $btn-color !important;
     color: $btn-color !important;
@@ -536,7 +532,9 @@ $btn-color in (primary, variables.$primary-color),
 
 /*======= Button-color  ======= */
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color)) {
+  $btn-color
+    in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color))
+{
   .btn-#{$btn-name} {
     border-color: $btn-color;
     color: rgba(var(--white), 1);
@@ -559,7 +557,9 @@ $btn-color in ((primary, variables.$primary-color), (secondary, variables.$secon
 
 /*======= Button-lg-settings ======= */
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color)) {
+  $btn-color
+    in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color))
+{
   .btn-lg-#{$btn-name} {
     border-color: $btn-color;
     color: rgba(var(--white), 1) !important;
@@ -614,26 +614,26 @@ $btn-color in ((primary, variables.$primary-color), (secondary, variables.$secon
     display: none;
     appearance: none;
 
-    &:checked+.radio-label::before {
+    &:checked + .radio-label::before {
       border-color: variables.$secondary-color;
       box-shadow: 0 0 0 1px variables.$secondary-color;
     }
 
-    &:checked+.radio-label::after {
+    &:checked + .radio-label::after {
       transform: translateY(-50%) scale(1);
       opacity: 1;
     }
 
-    &:focus+.radio-label::before {
+    &:focus + .radio-label::before {
       border-color: variables.$secondary-color;
     }
 
-    &:disabled+.radio-label::before {
+    &:disabled + .radio-label::before {
       background-color: rgba(var(--light-gray-color), 1);
       border-color: rgba(var(--light-gray-color), 1);
     }
 
-    &:disabled+.radio-label::after {
+    &:disabled + .radio-label::after {
       background-color: variables.$white;
       opacity: 0.5;
     }
@@ -676,61 +676,61 @@ $btn-color in ((primary, variables.$primary-color), (secondary, variables.$secon
   }
 
   &.radio-secondary {
-    .radio-input:checked+.radio-label::before {
+    .radio-input:checked + .radio-label::before {
       border-color: variables.$secondary-color;
       box-shadow: 0 0 0 1px variables.$secondary-color;
     }
 
-    .radio-input:checked+.radio-label::after {
+    .radio-input:checked + .radio-label::after {
       background-color: variables.$secondary-color;
     }
 
-    .radio-input:focus+.radio-label::before {
+    .radio-input:focus + .radio-label::before {
       border-color: variables.$secondary-color;
     }
   }
 
   &.radio-primary {
-    .radio-input:checked+.radio-label::before {
+    .radio-input:checked + .radio-label::before {
       border-color: rgba(var(--primary-color), 1);
       box-shadow: 0 0 0 1px rgba(var(--primary-color), 1);
     }
 
-    .radio-input:checked+.radio-label::after {
+    .radio-input:checked + .radio-label::after {
       background-color: rgba(var(--primary-color), 1);
     }
 
-    .radio-input:focus+.radio-label::before {
+    .radio-input:focus + .radio-label::before {
       border-color: rgba(var(--primary-color), 1);
     }
   }
 
   &.radio-danger {
-    .radio-input:checked+.radio-label::before {
+    .radio-input:checked + .radio-label::before {
       border-color: variables.$danger-color;
       box-shadow: 0 0 0 1px variables.$danger-color;
     }
 
-    .radio-input:checked+.radio-label::after {
+    .radio-input:checked + .radio-label::after {
       background-color: variables.$danger-color;
     }
 
-    .radio-input:focus+.radio-label::before {
+    .radio-input:focus + .radio-label::before {
       border-color: variables.$danger-color;
     }
   }
 
   &.radio-success {
-    .radio-input:checked+.radio-label::before {
+    .radio-input:checked + .radio-label::before {
       border-color: variables.$success-color;
       box-shadow: 0 0 0 1px variables.$success-color;
     }
 
-    .radio-input:checked+.radio-label::after {
+    .radio-input:checked + .radio-label::after {
       background-color: variables.$success-color;
     }
 
-    .radio-input:focus+.radio-label::before {
+    .radio-input:focus + .radio-label::before {
       border-color: variables.$success-color;
     }
   }
@@ -825,13 +825,13 @@ input {
 
 /*======= Font-color css starts  ======= */
 
-$theme-colors: (primary: variables.$primary-color,
+$theme-colors: (
+  primary: variables.$primary-color,
   secondary: variables.$secondary-color,
   danger: variables.$danger-color,
 );
 
-@each $name,
-$color in $theme-colors {
+@each $name, $color in $theme-colors {
   .text-#{$name} {
     color: $color;
   }
@@ -970,10 +970,14 @@ $color in $theme-colors {
 /*=========== Button Opacity Styles ===========*/
 
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $btn-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .btn-bg-#{$btn-name} {
     color: $btn-color;
     background-color: rgba($btn-color, 0.07);
@@ -1262,7 +1266,6 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   .btn-danger {
-
     &:active &:focus-visible,
     &:focus,
     &.disable {
@@ -1413,7 +1416,8 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   .react-select__value-container {
-    padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
+    padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)))
+      calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
     cursor: pointer;
     font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
 
@@ -1931,7 +1935,6 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 @keyframes right {
-
   0%,
   100% {
     transform: translateY(-10px);
@@ -1943,7 +1946,6 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 @keyframes left {
-
   0%,
   100% {
     transform: translateY(10px);
@@ -2005,7 +2007,7 @@ $btn-color in ((primary, variables.$primary-color),
       }
     }
 
-    input[type='checkbox']:checked+.custom-checkbox {
+    input[type='checkbox']:checked + .custom-checkbox {
       &::before {
         background-color: rgba(var(--white), 1);
         border-color: rgba(var(--search-input-color), 1);
@@ -2456,7 +2458,6 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   @keyframes typing-bounce {
-
     0%,
     80%,
     100% {
@@ -2514,10 +2515,14 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $btn-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .btn-outline-badge-#{$btn-name} {
     color: $btn-color;
     background-color: rgba($btn-color, 0.09) !important;
@@ -2682,8 +2687,6 @@ $btn-color in ((primary, variables.$primary-color),
         font-weight: 600;
         color: rgba(var(--text-title-color), 1);
       }
-
-
     }
 
     .reminder-item {
@@ -2857,8 +2860,6 @@ $btn-color in ((primary, variables.$primary-color),
       border-radius: 6px;
       transition: all 0.2s ease;
     }
-
-
 
     .toggle-text {
       flex: 1;
@@ -3057,7 +3058,7 @@ $btn-color in ((primary, variables.$primary-color),
                 background-color: rgba(var(--primary-color), 0.09);
               }
 
-              +li {
+              + li {
                 border-top: 1px solid rgba(var(--input-border), 0.5);
               }
             }
@@ -3096,16 +3097,18 @@ $btn-color in ((primary, variables.$primary-color),
       .video-grid {
         height: 410px;
         overflow: auto;
-        flex-wrap: wrap;
+        // flex-wrap: wrap; 
       }
     }
   }
 }
 
-.call-modal .modal-content {
-  // height: calc(440px + (500 - 440) * ((100vw - 320px) / (1920 - 320)));
-  border-radius: 12px;
-  overflow: hidden;
+.call-modal {
+  .modal-content {
+    // height: calc(440px + (500 - 440) * ((100vw - 320px) / (1920 - 320)));
+    border-radius: 12px;
+    overflow: hidden;
+  }
 }
 
 .call-container {
@@ -3113,7 +3116,8 @@ $btn-color in ((primary, variables.$primary-color),
   flex-direction: column;
   height: 100%;
   // background: linear-gradient(135deg, rgb(30 60 114) 0%, rgb(42 82 152) 100%);
-  background: linear-gradient(135deg, rgb(var(--primary-color)) 0%, rgb(var(--primary-color)) 100%);
+  background: linear-gradient(135deg, rgb(var(--primary-color)) 0%, rgb(85 121 248 / 0%) 100%);
+  // background:linear-gradient(202deg, #F5F5F5 4%, rgba(85, 121, 248, 0.231372549)) ; 
   color: rgba(var(--white), 1);
   position: relative;
   // .call-header {
@@ -3137,10 +3141,12 @@ $btn-color in ((primary, variables.$primary-color),
   z-index: 10;
 }
 
-.call-info h5 {
-  color: rgba(var(--white), 1);
-  margin: 0;
-  font-weight: 600;
+.call-info {
+  h5 {
+    color: rgba(var(--white), 1);
+    margin: 0;
+    font-weight: 600;
+  }
 }
 
 .call-status {
@@ -3181,16 +3187,22 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 .video-grid {
+
   // display: grid;
   // gap: 1rem;
   // width: 100%;
   // height: 100%;
   // grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   // grid-template-rows: repeat(auto-fit, minmax(200px, 1fr));
+
+  height: 200px;
+  overflow: auto;
   display: flex;
   justify-content: center;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
+  width: 100%;
 }
 
 /* Video Container */
@@ -3200,7 +3212,7 @@ $btn-color in ((primary, variables.$primary-color),
   overflow: hidden;
   background: rgba(0, 0, 0, 0.3);
   min-height: 200px;
-  min-width: 200px;
+  min-width: calc(33.33% - 10px);
   height: 200px;
 }
 
@@ -3265,13 +3277,25 @@ $btn-color in ((primary, variables.$primary-color),
   display: flex;
   justify-content: center;
   align-items: center;
-  background: rgba(0, 0, 0, 0.6);
+  // background: rgba(0, 0, 0, 0.6);
   padding: 0.25rem 0.75rem;
   border-radius: 6px;
   backdrop-filter: blur(5px);
   gap: 10px;
 
+  .video-off-indicator {
+    height: 22px;
+    width: 22px;
+    position: absolute;
+    top: -148px;
+    right: 0;
+    stroke: none;
+    fill: rgba(var(--white), 1);
+  }
+
   svg {
+    cursor: pointer;
+
     &.muted-indicator {
       fill: rgba(var(--white), 1);
     }
@@ -3279,14 +3303,14 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 .participant-name {
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
   color: rgba(var(--white), 1);
 }
 
 .muted-indicator {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   color: rgba(var(--danger-color), 1);
 }
 
@@ -3369,7 +3393,9 @@ $btn-color in ((primary, variables.$primary-color),
 
 /* Call Controls */
 .call-controls {
+  margin: 14px;
   padding: 14px;
+  border-radius: 8px;
   background: rgba(0, 0, 0, 0.3);
   backdrop-filter: blur(10px);
   display: flex;
@@ -3542,13 +3568,13 @@ $btn-color in ((primary, variables.$primary-color),
 
 .expand-btn,
 .minimize-btn {
-  background: rgba(var(--secondary-color), 1);
-  border: none;
+  // background: rgba(var(--primary-color), 1);
+  // border: none;
 
-  &:active,
-  &:hover {
-    background-color: rgba(var(--secondary-color), 1) !important;
-  }
+  // &:active,
+  // &:hover {
+  //   background-color: rgba(var(--primary-color), 1) !important;
+  // }
 
   svg {
     fill: rgba(var(--white), 1);
@@ -3930,13 +3956,12 @@ $btn-color in ((primary, variables.$primary-color),
   opacity: 0;
   overflow: hidden;
   transition: all 0.4s ease;
+  z-index: 10;
 
   &.active {
     width: 100%;
     opacity: 1;
-    background-color: rgba(var(--white-bg-header), 1);
-    padding: 14px 40px 14px 19px;
-    z-index: 1;
+    background-color: rgba(var(--white), 1);
   }
 
   .close-search {
@@ -3948,6 +3973,60 @@ $btn-color in ((primary, variables.$primary-color),
     border: none;
     font-size: 18px;
     cursor: pointer;
+  }
+
+  .Typeahead {
+    padding: calc(10px + (14 - 10) * ((100vw - 320px) / (1920 - 320))) calc(14px + (19 - 14) * ((100vw - 320px) / (1920 - 320)));
+
+    .u-posRelative {
+      position: relative;
+
+      .search-input {
+        padding: calc(10px + (12 - 10) * ((100vw - 320px) / (1920 - 320)));
+        border: 1px solid rgba(var(--light-border-color), 1);
+        border-radius: calc(6px + (8 - 6) * ((100vw - 320px) / (1920 - 320)));
+        background-color: variables.$input-bg;
+      }
+    }
+  }
+
+  .search-results-dropdown {
+    padding: calc(0px + (14 - 0) * ((100vw - 320px) / (1920 - 320))) calc(14px + (19 - 14) * ((100vw - 320px) / (1920 - 320))) calc(10px + (14 - 10) * ((100vw - 320px) / (1920 - 320)));
+    height: calc(100vh - calc(66px + (78 - 66) * ((100vw - 320px) / (1920 - 320))));
+    overflow: auto;
+    display: grid;
+    gap: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320)));
+
+    .message-result {
+      padding: calc(10px + (12 - 10) * ((100vw - 320px) / (1920 - 320)));
+      border-radius: calc(6px + (8 - 6) * ((100vw - 320px) / (1920 - 320)));
+
+      .message-header {
+        @media (max-width:575.98px) {
+          flex-direction: column;
+          padding-bottom: 8px;
+          border-bottom: 1px solid rgba(var(--light-border-color), 1);
+        }
+
+        .sender-name {
+          color: rgba(var(--title-color), 1);
+          font-weight: 600;
+        }
+
+        .message-time {
+          font-size: calc(13px + (16 - 13) * ((100vw - 320px) / (1920 - 320)));
+          color: rgba(var(--message-sub-title), 0.7);
+        }
+      }
+
+      .message-content {
+        font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
+
+        .search-highlight {
+          font-weight: 600;
+        }
+      }
+    }
   }
 }
 
@@ -4060,6 +4139,18 @@ $btn-color in ((primary, variables.$primary-color),
   overflow-y: auto;
 
   .form-section {
+    margin-bottom: 12px;
+
+    .reminder-about-input {
+      &:focus {
+        border-color: rgba(var(--secondary-color), 1);
+      }
+
+      div {
+        color: rgba(var(--text-title-color), 1);
+      }
+    }
+
     .close-btn-icon {
       height: 20px;
       width: 20px;
@@ -4077,23 +4168,22 @@ $btn-color in ((primary, variables.$primary-color),
     }
   }
 
-  .react-select__control {
-    margin-bottom: 8px;
+  .time-option {
+    background-color: rgba(var(--white), 1);
+    border: 1px solid rgba(var(--light-border-color), 1);
+  }
 
-    .react-select__value-container {
-      .react-select__single-value {
-        .text-muted {
-          color: rgba(var(--subtitle-color), 1) !important;
-        }
-      }
-    }
+  .reminder-about-input {
+    background-color: rgba(var(--white), 1);
+    border: 1px solid rgba(var(--light-border-color), 1);
+    padding: calc(8px + 2 * (100vw - 320px) / 1600) calc(8px + 2 * (100vw - 320px) / 1600);
   }
 
   .react-select__value-container {
     .react-select__single-value {
       .fw-medium {
         font-size: 16px;
-        font-weight: 600 !important;
+        // font-weight: 600 !important;
       }
     }
   }
@@ -4101,9 +4191,15 @@ $btn-color in ((primary, variables.$primary-color),
   .form-section {
     .form-label {
       color: rgba(var(--text-title-color), 1);
+      font-size: calc(15px + 1*(100vw - 320px) / 1600);
+      margin-bottom: 4px;
     }
 
     .react-select__control {
+      .react-select__indicator-separator {
+        background-color: rgba(var(--light-border-color), 1);
+      }
+
       .react-select__value-container {
         .react-select__single-value {
           .rounded-circle {
@@ -4132,14 +4228,19 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   .react-select__control {
+    margin-bottom: 8px;
     width: 280px !important;
-    background-color: rgba(var(--white), 5%) !important;
-    border: 1px solid rgba(var(--input-border), 1) !important;
-    border-style: solid !important;
+    background-color: rgba(var(--white), 1) !important;
+    border: 1px solid rgba(var(--light-border-color), 1) !important;
+    // border-style: solid !important;
     cursor: pointer;
 
     .react-select__value-container {
       .react-select__single-value {
+        .text-muted {
+          color: rgba(var(--subtitle-color), 1) !important;
+        }
+
         .fw-medium {
           color: rgba(var(--text-title-color), 1) !important;
         }
@@ -4472,7 +4573,6 @@ $btn-color in ((primary, variables.$primary-color),
 
         .react-datepicker {
           border-color: rgba(var(--light-border-color), 1);
-
         }
 
         .react-datepicker__triangle {
@@ -4487,7 +4587,7 @@ $btn-color in ((primary, variables.$primary-color),
           }
         }
 
-        .react-datepicker-popper[data-placement^=top] {
+        .react-datepicker-popper[data-placement^='top'] {
           .react-datepicker__triangle {
             margin-top: -1px;
             fill: rgba(var(--white), 1);
@@ -4496,7 +4596,8 @@ $btn-color in ((primary, variables.$primary-color),
         }
 
         .form-control {
-          padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
+          padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)))
+            calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
           border: 1px solid rgba(var(--search-input-color), 1);
           border-radius: calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320)));
           font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
@@ -4680,9 +4781,11 @@ $btn-color in ((primary, variables.$primary-color),
 
     input {
       width: 100%;
-      padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
+      padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)))
+        calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
       border: 1px solid rgba(var(--light-border-color), 1);
-      border-radius: calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320))) 0 0 calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320)));
+      border-radius: calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320))) 0 0
+        calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320)));
       background-color: rgba(var(--white), 1);
       color: rgba(var(--title-color), 1);
       font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
@@ -4698,8 +4801,10 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   button {
-    border-radius: 0 calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320))) calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320))) 0;
-    padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
+    border-radius: 0 calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320)))
+      calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320))) 0;
+    padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)))
+      calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
     margin-left: -1px;
     background-color: rgba(var(--primary-color), 1) !important;
     border-color: rgba(var(--primary-color), 1) !important;
@@ -6146,7 +6251,6 @@ $btn-color in ((primary, variables.$primary-color),
     border-color: rgba(var(--white), 20%);
 
     .ql-mention-list-item {
-
       &.selected,
       &:hover {
         background-color: rgba(var(--primary-color), 0.1);
@@ -6954,7 +7058,7 @@ $btn-color in ((primary, variables.$primary-color),
 
             .chat-item-data {
               &.sent {
-                +.sent {
+                + .sent {
                   margin-top: 4px;
                 }
               }
@@ -7041,8 +7145,8 @@ $btn-color in ((primary, variables.$primary-color),
             }
           }
 
-          >.common-flex {
-            >.d-flex {
+          > .common-flex {
+            > .d-flex {
               &:empty {
                 display: none !important;
               }
@@ -7082,7 +7186,7 @@ $btn-color in ((primary, variables.$primary-color),
               min-width: unset !important;
               display: inline-block;
               width: unset;
-              font-size: 12px;
+              font-size: 14px;
               line-height: 1;
             }
           }
@@ -7095,7 +7199,6 @@ $btn-color in ((primary, variables.$primary-color),
         padding: 0px 0px 30px 5px !important;
       }
     }
-
 
     // &:has(:not(.grouped-messages)) {
     //   .message-align {
@@ -7132,7 +7235,7 @@ $btn-color in ((primary, variables.$primary-color),
             overflow: hidden;
 
             &::before {
-              content: "";
+              content: '';
               z-index: -1;
               position: absolute;
               top: 0;
@@ -7269,16 +7372,26 @@ $btn-color in ((primary, variables.$primary-color),
   }
 }
 
+.flex-center {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
 .favmsg {
   overflow-y: auto;
   height: calc(100vh - 66px);
-  padding: calc(8px + (20 - 8) * ((100vw - 320px) / (1920 - 320))) 0 calc(15px + (20 - 15) * ((100vw - 320px) / (1920 - 320))) !important;
+  padding: calc(8px + (20 - 8) * ((100vw - 320px) / (1920 - 320))) calc(10px + (14 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
 
-  >.fw-medium {
+  > .fw-medium {
     padding: 10px 10px;
-    margin: 10px;
+    margin: 10px 0;
     border-radius: 8px;
     background-color: rgba(var(--white), 1);
+
+    &:last-child {
+      margin-bottom: 0;
+    }
 
     .fav-aligns {
       display: flex;
@@ -7286,7 +7399,7 @@ $btn-color in ((primary, variables.$primary-color),
       align-items: flex-start;
       margin-bottom: 6px;
       background-color: rgba(var(--primary-color), 0.1);
-      padding: 6px;
+      padding: 7px 10px;
       border-radius: calc(6px + (8 - 6) * ((100vw - 320px) / (1920 - 320)));
       border-left: calc(3px + (4 - 3) * ((100vw - 320px) / (1920 - 320))) solid rgba(var(--primary-color), 1);
 
@@ -7301,17 +7414,19 @@ $btn-color in ((primary, variables.$primary-color),
         display: flex;
         justify-content: center;
         align-items: center;
+        line-height: 1;
+        margin-top: 1px;
         gap: 6px;
 
         .chat-time {
           color: rgba(var(--gray-medium), 1);
-          font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
+          font-size: 14px;
         }
 
         svg {
           fill: rgba(var(--light-yellow-color), 1);
-          width: calc(14px + (18 - 14) * ((100vw - 320px) / (1920 - 320)));
-          height: calc(14px + (18 - 14) * ((100vw - 320px) / (1920 - 320)));
+          width: 14px;
+          height: 14px;
         }
       }
     }
@@ -7334,6 +7449,8 @@ $btn-color in ((primary, variables.$primary-color),
         margin: 0;
         font-size: calc(15px + (16 - 15) * ((100vw - 320px) / (1920 - 320)));
         word-wrap: break-word;
+        color: rgba(var(--message-sub-title), 1);
+        font-weight: 400;
       }
     }
   }
@@ -7355,23 +7472,21 @@ $btn-color in ((primary, variables.$primary-color),
     background-color: rgba(var(--primary-color), 1);
     border: unset !important;
     color: rgba(var(--white), 1);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-inline: auto;
-    margin-block: 16px 0;
-    padding: 5px 10px;
+    margin: 16px auto 0;
+    display: block;
+    padding: 7px 10px;
+    width: calc(100% - 30px);
   }
 }
 
 .pin-message {
   overflow-y: auto;
   height: calc(100vh - 66px);
-  padding: 20px 14px !important;
+  padding: calc(8px + (20 - 8) * ((100vw - 320px) / (1920 - 320))) calc(10px + (14 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
 
-  >.fw-medium {
+  > .fw-medium {
     padding: 10px 10px;
-    margin: 10px;
+    margin: 10px 0;
     border-radius: 8px;
     background-color: rgba(var(--white), 1);
 
@@ -7396,14 +7511,18 @@ $btn-color in ((primary, variables.$primary-color),
         display: flex;
         justify-content: center;
         align-items: center;
-        gap: 6px;
+        line-height: 1;
+        margin-top: 1px;
+        gap: calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320)));
 
         .chat-time {
           color: rgba(var(--gray-medium), 1);
+          font-size: 14px;
         }
 
         svg {
-          fill: rgba(var(--gray-medium), 1);
+          width: 14px;
+          height: 14px;
         }
       }
     }
@@ -7417,7 +7536,10 @@ $btn-color in ((primary, variables.$primary-color),
     .message-sub-title {
       p {
         margin: 0;
+        font-size: calc(15px + (16 - 15) * ((100vw - 320px) / (1920 - 320)));
         word-wrap: break-word;
+        color: rgba(var(--message-sub-title), 1);
+        font-weight: 400;
       }
     }
   }
@@ -7439,12 +7561,10 @@ $btn-color in ((primary, variables.$primary-color),
     background-color: rgba(var(--primary-color), 1);
     border: unset !important;
     color: rgba(var(--white), 1);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-inline: auto;
-    margin-block: 16px 0;
-    padding: 5px 10px;
+    margin: 16px auto 0;
+    display: block;
+    padding: 7px 10px;
+    width: 100%;
   }
 }
 
@@ -7510,10 +7630,10 @@ $btn-color in ((primary, variables.$primary-color),
     visibility: hidden;
     transition: all 0.3s ease-in-out;
 
-    // &.show {
-    //   opacity: 0.4;
-    //   visibility: visible;
-    // }
+    &.show {
+      opacity: 0.4;
+      visibility: visible;
+    }
   }
 }
 
@@ -7564,7 +7684,7 @@ $btn-color in ((primary, variables.$primary-color),
               min-width: unset !important;
               display: inline-block;
               width: unset;
-              font-size: 12px;
+              font-size: 14px;
               line-height: 1;
             }
           }
@@ -7572,14 +7692,17 @@ $btn-color in ((primary, variables.$primary-color),
           &:last-child {
             .chat-content {
               .message-sub-title {
-                border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) !important;
+                border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px
+                  calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320)))
+                  calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) !important;
               }
             }
           }
 
           .chat-content {
             .message-sub-title {
-              border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px 4px calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) !important;
+              border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px 4px
+                calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) !important;
             }
           }
         }
@@ -7588,14 +7711,15 @@ $btn-color in ((primary, variables.$primary-color),
       .chat-item {
         .chat-content {
           .message-sub-title {
-            border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) !important;
+            border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320)))
+              calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px
+              calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) !important;
           }
         }
       }
     }
   }
 }
-
 .message-clamped {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -7746,7 +7870,6 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 @keyframes pulse {
-
   0%,
   100% {
     opacity: 1;
@@ -7791,7 +7914,6 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 @keyframes fadeInOut {
-
   0%,
   100% {
     opacity: 0.8;
@@ -7803,7 +7925,7 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 /* Enhanced Video Element for Screen Share */
-.video-element[style*="cursor: pointer"]:hover {
+.video-element[style*='cursor: pointer']:hover {
   filter: brightness(1.1);
   transition: filter 0.2s;
 }
@@ -7843,7 +7965,6 @@ $btn-color in ((primary, variables.$primary-color),
   }
 }
 
-
 .screen-share-container {
   grid-column: 1 / -1;
   position: relative;
@@ -7870,16 +7991,51 @@ $btn-color in ((primary, variables.$primary-color),
   max-height: 70vh;
   overflow-y: auto;
   z-index: 10;
+
+  .participant-avatar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    min-width: 80px;
+  }
+
+  .avatar-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #6c757d;
+    color: white;
+    font-weight: 500;
+  }
+
+  .participant-name {
+    font-size: 12px;
+    color: white;
+    text-align: center;
+    max-width: 80px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
-.audio-participants-sidebar .participant-avatar {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  min-width: 80px;
-}
+.modal {
+  &.fade {
+    .modal-dialog {
+      transform: scale(0.85);
+    }
+  }
 
+  &.show {
+    .modal-dialog {
+      transform: none;
+    }
+  }
+}
 .audio-participants-sidebar .avatar-circle {
   width: 40px;
   height: 40px;
@@ -7888,16 +8044,121 @@ $btn-color in ((primary, variables.$primary-color),
   align-items: center;
   justify-content: center;
   background: #6c757d;
-  color: white;
+  color: rgba(var(--white), 1);
   font-weight: 500;
 }
 
 .audio-participants-sidebar .participant-name {
   font-size: 12px;
-  color: white;
+  color: rgba(var(--white), 1);
   text-align: center;
   max-width: 80px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.team-dropdown {
+  width: 230px;
+  padding: unset;
+  .my-profile {
+    padding: 10px 16px;
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(var(--input-border), 1);
+  }
+  .team-divider {
+    padding: 0 16px;
+    font-size: 16px;
+    font-weight: 500;
+    color: rgba(var(--text-title-color), 1);
+  }
+  .team-data {
+    display: unset !important;
+    padding: 10px 16px 4px;
+    .team-des {
+      .user-info {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        border: 1px solid rgba(var(--sidebar-text-color), 0.6);
+        font-size: 16px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: rgba(var(--primary-color), 1);
+        color: rgba(var(--white), 1);
+        transition: all 0.6s ease-in-out;
+      }
+      .user-data {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        .divider-text {
+          font-size: 14px;
+        }
+      }
+      svg {
+        &.log-out {
+          margin-left: auto;
+        }
+      }
+    }
+    &:hover,
+    &.active {
+      .team-des {
+        .user-info {
+          background-color: rgba(var(--white), 1);
+          color: rgba(var(--primary-color), 1);
+          transition: all 0.6s ease-in-out;
+        }
+        .user-data {
+          h5 {
+            color: rgba(var(--white), 1);
+          }
+          .divider-text {
+            color: rgba(var(--white), 0.8);
+          }
+        }
+      }
+    }
+  }
+}
+.donotdisturb {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 4px 0;
+  margin: 0;
+  background-color: rgba(var(--danger-color), 0.15);
+  button {
+    padding: 0 6px;
+    margin-left: 10px;
+  }
+  span {
+    color: rgba(var(--danger-color, 1));
+    margin-left: 6px;
+  }
+  svg {
+    fill: rgba(var(--danger-color, 1));
+    height: 18px;
+    width: 18px;
+  }
+}
+.dnd-text {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  color: rgba(var(--danger-color), 1);
+  span{
+    font-size: 14px;
+  }
+  svg {
+    height: 16px;
+    width: 16px;
+    fill: rgba(var(--danger-color), 1);
+  }
 }

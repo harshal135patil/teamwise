@@ -2,14 +2,18 @@ import { useState } from 'react'
 import { FormGroup, Input } from 'reactstrap'
 import { mutations } from '../../../../api'
 import { SvgIcon } from '../../../../shared/icons'
-import { useAppSelector } from '../../../../store/hooks'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
+import { updateDndState } from '../../../../store/slices/teamSlice'
 import DoNotDisturbModal from '../../chat/modals/DoNotDisturb'
 
 const DoNotDisturb = () => {
   const { userTeamData } = useAppSelector((store) => store.team)
-  const [doNotDisturb, setDoNotDisturb] = useState(userTeamData?.do_not_disturb || false)
+  const doNotDisturb = userTeamData?.do_not_disturb || false
   const [doNotDisturbModal, setDoNotDisturbModal] = useState(false)
   const { mutate } = mutations.useDoNotDisturb()
+  const dispatch = useAppDispatch()
+  const { user } = useAppSelector((s) => s.auth)
+  const { team } = useAppSelector((s) => s.team)
 
   const handleDoNotDisturbToggle = () => {
     if (doNotDisturb) {
@@ -19,7 +23,16 @@ const DoNotDisturb = () => {
         },
         {
           onSuccess: () => {
-            setDoNotDisturb(!doNotDisturb)
+            if (user?.id) {
+              dispatch(
+                updateDndState({
+                  userId: user.id,
+                  teamId: team?.id || userTeamData?.team_id || '',
+                  do_not_disturb: false,
+                  do_not_disturb_until: null,
+                }),
+              )
+            }
           },
         },
       )
@@ -37,7 +50,7 @@ const DoNotDisturb = () => {
       </li>
       <DoNotDisturbModal
         isOpen={doNotDisturbModal}
-        toggle={() => setDoNotDisturb(!doNotDisturb)}
+        toggle={() => setDoNotDisturbModal(!doNotDisturbModal)}
         toggleModal={() => setDoNotDisturbModal(false)}
       />
     </>

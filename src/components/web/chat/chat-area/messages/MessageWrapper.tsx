@@ -1,8 +1,8 @@
-import { FC, memo, ReactNode, useCallback, useMemo, useState } from 'react'
+import { FC, memo, useCallback, useMemo, useState } from 'react'
 import { Channel, ChannelRole, DM, MessageType } from '../../../../../constants'
 import { SvgIcon } from '../../../../../shared/icons'
 import { useAppSelector } from '../../../../../store/hooks'
-import { BaseMessageProps } from '../../../../../types/common'
+import { MessageWrapperProps } from '../../../../../types'
 import { getMetadata } from '../../../utils/custom-functions'
 import EditMessageInput from '../EditMessageInput'
 import ReplyMessagePreview from '../ReplyMessagePreview'
@@ -10,16 +10,6 @@ import MessageActions from '../message-actions'
 import MessageReactions from '../message-reactions'
 import { SenderName, UserChatAvatar } from '../message-sender-info'
 import MessageStatus from '../message-status'
-
-interface MessageWrapperProps extends BaseMessageProps {
-  children: ReactNode
-  customIcon?: string
-  customSenderName?: string
-  hideAvatar?: boolean
-  hideSenderName?: boolean
-  hideActions?: boolean
-  hideStatus?: boolean
-}
 
 const MessageWrapper: FC<MessageWrapperProps> = memo(
   ({
@@ -122,9 +112,11 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
     return (
       <>
         <div
-          className={`${groupWithPrevious ? 'flex-items-start' : 'common-flex-start'} ${message?.isPinned ? 'message-pinned' : ''
-            } ${message?.isFavorite ? 'message-favorite' : ''} ${!groupWithPrevious ? 'message-align' : ''} msg-hover chat-item ${groupWithPrevious ? 'chat-content-list' : ''
-            } ${isEditing ? 'message-editor' : ''}`}
+          className={`${groupWithPrevious ? 'flex-items-start' : 'common-flex-start'} ${
+            message?.isPinned ? 'message-pinned' : ''
+          } ${message?.isFavorite ? 'message-favorite' : ''} ${!groupWithPrevious ? 'message-align' : ''} msg-hover chat-item ${
+            groupWithPrevious ? 'chat-content-list' : ''
+          } ${isEditing ? 'message-editor' : ''}`}
           onMouseEnter={() => setIsHovered(true)} // Set hover state
           onMouseLeave={() => setIsHovered(false)}
         >
@@ -161,12 +153,12 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
               ) : (
                 <div
                   className="chat-messages-width"
-                // style={{
-                //   display: 'inline-flex',
-                //   justifyContent: 'end',
-                //   position: 'relative',
-                //   maxWidth: '50%',
-                // }}
+                  // style={{
+                  //   display: 'inline-flex',
+                  //   justifyContent: 'end',
+                  //   position: 'relative',
+                  //   maxWidth: '50%',
+                  // }}
                 >
                   {children}
                   {/* {!isEditing && !hideActions && isHovered && ( */}

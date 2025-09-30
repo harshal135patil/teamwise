@@ -208,15 +208,18 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
               </DropdownItem>
             )}
 
-            <DropdownItem onClick={pinUnpinMessage}>
+            {forwardMsg && (<DropdownItem onClick={pinUnpinMessage}>
               <SvgIcon className="common-svg-hw-btn" iconId="dropdown-pin" />
               {`${message.isPinned ? 'Unpin' : 'Pin'}`}
             </DropdownItem>
+            )}
 
-            <DropdownItem onClick={handleFavoriteMessage}>
+            {forwardMsg && (<DropdownItem onClick={handleFavoriteMessage}>
               <SvgIcon className={`common-svg-hw-btn star-svg-icon ${message.isFavorite ? 'star-svg' : ''}`} iconId="dropdown-star" />{' '}
-              {`${message.isFavorite ? 'Unfavorite' : 'favorite'}`}
+              {`${message.isFavorite ? 'Unfavorite' : 'Favorite'}`}
             </DropdownItem>
+            )}
+
             {copyMsg && (
               <DropdownItem onClick={handleCopyMessage}>
                 <SvgIcon

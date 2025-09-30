@@ -3,13 +3,7 @@ import { useAppDispatch, useAppSelector } from '../../../../../store/hooks'
 import { addNewChat, selectChat } from '../../../../../store/slices/chatSlice'
 import { Message } from '../../../../../types/common'
 
-import { ExtendedChatItem } from '../../../../../types'
-
-interface SenderNameProps {
-  message: Message
-  isLastMessage?: boolean
-  customSenderName?: string // optional if not always passed
-}
+import { ExtendedChatItem, SenderNameProps } from '../../../../../types'
 
 const SenderName = ({ message, customSenderName }: SenderNameProps) => {
   const dispatch = useAppDispatch()

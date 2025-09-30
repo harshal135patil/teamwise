@@ -2,12 +2,7 @@ import { FC, useCallback, useMemo, useState } from 'react'
 import { formatFileSize, getFileIcon } from '../../utils/custom-functions'
 import { ImageGallery } from '../../../../shared/swiper'
 import { SvgIcon } from '../../../../shared/icons'
-
-interface FilePreviewProps {
-  files: File[]
-  onRemoveFile: (index: number) => void
-  setFiles: (files: File[]) => void
-}
+import { FilePreviewProps } from '../../../../types'
 
 // Check if file is an image for preview
 const isImage = (file: File): boolean => {

@@ -1,15 +1,9 @@
-import { RefObject, useState } from 'react'
+import { useState } from 'react'
 import { SvgIcon } from '../../../../../shared/icons'
 import { SimpleModal } from '../../../../../shared/modal'
-import { Section } from '../../../../../types/common'
 import JumpToDateModal from '../../modals/JumpToDateModal'
 import { JumpToMenu } from './JumpToMenu'
-
-interface DateLabelProps {
-  section: Section
-  containerRef: RefObject<HTMLUListElement | null>
-  forceScrollToBottom: () => void
-}
+import { DateLabelProps } from '../../../../../types'
 
 const DateLabel = ({ section, containerRef, forceScrollToBottom }: DateLabelProps) => {
   const [showDateModal, setShowDateModal] = useState(false)

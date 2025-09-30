@@ -2,12 +2,8 @@ import { FC, useCallback } from 'react'
 import { mutations, queries } from '../../../../../api'
 import { Hint } from '../../../../../shared/tooltip'
 import { useAppSelector } from '../../../../../store/hooks'
-import { ID, Message } from '../../../../../types/common'
+import { MessageReactionProps } from '../../../../../types'
 
-interface MessageReactionProps {
-  message: Message
-  findMessageById: (id: ID) => Message | null
-}
 const MessageReactions: FC<MessageReactionProps> = ({ message, findMessageById }) => {
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { user } = useAppSelector((store) => store.auth)

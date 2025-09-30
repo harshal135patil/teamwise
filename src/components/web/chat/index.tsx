@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { queries } from '../../../api'
-import { DM } from '../../../constants'
+import { queries, mutations } from '../../../api'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import {
   clearTargetMessageId,
@@ -8,6 +7,7 @@ import {
   setAllTeamMembers,
   setSelectedChatMessages,
 } from '../../../store/slices/chatSlice'
+import { updateDndState } from '../../../store/slices/teamSlice'
 import { Message, ReplyMessage } from '../../../types/common'
 import { mergeAndGroupMessages, mergeMessagesFromPages } from '../utils/custom-functions'
 import ChatArea from './chat-area'
@@ -15,6 +15,8 @@ import ChatHeader from './chat-header'
 import MessageInput from './message-input'
 import DragDropWrapper from './widgets/DragDropWrapper'
 import NoSelectedChat from './widgets/NoSelectedChat'
+import RestrictChatWrapper from './widgets/RestrictChatWrapper'
+import { SvgIcon } from '../../../shared/icons'
 
 const ChatSection = () => {
   const { data: conversationsData } = queries.useGetConversations()
@@ -23,8 +25,11 @@ const ChatSection = () => {
   const [replyingTo, setReplyingTo] = useState<ReplyMessage | null>(null)
   const [dragDropFiles, setDragDropFiles] = useState<File[]>([])
   const { data: teamMembers } = queries.useGetTeamMembersList()
-  const { sidebarToggle } = useAppSelector((state) => state.admin_layout)
-  const { isFileModalOpen } = useAppSelector((state) => state.admin_layout)
+  const { sidebarToggle, isFileModalOpen } = useAppSelector((state) => state.admin_layout)
+  const { userTeamData, team } = useAppSelector((state) => state.team)
+  const { user } = useAppSelector((state) => state.auth)
+  const { mutate: doNotDisturbMutate } = mutations.useDoNotDisturb()
+  console.log("🚀 ~ ChatSection ~ userTeamData:", userTeamData)
   const {
     data: messagesData,
     fetchNextPage,
@@ -70,6 +75,28 @@ const ChatSection = () => {
     setDragDropFiles(files)
   }
 
+  const handleTurnOffDnd = () => {
+    doNotDisturbMutate(
+      {
+        value: false,
+      },
+      {
+        onSuccess: () => {
+          if (user?.id) {
+            dispatch(
+              updateDndState({
+                userId: user.id,
+                teamId: team?.id || userTeamData?.team_id || '',
+                do_not_disturb: false,
+                do_not_disturb_until: null,
+              }),
+            )
+          }
+        },
+      },
+    )
+  }
+
   useEffect(() => {
     if (messagesData?.pages) {
       const allMessages = mergeMessagesFromPages(messagesData.pages)
@@ -110,6 +137,13 @@ const ChatSection = () => {
     <div
       className={`messenger-right ${!sidebarToggle ? 'close-sidebar-messenger' : 'open-sidebar-messenger'} ${isFileModalOpen ? 'modal-open' : ''}`}
     >
+      {userTeamData?.do_not_disturb && <div className='donotdisturb'>
+        <SvgIcon className='common-svg-hw' iconId='dnd'/>
+        <span>
+        You are on DND 
+          </span>
+          <button type="button" className="btn btn-outline-danger" onClick={handleTurnOffDnd}>turn off</button>
+          </div>}
       <ChatHeader />
       <ChatArea
         onEdit={handleEdit}
@@ -123,9 +157,7 @@ const ChatSection = () => {
         scrollToMessageRef={scrollToMessageRef}
         scrollToBottomRef={scrollToBottomRef}
       />
-      {selectedChat.type === DM && selectedChat.status == 'deactivate' ? (
-        <div className="p-3 text-center text-sm text-white-500">Can't Message To Deactivated Account</div>
-      ) : (
+      <RestrictChatWrapper selectedChat={selectedChat}>
         <MessageInput
           editingMessage={editingMessage}
           onCancelEdit={handleCancelEdit}
@@ -135,7 +167,7 @@ const ChatSection = () => {
           dragDropFiles={dragDropFiles}
           onDragDropFilesCleared={() => setDragDropFiles([])}
         />
-      )}
+      </RestrictChatWrapper>
       <DragDropWrapper onFilesSelected={handleDragDropFiles} />
     </div>
   ) : (

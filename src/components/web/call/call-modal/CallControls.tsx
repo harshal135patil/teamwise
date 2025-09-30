@@ -50,7 +50,7 @@ const CallControls = ({ callState, onClose }: { callState: CallState; onClose: (
         /* Active Call Controls */
         <div className="active-call-controls">
           <Button
-            color={callState.isAudioEnabled ? 'secondary' : 'danger'}
+            color={callState.isAudioEnabled ? 'button-glass' : 'danger'}
             onClick={handleToggleAudio}
             className="control-btn"
             title={callState.isAudioEnabled ? 'Mute' : 'Unmute'}
@@ -60,7 +60,7 @@ const CallControls = ({ callState, onClose }: { callState: CallState; onClose: (
 
           {callState.callType === 'video' && (
             <Button
-              color={callState.isVideoEnabled ? 'secondary' : 'danger'}
+              color={callState.isVideoEnabled ? 'primary' : 'danger'}
               onClick={handleToggleVideo}
               className="control-btn"
               title={callState.isVideoEnabled ? 'Turn off camera' : 'Turn on camera'}
@@ -71,14 +71,14 @@ const CallControls = ({ callState, onClose }: { callState: CallState; onClose: (
 
           {callState.callStatus === 'connected' && callState.callType === 'video' && (
             <Button
-              color="secondary"
+              color="button-glass"
               onClick={callState.isScreenSharing ? handleStopScreenShare : handleStartScreenShare}
               className="control-btn"
               title={callState.isScreenSharing ? 'Stop sharing' : 'Share screen'}
             >
               <SvgIcon iconId={callState.isScreenSharing ? 'monitor-off' : 'monitor'} />
             </Button>
-          )}
+          )} 
           <Button color="danger" onClick={handleEndCall} className="control-btn end-call-btn" title="End call">
             <SvgIcon iconId="phone-off" />
           </Button>

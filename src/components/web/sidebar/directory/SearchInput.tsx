@@ -2,7 +2,7 @@ import { SvgIcon } from '../../../../shared/icons'
 import { SearchInputProps } from '../../../../types/common'
 import { ChangeEvent } from 'react'
 
-const SearchInput = ({ value, onChange, placeholder, onReset }: SearchInputProps) => {
+const SearchInput = ({ value, onChange, onReset }: SearchInputProps) => {
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     onChange(e.target.value)
   }
@@ -16,8 +16,8 @@ const SearchInput = ({ value, onChange, placeholder, onReset }: SearchInputProps
 
   return (
     <div className="search-box">
-      <div className="position-relative">
-        <input type="text" placeholder={placeholder} value={value} onChange={handleChange} />
+      {/* <div className="position-relative"> */}
+        <input type="text"  value={value} onChange={handleChange} />
         <div className="search-icon">
           {value ? (
             <button type="button" onClick={handleClear} className="clear-search">
@@ -26,7 +26,7 @@ const SearchInput = ({ value, onChange, placeholder, onReset }: SearchInputProps
           ) : (
             <SvgIcon iconId="search-bar" />
           )}
-        </div>
+        {/* </div> */}
       </div>
     </div>
   )

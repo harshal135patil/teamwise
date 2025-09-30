@@ -1,26 +1,16 @@
-import { RefObject, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { mutations, queries } from '../../../../api'
 import { Channel, CHAT_CONSTANTS, ImageBaseUrl, ImagePath, MessageType, SOCKET } from '../../../../constants'
 import { socket } from '../../../../services/socket-setup'
 import { SvgIcon } from '../../../../shared/icons'
 import { Image } from '../../../../shared/image'
 import { useAppSelector } from '../../../../store/hooks'
-import { EditorRef } from '../../../../types'
+import { EditorRef, MessageInputProps } from '../../../../types'
 import { ReplyMessage } from '../../../../types/common'
 import { extractMentionIds, extractTextWithMentions } from '../../../../utils'
 import { safeJsonParse } from '../../utils/custom-functions'
 import TypingIndicator from '../chat-area/TypingIndicator'
 import TextEditor from '../widgets/TextEditor'
-
-interface MessageInputProps {
-  replyingTo?: ReplyMessage | null
-  onCancelReply?: () => void
-  editingMessage?: () => void
-  onCancelEdit?: () => void
-  scrollToBottomRef?: RefObject<() => void>
-  dragDropFiles?: File[]
-  onDragDropFilesCleared?: () => void
-}
 
 const MessageInput = ({
   replyingTo,

@@ -157,7 +157,7 @@ const Renderer = memo(({ value, mentions = [], message, hideIcon = false }: Rend
         <div className='chat-pinned-box'>
           {message?.isPinned && !hideIcon && (
             <div className="chat-content-pinned">
-              <SvgIcon iconId="pin" className="common-svg-hw-btn" />
+              <SvgIcon iconId="pin-1" className="common-svg-hw-btn" />
             </div>
           )}
           {message?.isFavorite && !hideIcon && (

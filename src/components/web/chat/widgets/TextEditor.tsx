@@ -12,7 +12,7 @@ import {
 import { Button } from 'reactstrap'
 import { SvgIcon } from '../../../../shared/icons'
 import { Hint } from '../../../../shared/tooltip'
-import { EditorProps, EditorRef } from '../../../../types'
+import { EditorProps, EditorRef, MentionUser } from '../../../../types'
 import EmojiWrapper from './EmojiWrapper'
 import { CHAT_CONSTANTS, DM } from '../../../../constants'
 import { useAppSelector } from '../../../../store/hooks'
@@ -21,6 +21,7 @@ import { Mention, MentionBlot } from 'quill-mention'
 import FilePreview from '../chat-area/FilePreview'
 import FileUploadDropdown from '../chat-area/FileUploadDropdown'
 import AudioRecorder from './AudioRecorder'
+import { useHotkeys } from 'react-hotkeys-hook'
 
 Quill.register({ 'blots/mention': MentionBlot, 'modules/mention': Mention })
 
@@ -42,16 +43,6 @@ class DraftManager {
   static hasDraft(key: string): boolean {
     return this.drafts.has(key)
   }
-}
-
-interface MentionUser {
-  id: string
-  value: string
-  name?: string
-  email?: string
-  avatar?: string
-  special?: boolean
-  className?: string
 }
 
 const Editor = forwardRef<EditorRef, EditorProps>(
@@ -672,6 +663,18 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       return !hasContent
     }, [text])
 
+    useHotkeys(
+      'ctrl+e,',
+      (event) => {
+        event.preventDefault()
+        quillRef.current?.focus()
+      },
+      {
+        enableOnFormTags: true,
+        preventDefault: true,
+      },
+    )
+
     return (
       <div className="editor-box">
         {showAudioRecorder ? (
@@ -706,7 +709,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
                 </EmojiWrapper>
                 {variant !== 'update' && (
                   <Hint label="Record Audio">
-                    <Button disabled={disabled} size="iconSm" color='transparent' onClick={handleRecordClick}>
+                    <Button disabled={disabled} size="iconSm" color="transparent" onClick={handleRecordClick}>
                       <SvgIcon className="editor-svg-hw mic" iconId="mic" />
                     </Button>
                   </Hint>

@@ -1,11 +1,6 @@
 import { FC, useEffect, useRef, useState } from 'react'
 import DynamicPopover from '../../../../shared/popover'
-import { EmojiWrapperProps } from '../../../../types'
-
-interface EmojiMartPicker {
-  el: HTMLElement
-  [key: string]: any
-}
+import { EmojiMartPicker, EmojiWrapperProps } from '../../../../types'
 
 const EmojiWrapper: FC<EmojiWrapperProps> = ({
   children,
@@ -13,7 +8,7 @@ const EmojiWrapper: FC<EmojiWrapperProps> = ({
   id,
   onPickerStateChange,
   onParentHoverChange,
-  position='top'
+  position = 'top',
 }) => {
   const [popoverOpen, setPopoverOpen] = useState(false)
   const [isLoaded, setIsLoaded] = useState(false)
@@ -213,13 +208,9 @@ const EmojiWrapper: FC<EmojiWrapperProps> = ({
   return (
     <DynamicPopover
       placement={position}
-      trigger={
-        <div>
-          {children}
-        </div>
-      }
-      isOpen={popoverOpen} 
-      toggle={() => togglePopover()} 
+      trigger={<div>{children}</div>}
+      isOpen={popoverOpen}
+      toggle={() => togglePopover()}
     >
       {/* <Popover
         className={`${reactionPicker ? 'custom-emoji-warraper' : ''}`}

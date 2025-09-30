@@ -27,6 +27,7 @@ const Pin = () => {
     isFetchingNextPage,
     isLoading,
   } = queries.useGetSpecialMessagesInfinite({ ...chatParams, filter: 'pin' })
+  console.log('🚀 ~ Pin ~ messagesData:', messagesData)
 
   // Component ready state
   useEffect(() => {
@@ -55,13 +56,13 @@ const Pin = () => {
         ...selectedChat,
         id: String(selectedChat.id),
         type: isChannel ? 'channel' : 'user',
-        avatar: selectedChat.avatar ?? (isChannel ? '#' : undefined),
+        avatar: selectedChat.avatar ? selectedChat.avatar : null,
         email: !isChannel ? selectedChat.email : undefined,
       },
     }
   }, [selectedChat])
 
-  useEffect(() => { 
+  useEffect(() => {
     if (defaultChatOption && !customChat) {
       setCustomChat(defaultChatOption)
     }

@@ -6,13 +6,7 @@ import { ThreadPreview } from '../../../../shared/thread'
 import { useAppSelector } from '../../../../store/hooks'
 import { extractTextWithMentions, getPlainTextFromMessage } from '../../../../utils'
 import { getFileName } from '../../utils/custom-functions'
-
-interface ReplyMessagePreviewProps {
-  parentMessage: any
-  onClick: () => void
-  message: any
-  isLastMessage: boolean
-}
+import { ReplyMessagePreviewProps } from '../../../../types'
 
 const ReplyMessagePreview: FC<ReplyMessagePreviewProps> = ({ parentMessage, onClick, message, isLastMessage }) => {
   const { user } = useAppSelector((store) => store.auth)
@@ -179,7 +173,7 @@ const ReplyMessagePreview: FC<ReplyMessagePreviewProps> = ({ parentMessage, onCl
               </div>
             </div>
           )
- 
+
         case MessageType.Reminder:
           return (
             <div className="media-preview reminder-preview">

@@ -26,7 +26,6 @@ function AppContent() {
   const { permissionModal } = useAppSelector((state) => state.teamSetting)
   const { screen } = useAppSelector((store) => store.screen)
   const { team } = useAppSelector((store) => store.team)
-  console.log("🚀 ~ AppContent ~ team:", team)
   const { mixBackgroundLayout, adminMode } = useAppSelector((store) => store.theme)
   const { toolSidebarToggle } = useAppSelector((store) => store.admin_layout)
   const token = getToken()
@@ -78,7 +77,17 @@ function AppContent() {
   }, [dispatch])
 
   useHotkeys('ctrl+shift+f', () => dispatch(setSearchModal()))
-  useHotkeys('shift+f', () => dispatch(setSearchInput()))
+  useHotkeys(
+    'ctrl+f',
+    (event) => {
+      event.preventDefault()
+      dispatch(setSearchInput())
+    },
+    {
+      enableOnFormTags: true,
+      preventDefault: true,
+    },
+  )
 
   const onToolSidebarToggle = () => {
     dispatch(setToolSidebarToggle(!toolSidebarToggle))
@@ -87,7 +96,9 @@ function AppContent() {
   return (
     <InternetConnectionWrapper>
       <SocketProvider>
-        <div onClick={onToolSidebarToggle} className={`bg-overlay ${toolSidebarToggle ? 'show' : ''}`} />
+        {screen === 'webScreen' && (
+          <div onClick={onToolSidebarToggle} className={`bg-overlay ${toolSidebarToggle ? 'show' : ''}`} />
+        )}
         {isAdmin ? (
           <RouterProvider router={Router} />
         ) : (

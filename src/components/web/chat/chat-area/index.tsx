@@ -20,7 +20,7 @@ import DateLabel from './date-label'
 import MessageRenderer from './messages'
 
 const ChatArea = ({
-  onReply,
+  onReply, 
   onEdit,
   onLoadMore,
   hasMore,
@@ -89,7 +89,7 @@ const ChatArea = ({
   )
 
   const getUserName = useCallback(
-    (uid: string | number): string => {
+    (uid: string | number): string => { 
       const id = String(uid)
 
       if (String(user?.id) === id) {
@@ -192,7 +192,7 @@ const ChatArea = ({
         updateMessagePinStateWithData({
           messageId: data.message_id,
           pinned: data.isPinned,
-          pins: data.pins,
+          pins: data.pins, 
         }),
       )
     }

@@ -159,8 +159,97 @@ const queries = {
     })
   },
 
-  useSearchMessages: (params: Params, options?: any) =>
-    useApiGet<any>([KEYS.SEARCH_MESSAGES, params], () => get(URL_KEYS.Chat.SearchMessages, params), { ...options }),
+  useSearchMessages: (searchParams: any) => {
+    return useInfiniteQuery({
+      queryKey: [
+        KEYS.SEARCH_MESSAGES,
+        searchParams?.query,
+        searchParams?.scope,
+        searchParams?.channel_id,
+        searchParams?.recipient_id,
+      ],
+      queryFn: async ({ pageParam = 0 }) => {
+        const response: any = await get(URL_KEYS.Chat.SearchMessages, {
+          query: searchParams?.query,
+          scope: searchParams?.scope, // "channel" or "dm"
+          channel_id: searchParams?.scope === 'channel' ? searchParams?.channel_id : null,
+          recipient_id: searchParams?.scope === 'dm' ? searchParams?.recipient_id : null,
+          limit: searchParams?.limit || 20,
+          offset: pageParam,
+        })
+
+        // Extract pagination data from the backend response
+        const pagination = response?.pagination || {}
+        const currentOffset = pagination.offset || pageParam
+        const limit = pagination.limit || searchParams?.limit || 20
+
+        return {
+          messages: response?.messages || [],
+          nextOffset: currentOffset + limit, // Calculate next offset
+          hasMore: pagination.hasMore || false, // Get hasMore from pagination object
+          isFirstPage: pageParam === 0,
+          offset: currentOffset,
+          total: pagination.total || 0,
+        }
+      },
+      initialPageParam: 0,
+      getNextPageParam: (lastPage) => {
+        // Return next offset only if there are more results
+        return lastPage.hasMore ? lastPage.nextOffset : undefined
+      },
+      enabled: !!searchParams?.query && searchParams?.query.length >= 1,
+      staleTime: 5 * 1000,
+      refetchOnMount: false,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: true,
+      retry: 2,
+      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+    })
+  },
+
+  // useSearchMessages: (searchParams: any) => {
+  //   return useInfiniteQuery({
+  //     queryKey: [
+  //       KEYS.SEARCH_MESSAGES,
+  //       searchParams?.query,
+  //       searchParams?.scope,
+  //       searchParams?.channel_id,
+  //       searchParams?.recipient_id,
+  //     ],
+  //     queryFn: async ({ pageParam = 0 }) => {
+  //       const response: any = await get(URL_KEYS.Chat.SearchMessages, {
+  //         query: searchParams?.query,
+  //         scope: searchParams?.scope, // "channel" or "dm"
+  //         channel_id: searchParams?.scope === 'channel' ? searchParams?.channel_id : null,
+  //         recipient_id: searchParams?.scope === 'dm' ? searchParams?.recipient_id : null,
+  //         limit: searchParams?.limit,
+  //         offset: pageParam,
+  //       })
+
+  //       return {
+  //         messages: response?.messages || [],
+  //         nextOffset: response?.nextOffset,
+  //         hasMore: response?.hasMore,
+  //         isFirstPage: pageParam === 0,
+  //         offset: pageParam,
+  //       }
+  //     },
+  //     initialPageParam: 0,
+  //     getNextPageParam: (lastPage) => {
+  //       return lastPage.hasMore ? lastPage.nextOffset : undefined
+  //     },
+  //     enabled: !!searchParams?.query && searchParams?.query.length >= 1,
+  //     staleTime: 5 * 1000,
+  //     refetchOnMount: false,
+  //     refetchOnWindowFocus: false,
+  //     refetchOnReconnect: true,
+  //     retry: 2,
+  //     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+  //   })
+  // },
+
+  // useSearchMessages: (params: Params, options?: any) =>
+  //   useApiGet<any>([KEYS.SEARCH_MESSAGES, params], () => get(URL_KEYS.Chat.SearchMessages, params), { ...options }),
 
   useGetReminders: () =>
     useApiGet<Reminder[]>([KEYS.GET_REMINDERS], async () => {

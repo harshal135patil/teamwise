@@ -21,8 +21,11 @@ updateMessageFavoriteState,
 updateMessagePinStateWithData,
 updateMessageReactions,
 updateMessageStatus,
+updateChatDndState,
+  updateMemberStatusInChats,
 } from '../../../store/slices/chatSlice'
 import { updateMultipleUserStatus, updateUserStatus } from '../../../store/slices/userStatusSlice'
+import { updateDndState, updateMemberRoleLocal } from '../../../store/slices/teamSlice'
 import Store from '../../../store/store'
 import { ExtendedChatItem } from '../../../types'
 import { Reaction } from '../../../types/common'
@@ -223,7 +226,6 @@ useEffect(() => {
   // }
 
   const handleReceiveMessage = (newMessage: any) => {
-    console.log('🚀 ~ handleReceiveMessage ~ newMessage:', newMessage)
     const currentState = Store.getState().chat
     const currentSections = currentState?.selectedChatMessages || []
     const currentSelectedChat = currentState?.selectedChat
@@ -651,6 +653,49 @@ useEffect(() => {
     dispatch(updateMessageReactions({ messageId: data.message_id, reactions: data.reactions }))
   }
 
+  // DND updates
+  const handleDndStatusUpdated = ({
+    userId,
+    teamId,
+    do_not_disturb,
+    do_not_disturb_until,
+  }: {
+    userId: string | number
+    teamId: string | number
+    do_not_disturb: boolean
+    do_not_disturb_until: string | null
+  }) => {
+    // Update current user's team data if relevant
+    dispatch(updateDndState({ userId, teamId, do_not_disturb, do_not_disturb_until }))
+    // Update DM chat entry and selected chat if the updated user is someone we chat with
+    dispatch(updateChatDndState({ userId, teamId, do_not_disturb, do_not_disturb_until }))
+  }
+
+  // Member status/role updates
+  const handleMemberStatusUpdated = ({
+    user_id,
+    status,
+    role,
+  }: {
+    user_id: string | number
+    status?: string
+    role?: string
+  }) => {
+    // If this update concerns the current user, update local team role
+    if (role && user?.id && String(user.id) === String(user_id)) {
+      dispatch(updateMemberRoleLocal({ userId: user_id, role: role as any }))
+    }
+
+    // Reflect the updated status/role in DM chats and selected chat
+    dispatch(
+      updateMemberStatusInChats({
+        user_id,
+        status: status as any,
+        role: role as any,
+      }),
+    )
+  }
+
   socket.on(SOCKET.Listeners.Message_Status_Updated, handleUpdateMessageUpdate)
   socket.on(SOCKET.Listeners.User_Status_Update, handleUserStatusUpdate)
   socket.on(SOCKET.Listeners.Bulk_Status_Update, handleBulkUserStatusUpdate)
@@ -669,6 +714,8 @@ useEffect(() => {
   // socket.on(SOCKET.Listeners.Member_Added_To_Channel, handleMemberAddedToChannel)
   // socket.on('member-role-updated', handleMemberRoleUpdated)
   socket.on(SOCKET.Listeners.Message_Reaction_Updated, handleMessageReactionUpdated)
+  socket.on(SOCKET.Listeners.Do_Not_Disturb_Updated, handleDndStatusUpdated)
+  socket.on(SOCKET.Listeners.Member_Status_Updated, handleMemberStatusUpdated)
 
   return () => {
     socket.off(SOCKET.Listeners.Message_Favorite, handleMessageFavoriteState)
@@ -689,6 +736,8 @@ useEffect(() => {
     socket.off(SOCKET.Listeners.Message_Updated, handleMessageUpdated)
     socket.off(SOCKET.Listeners.Message_Pin, handleMessagePinState)
     socket.off(SOCKET.Listeners.Message_Reaction_Updated, handleMessageReactionUpdated)
+    socket.off(SOCKET.Listeners.Do_Not_Disturb_Updated, handleDndStatusUpdated)
+    socket.off(SOCKET.Listeners.Member_Status_Updated, handleMemberStatusUpdated)
   }
 }, [dispatch, user, selectedChatMessages, selectedChat, queryClient])
 }

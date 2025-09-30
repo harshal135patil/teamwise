@@ -1,6 +1,5 @@
 import { FC, memo } from 'react'
 import { MessageType } from '../../../../../constants'
-import { Message } from '../../../../../types/common'
 import AudioMessage from './AudioMessage'
 import CallMessage from './CallMessage'
 import FileMessage from './FileMessage'
@@ -9,11 +8,7 @@ import LinkMessage from './LinkMessage'
 import ReminderMessage from './ReminderMessage'
 import TextMessage from './TextMessage'
 import VideoMessage from './VideoMessage'
-
-export interface PinFavRendererProps {
-  allChatMessages?: any[]
-  message: Message
-}
+import { PinFavRendererProps } from '../../../../../types'
 
 const PinFavRenderer: FC<PinFavRendererProps> = memo(
   (props) => {

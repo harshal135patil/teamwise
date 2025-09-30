@@ -603,6 +603,30 @@ const chatSlice = createSlice({
         ),
       }))
     },
+    updateChatDndState: (
+      state,
+      action: PayloadAction<{ userId: string | number; teamId: string | number; do_not_disturb: boolean; do_not_disturb_until: string | null }>,
+    ) => {
+      const { userId, do_not_disturb, do_not_disturb_until } = action.payload
+
+      // Update DM chat item for the user
+      state.allChats = state.allChats.map((chat) => {
+        if (chat.type === DM && String(chat.id) === String(userId)) {
+          return { ...chat, do_not_disturb, do_not_disturb_until } as any
+        }
+        return chat
+      })
+
+      // Update selectedChat if it's the same user
+      if (state.selectedChat && state.selectedChat.type === DM && String(state.selectedChat.id) === String(userId)) {
+        state.selectedChat = {
+          ...state.selectedChat,
+          do_not_disturb,
+          do_not_disturb_until,
+        }
+        storage.setItem(STORAGE_KEYS.SELECTED_CHAT, state.selectedChat)
+      }
+    },
     setTargetMessageId: (state, action: PayloadAction<string | null>) => {
       state.targetMessageId = action.payload
     },
@@ -624,6 +648,37 @@ const chatSlice = createSlice({
     },
     setMutedChats: (state, action: PayloadAction<Record<string, { muted_until: string; duration: string }>>) => {
       state.mutedChats = action.payload
+    },
+    updateMemberStatusInChats: (
+      state,
+      action: PayloadAction<{
+        user_id: string | number
+        status?: 'active' | 'deactivated' | 'rejected' | string
+        role?: 'admin' | 'member' | string
+      }>,
+    ) => {
+      const { user_id, status, role } = action.payload
+      // Update DM chat entry matching the user
+      state.allChats = state.allChats.map((chat) => {
+        if (chat.type === DM && String(chat.id) === String(user_id)) {
+          return {
+            ...chat,
+            ...(status ? { team_member_status: status, status } : {}),
+            ...(role ? { role } : {}),
+          } as any
+        }
+        return chat
+      })
+
+      // Update selected chat if it matches
+      if (state.selectedChat && state.selectedChat.type === DM && String(state.selectedChat.id) === String(user_id)) {
+        state.selectedChat = {
+          ...state.selectedChat,
+          ...(status ? { team_member_status: status, status } : {}),
+          ...(role ? { role } : {}),
+        }
+        storage.setItem(STORAGE_KEYS.SELECTED_CHAT, state.selectedChat)
+      }
     },
   },
 })
@@ -650,11 +705,13 @@ export const {
   updateMessageReactions,
   updateMessagePinStateWithData,
   updateChatName,
+  updateChatDndState,
   setTargetMessageId,
   clearTargetMessageId,
   muteChat,
   unmuteChat,
   setMutedChats,
+  updateMemberStatusInChats,
 } = chatSlice.actions
 
 export default chatSlice.reducer

@@ -202,7 +202,7 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
   const getCallIcon = (): string => {
     if (callStatus === 'ongoing') {
       if (isCurrentUserInCall) {
-        return callKind === 'video' ? 'video-call-active' : 'voice-call-active'
+        return callKind === 'video' ? 'video-call' : 'voice-call-active'
       }
       return callKind === 'video' ? 'video-call' : 'voice-call'
     }

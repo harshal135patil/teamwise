@@ -1,14 +1,8 @@
 import { useEffect, useRef, FC } from 'react'
-import { EditorRef } from '../../../../types'
+import { EditMessageInputProps, EditorRef } from '../../../../types'
 import TextEditor from '../widgets/TextEditor'
 import { mutations } from '../../../../api'
 import { safeJsonParse } from '../../utils/custom-functions'
-
-interface EditMessageInputProps {
-  message: any
-  onCancel: () => void
-  onSave: (content: string) => void
-}
 
 const EditMessageInput: FC<EditMessageInputProps> = ({ message, onCancel, onSave }) => {
   const editorRef = useRef<EditorRef>(null)

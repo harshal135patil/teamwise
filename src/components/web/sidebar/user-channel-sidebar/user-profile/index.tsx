@@ -19,6 +19,7 @@ const UserProfile = () => {
   const { toolSidebarToggle } = useAppSelector((store) => store.admin_layout)
   const { mutate: leaveTeam } = mutations.useLeaveTeam()
   const { data, refetch } = queries.useGetTeamList()
+  const { team } = useAppSelector((store) => store.team)
   const { t } = useTranslation()
 
   const [dropdownOpen, setDropdownOpen] = useState(false)
@@ -46,8 +47,8 @@ const UserProfile = () => {
 
   const toggle = () => setDropdownOpen((prev) => !prev)
 
-  const handleLeaveTeam = (id: string) => {
-    setSelectedTeamId(id)
+  const handleLeaveTeam = (id: string | number) => {
+    setSelectedTeamId(String(id))
     setConfirmLeaveOpen(true)
   }
   const onToolSidebarToggle = () => {
@@ -68,20 +69,35 @@ const UserProfile = () => {
               <SvgIcon iconId="logo-messenger" className="menu-icon" />
             </div>
             <div className="position-relative d-md-block d-none">
-              <ChatAvatar data={user} name={user} customClass="avatar" />
+              <ChatAvatar data={team} name={team} customClass="avatar" />
               <span className="status-dot online" />
             </div>
             <Dropdown isOpen={dropdownOpen} toggle={toggle} className="text-group">
               <DropdownToggle tag="div">
                 <div className="name">
-                  {user?.name}
+                  {team?.name}
                   <SvgIcon iconId="drop-down-menu" className="dropdown-icon" />
                 </div>
-                <div className="status">Available</div>
+                {/* <div className="status">Available</div> */}
               </DropdownToggle>
-              <DropdownMenu end className="team-dropdown">
+              <DropdownMenu bottom className="team-dropdown">
+                <div className="my-profile">
+                  <div className="position-relative d-md-block d-none">
+                    <ChatAvatar data={user} name={user} customClass="avatar" />
+                    <span className="status-dot online" />
+                  </div>
+                  <div className="profile-info">
+                    <div className="name">{user?.name}</div>
+                    <div className="status">Available</div>
+                  </div>
+                </div>
+                <span className="team-divider">All Teams: </span>
                 {data?.teams?.map((team: Team) => (
-                  <DropdownItem key={team.id} className="team-data team-btn" onClick={() => switchTeam(team)}>
+                  <DropdownItem
+                    key={team.id}
+                    className="team-data team-btn"
+                    onClick={team.id !== userTeamData?.team_id ? () => switchTeam(team) : undefined}
+                  >
                     <div className="team-des">
                       <div className="user-info">
                         <span>{getInitials(team.name)}</span>
@@ -93,7 +109,14 @@ const UserProfile = () => {
                         </span>
                       </div>
                       {team.id === userTeamData?.team_id && (
-                        <SvgIcon iconId="log-out" className="common-svg-hw" onClick={handleLeaveTeam} />
+                        <SvgIcon
+                          iconId="log-out"
+                          className="common-svg-hw log-out"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            handleLeaveTeam(team.id)
+                          }}
+                        />
                       )}
                     </div>
                   </DropdownItem>

@@ -28,6 +28,10 @@ export const SOCKET = {
     Member_Role_Updated: 'member-role-updated',
     Member_Left_Channel: 'member-left-channel',
     Channel_Left: 'channel-left',
+    // dnd
+    Do_Not_Disturb_Updated: 'dnd_status_updated',
+    // member status/role
+    Member_Status_Updated: 'member_status_updated',
     // call
     Call_Ended: 'call-ended',
   },

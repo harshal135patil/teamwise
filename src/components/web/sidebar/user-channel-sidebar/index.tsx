@@ -1,4 +1,4 @@
-import { memo, MouseEvent, useCallback, useEffect, useMemo, useState } from 'react'
+import { memo, MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { mutations, queries } from '../../../../api'
 import { DM, STORAGE_KEYS } from '../../../../constants'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
@@ -10,6 +10,7 @@ import { useDebounce } from '../../../../utils/hooks'
 import ChatListItem from './ChatListItem'
 import SearchBox from './search/SearchBox'
 import SearchResultItem from './search/SearchResultItem'
+import { useHotkeys } from 'react-hotkeys-hook'
 
 const UserChannelSidebar = () => {
   const { allChats, selectedChat, unreadCounts } = useAppSelector((store) => store.chat)
@@ -18,7 +19,8 @@ const UserChannelSidebar = () => {
   const [searchResults, setSearchResults] = useState<any[]>([])
   const [search, setSearch] = useState('')
   const debouncedSearch = useDebounce(search, 500)
-  const {mutate:pinUnpinChat} = mutations.usePinUnpinChat()
+  const { mutate: pinUnpinChat } = mutations.usePinUnpinChat()
+  const searchRef = useRef<HTMLInputElement>(null)
   const { data: allTeamMembers } = queries.useGetTeamMembersList(
     {
       search: debouncedSearch,
@@ -55,10 +57,9 @@ const UserChannelSidebar = () => {
 
   const filterChats = useCallback(
     (chats: ChatItem[]) => {
-      const lowerSearch = search?.toLowerCase() || '';
-      return chats.filter((chat) =>
-        chat.name?.toLowerCase().includes(lowerSearch) ||
-        chat.email?.toLowerCase().includes(lowerSearch)
+      const lowerSearch = search?.toLowerCase() || ''
+      return chats.filter(
+        (chat) => chat.name?.toLowerCase().includes(lowerSearch) || chat.email?.toLowerCase().includes(lowerSearch),
       )
     },
     [search],
@@ -214,10 +215,22 @@ const UserChannelSidebar = () => {
     }
   }, [allChats, selectedChat, dispatch, storage])
 
+  useHotkeys(
+    'ctrl+k',
+    (event) => {
+      event.preventDefault()
+      searchRef.current?.focus()
+    },
+    {
+      enableOnFormTags: true, 
+      preventDefault: true,
+    },
+  )
+
   return (
     <>
       <div className="chat-sidebar">
-        <SearchBox value={search} onChange={setSearch} />
+        <SearchBox ref={searchRef} value={search} onChange={setSearch} />
         <div className="custom-scrollbar chat-sidebar-menu">
           {/* Pinned Chats Section */}
           {filteredPinned.length > 0 && (
@@ -267,23 +280,16 @@ const UserChannelSidebar = () => {
               <div className="sidebar-header">Connect with new team members </div>
               <ul className="chat-list custom-scrollbar">
                 {searchResults.map((member) => (
-                  <SearchResultItem
-                    key={member.id}
-                    member={member}
-                    onStartChat={() => handleStartNewChat(member)}
-                  />
+                  <SearchResultItem key={member.id} member={member} onStartChat={() => handleStartNewChat(member)} />
                 ))}
               </ul>
             </>
           )}
 
           {/* No results message if nothing matches (only after search settles) */}
-          {search.trim() &&
-            debouncedSearch === search &&
-            totalFiltered === 0 &&
-            searchResults.length === 0 && (
-              <div className="sidebar-header">No Results found</div>
-            )}
+          {search.trim() && debouncedSearch === search && totalFiltered === 0 && searchResults.length === 0 && (
+            <div className="sidebar-header">No Results found</div>
+          )}
         </div>
       </div>
     </>

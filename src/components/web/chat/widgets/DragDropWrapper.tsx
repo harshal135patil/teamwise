@@ -2,10 +2,7 @@ import { FC, useCallback, useEffect, useState } from 'react'
 import { useAppSelector, useAppDispatch } from '../../../../store/hooks'
 import { useTeamPermissions } from '../../../../utils/hooks'
 import { showPermissionModal } from '../../../../store/slices/teamSettingSlice'
-
-interface DragDropWrapperProps {
-  onFilesSelected: (files: File[]) => void
-}
+import { DragDropWrapperProps } from '../../../../types'
 
 const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
   const { selectedChat } = useAppSelector((store) => store.chat)
@@ -26,7 +23,8 @@ const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
         if (user?.id && selectedChat?.id) {
           checkPermission('upload_file_with_limit', {
             title: 'Permission Required',
-            content: "You don't have permission to upload files or have reached your file limit. Contact your team admin for access.",
+            content:
+              "You don't have permission to upload files or have reached your file limit. Contact your team admin for access.",
             variant: 'warning',
           })
         }
@@ -77,7 +75,8 @@ const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
         if (user?.id && selectedChat?.id) {
           checkPermission('upload_file_with_limit', {
             title: 'Permission Required',
-            content: "You don't have permission to upload files or have reached your file limit. Contact your team admin for access.",
+            content:
+              "You don't have permission to upload files or have reached your file limit. Contact your team admin for access.",
             variant: 'warning',
           })
         }
@@ -135,21 +134,26 @@ const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
         // Show modal for invalid files
         if (allInvalidFiles.length > 0) {
           // Check if it's a size limit error (all files have same reason)
-          const isSizeLimitError = allInvalidFiles.length === sizeInvalidFiles.length &&
-            allInvalidFiles.every(f => f.reason.includes('Total file size'));
+          const isSizeLimitError =
+            allInvalidFiles.length === sizeInvalidFiles.length &&
+            allInvalidFiles.every((f) => f.reason.includes('Total file size'))
 
           if (isSizeLimitError) {
-            dispatch(showPermissionModal({
-              title: 'File Size Limit Exceeded',
-              content: `${allInvalidFiles[0].reason} Please reduce the number of files or their sizes.`,
-              variant: 'warning',
-            }))
+            dispatch(
+              showPermissionModal({
+                title: 'File Size Limit Exceeded',
+                content: `${allInvalidFiles[0].reason} Please reduce the number of files or their sizes.`,
+                variant: 'warning',
+              }),
+            )
           } else {
-            dispatch(showPermissionModal({
-              title: 'Invalid Files',
-              content: `Some files were rejected: ${allInvalidFiles.map((f) => `${f.file.name}: ${f.reason}`).join(', ')}`,
-              variant: 'warning',
-            }))
+            dispatch(
+              showPermissionModal({
+                title: 'Invalid Files',
+                content: `Some files were rejected: ${allInvalidFiles.map((f) => `${f.file.name}: ${f.reason}`).join(', ')}`,
+                variant: 'warning',
+              }),
+            )
           }
         }
 

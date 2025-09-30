@@ -788,7 +788,7 @@ private async getUserMedia(includeVideo: boolean): Promise<MediaStream | null> {
     const stream = await navigator.mediaDevices.getUserMedia(constraints)
     return stream
   } catch (error: any) {
-    toaster('warn', 'Camera not available. Video call started with your camera off.')
+    // toaster('warn', 'Camera not available. Video call started with your camera off.')
     if (includeVideo) {
       try {
         const audioOnlyConstraints: MediaStreamConstraints = {
@@ -1029,21 +1029,21 @@ private async getUserMedia(includeVideo: boolean): Promise<MediaStream | null> {
         callId,
         chatId,
         chatType,
-          callType,
+        callType,
         chatName,
         callStatus: 'ringing',
-          isVideoEnabled: callType === 'video',
+        isVideoEnabled: callType === 'video',
         participants: new Map(),
         targetBusy: false,
         waitingIncoming: null,
-      }
+      };
 
       this.callState.participants.set(initiator.userId, {
         userId: initiator.userId,
         socketId: '',
         name: initiator.name,
         avatar: initiator.avatar,
-        isVideoEnabled: initiator.isVideoEnabled || false, // Use actual initiator video state
+        isVideoEnabled: initiator.isVideoEnabled || false,
         isAudioEnabled: initiator.isAudioEnabled !== undefined ? initiator.isAudioEnabled : true,
       })
 

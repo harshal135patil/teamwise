@@ -88,6 +88,16 @@ const CallNotification: FC<CallNotificationProps> = ({
               {isBusyWithIncomingCall ? (
                 // Show "End & Accept" and "Decline" when user is busy
                 <>
+                 <Button
+                    color="success" 
+                    size="sm"
+                    onClick={onEndAndAccept}
+                    className="" 
+                    title="End current call and accept new call"
+                  >
+                    <SvgIcon iconId="phone" />
+                    {/* <span className="ms-1">End & Accept</span> */}
+                  </Button>
                   <Button 
                     color="danger"
                     size="sm"
@@ -95,18 +105,9 @@ const CallNotification: FC<CallNotificationProps> = ({
                     title="Decline incoming call"
                   >
                     <SvgIcon iconId="phone-off" />
-                    <span className="ms-1">Decline</span>
+                    {/* <span className="ms-1">Decline</span> */}
                   </Button>
-                  <Button
-                    color="warning" 
-                    size="sm"
-                    onClick={onEndAndAccept}
-                    className="" 
-                    title="End current call and accept new call"
-                  >
-                    <SvgIcon iconId="phone-call" />
-                    <span className="ms-1">End & Accept</span>
-                  </Button>
+                 
                 </>
               ) : ( 
                 // Show normal "Accept" and "Decline" when user is not busy

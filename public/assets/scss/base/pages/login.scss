@@ -21,7 +21,7 @@
     // background: linear-gradient(90deg, #F5F5F5 100%, #5579F8 55%); 
     // background-color: rgba(var(--primary-color), 1);
     position: relative;
-    overflow: hidden; 
+    overflow: hidden;
     background: linear-gradient(202deg, #F5F5F5 4%, #5579f83b);
 
 
@@ -36,16 +36,16 @@
 
       &.bg-1 {
         position: absolute;
-        top: 50px;
+        top: 50%;
         left: 50%;
-        transform: translateX(-50%);
+        transform: translate(-50%, -50%);
         z-index: 9;
         background-image: url('../public/assets/svg/login-1.svg');
         background-repeat: no-repeat;
         background-position: center;
         background-size: contain;
         width: calc(315px + (760 - 315) * ((100vw - 991px) / (1920 - 320)));
-        aspect-ratio: 2/3; 
+        aspect-ratio: 2/3;
         // width: calc(300px + (636 - 300) * ((100vw - 320px) / (1920 - 320)));
       }
 
@@ -58,11 +58,11 @@
 
       &.otp-screen {
         background-image: url('../public/assets/svg/otp-screen.svg');
-        top: 30px;
+        // top: 30px;
         // width: calc(100% - 317px);
         // width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
-        width: calc(335px + (548 - 335) * ((100vw - 320px) / (1920 - 320)));
-        aspect-ratio: 2/3;
+        // width: calc(335px + (548 - 335) * ((100vw - 320px) / (1920 - 320)));
+        // aspect-ratio: 2/3;
       }
 
       &.new-password {
@@ -239,7 +239,7 @@
       background-repeat: no-repeat;
       position: relative;
       height: 100vh;
-      z-index: 1; 
+      z-index: 1;
 
       .bg-img {
         position: absolute;
@@ -432,7 +432,7 @@
           }
 
           input {
-            padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320))) calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
+            padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320))) calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320))) calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320))) calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
 
             &.is-invalid {
               background-image: none;

@@ -2,12 +2,7 @@ import { format, isSameDay, isToday, isYesterday, parseISO, subDays } from 'date
 import DatePicker from 'react-datepicker'
 import { SimpleModal } from '../../../../shared/modal'
 import { useAppSelector } from '../../../../store/hooks'
-
-interface DateJumpModalProps {
-  isOpen: boolean
-  onClose: () => void
-  forceScrollToBottom: () => void
-}
+import { DateJumpModalProps } from '../../../../types'
 
 const JumpToDateModal = ({ isOpen, onClose, forceScrollToBottom }: DateJumpModalProps) => {
   const { selectedChatMessages } = useAppSelector((store) => store.chat)

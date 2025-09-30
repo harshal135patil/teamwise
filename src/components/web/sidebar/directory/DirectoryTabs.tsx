@@ -15,14 +15,12 @@ const DirectoryTabs = ({ activeTab, onTabChange, tabItems }: DirectoryTabsProps)
   return (
     <div className="tab-section">
       <div className="tabs-wrapper">
-        <Nav tabs className="mb-3" role="tablist">
+        <Nav tabs>
           {tabItems.map((tab) => (
-            <NavItem className="nav-item" role="presentation" key={tab.id}>
+            <NavItem className="nav-item" key={tab.id}>
               <NavLink
                 className={`nav-link ${tab.id === activeTab ? 'active' : ''}`}
                 id={`${tab.id}-tab`}
-                type="button"
-                role="tab" 
                 onClick={() => onTabChange(tab.id)}
               >
                 {tab.label}

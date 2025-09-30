@@ -2,17 +2,7 @@ import { FC, useState, useEffect } from 'react'
 import { SolidButton } from '../../../../shared/button'
 import { SimpleModal } from '../../../../shared/modal'
 import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
-
-interface UserSelectionModalProps {
-  isOpen: boolean
-  onClose: () => void
-  title: string
-  submitButtonText?: string
-  onSubmit: (selectedItems: { id: string; type: 'dm' | 'channel' }[]) => void
-  initialSelectedUsers?: string[]
-  isMulti?: boolean
-  excludeUsers?: string[]
-}
+import { UserSelectionModalProps } from '../../../../types'
 
 const UserSelectionModal: FC<UserSelectionModalProps> = ({
   isOpen,
@@ -35,7 +25,7 @@ const UserSelectionModal: FC<UserSelectionModalProps> = ({
         ?.filter((item: any) => item.data.type === 'channel')
         .map((channel: any) => ({
           id: channel.data.id,
-          type: 'channel' as const, 
+          type: 'channel' as const,
         })) || []),
       ...(selectedItems
         ?.filter((item: any) => item.data.type === 'user')
@@ -84,7 +74,7 @@ const UserSelectionModal: FC<UserSelectionModalProps> = ({
             </div>
           </div>
         </div>
-{/* 
+        {/* 
         {totalSelected > 0 && (
           <div className="margin-b-20">
             <div className="d-flex flex-wrap gap-2 align-items-center">

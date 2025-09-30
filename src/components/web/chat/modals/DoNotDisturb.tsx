@@ -3,17 +3,17 @@ import { useTranslation } from 'react-i18next'
 import { mutations } from '../../../../api'
 import { SolidButton } from '../../../../shared/button'
 import { SimpleModal } from '../../../../shared/modal'
-
-interface DoNotDisturbModalProps {
-  isOpen: boolean
-  toggle: () => void
-  toggleModal: () => void
-}
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
+import { updateDndState } from '../../../../store/slices/teamSlice'
+import { DoNotDisturbModalProps } from '../../../../types'
 
 const DoNotDisturbModal = ({ isOpen, toggle, toggleModal }: DoNotDisturbModalProps) => {
   const { t } = useTranslation()
   const { mutate: doNotDisturb, isPending } = mutations.useDoNotDisturb()
   const [selectedDuration, setSelectedDuration] = useState<'1h' | '8h' | '1w' | 'forever'>('1h')
+  const dispatch = useAppDispatch()
+  const { user } = useAppSelector((s) => s.auth)
+  const { team, userTeamData } = useAppSelector((s) => s.team)
 
   const durationOptions = [
     { value: '1h', label: t('1 hour') },
@@ -21,6 +21,22 @@ const DoNotDisturbModal = ({ isOpen, toggle, toggleModal }: DoNotDisturbModalPro
     { value: '1w', label: t('1 week') },
     { value: 'forever', label: t('Forever') },
   ]
+
+  const computeMutedUntil = (): string | null => {
+    const now = new Date()
+    switch (selectedDuration) {
+      case '1h':
+        return new Date(now.getTime() + 1 * 60 * 60 * 1000).toISOString()
+      case '8h':
+        return new Date(now.getTime() + 8 * 60 * 60 * 1000).toISOString()
+      case '1w':
+        return new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString()
+      case 'forever':
+        return new Date('2100-01-01T00:00:00Z').toISOString()
+      default:
+        return null
+    }
+  }
 
   const handleDND = () => {
     doNotDisturb(
@@ -30,6 +46,17 @@ const DoNotDisturbModal = ({ isOpen, toggle, toggleModal }: DoNotDisturbModalPro
       },
       {
         onSuccess: () => {
+          const mutedUntil = computeMutedUntil()
+          if (user?.id) {
+            dispatch(
+              updateDndState({
+                userId: user.id,
+                teamId: team?.id || userTeamData?.team_id || '',
+                do_not_disturb: true,
+                do_not_disturb_until: mutedUntil,
+              }),
+            )
+          }
           toggleModal()
           toggle()
         },

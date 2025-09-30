@@ -1,22 +1,17 @@
 import { FC, memo } from 'react'
 import { MessageType } from '../../../../../constants'
-import { BaseMessageProps } from '../../../../../types/common'
+import { MessageRendererProps } from '../../../../../types'
 import { getConsecutiveSystemMessages, isFirstInSystemMessageGroup } from '../../../utils/custom-functions'
+import AudioMessage from './AudioMessage'
+import CallMessage from './CallMessage'
 import FileMessage from './FileMessage'
 import ImageMessage from './ImageMessage'
+import LinkMessage from './LinkMessage'
+import MessageWrapper from './MessageWrapper'
 import ReminderMessage from './ReminderMessage'
 import SystemMessage from './SystemMessage'
 import TextMessage from './TextMessage'
 import VideoMessage from './VideoMessage'
-import CallMessage from './CallMessage'
-import AudioMessage from './AudioMessage'
-import LinkMessage from './LinkMessage'
-import MessageWrapper from './MessageWrapper'
-
-interface MessageRendererProps extends BaseMessageProps {
-  allChatMessages?: any[]
-  sectionMessages?: any[]
-}
 
 const MessageRenderer: FC<MessageRendererProps> = memo(
   (props) => {

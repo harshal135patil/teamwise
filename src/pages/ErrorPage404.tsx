@@ -11,16 +11,13 @@ const Error404 = () => {
   }
 
   return (
-    <Container fluid className="login-wrapper auth-background text-center d-flex align-items-center justify-content-center min-vh-100">
+    <Container fluid className="login-wrapper auth-background text-center flex-center min-vh-100">
       <div className='error-wrapper'>
-
         <div className='svg-wrraper'>
           <SvgIcon iconId="error-page" />
         </div>
         <div className='offset-md-2'>
-          <button className="btn btn-primary mt-3" onClick={handleBackToHome}>
-            Back to Home
-          </button>
+          <button className="btn btn-primary mt-3" onClick={handleBackToHome}>Back to Home</button>
         </div>
 
       </div>

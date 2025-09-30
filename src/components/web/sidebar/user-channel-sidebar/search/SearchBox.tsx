@@ -1,16 +1,33 @@
-import { memo } from 'react'
+import { memo, useRef, useImperativeHandle, forwardRef } from 'react'
 import { SvgIcon } from '../../../../../shared/icons'
 
-const SearchBox = memo(({ value, onChange, }: { value: string; onChange: (value: string) => void }) => (
+type SearchBoxProps = {
+  value: string
+  onChange: (value: string) => void
+}
 
-  <div className="search-box">
-    <div className="position-relative">
-      <input type="text" placeholder="Start a chat (Ctrl + G)" value={value} onChange={(e) => onChange(e.target.value)} />
-      <div className="search-icon">
-        <SvgIcon iconId="search-bar" />
+const SearchBox = forwardRef<HTMLInputElement, SearchBoxProps>(({ value, onChange }, ref) => {
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  // expose inputRef to parent
+  useImperativeHandle(ref, () => inputRef.current as HTMLInputElement)
+
+  return (
+    <div className="search-box">
+      <div className="position-relative">
+        <input
+          ref={inputRef}
+          type="text"
+          placeholder="Start a chat (Ctrl + G)"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        <div className="search-icon">
+          <SvgIcon iconId="search-bar" />
+        </div>
       </div>
     </div>
-  </div>
-))
+  )
+})
 
-export default SearchBox
+export default memo(SearchBox)

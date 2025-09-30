@@ -12,7 +12,7 @@ const Error403 = () => {
   }
 
   return (
-    <Container fluid className="text-center d-flex align-items-center justify-content-center min-vh-100">
+    <Container fluid className="text-center flex-center min-vh-100">
       <Row>
         <Col>
           <h1 className="display-3 text-danger">Access Denied</h1>

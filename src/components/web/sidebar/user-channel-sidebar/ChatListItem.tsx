@@ -32,11 +32,7 @@ const ChatListItem = memo(
     return (
       <li className={`chat-item ${isActive ? 'active' : ''}`} onClick={onSelect}>
         <div className="avatar-container">
-          <ChatAvatar
-            data={chat?.type == Channel ? { avatar: '#' } : chat}
-            name={chat?.type == Channel ? { name: '#' } : chat}
-            customClass="avtar-sm"
-          />
+          <ChatAvatar data={chat} name={chat} customClass="avtar-sm" />
           {chat.type !== Channel && !isMe && <span className={`status-dot ${status || 'offline'}`} />}
         </div>
         <div className="chat-text">

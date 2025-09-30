@@ -1,8 +1,9 @@
 // File 7
 
 import Quill, { Delta, Op } from 'quill'
-import { ReactNode, RefObject } from 'react'
-import { ID, Message } from '../common'
+import { ChangeEvent, ReactNode, RefObject } from 'react'
+import { BaseMessageProps, ID, Message, ReplyMessage, Section } from '../common'
+import { EditProfileFormValues, UpdatePasswordFormValues } from './profile'
 
 export interface LastMessage {
   id: number
@@ -29,6 +30,9 @@ export interface ChatItem {
   is_muted?: boolean
   muted_until?: string | null
   mute_duration?: string
+  // DND flags for DM chats
+  do_not_disturb?: boolean
+  do_not_disturb_until?: string | null
 }
 
 export interface EditorProps {
@@ -140,4 +144,179 @@ export interface MembersTabProps {
   onSearchChange: (value: string) => void
   onMemberSelect: (member: ChatItem) => void
   onResetPagination: () => void
+}
+
+export interface DateLabelProps {
+  section: Section
+  containerRef: RefObject<HTMLUListElement | null>
+  forceScrollToBottom: () => void
+}
+
+export interface MessageReactionProps {
+  message: Message
+  findMessageById: (id: ID) => Message | null
+}
+
+export interface SenderNameProps {
+  message: Message
+  isLastMessage?: boolean
+  customSenderName?: string // optional if not always passed
+}
+
+export interface UserChatAvatarProps {
+  message: Message
+  customIcon?: string
+  onMessageUser?: () => void
+  onPinChat?: () => void
+}
+
+export interface UserChatPopoverProps {
+  message: Message
+  onMessageUser?: () => void
+}
+
+export interface MessageStatusProps {
+  message: Message
+  isLastMessage: boolean
+}
+
+export interface MessageRendererProps extends BaseMessageProps {
+  allChatMessages?: any[]
+  sectionMessages?: any[]
+}
+
+export interface MessageWrapperProps extends BaseMessageProps {
+  children: ReactNode
+  customIcon?: string
+  customSenderName?: string
+  hideAvatar?: boolean
+  hideSenderName?: boolean
+  hideActions?: boolean
+  hideStatus?: boolean
+}
+
+export interface PinFavRendererProps {
+  allChatMessages?: any[]
+  message: Message
+}
+
+export interface SystemMessageProps extends Pick<BaseMessageProps, 'message'> {
+  consecutiveSystemMessages?: Message[]
+  isGrouped?: boolean
+  isFirstInGroup?: boolean
+  currentMessageIndex?: number
+}
+
+export interface EditMessageInputProps {
+  message: any
+  onCancel: () => void
+  onSave: (content: string) => void
+}
+
+export interface FilePreviewProps {
+  files: File[]
+  onRemoveFile: (index: number) => void
+  setFiles: (files: File[]) => void
+}
+
+export interface FileUploadDropdownProps {
+  onFilesSelected: (files: File[]) => void
+  disabled?: boolean
+}
+
+export interface ReplyMessagePreviewProps {
+  parentMessage: any
+  onClick: () => void
+  message: any
+  isLastMessage: boolean
+}
+
+export interface MessageInputProps {
+  replyingTo?: ReplyMessage | null
+  onCancelReply?: () => void
+  editingMessage?: () => void
+  onCancelEdit?: () => void
+  scrollToBottomRef?: RefObject<() => void>
+  dragDropFiles?: File[]
+  onDragDropFilesCleared?: () => void
+}
+
+export interface ChangePasswordProps {
+  onSubmit: (values: UpdatePasswordFormValues) => Promise<void>
+  isPending: boolean
+}
+
+export interface PersonalDetailsProps {
+  user: any
+  hasAvatar: boolean
+  avatarPreview: string | null
+  onAvatarChange: (e: ChangeEvent<HTMLInputElement>) => void
+  onRemoveAvatar: () => void
+  onSubmit: (values: EditProfileFormValues) => Promise<void>
+  isPending: boolean
+}
+
+export interface UserCustomFieldsProps {
+  customFieldValues: Record<string, any>
+}
+
+export interface DoNotDisturbModalProps {
+  isOpen: boolean
+  toggle: () => void
+  toggleModal: () => void
+}
+
+export interface DateJumpModalProps {
+  isOpen: boolean
+  onClose: () => void
+  forceScrollToBottom: () => void
+}
+
+export interface MuteChatModalProps {
+  isOpen: boolean
+  toggle: () => void
+  targetId: string | number
+  targetType: string
+  onMuteSuccess?: () => void
+}
+
+export interface UserSelectionModalProps {
+  isOpen: boolean
+  onClose: () => void
+  title: string
+  submitButtonText?: string
+  onSubmit: (selectedItems: { id: string; type: 'dm' | 'channel' }[]) => void
+  initialSelectedUsers?: string[]
+  isMulti?: boolean
+  excludeUsers?: string[]
+}
+
+export interface AudioRecorderProps {
+  onDirectSend: (audioFile: File) => Promise<void>
+  onCancel: () => void
+  disabled?: boolean
+}
+
+export interface DragDropWrapperProps {
+  onFilesSelected: (files: File[]) => void
+}
+
+export interface EmojiMartPicker {
+  el: HTMLElement
+  [key: string]: any
+}
+
+export interface RestrictChatWrapperProps {
+  selectedChat: any
+  children: ReactNode
+}
+
+export interface MentionUser {
+  id: string
+  value: string
+  name?: string
+  email?: string
+  avatar?: string
+  special?: boolean
+  className?: string
 }

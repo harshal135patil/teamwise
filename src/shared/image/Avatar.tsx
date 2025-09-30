@@ -4,7 +4,7 @@ import { ImageBaseUrl } from '../../constants'
 import { getInitials } from '../../utils'
 import { AvatarProps } from '../../types'
 
-const Avatar: FC<AvatarProps> = ({ data, placeHolder, name, channel=false, customClass = '', height = 50, width = 50 }) => {
+const Avatar: FC<AvatarProps> = ({ data, placeHolder, name, channel = false, customClass = '', height = 50, width = 50 }) => {
   const [hasError, setHasError] = useState(false)
   const initials = getInitials(name?.name)
   const displayName = initials ? initials : name?.name || name?.first_name || ''
@@ -12,7 +12,7 @@ const Avatar: FC<AvatarProps> = ({ data, placeHolder, name, channel=false, custo
 
   const renderInitial = () => (
     <div
-      className={`user-info img-fluid user-placeholder img-50 d-flex align-items-center justify-content-center ${customClass}`}
+      className={`user-info img-fluid user-placeholder img-50 flex-center ${customClass}`}
     >
       <span>{channel ? "#" : firstLetter}</span>
     </div>

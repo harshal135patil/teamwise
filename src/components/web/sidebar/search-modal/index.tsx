@@ -62,18 +62,17 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
   const [hasSearched, setHasSearched] = useState(false)
   const [allMessages, setAllMessages] = useState<SearchMessage[]>([])
   const [pagination, setPagination] = useState<SearchResponse['pagination'] | null>(null)
-  const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [searchTimestamp, setSearchTimestamp] = useState<number>(0)
   const dispatch = useAppDispatch()
-
   const maxDate = new Date()
 
-  const { data: searchResults, isLoading } = queries.useSearchMessages(
-    { ...searchParams, _timestamp: searchTimestamp },
-    {
-      enabled: hasSearched && Object.keys(searchParams).length > 0,
-    },
-  )
+  const {
+    data: searchResults,
+    isLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = queries.useSearchMessages({ ...searchParams, _timestamp: searchTimestamp })
 
   const { user } = useAppSelector((store) => store.auth)
   const { redirectToMessage } = useGlobalRedirect()
@@ -88,17 +87,22 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
   // Handle search results and pagination
   useEffect(() => {
     if (searchResults && hasSearched) {
-      if (searchParams.offset === 0 || !searchParams.offset) {
-        // First page or new search
-        setAllMessages(searchResults.messages || [])
-      } else {
-        // Load more - append to existing messages
-        setAllMessages((prev) => [...prev, ...(searchResults.messages || [])])
+      // Extract all messages from all pages
+      const allMessagesFromPages = searchResults.pages.flatMap((page) => page.messages || [])
+      setAllMessages(allMessagesFromPages)
+
+      // Get pagination info from the last page
+      const lastPage = searchResults.pages[searchResults.pages.length - 1]
+      if (lastPage) {
+        setPagination({
+          total: lastPage.total || 0,
+          limit: searchParams.limit || 20,
+          offset: lastPage.offset || 0,
+          hasMore: hasNextPage || false,
+        })
       }
-      setPagination(searchResults.pagination)
-      setIsLoadingMore(false)
     }
-  }, [searchResults, hasSearched, searchParams.offset])
+  }, [searchResults, hasSearched, hasNextPage])
 
   useEffect(() => {
     if (searchTerm === '') {
@@ -119,7 +123,6 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
     setHasSearched(false)
     setAllMessages([])
     setPagination(null)
-    setIsLoadingMore(false)
     setIsDatePickerOpen(false)
     setSearchTimestamp(0)
   }
@@ -163,17 +166,8 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
   }
 
   const handleLoadMore = () => {
-    if (!pagination?.hasMore || isLoadingMore) return
-
-    setIsLoadingMore(true)
-    const newOffset = (pagination?.offset || 0) + (pagination?.limit || 20)
-
-    const params: SearchParams = {
-      ...searchParams,
-      offset: newOffset,
-    }
-
-    setSearchParams(params)
+    if (!hasNextPage || isFetchingNextPage) return
+    fetchNextPage()
   }
 
   const highlightSearchTerm = (text: string) => {
@@ -254,7 +248,11 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
                   onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                 />
               </div>
-              <button className="btn btn-primary search-button" onClick={handleSearch} disabled={isLoading || !searchTerm}>
+              <button
+                className="btn btn-primary search-button"
+                onClick={handleSearch}
+                disabled={isLoading || !searchTerm}
+              >
                 {isLoading ? 'Searching...' : 'Search'}
               </button>
             </div>
@@ -328,7 +326,6 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
           </Col>
         </Row>
 
-
         {/* Search Results Section */}
         {hasSearched && allMessages.length > 0 && (
           <div className="search-results-section">
@@ -354,10 +351,10 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
             </div>
 
             {/* Load More Button */}
-            {pagination?.hasMore && (
+            {hasNextPage && (
               <div className="load-more-section text-center mt-3">
-                <button className="btn btn-outline-primary" onClick={handleLoadMore} disabled={isLoadingMore}>
-                  {isLoadingMore ? 'Loading...' : 'Load Older Messages'}
+                <button className="btn btn-outline-primary" onClick={handleLoadMore} disabled={isFetchingNextPage}>
+                  {isFetchingNextPage ? 'Loading...' : 'Load Older Messages'}
                 </button>
               </div>
             )}

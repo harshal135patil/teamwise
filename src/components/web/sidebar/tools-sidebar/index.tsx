@@ -7,6 +7,7 @@ import { setSearchModal } from '../../../../store/slices/shortCutKeySlice'
 import SearchModal from '../search-modal'
 import AppLogo from './AppLogo'
 import { setSidebarToggle, setToolSidebarToggle } from '../../../../store/slices/admin/layoutSlice'
+import { useHotkeys } from 'react-hotkeys-hook'
 
 const ToolSidebar = () => {
   const { currentTab } = useAppSelector((state) => state.screen)
@@ -43,6 +44,19 @@ const ToolSidebar = () => {
       }
     }
   }, [searchParams, dispatch, navigate, currentTab])
+
+  useHotkeys(
+    'ctrl+d',
+    (event) => {
+      event.preventDefault()
+      dispatch(setCurrentTab('directory'))
+      navigate(`?tab=directory`, { replace: true })
+    },
+    {
+      enableOnFormTags: true,
+      preventDefault: true, 
+    },
+  )
 
   const handleTabClick = (item: any, e: React.MouseEvent) => {
     e.preventDefault()

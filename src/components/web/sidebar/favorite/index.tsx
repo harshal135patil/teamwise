@@ -55,7 +55,7 @@ const Favorite = () => {
         ...selectedChat,
         id: String(selectedChat.id),
         type: isChannel ? 'channel' : 'user',
-        avatar: selectedChat.avatar ?? (isChannel ? '#' : undefined),
+        avatar: selectedChat,
         email: !isChannel ? selectedChat.email : undefined,
       },
     }

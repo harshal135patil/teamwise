@@ -1,23 +1,13 @@
 import { Field, Form, Formik } from 'formik'
-import { ChangeEvent, FC } from 'react'
+import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Col, FormGroup, Input, Label, Row } from 'reactstrap'
 import { SolidButton } from '../../../../../shared/button/SolidButton'
 import { PhoneInput } from '../../../../../shared/form-fields'
 import { SvgIcon } from '../../../../../shared/icons'
 import { Image } from '../../../../../shared/image'
-import { EditProfileFormValues } from '../../../../../types'
+import { PersonalDetailsProps } from '../../../../../types'
 import { nameSchema, phoneSchema, yupObject } from '../../../../../utils/validation-schemas'
-
-interface PersonalDetailsProps {
-  user: any
-  hasAvatar: boolean
-  avatarPreview: string | null
-  onAvatarChange: (e: ChangeEvent<HTMLInputElement>) => void
-  onRemoveAvatar: () => void
-  onSubmit: (values: EditProfileFormValues) => Promise<void>
-  isPending: boolean
-}
 
 const PersonalDetails: FC<PersonalDetailsProps> = ({
   user,
@@ -59,7 +49,7 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                   {hasAvatar ? (
                     <Image src={avatarPreview!} alt="Profile" className="rounded-circle" />
                   ) : (
-                    <div className="profile-placeholder rounded-circle d-flex align-items-center justify-content-center">
+                    <div className="profile-placeholder rounded-circle flex-center">
                       {(values.first_name || values.last_name || 'U').charAt(0).toUpperCase()}
                     </div>
                   )}

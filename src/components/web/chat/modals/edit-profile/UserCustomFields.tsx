@@ -3,12 +3,8 @@ import * as Yup from 'yup'
 import { mutations, queries } from '../../../../../api'
 import { SolidButton } from '../../../../../shared/button/SolidButton'
 import { SearchableSelectInput, TextInput } from '../../../../../shared/form-fields'
-import { OptionType } from '../../../../../types'
+import { OptionType, UserCustomFieldsProps } from '../../../../../types'
 import { toaster } from '../../../../../utils/custom-functions'
-
-interface UserCustomFieldsProps {
-  customFieldValues: Record<string, any>
-}
 
 const UserCustomFields = ({ customFieldValues }: UserCustomFieldsProps) => {
   const { mutate: updateCustomFields, isPending: isCustomFieldsPending } = mutations.useUpdateCustomFields()
