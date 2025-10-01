@@ -166,9 +166,10 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
     <SimpleModal
       isOpen={isOpen}
       onClose={toggle}
+      // bodyClassName='custom-form-modal-input'
       title="Preferences"
       size="lg"
-      className="edit-profile-modal"
+      className="edit-profile-modal custom-form-modal-input"
       closeOnBackdrop={!isPending && !isPasswordPending}
       closeOnEscape={!isPending && !isPasswordPending}
       closable={!isPending && !isPasswordPending}

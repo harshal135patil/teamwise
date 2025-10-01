@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { Channel } from '../../../../constants'
+import { Channel, DM } from '../../../../constants'
 import { SvgIcon } from '../../../../shared/icons'
 import ChatAvatar from '../../../../shared/image/ChatAvatar'
 import { useAppSelector } from '../../../../store/hooks'
@@ -20,7 +20,7 @@ const ChatListItem = memo(
   }) => {
     const { user } = useAppSelector((store) => store.auth)
     const { userStatus } = useAppSelector((state) => state.userStatus)
-    const { hasUnreadMentions } = useAppSelector((state) => state.chat)
+    const { hasUnreadMentions, currentCallStatus, callParticipants } = useAppSelector((state) => state.chat)
     const userStatusData = chat?.id ? userStatus[chat.id] : { status: 'offline', lastSeen: null }
     const status = userStatusData?.status
     const isMe = user?.id == chat?.id && chat?.type != Channel
@@ -28,9 +28,18 @@ const ChatListItem = memo(
     const chatKey = `${chat.type}_${chat.id}`
     const hasUnreadMention = hasUnreadMentions[chatKey] || false
     const shouldShowMentionBadge = (chat.unread_count ?? 0) > 0 && hasUnreadMention
+    const callHighLightChannel =
+      callParticipants.chatType == Channel
+        ? callParticipants.channelId == chat.id
+        : callParticipants.chatType == DM
+          ? callParticipants.participants.includes(chat?.id)
+          : false
 
     return (
-      <li className={`chat-item ${isActive ? 'active' : ''}`} onClick={onSelect}>
+      <li
+        className={`chat-item ${isActive ? 'active' : ''} ${currentCallStatus !== '' && callHighLightChannel && chat.id !== user.id ? 'border-success' : ''}`}
+        onClick={onSelect}
+      >
         <div className="avatar-container">
           <ChatAvatar data={chat} name={chat} customClass="avtar-sm" />
           {chat.type !== Channel && !isMe && <span className={`status-dot ${status || 'offline'}`} />}

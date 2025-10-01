@@ -26,7 +26,7 @@ function AppContent() {
   const { permissionModal } = useAppSelector((state) => state.teamSetting)
   const { screen } = useAppSelector((store) => store.screen)
   const { team } = useAppSelector((store) => store.team)
-  const { mixBackgroundLayout, adminMode } = useAppSelector((store) => store.theme)
+  const { mixBackgroundLayout } = useAppSelector((store) => store.theme)
   const { toolSidebarToggle } = useAppSelector((store) => store.admin_layout)
   const token = getToken()
   const { data, refetch } = queries.useGetUserDetails({ enabled: false })
@@ -43,22 +43,14 @@ function AppContent() {
   }, [screen, team])
 
   useEffect(() => {
-    if (isAdmin) {
-      if (adminMode === 'light') {
-        document.body.classList.add('light')
-        document.body.classList.remove('dark-sidebar', 'dark')
-      } else if (mixBackgroundLayout === 'dark') {
-        document.body.classList.add('dark')
-        document.body.classList.remove('dark-sidebar', 'light')
-      }
-    } else if (mixBackgroundLayout === 'light') {
+    if (mixBackgroundLayout === 'light') {
       document.body.classList.add('light')
       document.body.classList.remove('dark-sidebar', 'dark')
     } else if (mixBackgroundLayout === 'dark') {
       document.body.classList.add('dark')
       document.body.classList.remove('dark-sidebar', 'light')
     }
-  }, [adminMode, mixBackgroundLayout])
+  }, [mixBackgroundLayout])
 
   useAccountSockets()
 

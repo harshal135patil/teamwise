@@ -87,6 +87,7 @@ const MuteChatModal = ({ isOpen, toggle, targetId, targetType, onMuteSuccess }: 
       </div>
 
       <div className="d-flex gap-2 mt-4">
+        <SolidButton title={t('Cancel')} color="light" onClick={toggle} className="flex-grow-1" />
         <SolidButton
           title={t('Mute')}
           loading={isPending}
@@ -94,7 +95,6 @@ const MuteChatModal = ({ isOpen, toggle, targetId, targetType, onMuteSuccess }: 
           onClick={handleMute}
           className="flex-grow-1"
         />
-        <SolidButton title={t('Cancel')} color="secondary" onClick={toggle} className="flex-grow-1" />
       </div>
     </SimpleModal>
   )

@@ -58,7 +58,7 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                   type="file"
                   id="avatar-upload"
                   accept="image/*"
-                  onChange={onAvatarChange}
+                  onChange={onAvatarChange} 
                   style={{ display: 'none' }}
                 />
                 <label htmlFor="avatar-upload" className="avatar-upload-btn">
@@ -76,7 +76,7 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                 )}
               </div>
               <div className="flex-grow-1">
-                <Row>
+                <Row className='g-3'>
                   <Col md={6}>
                     <FormGroup>
                       <Label>First Name</Label>
@@ -108,7 +108,7 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                     </FormGroup>
                   </Col>
                 </Row>
-                <Row>
+                <Row className='g-3'>
                   <Col md={12}>
                     {/* <FormGroup>
                                             <Label>Phone</Label>
@@ -120,19 +120,19 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                                             />
                                             {errors.phone && touched.phone && <div className="text-danger small">{errors.phone as string}</div>}
                                         </FormGroup> */}
-                    <PhoneInput codeName="country_code" name="phone" label={t('phone')} />
+                    <PhoneInput user={user} codeName="country_code" name="phone" label={t('phone')} />
                   </Col>
                 </Row>
               </div>
             </div>
-            <div className="account-section">
+            {/* <div className="account-section">
               <div className="account-info">
                 <div>
                   <small className="text-muted">Logged in as -</small>
                   <p className="mb-1">{user?.email}</p>
                 </div>
               </div>
-            </div>
+            </div> */}
             <div className="d-flex justify-content-end mt-3">
               <SolidButton
                 loading={isPending}

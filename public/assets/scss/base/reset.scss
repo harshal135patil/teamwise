@@ -75,9 +75,16 @@
 }
 
 .edit-profile-modal {
+
   .modal-content {
     .common-flex {
       justify-content: end !important;
+    }
+  }
+
+  .react-select__indicators {
+    .react-select__indicator {
+      padding: 7px;
     }
   }
 
@@ -98,7 +105,8 @@
     .nav-link {
       background-color: rgba(var(--gray-light), 1);
       color: rgba(var(--svg-stroke-color), 1);
-
+      padding: 5px 8px;
+      cursor: pointer;
       .common-svg-btn {
         fill: none;
         stroke: rgba(var(--svg-stroke-color), 1);
@@ -113,7 +121,7 @@
     }
 
     .show {
-      > .nav-link {
+      >.nav-link {
         color: rgba(var(--white), 1);
         background-color: rgba(var(--primary-color), 1);
       }
@@ -123,6 +131,10 @@
 
 .profile-section {
   .profile-avatar-section {
+    // .custom-input {
+    //   padding: 0px 10px !important;
+    // }
+
     .avatar-upload-container {
       .profile-avatar {
         position: relative;
@@ -140,6 +152,7 @@
           font-size: 18px;
           font-weight: bold;
           color: rgba(var(--svg-stroke-color), 1);
+          justify-content: center !important;
         }
       }
 
@@ -168,15 +181,64 @@
         background-color: variables.$input-bg;
         padding: 5px;
         border-radius: 50px;
+        height: 30px;
+        width: 30px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
 
         svg {
           height: 18px;
           width: 18px;
           cursor: pointer;
+          fill: none;
+          stroke: rgba(var(--text-title-color), 1);
+        }
+      }
+    }
+
+  }
+}
+
+.profile-avatar-section {
+  .form-label {
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  .phone-input {
+    .react-select__control {
+      min-height: 30px;
+      
+      .react-select__value-container {
+        padding-top: 0px;
+        padding-bottom: 0px;
+        
+        .react-select__input-container {
+          padding-top: 0px;
+          padding-bottom: 0px; 
+          font-size: 18px;
+        }
+
+        .react-select__indicators {
+          .react-select__indicator {
+            padding: 5px;
+          }
+        }
+
+        .react-select__indicator {
+          padding: 6px;
+        }
+
+        .react-select__single-value {
+          img {
+            display: none;
+          }
         }
       }
     }
   }
+
 }
 
 .custom-channel-details {
@@ -214,10 +276,23 @@
   .account-info {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 12px;
+    justify-content: start;
+    padding: 10px 16px !important;
     background-color: rgba(var(--gray-light), 1);
     border-radius: 6px;
+    gap: 10px;
+
+    .account-details {
+      display: flex;
+      align-items: center;
+    }
+
+    .mail-info {
+      fill: none !important;
+      height: 20px;
+      width: 20px;
+      stroke: rgba(var(--title-color), 1) !important;
+    }
 
     p {
       color: rgba(var(--svg-stroke-color), 1);
@@ -480,7 +555,9 @@
 
 /*=========== Outline Button Styles ===========*/
 
-@each $btn-name, $btn-color in (primary, variables.$primary-color), (secondary, variables.$secondary-color) {
+@each $btn-name,
+$btn-color in (primary, variables.$primary-color),
+(secondary, variables.$secondary-color) {
   .btn-outline-#{$btn-name} {
     border-color: $btn-color;
     color: $btn-color;
@@ -503,7 +580,9 @@
 
 /*=========== Outline Button bg-light Styles ===========*/
 
-@each $btn-name, $btn-color in (primary, variables.$primary-color), (secondary, variables.$secondary-color) {
+@each $btn-name,
+$btn-color in (primary, variables.$primary-color),
+(secondary, variables.$secondary-color) {
   .btn-outline-bg-#{$btn-name} {
     border-color: $btn-color !important;
     color: $btn-color !important;
@@ -532,9 +611,7 @@
 
 /*======= Button-color  ======= */
 @each $btn-name,
-  $btn-color
-    in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color))
-{
+$btn-color in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color)) {
   .btn-#{$btn-name} {
     border-color: $btn-color;
     color: rgba(var(--white), 1);
@@ -557,9 +634,7 @@
 
 /*======= Button-lg-settings ======= */
 @each $btn-name,
-  $btn-color
-    in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color))
-{
+$btn-color in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color)) {
   .btn-lg-#{$btn-name} {
     border-color: $btn-color;
     color: rgba(var(--white), 1) !important;
@@ -614,26 +689,26 @@
     display: none;
     appearance: none;
 
-    &:checked + .radio-label::before {
+    &:checked+.radio-label::before {
       border-color: variables.$secondary-color;
       box-shadow: 0 0 0 1px variables.$secondary-color;
     }
 
-    &:checked + .radio-label::after {
+    &:checked+.radio-label::after {
       transform: translateY(-50%) scale(1);
       opacity: 1;
     }
 
-    &:focus + .radio-label::before {
+    &:focus+.radio-label::before {
       border-color: variables.$secondary-color;
     }
 
-    &:disabled + .radio-label::before {
+    &:disabled+.radio-label::before {
       background-color: rgba(var(--light-gray-color), 1);
       border-color: rgba(var(--light-gray-color), 1);
     }
 
-    &:disabled + .radio-label::after {
+    &:disabled+.radio-label::after {
       background-color: variables.$white;
       opacity: 0.5;
     }
@@ -676,61 +751,61 @@
   }
 
   &.radio-secondary {
-    .radio-input:checked + .radio-label::before {
+    .radio-input:checked+.radio-label::before {
       border-color: variables.$secondary-color;
       box-shadow: 0 0 0 1px variables.$secondary-color;
     }
 
-    .radio-input:checked + .radio-label::after {
+    .radio-input:checked+.radio-label::after {
       background-color: variables.$secondary-color;
     }
 
-    .radio-input:focus + .radio-label::before {
+    .radio-input:focus+.radio-label::before {
       border-color: variables.$secondary-color;
     }
   }
 
   &.radio-primary {
-    .radio-input:checked + .radio-label::before {
+    .radio-input:checked+.radio-label::before {
       border-color: rgba(var(--primary-color), 1);
       box-shadow: 0 0 0 1px rgba(var(--primary-color), 1);
     }
 
-    .radio-input:checked + .radio-label::after {
+    .radio-input:checked+.radio-label::after {
       background-color: rgba(var(--primary-color), 1);
     }
 
-    .radio-input:focus + .radio-label::before {
+    .radio-input:focus+.radio-label::before {
       border-color: rgba(var(--primary-color), 1);
     }
   }
 
   &.radio-danger {
-    .radio-input:checked + .radio-label::before {
+    .radio-input:checked+.radio-label::before {
       border-color: variables.$danger-color;
       box-shadow: 0 0 0 1px variables.$danger-color;
     }
 
-    .radio-input:checked + .radio-label::after {
+    .radio-input:checked+.radio-label::after {
       background-color: variables.$danger-color;
     }
 
-    .radio-input:focus + .radio-label::before {
+    .radio-input:focus+.radio-label::before {
       border-color: variables.$danger-color;
     }
   }
 
   &.radio-success {
-    .radio-input:checked + .radio-label::before {
+    .radio-input:checked+.radio-label::before {
       border-color: variables.$success-color;
       box-shadow: 0 0 0 1px variables.$success-color;
     }
 
-    .radio-input:checked + .radio-label::after {
+    .radio-input:checked+.radio-label::after {
       background-color: variables.$success-color;
     }
 
-    .radio-input:focus + .radio-label::before {
+    .radio-input:focus+.radio-label::before {
       border-color: variables.$success-color;
     }
   }
@@ -831,7 +906,8 @@ $theme-colors: (
   danger: variables.$danger-color,
 );
 
-@each $name, $color in $theme-colors {
+@each $name,
+$color in $theme-colors {
   .text-#{$name} {
     color: $color;
   }
@@ -970,14 +1046,10 @@ $theme-colors: (
 /*=========== Button Opacity Styles ===========*/
 
 @each $btn-name,
-  $btn-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$btn-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .btn-bg-#{$btn-name} {
     color: $btn-color;
     background-color: rgba($btn-color, 0.07);
@@ -1178,7 +1250,8 @@ $theme-colors: (
 
     .react-select__value-container {
       padding-top: 5px;
-      padding-bottom: 8px;
+      padding-bottom: 6px;
+
 
       .react-select__input-container {
         padding-top: 8px;
@@ -1266,6 +1339,7 @@ $theme-colors: (
   }
 
   .btn-danger {
+
     &:active &:focus-visible,
     &:focus,
     &.disable {
@@ -1416,8 +1490,7 @@ $theme-colors: (
   }
 
   .react-select__value-container {
-    padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)))
-      calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
+    padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
     cursor: pointer;
     font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
 
@@ -1704,6 +1777,21 @@ $theme-colors: (
 }
 
 .password-section {
+  .custom-input {
+    padding: 0px 10px !important;
+  }
+  .custom-form-modal-input {
+    input { 
+      &::placeholder {
+        color: rgba(var(--svg-stroke-color), 1) !important; 
+      }
+    }
+  } 
+  .form-label {
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
   .password-wrap {
     position: absolute;
     right: 9px;
@@ -1712,7 +1800,24 @@ $theme-colors: (
     .icon-eye {
       height: 20px;
       width: 20px;
+      stroke: rgba(var(--text-title-color), 1);
+      fill: none;
     }
+  }
+
+}
+
+.custom-form-modal-input {
+
+  input {
+    padding: 11px 16px !important;
+    line-height: 1.3;
+    font-size: 15px !important;
+  }
+
+  .text-danger {
+    font-size: 13px;
+    margin-top: 3px;
   }
 }
 
@@ -1935,6 +2040,7 @@ $theme-colors: (
 }
 
 @keyframes right {
+
   0%,
   100% {
     transform: translateY(-10px);
@@ -1946,6 +2052,7 @@ $theme-colors: (
 }
 
 @keyframes left {
+
   0%,
   100% {
     transform: translateY(10px);
@@ -2007,7 +2114,7 @@ $theme-colors: (
       }
     }
 
-    input[type='checkbox']:checked + .custom-checkbox {
+    input[type='checkbox']:checked+.custom-checkbox {
       &::before {
         background-color: rgba(var(--white), 1);
         border-color: rgba(var(--search-input-color), 1);
@@ -2458,6 +2565,7 @@ $theme-colors: (
   }
 
   @keyframes typing-bounce {
+
     0%,
     80%,
     100% {
@@ -2515,14 +2623,10 @@ $theme-colors: (
 }
 
 @each $btn-name,
-  $btn-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$btn-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .btn-outline-badge-#{$btn-name} {
     color: $btn-color;
     background-color: rgba($btn-color, 0.09) !important;
@@ -3058,7 +3162,7 @@ $theme-colors: (
                 background-color: rgba(var(--primary-color), 0.09);
               }
 
-              + li {
+              +li {
                 border-top: 1px solid rgba(var(--input-border), 0.5);
               }
             }
@@ -3070,43 +3174,44 @@ $theme-colors: (
 }
 
 /* Call Modal Styles */
-.call-modal.modal-dialog {
-  min-width: calc(300px + (800 - 300) * ((100vw - 320px) / (1920 - 320)));
-  width: calc(300px + (800 - 300) * ((100vw - 320px) / (1920 - 320)));
-  max-width: calc(300px + (800 - 300) * ((100vw - 320px) / (1920 - 320)));
+.call-modal {
+  &.modal-dialog {
+    // min-width: calc(300px + (800 - 300) * ((100vw - 320px) / (1920 - 320)));
+    // width: calc(300px + (800 - 300) * ((100vw - 320px) / (1920 - 320)));
+    max-width: 630px;
 
-  @media (max-width: 576px) {
-    min-width: unset !important;
-    width: unset !important;
-    max-width: unset !important;
-  }
+    @media (max-width: 576px) {
+      min-width: unset !important;
+      width: unset !important;
+      max-width: unset !important;
+    }
 
-  &.maximize-screen {
-    min-width: 100%;
-    width: 100%;
-    max-width: 100%;
-    max-height: 100%;
-    min-height: 100%;
-    height: 100%;
-    margin: 0;
-
-    .modal-content {
+    &.maximize-screen {
+      min-width: 100%;
+      width: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      min-height: 100%;
       height: 100%;
-      border-radius: unset;
+      margin: 0;
 
-      .video-grid {
-        height: 410px;
-        overflow: auto;
-        // flex-wrap: wrap; 
+      .modal-content {
+        height: 100%;
+        border-radius: unset;
+
+        .video-grid {
+          height: 410px;
+          overflow: auto;
+          // flex-wrap: wrap; 
+        }
       }
     }
   }
-}
 
-.call-modal {
   .modal-content {
     // height: calc(440px + (500 - 440) * ((100vw - 320px) / (1920 - 320)));
     border-radius: 12px;
+    border: none;
     overflow: hidden;
   }
 }
@@ -3116,7 +3221,7 @@ $theme-colors: (
   flex-direction: column;
   height: 100%;
   // background: linear-gradient(135deg, rgb(30 60 114) 0%, rgb(42 82 152) 100%);
-  background: linear-gradient(135deg, rgb(var(--primary-color)) 0%, rgb(85 121 248 / 0%) 100%);
+  background: linear-gradient(180deg, rgb(var(--primary-color), 1) 52%, rgb(var(--primary-color), 0.7) 100%);
   // background:linear-gradient(202deg, #F5F5F5 4%, rgba(85, 121, 248, 0.231372549)) ; 
   color: rgba(var(--white), 1);
   position: relative;
@@ -3128,6 +3233,36 @@ $theme-colors: (
   //     }
   //   }
   // }
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    background-image: url(../public/assets/svg/bg.png);
+  }
+
+  .call-header {
+    background-color: transparent;
+    backdrop-filter: unset;
+  }
+
+  .call-controls {
+    margin: 0;
+    border-radius: 0;
+
+    .control-btn {
+      background-color: #ffffff29;
+    }
+  }
+
+  .participant-avatar {
+    margin: 0;
+  }
 }
 
 /* Call Header */
@@ -3187,7 +3322,6 @@ $theme-colors: (
 }
 
 .video-grid {
-
   // display: grid;
   // gap: 1rem;
   // width: 100%;
@@ -3203,6 +3337,26 @@ $theme-colors: (
   flex-wrap: wrap;
   gap: 10px;
   width: 100%;
+}
+
+.call-modal {
+  &.maximize-screen {
+    .video-container {
+      height: 325px;
+    }
+
+    .video-overlay {
+      .video-off-indicator {
+        top: -262px;
+        right: 8px;
+      }
+    }
+  }
+}
+
+.teams-scrollbar {
+  height: 334px;
+  overflow: auto;
 }
 
 /* Video Container */
@@ -3327,13 +3481,14 @@ $theme-colors: (
 .audio-participants {
   display: flex;
   flex-wrap: wrap;
-  gap: 2rem;
+  gap: 1.25rem;
   align-items: center;
   justify-content: center;
-  height: 311px;
+  height: 200px;
   width: 100%;
-  overflow-x: unset;
-  overflow-y: auto;
+  overflow: unset auto;
+  // overflow-x: unset;
+  // overflow-y: auto;
 }
 
 .participant-avatar {
@@ -3346,7 +3501,7 @@ $theme-colors: (
 }
 
 .participant-avatar .avatar-circle {
-  border-radius: 30px;
+  border-radius: 24px;
   background-color: rgba(var(--primary-color), 1);
 }
 
@@ -3359,8 +3514,8 @@ $theme-colors: (
 }
 
 .avatar-circle {
-  width: 120px;
-  height: 120px;
+  width: 108px;
+  height: 108px;
   border-radius: 50%;
   background: #6c757d;
   display: flex;
@@ -3512,7 +3667,7 @@ $theme-colors: (
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  background: rgba(var(--secondary-color), 1);
+  background: rgba(var(--primary-color), 1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4002,7 +4157,7 @@ $theme-colors: (
       border-radius: calc(6px + (8 - 6) * ((100vw - 320px) / (1920 - 320)));
 
       .message-header {
-        @media (max-width:575.98px) {
+        @media (max-width: 575.98px) {
           flex-direction: column;
           padding-bottom: 8px;
           border-bottom: 1px solid rgba(var(--light-border-color), 1);
@@ -4191,7 +4346,7 @@ $theme-colors: (
   .form-section {
     .form-label {
       color: rgba(var(--text-title-color), 1);
-      font-size: calc(15px + 1*(100vw - 320px) / 1600);
+      font-size: calc(15px + 1 * (100vw - 320px) / 1600);
       margin-bottom: 4px;
     }
 
@@ -4596,8 +4751,7 @@ $theme-colors: (
         }
 
         .form-control {
-          padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)))
-            calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
+          padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
           border: 1px solid rgba(var(--search-input-color), 1);
           border-radius: calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320)));
           font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
@@ -4781,11 +4935,9 @@ $theme-colors: (
 
     input {
       width: 100%;
-      padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)))
-        calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
+      padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
       border: 1px solid rgba(var(--light-border-color), 1);
-      border-radius: calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320))) 0 0
-        calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320)));
+      border-radius: calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320))) 0 0 calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320)));
       background-color: rgba(var(--white), 1);
       color: rgba(var(--title-color), 1);
       font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
@@ -4801,10 +4953,8 @@ $theme-colors: (
   }
 
   button {
-    border-radius: 0 calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320)))
-      calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320))) 0;
-    padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)))
-      calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
+    border-radius: 0 calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320))) calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320))) 0;
+    padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
     margin-left: -1px;
     background-color: rgba(var(--primary-color), 1) !important;
     border-color: rgba(var(--primary-color), 1) !important;
@@ -5673,7 +5823,8 @@ $theme-colors: (
 .section-icon {
   width: 16px;
   height: 16px;
-  fill: rgba(var(--subtitle-color), 1);
+  fill: none;
+  stroke: rgba(var(--text-title-color), 1);
 
   ~ {
     .section-label {
@@ -5683,7 +5834,8 @@ $theme-colors: (
 }
 
 .files-accordion-header.expanded .section-icon {
-  fill: rgba(var(--text-title-color), 1);
+  stroke: rgba(var(--text-title-color), 1);
+  fill: none;  
 }
 
 .files-accordion-header.expanded .section-label {
@@ -5747,7 +5899,7 @@ $theme-colors: (
 
 .files-accordion-content {
   padding: 16px;
-  height: calc(100vh - 288px);
+  max-height: calc(100vh - 288px);
   overflow: auto;
   background: rgba(var(--white-bg-header), 1);
   border-top: 1px solid rgba(var(--white-bg-header), 1);
@@ -5768,6 +5920,16 @@ $theme-colors: (
 
     p {
       margin-bottom: 0px;
+    }
+  }
+
+  .files-grid {
+    max-height: unset;
+
+    .file-grid-item {
+      &:last-child {
+        margin-bottom: 0;
+      }
     }
   }
 }
@@ -6251,6 +6413,7 @@ $theme-colors: (
     border-color: rgba(var(--white), 20%);
 
     .ql-mention-list-item {
+
       &.selected,
       &:hover {
         background-color: rgba(var(--primary-color), 0.1);
@@ -7058,7 +7221,7 @@ $theme-colors: (
 
             .chat-item-data {
               &.sent {
-                + .sent {
+                +.sent {
                   margin-top: 4px;
                 }
               }
@@ -7145,8 +7308,8 @@ $theme-colors: (
             }
           }
 
-          > .common-flex {
-            > .d-flex {
+          >.common-flex {
+            >.d-flex {
               &:empty {
                 display: none !important;
               }
@@ -7186,7 +7349,7 @@ $theme-colors: (
               min-width: unset !important;
               display: inline-block;
               width: unset;
-              font-size: 14px;
+              font-size: 12px;
               line-height: 1;
             }
           }
@@ -7383,7 +7546,7 @@ $theme-colors: (
   height: calc(100vh - 66px);
   padding: calc(8px + (20 - 8) * ((100vw - 320px) / (1920 - 320))) calc(10px + (14 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
 
-  > .fw-medium {
+  >.fw-medium {
     padding: 10px 10px;
     margin: 10px 0;
     border-radius: 8px;
@@ -7484,7 +7647,7 @@ $theme-colors: (
   height: calc(100vh - 66px);
   padding: calc(8px + (20 - 8) * ((100vw - 320px) / (1920 - 320))) calc(10px + (14 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
 
-  > .fw-medium {
+  >.fw-medium {
     padding: 10px 10px;
     margin: 10px 0;
     border-radius: 8px;
@@ -7684,7 +7847,7 @@ $theme-colors: (
               min-width: unset !important;
               display: inline-block;
               width: unset;
-              font-size: 14px;
+              font-size: 12px;
               line-height: 1;
             }
           }
@@ -7692,17 +7855,14 @@ $theme-colors: (
           &:last-child {
             .chat-content {
               .message-sub-title {
-                border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px
-                  calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320)))
-                  calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) !important;
+                border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) !important;
               }
             }
           }
 
           .chat-content {
             .message-sub-title {
-              border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px 4px
-                calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) !important;
+              border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px 4px calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) !important;
             }
           }
         }
@@ -7711,15 +7871,14 @@ $theme-colors: (
       .chat-item {
         .chat-content {
           .message-sub-title {
-            border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320)))
-              calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px
-              calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) !important;
+            border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) !important;
           }
         }
       }
     }
   }
 }
+
 .message-clamped {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -7870,6 +8029,7 @@ $theme-colors: (
 }
 
 @keyframes pulse {
+
   0%,
   100% {
     opacity: 1;
@@ -7914,6 +8074,7 @@ $theme-colors: (
 }
 
 @keyframes fadeInOut {
+
   0%,
   100% {
     opacity: 0.8;
@@ -8025,17 +8186,22 @@ $theme-colors: (
 
 .modal {
   &.fade {
+    transition: all 5m ease-in-out;
+
     .modal-dialog {
       transform: scale(0.85);
     }
   }
 
   &.show {
+    transition: all 5m ease-in-out;
+
     .modal-dialog {
       transform: none;
     }
   }
 }
+
 .audio-participants-sidebar .avatar-circle {
   width: 40px;
   height: 40px;
@@ -8057,9 +8223,11 @@ $theme-colors: (
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
 .team-dropdown {
   width: 230px;
   padding: unset;
+
   .my-profile {
     padding: 10px 16px;
     display: flex;
@@ -8069,15 +8237,18 @@ $theme-colors: (
     margin-bottom: 10px;
     border-bottom: 1px solid rgba(var(--input-border), 1);
   }
+
   .team-divider {
     padding: 0 16px;
     font-size: 16px;
     font-weight: 500;
     color: rgba(var(--text-title-color), 1);
   }
+
   .team-data {
     display: unset !important;
-    padding: 10px 16px 4px;
+    padding: 10px 16px;
+
     .team-des {
       .user-info {
         width: 30px;
@@ -8092,32 +8263,38 @@ $theme-colors: (
         color: rgba(var(--white), 1);
         transition: all 0.6s ease-in-out;
       }
+
       .user-data {
         display: flex;
         flex-direction: column;
         justify-content: center;
+
         .divider-text {
           font-size: 14px;
         }
       }
+
       svg {
         &.log-out {
           margin-left: auto;
         }
       }
     }
+
     &:hover,
     &.active {
       .team-des {
         .user-info {
-          background-color: rgba(var(--white), 1);
-          color: rgba(var(--primary-color), 1);
+          background-color: rgba(var(--white), 1) !important;
+          color: rgba(var(--primary-color), 1) !important;
           transition: all 0.6s ease-in-out;
         }
+
         .user-data {
           h5 {
             color: rgba(var(--white), 1);
           }
+
           .divider-text {
             color: rgba(var(--white), 0.8);
           }
@@ -8126,6 +8303,7 @@ $theme-colors: (
     }
   }
 }
+
 .donotdisturb {
   display: flex;
   justify-content: center;
@@ -8133,32 +8311,94 @@ $theme-colors: (
   padding: 4px 0;
   margin: 0;
   background-color: rgba(var(--danger-color), 0.15);
+
   button {
     padding: 0 6px;
     margin-left: 10px;
   }
+
   span {
     color: rgba(var(--danger-color, 1));
     margin-left: 6px;
   }
+
   svg {
     fill: rgba(var(--danger-color, 1));
     height: 18px;
     width: 18px;
   }
 }
+
 .dnd-text {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 4px;
   color: rgba(var(--danger-color), 1);
-  span{
+
+  span {
     font-size: 14px;
   }
+
   svg {
     height: 16px;
     width: 16px;
     fill: rgba(var(--danger-color), 1);
+  }
+}
+
+.open-sidebar-messenger {
+  &:has(.deactivated) {
+    .contact-chat {
+      height: calc(100% - 120px) !important;
+
+      .contact-talk-section {
+        .chat-list {
+          max-height: calc(100vh - 83px) !important;
+        }
+      }
+    }
+  }
+}
+
+.chat-item {
+  &:has(.version) {
+    cursor: default;
+  }
+}
+
+.btn-button-glass {
+  border: 1.37px solid !important;
+  border-image-source: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 30%) !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: blur(36px) !important;
+  -webkit-backdrop-filter: blur(36px) !important;
+
+  // soft border gradient like in figma
+  border: 1.5px solid rgba(255, 255, 255, 0.2) !important;
+  backdrop-filter: blur(36px) !important;
+  box-shadow: 0px 0px 33px 0px #F2F2F280 inset,
+    -3px -4.5px 1.5px -3px #B3B3B3 inset,
+    3px 4.5px 1.5px -3px #B3B3B333 inset,
+    4.5px 4.5px 1.5px -5.25px #FFFFFF80 inset,
+    -4.5px -4.5px 1.5px -5.25px #FFFFFF80 inset !important;
+
+  &:hover {
+    border: 1.37px solid;
+    border-image-source: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 30%);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(36px);
+    -webkit-backdrop-filter: blur(36px);
+
+    // soft border gradient like in figma
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(36px);
+    box-shadow: 0px 0px 33px 0px #F2F2F280 inset,
+      -3px -4.5px 1.5px -3px #B3B3B3 inset,
+      3px 4.5px 1.5px -3px #B3B3B333 inset,
+      4.5px 4.5px 1.5px -5.25px #FFFFFF80 inset,
+      -4.5px -4.5px 1.5px -5.25px #FFFFFF80 inset;
   }
 }

@@ -16,6 +16,8 @@ export interface ChatSliceType {
   targetMessageId: null | string
   hasUnreadMentions: Record<string, boolean>
   mutedChats: Record<string, { muted_until: string | null; duration: string }>
+  currentCallStatus: string
+  callParticipants: { participants: any[]; channelId: number | null; chatType: string }
 }
 
 export interface LoaderState {

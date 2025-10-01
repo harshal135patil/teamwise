@@ -12,6 +12,7 @@ import { ROUTES } from '../constants'
 import Error404 from '../pages/ErrorPage404'
 import ManageChannel from '../components/admin/channel'
 import ChannelMembers from '../components/admin/channel/ChannelMember'
+import Dashboard from '../components/admin/dashboard'
 
 type Role = 'admin' | 'user'
 
@@ -42,6 +43,11 @@ export const AdminRoutes: AdminRoutes[] = [
   {
     path: '/admin/create/custom-field-new',
     element: <CreateCustomFieldNew />,
+    access: ['admin'],
+  },
+  {
+    path: ROUTES.ADMIN.DASHBOARD,
+    element: <Dashboard />,
     access: ['admin'],
   },
   {

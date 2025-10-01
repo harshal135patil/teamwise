@@ -55,7 +55,7 @@ const Favorite = () => {
         ...selectedChat,
         id: String(selectedChat.id),
         type: isChannel ? 'channel' : 'user',
-        avatar: selectedChat,
+        avatar: selectedChat.avatar,
         email: !isChannel ? selectedChat.email : undefined,
       },
     }
@@ -77,7 +77,7 @@ const Favorite = () => {
   }
 
   return (
-    <div className='favmsg custom-scrollbar'>
+    <div className="favmsg custom-scrollbar">
       <UserChannelSelector
         name="groupMembers"
         placeholder="Select chat to search in..."

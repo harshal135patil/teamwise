@@ -5,6 +5,8 @@ import { CallParticipant, CallState, webrtcService } from '../../../../services/
 import { SvgIcon } from '../../../../shared/icons'
 import { useAppSelector } from '../../../../store/hooks'
 import CallControls from './CallControls'
+import { useDispatch } from 'react-redux'
+import { setCallParticipants, setCurrentCallStatus } from '../../../../store/slices/chatSlice'
 
 interface CallModalProps {
   isOpen: boolean
@@ -14,13 +16,7 @@ interface CallModalProps {
   onMaximize: () => void
 }
 
-const CallModal: FC<CallModalProps> = ({
-  isOpen,
-  onClose,
-  isMinimized,
-  onMinimize,
-  onMaximize
-}) => {
+const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimize, onMaximize }) => {
   const [callState, setCallState] = useState<CallState>(webrtcService.getCallState())
   const [participants, setParticipants] = useState<Map<string, CallParticipant>>(new Map())
   const [callDuration, setCallDuration] = useState<string>('00:00')
@@ -37,10 +33,11 @@ const CallModal: FC<CallModalProps> = ({
   const remoteVideosRef = useRef<Map<string, HTMLVideoElement>>(new Map())
   const remoteAudiosRef = useRef<Map<string, HTMLAudioElement>>(new Map())
   const fullscreenVideoRef = useRef<HTMLVideoElement>(null)
+  const dispatch = useDispatch()
 
   // Helper function to attach local video or screen share stream
   const attachLocalStream = useCallback(() => {
-    const video = localVideoRef.current 
+    const video = localVideoRef.current
     if (!video) return
     video.srcObject = null
 
@@ -51,17 +48,23 @@ const CallModal: FC<CallModalProps> = ({
     } else {
       video.srcObject = null
     }
-  }, [callState.isScreenSharing, callState.screenShareStream, callState.callType, callState.localStream, callState.isVideoEnabled])
+  }, [
+    callState.isScreenSharing,
+    callState.screenShareStream,
+    callState.callType,
+    callState.localStream,
+    callState.isVideoEnabled,
+  ])
 
   // Helper function to attach remote video streams
   const attachRemoteVideos = useCallback(() => {
     if (callState.callType === 'video') {
-      participants.forEach((participant, userId) => { 
+      participants.forEach((participant, userId) => {
         if (participant.stream && userId !== user?.id) {
           const videoElement = remoteVideosRef.current.get(userId)
           if (videoElement && videoElement.srcObject !== participant.stream) {
             videoElement.srcObject = participant.stream
-            videoElement.onloadedmetadata = () => { 
+            videoElement.onloadedmetadata = () => {
               videoElement.play().catch((error) => console.warn('Remote video play error:', error))
             }
           }
@@ -113,10 +116,20 @@ const CallModal: FC<CallModalProps> = ({
     const unsubscribeParticipants = webrtcService.onParticipantUpdate(setParticipants)
 
     return () => {
-      unsubscribeState() 
+      unsubscribeState()
       unsubscribeParticipants()
     }
   }, [])
+
+  useEffect(() => {
+    dispatch(
+      setCallParticipants({
+        participants: Array.from(participants.values()).map((p) => p.userId),
+        channelId: callState.chatId,
+        chatType: callState.chatType,
+      }),
+    )
+  }, [participants, dispatch])
 
   // Update call duration
   useEffect(() => {
@@ -245,12 +258,16 @@ const CallModal: FC<CallModalProps> = ({
   const getCallStatusText = () => {
     switch (callState.callStatus) {
       case 'calling':
+        dispatch(setCurrentCallStatus('calling'))
         return 'Calling...'
       case 'ringing':
+        dispatch(setCurrentCallStatus('incoming'))
         return 'Incoming call'
       case 'connected':
+        dispatch(setCurrentCallStatus('Running'))
         return callDuration
       default:
+        dispatch(setCurrentCallStatus(''))
         return ''
     }
   }
@@ -274,17 +291,9 @@ const CallModal: FC<CallModalProps> = ({
         <div className="minimized-call-info">
           <div className="call-avatar">
             {callState.callType === 'video' && (callState.localStream || callState.screenShareStream) ? (
-              <video
-                ref={localVideoRef}
-                autoPlay
-                muted
-                playsInline
-                className="minimized-video"
-              />
+              <video ref={localVideoRef} autoPlay muted playsInline className="minimized-video" />
             ) : (
-              <div className="avatar-placeholder">
-                {user?.name?.charAt(0)}
-              </div>
+              <div className="avatar-placeholder">{user?.name?.charAt(0)}</div>
             )}
           </div>
           <div className="call-details">
@@ -292,20 +301,10 @@ const CallModal: FC<CallModalProps> = ({
             <span className="call-time">{callDuration}</span>
           </div>
           <div className="minimized-controls">
-            <Button
-              color="link"
-              size="sm"
-              onClick={onMaximize}
-              className="expand-btn btn-button-glass"
-            >
+            <Button color="link" size="sm" onClick={onMaximize} className="expand-btn btn-button-glass">
               <SvgIcon iconId="expand" />
-            </Button> 
-            <Button
-              color="danger"
-              size="sm"
-              onClick={handleEndCall}
-              className="end-call-btns"
-            >
+            </Button>
+            <Button color="danger" size="sm" onClick={handleEndCall} className="end-call-btns">
               <SvgIcon iconId="phone-off" />
             </Button>
           </div>
@@ -333,7 +332,7 @@ const CallModal: FC<CallModalProps> = ({
       <Modal
         isOpen={isOpen}
         toggle={() => { }}
-        size="xl"
+        size="sm"
         centered
         backdrop="static"
         keyboard={false}
@@ -353,7 +352,7 @@ const CallModal: FC<CallModalProps> = ({
                     color="link"
                     size="sm"
                     onClick={handleRestoreScreen}
-                              className="expand-btn btn-button-glass"
+                    className="expand-btn btn-button-glass"
                     title="Restore"
                   >
                     <SvgIcon iconId="minimize" />
@@ -364,7 +363,7 @@ const CallModal: FC<CallModalProps> = ({
                       color="link"
                       size="sm"
                       onClick={handleMaximizeScreen}
-                                  className="expand-btn btn-button-glass"
+                      className="expand-btn btn-button-glass"
                       title="Maximize"
                     >
                       <SvgIcon iconId="expand" />
@@ -373,7 +372,7 @@ const CallModal: FC<CallModalProps> = ({
                       color="link"
                       size="sm"
                       onClick={onMinimize}
-                                  className="minimize-btn btn-button-glass"
+                      className="minimize-btn btn-button-glass"
                       title="Minimize"
                     >
                       <SvgIcon iconId="minimize" />
@@ -394,11 +393,7 @@ const CallModal: FC<CallModalProps> = ({
                         muted
                         playsInline
                         className="video-element"
-                        onClick={() => handleVideoClick(
-                          callState.screenShareStream,
-                          'You (Screen Sharing)',
-                          true
-                        )}
+                        onClick={() => handleVideoClick(callState.screenShareStream, 'You (Screen Sharing)', true)}
                         style={{ cursor: 'pointer' }}
                       />
                     ) : callState.localStream && callState.localStream.getVideoTracks().length > 0 ? (
@@ -408,15 +403,11 @@ const CallModal: FC<CallModalProps> = ({
                         muted
                         playsInline
                         className={`video-element ${!callState.isVideoEnabled ? 'video-disabled' : ''}`}
-                        onClick={() => callState.isVideoEnabled && handleVideoClick(
-                          callState.localStream,
-                          'You',
-                          true
-                        )}
+                        onClick={() => callState.isVideoEnabled && handleVideoClick(callState.localStream, 'You', true)}
                         style={{ cursor: callState.isVideoEnabled ? 'pointer' : 'default' }}
                       />
                     ) : null}
-                    {(!callState.isVideoEnabled && !callState.isScreenSharing) && (
+                    {!callState.isVideoEnabled && !callState.isScreenSharing && (
                       <div className="video-placeholder">
                         <div className="avatar-placeholder">{user?.name?.charAt(0)}</div>
                       </div>
@@ -442,11 +433,11 @@ const CallModal: FC<CallModalProps> = ({
                           autoPlay
                           playsInline
                           className={`video-element ${!participant.isVideoEnabled ? 'video-disabled' : ''}`}
-                          onClick={() => participant.isVideoEnabled && participant.stream && handleVideoClick(
-                            participant.stream,
-                            participant.name,
-                            false
-                          )}
+                          onClick={() =>
+                            participant.isVideoEnabled &&
+                            participant.stream &&
+                            handleVideoClick(participant.stream, participant.name, false)
+                          }
                           style={{ cursor: participant.isVideoEnabled ? 'pointer' : 'default' }}
                         />
                       ) : null}

@@ -7,9 +7,10 @@ const Shortcuts = () => {
 
   const shortcuts = [
     { keys: 'Ctrl + K', label: 'New Chat' },
+    { keys: 'Ctrl + D', label: 'Recent Chats, Contacts and Directory' },
+    { keys: 'Ctrl + e', label: 'Focus On Message Editor' },
     { keys: 'Ctrl + f', label: 'Search In Chat Messages' },
     { keys: 'Ctrl + Shift + F', label: 'Global Message Search' },
-    { keys: 'Ctrl + D', label: 'Recent Chats, Contacts and Directory' },
     // { keys: 'Alt + ↓', label: 'Cycle through open chat tabs (downward)' },
     // { keys: 'Ctrl + D', label: 'Recent Chats and Directory' },
     // { keys: 'Ctrl + .', label: 'Toggle Right Sidebar' },

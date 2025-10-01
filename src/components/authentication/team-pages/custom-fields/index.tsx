@@ -1,20 +1,15 @@
 import { useTranslation } from 'react-i18next'
-import { STORAGE_KEYS } from '../../../../constants'
+import { SvgIcon } from '../../../../shared/icons'
 import { useAppDispatch } from '../../../../store/hooks'
 import { setScreen } from '../../../../store/slices/screenSlice'
-import { getStorage } from '../../../../utils'
 import OnboardingWrapper from '../../widgets/OnboardingWrapper'
 import CustomFieldForm from './CustomFieldsForm'
-import { SvgIcon } from '../../../../shared/icons'
 
 const CustomFields = () => {
   const { t } = useTranslation()
   const dispatch = useAppDispatch()
 
   const handleCustomFieldsSubmit = () => {
-    const storage = getStorage()
-    storage.removeItem(STORAGE_KEYS.CUSTOM_FIELDS_RESPONSE)
-
     dispatch(setScreen('webScreen'))
   }
 
@@ -24,12 +19,11 @@ const CustomFields = () => {
   const handleRedirectToTeams = () => {
     dispatch(setScreen('welcome'))
   }
-  
 
   return (
     <OnboardingWrapper wrapperClass="custom-fields">
       <div className="content-title">
-        <div className='back-btn-badge' onClick={handleRedirectToTeams} >
+        <div className="back-btn-badge" onClick={handleRedirectToTeams}>
           <SvgIcon className="back-btn-icon" iconId="back-arrow-icon" />
         </div>
         <h1>{t('custom_fields')}</h1>

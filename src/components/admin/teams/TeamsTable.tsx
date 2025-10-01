@@ -333,11 +333,9 @@ const TeamsTable = () => {
       }
 
       if (actionToPerform === 'request') {
-        const { user_id, action } = data as SingleTeam & { action: string }
-        console.log('add in this request')
-
+        const { id, action } = data as SingleTeam & { action: string }
         await updateStatus(
-          { user_id: user_id, action },
+          { user_id: id, action },
           {
             onSuccess: () => {
               setTabCounts((prev) => {

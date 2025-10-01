@@ -37,7 +37,7 @@ const DiscoverTeamForm = () => {
   })
 
   const handleJoinTeam = (teamId: number, status: string) => {
-    if (status === 'requested') return
+    if (status === 'requested')  return 
     if (status === 'joined') return dispatch(setScreen('welcome'))
     setLoadingTeamId(teamId) // set clicked button ID
 

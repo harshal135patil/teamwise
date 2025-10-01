@@ -1,16 +1,16 @@
 import { SvgIcon } from "../../../shared/icons";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
-import { setAdminMode } from "../../../store/slices/themeCustomizerSlice";
+import { addSideBarBackGround } from "../../../store/slices/themeCustomizerSlice";
 
 const DarkLight = () => {
   const dispatch = useAppDispatch()
-  const darkModeHandler = (data: string) => dispatch(setAdminMode(data))
-  const { adminMode } = useAppSelector((store) => store.theme)
-  console.log("🚀 ~ DarkLight ~ adminMode:", adminMode)
+  const darkModeHandler = (data: string) => dispatch(addSideBarBackGround(data))
+  const { mixBackgroundLayout } = useAppSelector((store) => store.theme)
+  console.log("🚀 ~ DarkLight ~ mixBackgroundLayout:", mixBackgroundLayout)
 
   return (
-    <li className="nav-menu-li" onClick={() => darkModeHandler(adminMode !== 'light' ? 'light' : 'dark')}>
-      {adminMode === 'dark' ? (
+    <li className="nav-menu-li" onClick={() => darkModeHandler(mixBackgroundLayout !== 'light' ? 'light' : 'dark')}>
+      {mixBackgroundLayout === 'dark' ? (
         <SvgIcon className="common-svg-hw fill-none for-light" iconId="sun" />
       ) : (
         <SvgIcon className="common-svg-hw fill-none for-dark" iconId="moon" />

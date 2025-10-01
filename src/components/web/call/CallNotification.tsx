@@ -88,17 +88,29 @@ const CallNotification: FC<CallNotificationProps> = ({
               {isBusyWithIncomingCall ? (
                 // Show "End & Accept" and "Decline" when user is busy
                 <>
-                 <Button
-                    color="success" 
-                    size="sm"
-                    onClick={onEndAndAccept}
-                    className="" 
-                    title="End current call and accept new call"
-                  >
-                    <SvgIcon iconId="phone" />
-                    {/* <span className="ms-1">End & Accept</span> */}
-                  </Button>
-                  <Button 
+                  <div className=''>
+                    <Button
+                      color="success"
+                      size="sm"
+                      onClick={onEndAndAccept}
+                      className=""
+                      title="End current call and accept new call"
+                    >
+                      <SvgIcon iconId="phone" />
+                      {/* <span className="ms-1">End & Accept</span> */}
+                    </Button>
+                    <Button
+                      color="success"
+                      size="sm"
+                      onClick={onEndAndAccept}
+                      className=""
+                      title="End current call and accept new call"
+                    >
+                      <SvgIcon iconId="phone" />
+                      <span className="ms-1">End & Accept</span>
+                    </Button>
+                  </div>
+                  <Button
                     color="danger"
                     size="sm"
                     onClick={onDecline}
@@ -107,9 +119,9 @@ const CallNotification: FC<CallNotificationProps> = ({
                     <SvgIcon iconId="phone-off" />
                     {/* <span className="ms-1">Decline</span> */}
                   </Button>
-                 
+
                 </>
-              ) : ( 
+              ) : (
                 // Show normal "Accept" and "Decline" when user is not busy
                 <>
                   <Button color="success" size="sm" onClick={onAccept} className="">

@@ -9,13 +9,13 @@ const TabHeader: FC<TabHeaderProps> = ({ tabs = [], activeId, setActiveId, verti
   return (
     <>
       {vertical ? (
-        <Nav tabs className=" nav-pills mb-3" role="tablist">
+        <Nav tabs className=" nav-pills" role="tablist">
           {tabs.map((tab) => (
             <NavItem className="nav-item" role="presentation" key={tab.id}>
               <NavLink
                 className={`nav-link ${tab.id === activeId ? 'active' : ''}`}
                 id={`${tab.id}-tab`}
-                onClick={() => setActiveId(tab.id)}
+                onClick={() => setActiveId(tab.id)}   
               >
                 {tab.icon ? <SvgIcon className="common-svg-btn me-2" iconId={tab.icon} /> : null}
                 {t(tab.label)} {Number(tab.count)  ? `(${tab.count})` : null}

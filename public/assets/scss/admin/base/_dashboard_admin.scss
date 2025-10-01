@@ -1,0 +1,66 @@
+.dashboardadmin{
+    padding: 0 24px 24px;
+    .card{
+        margin-bottom: 24px;
+        border: none;
+        transition: all 0.3s ease;
+        letter-spacing: 0.5px;
+        border-radius: 10px;
+        box-shadow: 0px 4px 40px 0px #ACABB61A;
+        background-position: center;
+        &.widget-1{
+            background-image: url('/assets/images/dashboard/card-bg.png');
+            .card-body{
+                padding: 23px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                .widget-content{
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    gap: 12px;
+                    span{
+                        &.f-light{
+                            font-size: 16px;
+                            font-weight: 400;
+                            color: rgba(var(--sidebar-text-color), 1);
+                        }
+                    }
+                }
+            }
+        }
+        .increasing{
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            span{
+                color: rgba(var(--success-d-color), 1);
+            }
+            svg{
+                fill: rgba(var(--success-d-color), 1);
+                background-color: rgba(var(--success-d-color), 0.1);
+                padding: 2px;
+                border-radius: 8px;
+                height: 20px;
+                width: 20px;
+            }
+        }
+        .decreasing{
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            span{
+                color: rgba(var(--danger-d-color), 1);
+            }
+            svg{
+                fill: rgba(var(--danger-d-color), 1);
+                background-color: rgba(var(--danger-d-color), 0.1);
+                padding: 2px;
+                border-radius: 8px;
+                height: 20px;
+                width: 20px;
+            }
+        }
+    }
+}

@@ -90,6 +90,7 @@ export interface TextInputProps extends InputProps {
   helperText?: string
 }
 export type PhoneInputGroupProps = {
+  user?:any
   label?: string
   name: string
   codeName: string

@@ -1,8 +1,6 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { STORAGE_KEYS } from '../../../../constants'
-import { SolidButton } from '../../../../shared/button'
-import { SvgIcon } from '../../../../shared/icons'
 import { Image } from '../../../../shared/image'
 import { clearStorageExcept } from '../../../../utils'
 import AuthWrapper from '../../widgets/AuthWrapper'
@@ -23,7 +21,7 @@ const EmailCheck = () => {
       </div>
       <p>{t('enter_your_work_email_address_to_continue')}</p>
       <EmailForm />
-      <div className="social-icon">
+      {/* <div className="social-icon">
         <SolidButton className="btn-light flex-fill border">
           <SvgIcon iconId="google-logo" />
           {t('continue_with_google')}
@@ -32,7 +30,7 @@ const EmailCheck = () => {
           <SvgIcon iconId="apple" />
           {t('continue_with_apple')}
         </SolidButton>
-      </div>
+      </div> */}
     </AuthWrapper>
   )
 }

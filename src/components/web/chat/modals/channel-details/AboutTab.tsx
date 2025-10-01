@@ -168,12 +168,12 @@ const AboutTab = ({ detailsModal, handleLeaveChannel }: any) => {
     <div className="about-section profile-section">
       <div className="profile-avatar-section d-flex align-items-start">
         <div className="avatar-upload-container position-relative mb-3">
-          <div className="profile-avatar">
+          <div className="profile-avatar"> 
             {hasAvatar ? (
               <Image src={avatarPreview!} alt="Profile" className="rounded-circle" />
             ) : (
               <div className="profile-placeholder rounded-circle d-flex align-items-center justify-content-center">
-                #
+                # 
               </div>
             )}
           </div>
@@ -274,7 +274,6 @@ const AboutTab = ({ detailsModal, handleLeaveChannel }: any) => {
             day: 'numeric',
           })}
         </p>
-        <hr />
         <div className="pt-2">
           <div className="danger-zone d-flex align-items-center justify-content-between p-3">
             <div>

@@ -46,6 +46,8 @@ i18n
           custom_field: 'Custom Field',
           copyright_text: 'Copyright Text',
           custom_fields: 'Custom Fields',
+          please_fill_out_the_following_custom_fields: 'Please fill out the following custom fields',
+          skip_for_now: 'skip for now',
           create_channel_subtitle:
             'You may initiate video chats, share files, manage to-do lists, and more within a channel!',
           create_custom_field: 'Create Custom Field',

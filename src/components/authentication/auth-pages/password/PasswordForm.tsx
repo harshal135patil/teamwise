@@ -47,15 +47,6 @@ const PasswordForm = () => {
         }
       }
 
-      // else {
-      //   if (!result.teamId) {
-      //     dispatch(setScreen('createTeam'))
-      //   } else {
-      //     dispatch(setScreen('webScreen'))
-      //   }
-      // }
-      // dispatch(setScreen('customFields'))
-
       dispatch(hideLoader())
     } catch (error) {
       dispatch(hideLoader())

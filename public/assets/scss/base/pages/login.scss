@@ -68,22 +68,22 @@
       &.new-password {
         background-image: url('../public/assets/svg/new-pass.svg');
         // width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
-        top: 50px;
-        width: calc(315px + (760 - 315) * ((100vw - 991px) / (1920 - 320)));
+        // top: 50px;
+        // width: calc(315px + (760 - 315) * ((100vw - 991px) / (1920 - 320)));
         // width: calc(100% - 317px);
         // aspect-ratio: 2/3;
       }
 
       &.discover-team {
         background-image: url('../public/assets/svg/discover-team.svg');
-        width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
+        // width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
         // top: 23%;
         // left: 64%;
       }
 
       &.create-team {
         background-image: url('../public/assets/svg/create-team.svg');
-        width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
+        // width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
         // width: calc(100% - 317px);
         // top: 190px;
       }
@@ -91,26 +91,26 @@
       &.review-terms {
         background-image: url('../public/assets/svg/review-terms.svg');
         // top: 190px;
-        width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
+        // width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
       }
 
       &.set-your-profile {
         background-image: url('../public/assets/svg/set-profile.svg');
-        width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
+        // width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
         // width: calc(100% - 317px);
         // top: 190px;
         // left: 61%;
       }
 
       &.welcome-page {
-        top: 80px;
+        // top: 80px;
         background-image: url('../public/assets/svg/welcome-tw.svg');
-        width: calc(335px + (620 - 335) * ((100vw - 992px) / (1920 - 320)));
+        // width: calc(335px + (620 - 335) * ((100vw - 992px) / (1920 - 320)));
       }
 
       &.reload-screen {
         background-image: url('../public/assets/svg/reload-screen.svg');
-        width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
+        // width: calc(335px + (548 - 335) * ((100vw - 992px) / (1920 - 320)));
         // top: 190px; 
       }
 
@@ -791,6 +791,18 @@
           background-color: rgba(var(--input-border-color), 1) !important;
           border-radius: 5px;
           border: 1px solid rgba(var(--search-input-color), 1) !important;
+
+          .lock-btn {
+            fill: none !important;
+            stroke: rgba(var(--primary-color), 1);
+
+            svg {
+              width: 20px !important;
+              height: 20px !important;
+            }
+          }
+
+
 
           @media (max-width: 767px) {
             padding: 10px 8px;

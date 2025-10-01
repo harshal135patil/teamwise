@@ -1,7 +1,7 @@
 import { Form, Formik } from 'formik'
 import { useState } from 'react'
 import { Col, Row } from 'reactstrap'
-import { mutations, queries } from '../../../../api'
+import { mutations } from '../../../../api'
 import { STORAGE_KEYS, TeamRole } from '../../../../constants'
 import { SolidButton } from '../../../../shared/button'
 import { PhoneInput, TextInput } from '../../../../shared/form-fields'
@@ -10,7 +10,7 @@ import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { createTeamSuccess, loginSuccess } from '../../../../store/slices/authSlice'
 import { setScreen } from '../../../../store/slices/screenSlice'
 import { removeTeamName, setTeam, setTeamRole } from '../../../../store/slices/teamSlice'
-import { getStorage, stringify } from '../../../../utils'
+import { getStorage } from '../../../../utils'
 import { toaster } from '../../../../utils/custom-functions'
 import {
   dynamicNameSchema,
@@ -29,7 +29,6 @@ const SetupProfileForm = () => {
   const showProfileScreenRaw = storage.getItem(STORAGE_KEYS.SHOW_PROFILE_SCREEN)
   const showProfileScreen = showProfileScreenRaw === 'true'
   const checkEmail = storage.getItem(STORAGE_KEYS.CHECK_EMAIL) || null
-  const { data: teamList, refetch: fetchTeams } = queries.useGetTeamList()
 
   const [showPassword, setShowPassword] = useState({
     password: false,
@@ -81,27 +80,28 @@ const SetupProfileForm = () => {
           },
           {
             onSuccess: (res) => {
+              console.log('🚀 ~ handleSetupProfile ~ res:', res)
               if (res.token) {
-                dispatch(setTeam(res))
-                dispatch(setTeamRole(res.teamMemberRole))
+                // dispatch(setTeam(res))
+                // dispatch(setTeamRole(res.teamMemberRole))
                 dispatch(loginSuccess(res))
-                // Cast res to include fields property
-                const responseWithFields = res as any
-                if (responseWithFields.fields?.length > 0) {
-                  const storage = getStorage()
-                  storage.setItem(STORAGE_KEYS.CUSTOM_FIELDS_RESPONSE, stringify(responseWithFields))
-                  dispatch(setTeamRole(res.teamMemberRole))
-                  dispatch(setScreen('customFields'))
-                } else {
-                  fetchTeams().then(() => {
-                    if (teamList?.teams?.length && teamList?.teams?.length > 1) {
+                // const responseWithFields = res as any
+                // if (responseWithFields.fields?.length > 0) {
+                //   dispatch(setTeam(res.teamId))
+                //   dispatch(setTeamRole(res.teamMemberRole))
+                //   dispatch(setScreen('customFields'))
+                // }
+                //  else {
+                  // fetchTeams().then(() => {
+                    // if (teamList?.teams?.length) {
                       dispatch(setScreen('welcome'))
-                    } else {
-                      dispatch(setTeamRole(res.teamMemberRole))
-                      dispatch(setScreen('webScreen'))
-                    }
-                  })
-                }
+                    // }
+                    // else {
+                    //   dispatch(setTeamRole(res.teamMemberRole))
+                    //   dispatch(setScreen('webScreen'))
+                    // }
+                  // })
+                // }
               }
             },
           },

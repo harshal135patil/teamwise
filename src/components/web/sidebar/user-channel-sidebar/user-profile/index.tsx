@@ -21,7 +21,6 @@ const UserProfile = () => {
   const { data, refetch } = queries.useGetTeamList()
   const { team } = useAppSelector((store) => store.team)
   const { t } = useTranslation()
-
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false)
   const [selectedTeamId, setSelectedTeamId] = useState<string>('')
@@ -33,7 +32,13 @@ const UserProfile = () => {
     leaveTeam(
       { user_id: user.id, team_id: selectedTeamId },
       {
-        onSuccess: () => {
+        onSuccess: async () => {
+          const { data: updatedData } = await refetch()
+          if (updatedData && updatedData?.teams?.length) {
+            dispatch(setTeam(updatedData?.teams[0]))
+            window.location.reload()
+            return
+          }
           dispatch(logout())
           setConfirmLeaveOpen(false)
         },
@@ -95,7 +100,7 @@ const UserProfile = () => {
                 {data?.teams?.map((team: Team) => (
                   <DropdownItem
                     key={team.id}
-                    className="team-data team-btn"
+                    className={`team-data team-btn ${team?.id == userTeamData?.team_id ? 'active' : ''}`}
                     onClick={team.id !== userTeamData?.team_id ? () => switchTeam(team) : undefined}
                   >
                     <div className="team-des">
@@ -108,16 +113,16 @@ const UserProfile = () => {
                           {team.memberCount} {team.memberCount > 1 ? t('members') : t('member')}
                         </span>
                       </div>
-                      {team.id === userTeamData?.team_id && (
-                        <SvgIcon
-                          iconId="log-out"
-                          className="common-svg-hw log-out"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            handleLeaveTeam(team.id)
-                          }}
-                        />
-                      )}
+                      {/* {team.id === userTeamData?.team_id && ( */}
+                      <SvgIcon
+                        iconId="log-out"
+                        className="common-svg-hw log-out"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleLeaveTeam(team.id)
+                        }}
+                      />
+                      {/* )} */}
                     </div>
                   </DropdownItem>
                 ))}

@@ -283,7 +283,13 @@ export const getMessagePreview = (message: any): string => {
         return '🔗 Link'
 
       case MessageType.Call:
-        return '📞 Call'
+        const callType = getCallType(message)
+        if (callType === 'audio') {
+          return '📞'
+        } else if (callType === 'video') {
+          return '📹'
+        }
+        return '📞'
 
       case MessageType.Text:
       default:
@@ -485,52 +491,59 @@ export const getFileName = (message: Message) => {
   return metadata?.original_filename || null
 }
 
+export const getCallType = (message: Message) => {
+  const metadata = getMetadata(message)
+  return metadata?.call_kind || null
+}
+
 export const formatMessagesForCopy = (messages: Message[], getUserName: (userId: string) => string): string => {
-  return messages.map(message => {
-    const senderName = getUserName(message.sender_id);
-    const timestamp = format(new Date(message.created_at), 'MMM d, yyyy HH:mm');
-    let messageContent = '';
+  return messages
+    .map((message) => {
+      const senderName = getUserName(message.sender_id)
+      const timestamp = format(new Date(message.created_at), 'MMM d, yyyy HH:mm')
+      let messageContent = ''
 
-    switch (message.message_type) {
-      case MessageType.Text:
-        messageContent = extractFormattedText(message.content);
-        break;
-      case MessageType.Image:
-        messageContent = message.content ? extractFormattedText(message.content) : '[Image]';
-        break;
-      case MessageType.Video:
-        messageContent = message.content ? extractFormattedText(message.content) : '[Video]';
-        break;
-      case MessageType.File:
-        messageContent = message.content ? extractFormattedText(message.content) : '[File]';
-        break;
-      case MessageType.Audio:
-        messageContent = message.content ? extractFormattedText(message.content) : '[Audio]';
-        break;
-      case MessageType.Call:
-        messageContent = '[Call]';
-        break;
-      case MessageType.System:
-        messageContent = extractFormattedText(message.content);
-        break;
-      default:
-        messageContent = message.content || '';
-    }
+      switch (message.message_type) {
+        case MessageType.Text:
+          messageContent = extractFormattedText(message.content)
+          break
+        case MessageType.Image:
+          messageContent = message.content ? extractFormattedText(message.content) : '[Image]'
+          break
+        case MessageType.Video:
+          messageContent = message.content ? extractFormattedText(message.content) : '[Video]'
+          break
+        case MessageType.File:
+          messageContent = message.content ? extractFormattedText(message.content) : '[File]'
+          break
+        case MessageType.Audio:
+          messageContent = message.content ? extractFormattedText(message.content) : '[Audio]'
+          break
+        case MessageType.Call:
+          messageContent = '[Call]'
+          break
+        case MessageType.System:
+          messageContent = extractFormattedText(message.content)
+          break
+        default:
+          messageContent = message.content || ''
+      }
 
-    return `[${timestamp}] ${senderName}: ${messageContent}`;
-  }).join('\n');
-};
+      return `[${timestamp}] ${senderName}: ${messageContent}`
+    })
+    .join('\n')
+}
 
 export const getConsecutiveSystemMessages = (messages: Message[], currentIndex: number): Message[] => {
   const consecutiveMessages: Message[] = []
-  
+
   // Safety check for valid index and message array
   if (!messages || currentIndex < 0 || currentIndex >= messages.length) {
     return consecutiveMessages
   }
-  
+
   const currentMessage = messages[currentIndex]
-  
+
   if (currentMessage.message_type !== MessageType.System) {
     return [currentMessage]
   }
@@ -557,9 +570,9 @@ export const isFirstInSystemMessageGroup = (messages: Message[], currentIndex: n
   if (!messages || currentIndex < 0 || currentIndex >= messages.length) {
     return false
   }
-  
+
   const currentMessage = messages[currentIndex]
-  
+
   if (currentMessage.message_type !== MessageType.System) {
     return false
   }

@@ -10,6 +10,7 @@ interface SocketProviderProps {
 
 const SocketProvider = ({ children }: SocketProviderProps) => {
   const { user, token } = useAppSelector((store) => store.auth)
+  const { userTeamData } = useAppSelector((store) => store.team)
   const storage = getStorage()
 
   useEffect(() => {
@@ -46,8 +47,9 @@ const SocketProvider = ({ children }: SocketProviderProps) => {
         }, CHAT_CONSTANTS.USER_STATUS_HEARTBEAT) // Every 5 minutes
       }
 
-      storage.removeItem(STORAGE_KEYS.ADDING_TEAM)
-
+      if (userTeamData?.team_id) {
+        storage.removeItem(STORAGE_KEYS.ADDING_TEAM)
+      }
       return () => {
         socket.off('connect', handleConnect)
         socket.off('connect_error', handleConnectError)

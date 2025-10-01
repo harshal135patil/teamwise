@@ -1,15 +1,18 @@
 import { DM } from '../../../../constants'
 import { SvgIcon } from '../../../../shared/icons'
+import { useAppSelector } from '../../../../store/hooks'
 import { RestrictChatWrapperProps } from '../../../../types'
 
 const RestrictChatWrapper = ({ selectedChat, children }: RestrictChatWrapperProps) => {
+  const { user } = useAppSelector((store) => store.auth)
   const isDeactivated =
     selectedChat.type === DM &&
+    selectedChat?.id != user?.id &&
     (selectedChat.team_member_status === 'deactivated' || selectedChat?.status == 'deactivated')
-  const isDoNotDisturb = selectedChat.do_not_disturb
+  const isDoNotDisturb = selectedChat?.id != user?.id && selectedChat.do_not_disturb
 
   if (isDeactivated) {
-    return <div className="p-3 text-center text-sm text-white-500">Can't chat with deactivated user</div>
+    return <div className="p-3 text-center text-sm text-white-500 deactivated">Can't chat with deactivated user</div>
   }
 
   return (

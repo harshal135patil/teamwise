@@ -18,7 +18,7 @@ const SearchBox = forwardRef<HTMLInputElement, SearchBoxProps>(({ value, onChang
         <input
           ref={inputRef}
           type="text"
-          placeholder="Start a chat (Ctrl + G)"
+          placeholder="Start a chat (Ctrl + k)"
           value={value}
           onChange={(e) => onChange(e.target.value)}
         />

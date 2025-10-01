@@ -12,6 +12,10 @@ const WelcomeTeam = () => {
   const checkEmail = storage.getItem(STORAGE_KEYS.CHECK_EMAIL) || null
   const { t } = useTranslation()
   const dispatch = useAppDispatch()
+  const handleJoinAddTeam = () => {
+    storage.setItem(STORAGE_KEYS.ADDING_TEAM, true)
+    dispatch(setScreen('createTeam'))
+  }
 
   return (
     <Container fluid className="login-wrapper welcome-card">
@@ -35,11 +39,17 @@ const WelcomeTeam = () => {
                 {checkEmail}
               </a>
             </p>
-            <WelcomeTeamForm /> 
+            <WelcomeTeamForm />
             <span className="text-center w-100 common-flex custom-subtitle">
               {t('looking_for_a_fresh_start')}
               <div className="link-text ms-1" onClick={() => dispatch(setScreen('email'))}>
                 {t('begin_now')}
+              </div>
+            </span>
+            <span className="text-center w-100 common-flex custom-subtitle">
+              Want to add or join new team?
+              <div className="link-text ms-1" onClick={handleJoinAddTeam}>
+                {t('add or join')}
               </div>
             </span>
           </div>

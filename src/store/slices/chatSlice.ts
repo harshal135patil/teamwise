@@ -18,6 +18,8 @@ const initialState: ChatSliceType = {
   targetMessageId: null,
   hasUnreadMentions: {},
   mutedChats: {},
+  currentCallStatus: '',
+  callParticipants: { participants: [], channelId: null, chatType: '' },
 }
 
 const chatSlice = createSlice({
@@ -605,7 +607,12 @@ const chatSlice = createSlice({
     },
     updateChatDndState: (
       state,
-      action: PayloadAction<{ userId: string | number; teamId: string | number; do_not_disturb: boolean; do_not_disturb_until: string | null }>,
+      action: PayloadAction<{
+        userId: string | number
+        teamId: string | number
+        do_not_disturb: boolean
+        do_not_disturb_until: string | null
+      }>,
     ) => {
       const { userId, do_not_disturb, do_not_disturb_until } = action.payload
 
@@ -680,6 +687,12 @@ const chatSlice = createSlice({
         storage.setItem(STORAGE_KEYS.SELECTED_CHAT, state.selectedChat)
       }
     },
+    setCurrentCallStatus: (state, action) => {
+      state.currentCallStatus = action.payload
+    },
+    setCallParticipants: (state, action) => {
+      state.callParticipants = action.payload
+    },
   },
 })
 
@@ -712,6 +725,8 @@ export const {
   unmuteChat,
   setMutedChats,
   updateMemberStatusInChats,
+  setCurrentCallStatus,
+  setCallParticipants,
 } = chatSlice.actions
 
 export default chatSlice.reducer

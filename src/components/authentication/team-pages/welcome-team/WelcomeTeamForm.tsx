@@ -31,44 +31,42 @@ const WelcomeTeamForm = () => {
 
   return (
     <>
-      {teamList?.teams
-        // ?.filter((team: Team) => team.status === 'active')
-        .map((team: Team) => (
-          <div className="team-data team-records" key={team.id}>
-            <div className="team-des">
-              <div className="user-info">
-                <span>{getInitials(team.name)}</span>
-              </div>
-              <div className="user-data">
-                <h5>{team.name}</h5>
-              </div>
+      {teamList?.teams.map((team: Team) => (
+        <div className="team-data team-records" key={team.id}>
+          <div className="team-des">
+            <div className="user-info">
+              <span>{getInitials(team.name)}</span>
             </div>
-
-            {team.status == 'deactivated' ? (
-              <Hint label="Your account has been deactivated">
-                <Button
-                  className="team-link-text btn-outline-primary gap-2 flex-between"
-                  disabled={team.status == 'deactivated'}
-                  onClick={() => handleOpenTeam(team)}
-                >
-                  {t('open')}
-                  <SvgIcon className="base-svg-hw" iconId="left-arrow" />
-                </Button>
-              </Hint>
-            ) : (
-              <Button
-                className="team-link-text btn-outline-primary gap-2 flex-between"
-                disabled={team.status == 'deactivated'}
-                onClick={() => handleOpenTeam(team)}
-              >
-                {t('open')}
-                <SvgIcon className="base-svg-hw" iconId="left-arrow" />
-              </Button> 
-            )}
+            <div className="user-data">
+              <h5>{team.name}</h5>
+            </div>
           </div>
-          
-        ))}
-    </>
+
+          {team.status == 'deactivated' ? (
+            <Hint label="Your account has been deactivated">
+              <div className="team-link-text lock-btn gap-2 flex-between">
+                <SvgIcon className="base-svg-hw" iconId="lock" />
+              </div>
+            </Hint>
+          ) : team.status == 'pending' ? (
+            <Hint label="Team admin haven't accepted your invitation">
+              <div className="team-link-text lock-btn gap-2 flex-between">
+                <SvgIcon className="base-svg-hw" iconId="reminder" />
+              </div>
+            </Hint>
+          ) : (
+            <Button
+              className="team-link-text btn-outline-primary gap-2 flex-between"
+              disabled={team.status == 'deactivated'}
+              onClick={() => handleOpenTeam(team)}
+            >
+              {t('open')}
+              <SvgIcon className="base-svg-hw" iconId="left-arrow" />
+            </Button>
+          )}
+        </div>
+      ))}
+      </>
   )
 }
 

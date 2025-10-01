@@ -44,7 +44,7 @@ export const TableBody = <T extends Record<string, any>>({
         </tr>
       )}
       {data.map((row, rowIndex) => (
-        <tr key={rowIndex}>
+        <tr key={row.id || rowIndex}>
           <td className="form-check-input checkbox-secondary">
             <label className="custom-checkbox-wrapper">
               <input
