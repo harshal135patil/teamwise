@@ -203,7 +203,7 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
           </TabPane>
         )}
       </TabContent>
-
+        
       {/* <div className="account-section">
         <div className="account-info"> 
           <div>

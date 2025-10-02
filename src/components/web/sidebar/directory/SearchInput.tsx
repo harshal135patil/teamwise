@@ -16,8 +16,8 @@ const SearchInput = ({ value, onChange, onReset }: SearchInputProps) => {
 
   return (
     <div className="search-box">
-      {/* <div className="position-relative"> */}
-        <input type="text"  value={value} onChange={handleChange} />
+      <div className="position-relative">
+        <input type="text" value={value} onChange={handleChange} />
         <div className="search-icon">
           {value ? (
             <button type="button" onClick={handleClear} className="clear-search">
@@ -26,7 +26,7 @@ const SearchInput = ({ value, onChange, onReset }: SearchInputProps) => {
           ) : (
             <SvgIcon iconId="search-bar" />
           )}
-        {/* </div> */}
+        </div>
       </div>
     </div>
   )

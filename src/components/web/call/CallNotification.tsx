@@ -99,16 +99,6 @@ const CallNotification: FC<CallNotificationProps> = ({
                       <SvgIcon iconId="phone" />
                       {/* <span className="ms-1">End & Accept</span> */}
                     </Button>
-                    <Button
-                      color="success"
-                      size="sm"
-                      onClick={onEndAndAccept}
-                      className=""
-                      title="End current call and accept new call"
-                    >
-                      <SvgIcon iconId="phone" />
-                      <span className="ms-1">End & Accept</span>
-                    </Button>
                   </div>
                   <Button
                     color="danger"

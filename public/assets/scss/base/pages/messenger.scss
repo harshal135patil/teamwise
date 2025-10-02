@@ -533,6 +533,7 @@
           .dropdown {
             .dropdown-menu {
               .dropdown-item {
+
                 &.active,
                 &:hover {
                   background-color: rgba(var(--primary-color), 1);
@@ -1770,7 +1771,7 @@
         .contact-chat {
           .contact-talk-section {
             .chat-list {
-              max-height: calc(100vh - 83px - 143px);
+              max-height: calc(100vh - 83px - calc(108px + (132 - 108) * ((100vw - 320px) / (1920 - 320))));
             }
           }
         }
@@ -2515,7 +2516,7 @@
 
                   &:has(>.common-flex.gap-2) {
                     ~.message-reactions {
-                      bottom: 29px;
+                      bottom: 20px;
                     }
 
                     >.chat-messages-width {
@@ -2655,6 +2656,10 @@
               .chat-content {
                 text-align: start;
 
+                &:has(.message-reactions) {
+                  padding-bottom: 7px;
+                }
+
                 .forwarded-indicator {
                   margin-right: auto;
                 }
@@ -2663,7 +2668,7 @@
                   &.flex-between {
                     justify-content: start;
                     flex-direction: column;
-                    padding: 0px 0px 4px 5px;
+                    padding: 0px 0px 4px 5px !important;
                     align-items: start;
 
                     .call-message {
@@ -2920,14 +2925,14 @@
             .reply-preview {
               margin: 11px 0px 0px 12px;
               padding: 4px 9px;
-              background-color: rgba(var(--primary-color), 16%);
+              background-color: rgba(var(--primary-color), 0.16);
               position: relative;
               cursor: pointer;
               border-radius: calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320)));
 
               &::before {
                 content: '';
-                background-color: rgba(var(--white), 1);
+                background-color: rgba(var(--primary-color), 1);
                 height: 100%;
                 width: calc(2px + (4 - 2) * ((100vw - 320px) / (1920 - 320)));
                 top: 0px;
@@ -2961,7 +2966,7 @@
                 .reply-text {
                   font-weight: 400;
                   font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
-                  line-height: calc(20px + (27 - 20) * ((100vw - 320px) / (1920 - 320)));
+                  line-height: calc(16px + (27 - 16) * ((100vw - 320px) / (1920 - 320)));
                   color: rgba(var(--message-sub-title), 1);
                 }
               }
@@ -3559,7 +3564,7 @@
           width: 100%;
 
           &:has(.message-reactions) {
-            margin-bottom: calc(8px + (15 - 8) * ((100vw - 320px) / (1920 - 320)));
+            margin-bottom: calc(10px + (15 - 10) * ((100vw - 320px) / (1920 - 320)));
 
             .message-sub-title {
               .chat-pinned-box {

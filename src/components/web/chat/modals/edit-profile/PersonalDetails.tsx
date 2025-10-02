@@ -58,7 +58,7 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                   type="file"
                   id="avatar-upload"
                   accept="image/*"
-                  onChange={onAvatarChange} 
+                  onChange={onAvatarChange}
                   style={{ display: 'none' }}
                 />
                 <label htmlFor="avatar-upload" className="avatar-upload-btn">
@@ -120,7 +120,18 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                                             />
                                             {errors.phone && touched.phone && <div className="text-danger small">{errors.phone as string}</div>}
                                         </FormGroup> */}
-                    <PhoneInput user={user} codeName="country_code" name="phone" label={t('phone')} />
+
+                    <PhoneInput xxlClass2={4} user={user} codeName="country_code" name="phone" label={t('phone')} />
+                    <Col xxl={6} xl={8} sm="8" xs={7}>
+                      <div className="account-section">
+                        <div className="account-info">
+                          <SvgIcon iconId="mail-icon" className='mail-info' />
+                          <div className='account-details'>
+                            <p className='mb-0' >{user?.email}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </Col> 
                   </Col>
                 </Row>
               </div>

@@ -242,7 +242,7 @@ class WebRTCService {
       if (this.callState.callStatus === 'calling' && this.callState.callId) {
         this.endCall()
       }
-    }, 200000000)
+    }, 20000)
     this.saveActiveCall()
     this.notifyStateChange()
     return true
@@ -1054,7 +1054,7 @@ private async getUserMedia(includeVideo: boolean): Promise<MediaStream | null> {
         if (this.callState.callStatus === 'ringing' && this.callState.callId) {
           this.declineCall(this.callState.callId)
         }
-      }, 2000000000)
+      }, 20000)
       this.notifyStateChange()
       this.notifyParticipantUpdate()
     }
@@ -1146,7 +1146,7 @@ private async getUserMedia(includeVideo: boolean): Promise<MediaStream | null> {
             toaster('info', `${participant.name} declined the call.`)
             this.declineNotifications.add(key)
             // Remove the key after a short delay to allow future notifications
-            setTimeout(() => this.declineNotifications.delete(key),  200000000)
+            setTimeout(() => this.declineNotifications.delete(key),  20000)
           }
         }
       } else if (this.callState.callId === callId) {
@@ -1159,10 +1159,10 @@ private async getUserMedia(includeVideo: boolean): Promise<MediaStream | null> {
     socket.on('call-ended', (data) => {
       const { callId } = data
       if (this.callState.callId === callId) {
-        // this.endCall()
+        this.endCall()
       } else if (this.callState.waitingIncoming?.callId === callId) {
         toaster('info', `Missed call from ${this.callState.waitingIncoming?.initiator.name}`)
-        // this.callState.waitingIncoming = null 
+        this.callState.waitingIncoming = null 
         this.notifyStateChange()
       }
     })

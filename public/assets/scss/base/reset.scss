@@ -107,6 +107,7 @@
       color: rgba(var(--svg-stroke-color), 1);
       padding: 5px 8px;
       cursor: pointer;
+
       .common-svg-btn {
         fill: none;
         stroke: rgba(var(--svg-stroke-color), 1);
@@ -209,14 +210,14 @@
   .phone-input {
     .react-select__control {
       min-height: 30px;
-      
+
       .react-select__value-container {
         padding-top: 0px;
         padding-bottom: 0px;
-        
+
         .react-select__input-container {
           padding-top: 0px;
-          padding-bottom: 0px; 
+          padding-bottom: 0px;
           font-size: 18px;
         }
 
@@ -271,8 +272,7 @@
 }
 
 .account-section {
-  margin-bottom: 24px;
-
+  margin-bottom: 16px;
   .account-info {
     display: flex;
     align-items: center;
@@ -900,8 +900,7 @@ input {
 
 /*======= Font-color css starts  ======= */
 
-$theme-colors: (
-  primary: variables.$primary-color,
+$theme-colors: (primary: variables.$primary-color,
   secondary: variables.$secondary-color,
   danger: variables.$danger-color,
 );
@@ -1780,13 +1779,15 @@ $btn-color in ((primary, variables.$primary-color),
   .custom-input {
     padding: 0px 10px !important;
   }
+
   .custom-form-modal-input {
-    input { 
+    input {
       &::placeholder {
-        color: rgba(var(--svg-stroke-color), 1) !important; 
+        color: rgba(var(--svg-stroke-color), 1) !important;
       }
     }
-  } 
+  }
+
   .form-label {
     font-size: 14px;
     margin-bottom: 4px;
@@ -3200,9 +3201,18 @@ $btn-color in ((primary, variables.$primary-color),
         border-radius: unset;
 
         .video-grid {
-          height: 410px;
+          height: calc(100vh - 79px - 78px - 32px);
           overflow: auto;
           // flex-wrap: wrap; 
+
+          .video-container {
+            height: unset;
+
+            .video-placeholder {
+              min-height: calc(100vh - 79px - 78px - 81px);
+              height: calc(100vh - 79px - 78px - 81px);
+            }
+          }
         }
       }
     }
@@ -3255,13 +3265,82 @@ $btn-color in ((primary, variables.$primary-color),
     margin: 0;
     border-radius: 0;
 
-    .control-btn {
-      background-color: #ffffff29;
-    }
+    // .control-btn {
+    //   background-color: #ffffff29;
+    // }
   }
 
   .participant-avatar {
     margin: 0;
+  }
+
+  &:has(.remote-video>video.video-element) {
+    .video-area {
+      padding: 0;
+
+      .video-grid {
+        height: calc(100vh - 78px);
+
+        .local-video {
+          position: absolute;
+          z-index: 1;
+          bottom: 10px;
+          right: 10px;
+          min-width: unset;
+
+          .video-placeholder {
+            width: 180px;
+            height: 180px;
+            min-height: unset;
+
+            &::before {
+              content: "";
+              position: absolute;
+              top: 0;
+              left: 0;
+              width: 100%;
+              height: 100%;
+              background-color: rgba(var(--primary-color), 1);
+              z-index: -1;
+            }
+          }
+
+          .video-overlay {
+            display: none;
+          }
+        }
+
+        .remote-video {
+          min-width: unset;
+          height: 100%;
+          display: flex;
+          align-items: center;
+
+          .video-element {
+            cursor: pointer;
+            // height: calc(100vh - 78px);
+            object-fit: contain;
+            background-color: transparent;
+
+            &:hover {
+              filter: unset;
+            }
+          }
+
+          .video-overlay {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            background-color: #00000075;
+            padding: 9px 20px;
+
+            .participant-name {
+              font-size: 15px;
+            }
+          }
+        }
+      }
+    }
   }
 }
 
@@ -3329,7 +3408,7 @@ $btn-color in ((primary, variables.$primary-color),
   // grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   // grid-template-rows: repeat(auto-fit, minmax(200px, 1fr));
 
-  height: 200px;
+  // height: 200px;
   overflow: auto;
   display: flex;
   justify-content: center;
@@ -3362,24 +3441,54 @@ $btn-color in ((primary, variables.$primary-color),
 /* Video Container */
 .video-container {
   position: relative;
-  border-radius: 12px;
-  overflow: hidden;
-  background: rgba(0, 0, 0, 0.3);
-  min-height: 200px;
   min-width: calc(33.33% - 10px);
-  height: 200px;
-}
 
-.video-container.local-video {
-  border: 2px solid rgba(var(--success-color), 1);
+  &.local-video {
+    .video-placeholder {
+      border: 2px solid rgba(var(--success-color), 1);
+    }
 
-  .avatar-placeholder {
-    animation: pulse-animation 2s infinite;
+    .avatar-placeholder {
+      animation: pulse-animation 2s infinite;
+    }
   }
-}
 
-.video-container.remote-video {
-  border: 2px solid rgba(255, 255, 255, 0.2);
+  &.remote-video {
+    .video-placeholder {
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+  }
+
+  .video-placeholder {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.3);
+    min-height: 160px;
+    height: 160px;
+
+    .video-off-indicator {
+      height: 22px;
+      width: 22px;
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      stroke: none;
+      fill: rgba(var(--white), 1);
+    }
+  }
+
+  .video-overlay {
+    position: relative;
+    inset: unset;
+    padding: 11px 0 0;
+
+    .participant-name {
+      font-weight: 500;
+      font-size: 18px;
+      letter-spacing: 0.6px;
+    }
+  }
 }
 
 .video-element {
@@ -4149,7 +4258,8 @@ $btn-color in ((primary, variables.$primary-color),
     padding: calc(0px + (14 - 0) * ((100vw - 320px) / (1920 - 320))) calc(14px + (19 - 14) * ((100vw - 320px) / (1920 - 320))) calc(10px + (14 - 10) * ((100vw - 320px) / (1920 - 320)));
     height: calc(100vh - calc(66px + (78 - 66) * ((100vw - 320px) / (1920 - 320))));
     overflow: auto;
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320)));
 
     .message-result {
@@ -4166,6 +4276,7 @@ $btn-color in ((primary, variables.$primary-color),
         .sender-name {
           color: rgba(var(--title-color), 1);
           font-weight: 600;
+          font-size: calc(15px + (16 - 15) * ((100vw - 320px) / (1920 - 320)));
         }
 
         .message-time {
@@ -5835,7 +5946,7 @@ $btn-color in ((primary, variables.$primary-color),
 
 .files-accordion-header.expanded .section-icon {
   stroke: rgba(var(--text-title-color), 1);
-  fill: none;  
+  fill: none;
 }
 
 .files-accordion-header.expanded .section-label {
@@ -6312,8 +6423,7 @@ $btn-color in ((primary, variables.$primary-color),
   max-width: 500px;
   max-height: 90vh;
   width: 90%;
-  box-shadow:
-    0 20px 25px -5px rgba(0, 0, 0, 0.1),
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
     0 10px 10px -5px rgba(0, 0, 0, 0.04);
   animation: modalFadeIn 0.2s ease-out;
 }
@@ -6476,11 +6586,11 @@ $btn-color in ((primary, variables.$primary-color),
   background-color: rgba(255, 255, 255, 0.1);
 }
 
-.call-icon {
-  width: 20px;
-  height: 20px;
-  // stroke: rgba(var(--secondary-color),1);
-}
+// .call-icon {
+//   width: 20px;
+//   height: 20px;
+//   // stroke: rgba(var(--secondary-color),1);
+// }
 
 .call-details {
   display: flex;
@@ -6529,7 +6639,7 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 .call-message {
-  padding: 12px;
+  padding: calc(8px + (12 - 8) * ((100vw - 320px) / (1920 - 320))) calc(10px + (12 - 10) * ((100vw - 320px) / (1920 - 320)));
   border-radius: 8px;
   margin: 4px 0;
   border-left: 3px solid;
@@ -6624,8 +6734,8 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 .call-icon {
-  width: 20px;
-  height: 20px;
+  width: calc(16px + (20 - 16) * ((100vw - 320px) / (1920 - 320)));
+  height: calc(16px + (20 - 16) * ((100vw - 320px) / (1920 - 320)));
 }
 
 .call-details {
@@ -7207,12 +7317,12 @@ $btn-color in ((primary, variables.$primary-color),
         .contact-chat-sub {
           .chat-list {
             max-height: calc(100vh - 83px - 186px + 40px);
-            max-height: calc(100vh - 135px - 69px);
+            max-height: calc(100vh - calc(100px + (113 - 100) * ((100vw - 320px) / (1920 - 320))) - 69px);
 
-            @media (max-width: 480px) {
-              max-height: unset;
-              // min-height: calc(100vh - 155px);
-            }
+            // @media (max-width: 480px) {
+            //   max-height: unset;
+            //   // min-height: calc(100vh - 155px);
+            // }
 
             @media (max-width: 425px) {
               padding-bottom: 0;
@@ -7414,8 +7524,15 @@ $btn-color in ((primary, variables.$primary-color),
 
     &.message-reactions-added {
       .message-reactions {
+        // position: absolute;
+        // top: 72px;
+
+        inset: unset;
         position: absolute;
-        top: 72px;
+        left: 7px;
+        bottom: -10px;
+        margin: 0;
+        z-index: 1;
 
         .reaction-emoji {
           border: 1px solid rgba(var(--primary-color), 1);

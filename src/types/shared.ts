@@ -95,6 +95,8 @@ export type PhoneInputGroupProps = {
   name: string
   codeName: string
   formGroupClass?: string
+  xxlClass?: number
+  xxlClass2?: number
 }
 
 export interface OptionType {

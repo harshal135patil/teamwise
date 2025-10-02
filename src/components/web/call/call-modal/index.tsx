@@ -410,14 +410,14 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
                     {!callState.isVideoEnabled && !callState.isScreenSharing && (
                       <div className="video-placeholder">
                         <div className="avatar-placeholder">{user?.name?.charAt(0)}</div>
+                        {!callState.isAudioEnabled && <SvgIcon iconId="mic-off" className="muted-indicator" />}
+                        {callState.callType === 'video' && !callState.isVideoEnabled && !callState.isScreenSharing && (
+                          <SvgIcon iconId="video-off" className="video-off-indicator" />
+                        )}
                       </div>
                     )}
                     <div className="video-overlay">
                       <span className="participant-name">You {callState.isScreenSharing ? 'Screen Sharing' : ''}</span>
-                      {!callState.isAudioEnabled && <SvgIcon iconId="mic-off" className="muted-indicator" />}
-                      {callState.callType === 'video' && !callState.isVideoEnabled && !callState.isScreenSharing && (
-                        <SvgIcon iconId="video-off" className="video-off-indicator" />
-                      )}
                     </div>
                   </div>
 
@@ -444,14 +444,14 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
                       {(!participant.isVideoEnabled || !participant.stream?.getVideoTracks().length) && (
                         <div className="video-placeholder">
                           <div className="avatar-placeholder">{participant.name.charAt(0)}</div>
+                          {!participant.isAudioEnabled && <SvgIcon iconId="mic-off" className="muted-indicator" />}
+                          {callState.callType === 'video' && !participant.isVideoEnabled && (
+                            <SvgIcon iconId="video-off" className="video-off-indicator" />
+                          )}
                         </div>
                       )}
                       <div className="video-overlay">
                         <span className="participant-name">{participant.name}</span>
-                        {!participant.isAudioEnabled && <SvgIcon iconId="mic-off" className="muted-indicator" />}
-                        {callState.callType === 'video' && !participant.isVideoEnabled && (
-                          <SvgIcon iconId="video-off" className="video-off-indicator" />
-                        )}
                       </div>
                     </div>
                   ))}

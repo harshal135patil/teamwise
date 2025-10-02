@@ -5,9 +5,9 @@ import { Col, FormFeedback, FormGroup, Input, Label, Row } from 'reactstrap'
 import { countryCodes } from '../../data'
 import { PhoneInputGroupProps } from '../../types'
 import { Image } from '../image'
-import { SvgIcon } from '../icons'
 
-const PhoneInput = ({ user, label, name, codeName, formGroupClass = '' }: PhoneInputGroupProps) => {
+
+const PhoneInput = ({label, name, codeName, formGroupClass = '', xxlClass=2, xxlClass2=4 }: PhoneInputGroupProps) => {
   const [codeField, codeMeta, codeHelpers] = useField(codeName)
   const [phoneField, phoneMeta] = useField(name)
   const { t } = useTranslation()
@@ -25,7 +25,7 @@ const PhoneInput = ({ user, label, name, codeName, formGroupClass = '' }: PhoneI
     <FormGroup className={`${formGroupClass} text-start margin-b-19 `}>
       {label && <Label>{t(label)}</Label>}
       <Row className="g-3">
-        <Col xxl={2} xl={4} sm={4} xs={5}>
+        <Col xxl={xxlClass} xl={4} sm={4} xs={5}>
           <Select
             className="phone-input"
             options={countryCodeOptions}
@@ -53,7 +53,7 @@ const PhoneInput = ({ user, label, name, codeName, formGroupClass = '' }: PhoneI
             <FormFeedback style={{ display: 'block' }}>{codeMeta.error}</FormFeedback>
           )}
         </Col>
-        <Col xxl={4} xl={8} sm="8" xs={7} >
+        <Col xxl={xxlClass2} xl={8} sm="8" xs={7} >
           <Input
             autoComplete="off"
             {...phoneField}
@@ -72,16 +72,7 @@ const PhoneInput = ({ user, label, name, codeName, formGroupClass = '' }: PhoneI
           />
           {phoneMeta.touched && phoneMeta.error && <FormFeedback>{phoneMeta.error}</FormFeedback>}
         </Col>
-        <Col xxl={6} xl={8} sm="8" xs={7}>
-          <div className="account-section">
-            <div className="account-info">
-              <SvgIcon iconId="mail-icon" className='mail-info' />
-              <div className='account-details'>
-                <p className='mb-0' >{user?.email}</p>
-              </div>
-            </div>
-          </div>
-        </Col>
+       
       </Row>
     </FormGroup>
   )

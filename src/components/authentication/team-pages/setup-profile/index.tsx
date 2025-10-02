@@ -13,7 +13,7 @@ const SetupProfile = () => {
         <h1>{t('set_up_your_profile')}</h1>
       </div>
       <p>{t('profile_setup_subtitle')}</p>
-      <SetupProfileForm />
+      <SetupProfileForm /> 
       <span className="text-center w-100 common-flex custom-subtitle">
         {t('looking_for_a_fresh_start')}
         <div className="link-text ms-1" onClick={() => dispatch(setScreen('email'))}>

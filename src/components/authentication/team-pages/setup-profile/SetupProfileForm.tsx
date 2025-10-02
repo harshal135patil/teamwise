@@ -170,7 +170,7 @@ const SetupProfileForm = () => {
             type="text"
             readOnly
           />
-          <PhoneInput label="phone" name="phoneNumber" codeName="countryCode" />
+          <PhoneInput xxlClass={3} xxlClass2={9} label="phone" name="phoneNumber" codeName="countryCode" />
           <TextInput
             layout="vertical"
             formGroupClass="margin-b-19"

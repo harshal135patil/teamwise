@@ -262,6 +262,17 @@
       border-radius: 12px;
       box-shadow: 0px 4px 27px 0px rgba(0, 0, 0, 0.08);
 
+      .login-form {
+        .phone-input {
+          .react-select__control {
+            .react-select__value-container {
+              padding-top: 7px;
+              padding-bottom: 10px;
+            }
+          }
+        }
+      }
+
       .teams-data {
         .team-link {
           display: flex;
