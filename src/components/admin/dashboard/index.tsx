@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { queries } from '../../../api'
 
 const Dashboard = () => {
-  const { data, refetch } = queries.useGetDashboard()
+  const { refetch } = queries.useGetDashboard()
   useEffect(() => {
     refetch()
   }, [])
