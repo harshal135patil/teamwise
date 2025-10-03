@@ -65,7 +65,7 @@ const Directory = () => {
   return (
     <div className="custom-channel-details custom-scrollbar">
       <DirectoryTabs activeTab={activeTab} onTabChange={setActiveTab} tabItems={tabItems} />
-      <TabContent activeTab={activeTab}>
+      <TabContent activeTab={activeTab} className='custom-scrollbar'>
         <TabPane tabId="1">{activeTab === '1' && renderTabContent()}</TabPane>
         <TabPane tabId="2">{activeTab === '2' && renderTabContent()}</TabPane>
         <TabPane tabId="3">{activeTab === '3' && renderTabContent()}</TabPane>

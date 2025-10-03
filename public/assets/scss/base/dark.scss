@@ -324,11 +324,11 @@ body {
                                 -webkit-backdrop-filter: blur(36px);
                                 backdrop-filter: blur(36px);
                                 box-shadow:
-                                  0px 0px 33px 0px rgba(242, 242, 242, 0.2) inset,
+                                  0 0 30px #f2f2f21a inset,
                                   2px 1px 1.5px -3px #b3b3b3 inset,
-                                  2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
-                                  -3px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
-                                  2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+                                  2px -2px 1.5px -3px #b3b3b333 inset,
+                                  -2px 5px 1.5px -5.25px #ffffff80 inset,
+                                  2px 3px 1.5px -5.25px #ffffff80 inset;
                               }
 
                               &::-webkit-media-controls-play-button,
@@ -457,11 +457,11 @@ body {
                 -webkit-backdrop-filter: blur(36px);
                 backdrop-filter: blur(36px);
                 box-shadow:
-                  0px 0px 33px 0px rgb(242 242 242 / 0%) inset,
-                  -4px -3px 1.5px -3px #b3b3b3 inset,
-                  1px 2px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
-                  4px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
-                  1px 6px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+                  0 0 30px #f2f2f21a inset,
+                  2px 1px 1.5px -3px #b3b3b3 inset,
+                  2px -2px 1.5px -3px #b3b3b333 inset,
+                  -2px 5px 1.5px -5.25px #ffffff80 inset,
+                  2px 3px 1.5px -5.25px #ffffff80 inset;
                 border-top-left-radius: 16px;
                 border-top-right-radius: 16px;
 
@@ -588,11 +588,11 @@ body {
                       -webkit-backdrop-filter: blur(36px);
                       backdrop-filter: blur(36px);
                       box-shadow:
-                        0px 0px 33px 0px rgb(242 242 242 / 15%) inset,
+                        0 0 30px #f2f2f21a inset,
                         2px 1px 1.5px -3px #b3b3b3 inset,
-                        2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
-                        -3px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
-                        2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+                        2px -2px 1.5px -3px #b3b3b333 inset,
+                        -2px 5px 1.5px -5.25px #ffffff80 inset,
+                        2px 3px 1.5px -5.25px #ffffff80 inset;
                     }
 
                     .chat-text {
@@ -613,11 +613,11 @@ body {
                   -webkit-backdrop-filter: blur(36px);
                   backdrop-filter: blur(36px);
                   box-shadow:
-                    0px 0px 33px 0px rgb(242 242 242 / 15%) inset,
+                    0 0 30px #f2f2f21a inset,
                     2px 1px 1.5px -3px #b3b3b3 inset,
-                    2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
-                    -3px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
-                    2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+                    2px -2px 1.5px -3px #b3b3b333 inset,
+                    -2px 5px 1.5px -5.25px #ffffff80 inset,
+                    2px 3px 1.5px -5.25px #ffffff80 inset;
                   color: rgba(var(--white), 1);
 
                   &::placeholder {
@@ -660,11 +660,11 @@ body {
                     -webkit-backdrop-filter: blur(36px);
                     backdrop-filter: blur(36px);
                     box-shadow:
-                      0px 0px 33px 0px rgba(242, 242, 242, 0.2) inset,
+                      0 0 30px #f2f2f21a inset,
                       2px 1px 1.5px -3px #b3b3b3 inset,
-                      2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
-                      -3px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
-                      2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+                      2px -2px 1.5px -3px #b3b3b333 inset,
+                      -2px 5px 1.5px -5.25px #ffffff80 inset,
+                      2px 3px 1.5px -5.25px #ffffff80 inset;
                   }
                 }
               }
@@ -715,11 +715,11 @@ body {
                         -webkit-backdrop-filter: blur(36px);
                         backdrop-filter: blur(36px);
                         box-shadow:
-                          0px 0px 33px 0px rgba(242, 242, 242, 0.2) inset,
+                          0 0 30px #f2f2f21a inset,
                           2px 1px 1.5px -3px #b3b3b3 inset,
-                          2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
-                          -3px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
-                          2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+                          2px -2px 1.5px -3px #b3b3b333 inset,
+                          -2px 5px 1.5px -5.25px #ffffff80 inset,
+                          2px 3px 1.5px -5.25px #ffffff80 inset;
 
                         &::placeholder {
                           color: rgba(var(--white), 1);
@@ -751,11 +751,11 @@ body {
                           -webkit-backdrop-filter: blur(36px);
                           backdrop-filter: blur(36px);
                           box-shadow:
-                            0px 0px 33px 0px rgb(242 242 242 / 15%) inset,
+                            0 0 30px #f2f2f21a inset,
                             2px 1px 1.5px -3px #b3b3b3 inset,
-                            2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
-                            -3px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
-                            2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+                            2px -2px 1.5px -3px #b3b3b333 inset,
+                            -2px 5px 1.5px -5.25px #ffffff80 inset,
+                            2px 3px 1.5px -5.25px #ffffff80 inset;
 
                           &::placeholder {
                             color: rgba(var(--white), 1);
@@ -773,11 +773,11 @@ body {
                         -webkit-backdrop-filter: blur(36px);
                         backdrop-filter: blur(36px);
                         box-shadow:
-                          0px 0px 33px 0px rgb(242 242 242 / 15%) inset,
+                          0 0 30px #f2f2f21a inset,
                           2px 1px 1.5px -3px #b3b3b3 inset,
-                          2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
-                          -3px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
-                          2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+                          2px -2px 1.5px -3px #b3b3b333 inset,
+                          -2px 5px 1.5px -5.25px #ffffff80 inset,
+                          2px 3px 1.5px -5.25px #ffffff80 inset;
 
                         &:hover {
                           background-color: unset !important;
@@ -807,9 +807,9 @@ body {
                   color: rgba(var(--white), 1);
                 }
 
-                .reminder-content{
-                  .reminder-text{
-                    h6{
+                .reminder-content {
+                  .reminder-text {
+                    h6 {
                       color: rgba(var(--white), 1);
                     }
                   }
@@ -878,7 +878,8 @@ body {
                     }
 
                     .time-options-grid {
-                      .time-option {/*  */
+                      .time-option {
+                        /*  */
                         border-color: rgba(var(--white), 20%);
                         background-color: rgba(var(--darkest-color-3), 1);
 
@@ -919,17 +920,18 @@ body {
                     color: rgba(var(--white), 1);
                   }
                 }
-                .react-datepicker__month-select , .react-datepicker__year-select{
+                .react-datepicker__month-select,
+                .react-datepicker__year-select {
                   background-color: rgba(var(--primary-color), 1);
                   color: rgba(var(--white), 1);
                 }
-                .react-datepicker__day-name{
-                  color: rgba(var(--white), 1) ;
+                .react-datepicker__day-name {
+                  color: rgba(var(--white), 1);
                 }
-                .react-datepicker__day{
+                .react-datepicker__day {
                   color: rgba(var(--white), 1) !important;
                 }
-                .react-datepicker__day--outside-month{
+                .react-datepicker__day--outside-month {
                   color: rgba(var(--white), 50%) !important;
                 }
               }
@@ -1067,7 +1069,7 @@ body {
         .react-datepicker__quarter-text--in-selecting-range,
         .react-datepicker__year-text--in-selecting-range
       ) {
-      background-color: #216ba5;
+      background-color: rgba(var(--primary-color), 1);
     }
 
     .search-modal-container {
@@ -1123,11 +1125,11 @@ body {
             -webkit-backdrop-filter: blur(36px);
             backdrop-filter: blur(36px);
             box-shadow:
-              0px 0px 0px 0px rgba(242, 242, 242, 0.2) inset,
+              0 0 30px #f2f2f21a inset,
               2px 1px 1.5px -3px #b3b3b3 inset,
-              2px -2px 0px -3px rgba(179, 179, 179, 0.2) inset,
-              -3px 5px 0px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
-              4px 4px 5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+              2px -2px 1.5px -3px #b3b3b333 inset,
+              -2px 5px 1.5px -5.25px #ffffff80 inset,
+              2px 3px 1.5px -5.25px #ffffff80 inset;
           }
 
           .modal-header {
@@ -1255,11 +1257,11 @@ body {
             -webkit-backdrop-filter: blur(36px);
             backdrop-filter: blur(36px);
             box-shadow:
-              0px 0px 0px 0px rgba(242, 242, 242, 0.2) inset,
+              0 0 30px #f2f2f21a inset,
               2px 1px 1.5px -3px #b3b3b3 inset,
-              2px -2px 0px -3px rgba(179, 179, 179, 0.2) inset,
-              -3px 5px 0px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
-              4px 4px 5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+              2px -2px 1.5px -3px #b3b3b333 inset,
+              -2px 5px 1.5px -5.25px #ffffff80 inset,
+              2px 3px 1.5px -5.25px #ffffff80 inset;
           }
           background-color: #11162b;
 
@@ -1459,7 +1461,8 @@ body {
     .call-message {
       &.missed-call,
       &.answered-call,
-      &.joinable-call {
+      &.joinable-call,
+      &.ongoing-call {
         background-color: rgba(var(--darkest-color), 1);
 
         .call-message-content {
@@ -1471,6 +1474,16 @@ body {
             .call-status {
               color: rgba(var(--white), 1) !important;
             }
+          }
+        }
+      }
+      &.ongoing-call {
+        border-color: rgba(var(--gray-medium), 1);
+        .call-icon-wrapper {
+          background-color: rgba(var(--gray-medium), 1);
+          svg {
+            stroke: rgba(var(--white), 1);
+            fill: none;
           }
         }
       }
@@ -1490,11 +1503,11 @@ body {
         -webkit-backdrop-filter: blur(36px);
         backdrop-filter: blur(36px);
         box-shadow:
-          0px 0px 33px 0px rgba(242, 242, 242, 0.2) inset,
+          0 0 30px #f2f2f21a inset,
           2px 1px 1.5px -3px #b3b3b3 inset,
-          2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
-          -3px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
-          2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+          2px -2px 1.5px -3px #b3b3b333 inset,
+          -2px 5px 1.5px -5.25px #ffffff80 inset,
+          2px 3px 1.5px -5.25px #ffffff80 inset;
 
         .toast-body {
           // background-color: rgba(var(--dark-color),1);
@@ -1538,11 +1551,11 @@ body {
           -webkit-backdrop-filter: blur(36px);
           backdrop-filter: blur(36px);
           box-shadow:
-            0px 0px 33px 0px rgba(242, 242, 242, 0.2) inset,
+            0 0 30px #f2f2f21a inset,
             2px 1px 1.5px -3px #b3b3b3 inset,
-            2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
-            -3px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
-            2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+            2px -2px 1.5px -3px #b3b3b333 inset,
+            -2px 5px 1.5px -5.25px #ffffff80 inset,
+            2px 3px 1.5px -5.25px #ffffff80 inset;
         }
       }
     }

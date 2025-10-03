@@ -119,6 +119,7 @@ const InviteMembersModal = ({ isOpen, toggle }: InviteMembersModalProps) => {
             </FieldArray>
 
             <div className="d-flex gap-2 mt-4">
+              <SolidButton title={'cancel'} color="light" onClick={toggle} className="flex-grow-1" />
               <SolidButton
                 title={'invite_members'}
                 loading={isPending}
@@ -126,7 +127,6 @@ const InviteMembersModal = ({ isOpen, toggle }: InviteMembersModalProps) => {
                 className="flex-grow-1"
                 type="submit"
               />
-              <SolidButton title={'cancel'} color="secondary" onClick={toggle} className="flex-grow-1" />
             </div>
           </Form>
         )}

@@ -427,3 +427,5 @@ export class NotificationService {
     }
   }
 }
+
+console.log(NotificationService.getStatus());

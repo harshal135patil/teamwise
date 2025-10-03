@@ -236,7 +236,7 @@ const UserChannelSidebar = () => {
           {filteredPinned.length > 0 && (
             <>
               <div className="sidebar-header">
-                <span>Priority Chats & Channels </span>
+                <span>Pinned Channel and Chat</span>
                 {/* <SvgIcon iconId="vertical-dots" className="vertical-dots-icon" /> */}
               </div>
               <ul className="chat-list custom-scrollbar">
@@ -257,7 +257,7 @@ const UserChannelSidebar = () => {
           {filteredUnpinned.length > 0 && (
             <>
               <div className="sidebar-header">
-                <span>Chats & Channels </span>
+                <span>Explore Chats & Channels</span>
                 {/* <SvgIcon iconId="vertical-dots" className="vertical-dots-icon" /> */}
               </div>
               <ul className="chat-list custom-scrollbar">

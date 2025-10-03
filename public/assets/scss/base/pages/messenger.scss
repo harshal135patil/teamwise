@@ -55,7 +55,7 @@
         display: none;
         width: 0;
 
-        ~.messenger-left-sidebar {
+        ~ .messenger-left-sidebar {
           left: 0;
           transition: all 0.3s ease-in-out;
 
@@ -178,7 +178,7 @@
           }
         }
 
-        >div {
+        > div {
           display: flex;
           justify-content: center;
           align-items: center;
@@ -533,7 +533,6 @@
           .dropdown {
             .dropdown-menu {
               .dropdown-item {
-
                 &.active,
                 &:hover {
                   background-color: rgba(var(--primary-color), 1);
@@ -603,7 +602,8 @@
           }
 
           .search-box {
-            padding: calc(6px + (16 - 6) * ((100vw - 320px) / (1920 - 320))) calc(15px + (20 - 15) * ((100vw - 320px) / (1920 - 320))) 5px;
+            padding: calc(6px + (16 - 6) * ((100vw - 320px) / (1920 - 320)))
+              calc(15px + (20 - 15) * ((100vw - 320px) / (1920 - 320))) 5px;
             cursor: pointer;
 
             input {
@@ -645,7 +645,8 @@
           }
 
           .sidebar-header {
-            margin: calc(9px + (15 - 9) * ((100vw - 320px) / (1920 - 320))) calc(15px + (20 - 15) * ((100vw - 320px) / (1920 - 320))) 8px;
+            margin: calc(9px + (15 - 9) * ((100vw - 320px) / (1920 - 320)))
+              calc(15px + (20 - 15) * ((100vw - 320px) / (1920 - 320))) 8px;
             font-weight: 600;
             font-size: calc(15px + (16 - 15) * ((100vw - 320px) / (1920 - 320)));
             display: flex;
@@ -892,8 +893,6 @@
 
       .custom-channel-details {
         padding: 0 15px;
-        height: calc(100vh - 64px);
-        overflow: auto;
 
         .tab-section {
           margin: calc(12px + (20 - 12) * ((100vw - 320px) / (1920 - 320))) 0;
@@ -934,8 +933,9 @@
         }
 
         .tab-content {
+          height: calc(100vh - 130px);
+          overflow: auto;
           .recent-chats {
-
             // .recent-dms-section,
             // .recent-channels-section {
             //   .section-title {
@@ -967,13 +967,12 @@
 
             .recent-dms-section {
               .section-title {
-                margin-block: calc(9px + 6*(100vw - 320px) / 1600) 8px;
+                margin-block: calc(9px + 6 * (100vw - 320px) / 1600) 8px;
                 font-weight: 600;
-                font-size: calc(15px + 1*(100vw - 320px) / 1600);
+                font-size: calc(15px + 1 * (100vw - 320px) / 1600);
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-
               }
 
               .chat-list {
@@ -988,7 +987,7 @@
               input {
                 width: 100%;
                 // min-width: 250px;
-                padding: 9px 13px 9px 43px;
+                padding: 9px 13px 9px 35px;
                 font-size: calc(15px + (16 - 15) * ((100vw - 320px) / (1920 - 320)));
                 border: none;
                 border-radius: 8px;
@@ -1025,16 +1024,18 @@
                 // }
 
                 svg {
-                  height: calc(20px + (24 - 20) * ((100vw - 320px) / (1920 - 320)));
-                  width: calc(20px + (24 - 20) * ((100vw - 320px) / (1920 - 320)));
+                  height: calc(16px + (20 - 16) * ((100vw - 320px) / (1920 - 320)));
+                  width: calc(16px + (20 - 16) * ((100vw - 320px) / (1920 - 320)));
                   position: absolute;
-                  // top: -33px;
                   top: 50%;
                   transform: translateY(-50%);
                   left: 10px;
-                  stroke-width: 1.7px;
                   stroke: rgba(var(--sidebar-text-color), 1);
                   fill: transparent;
+                  &.clear-search {
+                    fill: rgba(var(--sidebar-text-color), 1);
+                    stroke: transparent;
+                  }
                 }
               }
             }
@@ -1096,7 +1097,7 @@
 
                   .custom-avatar-img-container {
                     .user-info {
-                      border-radius: calc(6px + 6*(100vw - 320px) / 1600);
+                      border-radius: calc(6px + 6 * (100vw - 320px) / 1600);
                       width: 35px;
                       height: 35px;
                     }
@@ -1172,7 +1173,7 @@
                 color: rgba(var(--title-color), 1);
 
                 &:hover {
-                  border: 1px solid rgba(var(--light-border-color), 1);
+                  border:none !important;
                 }
 
                 &::placeholder {
@@ -1191,9 +1192,9 @@
           .recent-dms-section,
           .recent-channels-section {
             .section-title {
-              margin-block: calc(9px + 6*(100vw - 320px) / 1600) 8px;
+              margin-block: calc(9px + 6 * (100vw - 320px) / 1600) 8px;
               font-weight: 600;
-              font-size: calc(15px + 1*(100vw - 320px) / 1600);
+              font-size: calc(15px + 1 * (100vw - 320px) / 1600);
               display: flex;
               align-items: center;
               justify-content: space-between;
@@ -1256,7 +1257,7 @@
 
                   .custom-avatar-img-container {
                     .user-info {
-                      border-radius: calc(6px + 6*(100vw - 320px) / 1600);
+                      border-radius: calc(6px + 6 * (100vw - 320px) / 1600);
                       width: 35px;
                       height: 35px;
                     }
@@ -1345,7 +1346,7 @@
             width: 45px;
             height: 45px;
             min-width: 45px;
-            border-radius: 16px;
+            border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320)));
           }
 
           @media (max-width: 480px) {
@@ -1768,7 +1769,15 @@
       flex-direction: column;
       // transition: all 0.3s ease;
 
-      &:has(.message-editor-chat-bg .message-editor-chat .message-editor .editor-box .editor-toolbar .editor-controls .ql-toolbar.display) {
+      &:has(
+        .message-editor-chat-bg
+          .message-editor-chat
+          .message-editor
+          .editor-box
+          .editor-toolbar
+          .editor-controls
+          .ql-toolbar.display
+      ) {
         .contact-chat {
           .contact-talk-section {
             .chat-list {
@@ -1916,7 +1925,6 @@
             border: 1px solid rgba(var(--primary-color), 1) !important;
             color: rgba(var(--white), 1) !important;
 
-
             &:active,
             &:hover {
               background-color: rgba(var(--secondary-color), 1) !important;
@@ -1938,7 +1946,8 @@
           .btn-primary {
             font-size: calc(15px + (16 - 15) * ((100vw - 320px) / (1920 - 320)));
             text-transform: capitalize;
-            padding: calc(5px + (6 - 5) * ((100vw - 320px) / (1920 - 320))) calc(10px + (14 - 10) * ((100vw - 320px) / (1920 - 320)));
+            padding: calc(5px + (6 - 5) * ((100vw - 320px) / (1920 - 320)))
+              calc(10px + (14 - 10) * ((100vw - 320px) / (1920 - 320)));
 
             &.btn-iconSm {
               display: flex;
@@ -2008,7 +2017,6 @@
           &:has(.ql-container .ql-editor:focus) {
             .ql-toolbar {
               .ql-formats {
-
                 button,
                 .ql-color-picker {
                   svg {
@@ -2401,7 +2409,7 @@
       }
 
       .donotdisturb {
-        ~.contact-chat {
+        ~ .contact-chat {
           .contact-talk-section {
             .contact-chat-sub {
               .chat-list {
@@ -2505,22 +2513,22 @@
                     }
                   }
 
-                  &:has(>.common-flex.gap-2>.d-flex.gap-2:empty) {
-                    ~.message-reactions {
+                  &:has(> .common-flex.gap-2 > .d-flex.gap-2:empty) {
+                    ~ .message-reactions {
                       bottom: -10px;
                     }
 
-                    >.chat-messages-width {
+                    > .chat-messages-width {
                       margin-bottom: 0;
                     }
                   }
 
-                  &:has(>.common-flex.gap-2) {
-                    ~.message-reactions {
+                  &:has(> .common-flex.gap-2) {
+                    ~ .message-reactions {
                       bottom: 20px;
                     }
 
-                    >.chat-messages-width {
+                    > .chat-messages-width {
                       margin-bottom: 0;
                     }
                   }
@@ -2563,7 +2571,8 @@
 
             .chat-messages {
               &.replied-message {
-                padding: calc(8px + (13 - 8) * ((100vw - 320px) / (1920 - 320))) calc(10px + (15 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
+                padding: calc(8px + (13 - 8) * ((100vw - 320px) / (1920 - 320)))
+                  calc(10px + (15 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
                 position: relative;
 
                 .chat-messages-width {
@@ -2654,8 +2663,6 @@
               //   }
               // }
 
-
-
               .chat-content {
                 text-align: start;
 
@@ -2687,7 +2694,8 @@
 
                   .chat-messages-width {
                     .message-sub-title {
-                      border-radius: calc(8px + 8 * (100vw - 320px) / 1600) calc(8px + 8 * (100vw - 320px) / 1600) calc(8px + 8 * (100vw - 320px) / 1600) 4px !important;
+                      border-radius: calc(8px + 8 * (100vw - 320px) / 1600) calc(8px + 8 * (100vw - 320px) / 1600)
+                        calc(8px + 8 * (100vw - 320px) / 1600) 4px !important;
 
                       .chat-pinned-box {
                         display: flex;
@@ -2747,19 +2755,20 @@
                     .chat-content {
                       .chat-messages {
                         .message-sub-title {
-                          border-radius: 4px calc(8px + 8 * (100vw - 320px) / 1600) calc(8px + 8 * (100vw - 320px) / 1600) calc(8px + 8 * (100vw - 320px) / 1600) !important;
+                          border-radius: 4px calc(8px + 8 * (100vw - 320px) / 1600)
+                            calc(8px + 8 * (100vw - 320px) / 1600) calc(8px + 8 * (100vw - 320px) / 1600) !important;
                         }
                       }
                     }
                   }
-
                 }
 
                 .chat-content-list {
                   .chat-content {
                     .chat-messages {
                       .message-sub-title {
-                        border-radius: 4px calc(8px + 8 * (100vw - 320px) / 1600) calc(8px + 8 * (100vw - 320px) / 1600) 4px !important;
+                        border-radius: 4px calc(8px + 8 * (100vw - 320px) / 1600) calc(8px + 8 * (100vw - 320px) / 1600)
+                          4px !important;
                       }
                     }
                   }
@@ -2860,7 +2869,7 @@
                 }
 
                 .star-svg {
-                  // fill: rgba(var(--light-yellow-color), 1);                                              
+                  // fill: rgba(var(--light-yellow-color), 1);
                   // position: absolute;
                   // bottom: 15px;
                   // right: 15px;
@@ -2956,7 +2965,7 @@
                 position: absolute;
               }
 
-              +.chat-messages {
+              + .chat-messages {
                 padding: 0;
               }
 
@@ -3154,7 +3163,6 @@
                   }
 
                   svg {
-
                     &:focus,
                     &:focus-visible {
                       outline: none !important;
@@ -3205,7 +3213,6 @@
 
               .ql-toolbar {
                 .ql-formats {
-
                   button,
                   .ql-color-picker {
                     svg {
@@ -3548,7 +3555,7 @@
       // height: calc(100vh - 398px);
       // padding: 45px 30px 350px;
 
-      >li {
+      > li {
         &:last-child {
           margin-bottom: 0 !important;
         }
@@ -3576,7 +3583,9 @@
         }
 
         .chat-content {
-          border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320)));
+          border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320)))
+            calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px
+            calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320)));
           position: relative;
           width: 100%;
 
@@ -3605,8 +3614,11 @@
             align-items: start;
             flex-direction: column;
             background: rgba(var(--white-bg-header), 1);
-            padding: calc(6px + (10 - 6) * ((100vw - 320px) / (1920 - 320))) calc(12px + (15 - 12) * ((100vw - 320px) / (1920 - 320)));
-            border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) 2px calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
+            padding: calc(6px + (10 - 6) * ((100vw - 320px) / (1920 - 320)))
+              calc(12px + (15 - 12) * ((100vw - 320px) / (1920 - 320)));
+            border-radius: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320)))
+              calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) 2px
+              calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
 
             // max-width: 50%;
 

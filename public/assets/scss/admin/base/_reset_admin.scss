@@ -972,10 +972,11 @@ $color in $page-colors {
   // border-radius: 100%;
   cursor: pointer;
   text-align: center;
+  border: 1px solid rgba(var(--sidebar-text-color), 0.6);
 
   span {
     font-weight: 500;
-    color: rgba(var(--white), 1);
+    color: rgba(var(--darkest-color), 1);
   }
 }
 
@@ -2530,11 +2531,14 @@ li {
   bottom: 20px;
   left: 20px;
   width: calc(287px + (300 - 287) * ((100vw - 320px) / (1920 - 320)));
-  background: #2c3e50;
+  background: rgba(var(--primary-color), 1);
   border-radius: 12px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
   z-index: 1050;
   color: rgba(var(--white), 1);
+  body.dark & {
+    background-color: rgba(var(--darkest-color), 1);
+  }
 }
 
 .minimized-call-info {

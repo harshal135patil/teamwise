@@ -23,7 +23,7 @@ const ToolSidebar = () => {
     { icon: 'folder-open', label: 'Files', key: 'files' },
     { icon: 'reminder', label: 'Reminder', key: 'reminder' },
     // { icon: 'Notes', label: 'Notes', key: 'notes' },
-    { icon: 'magic-star', label: 'Favorite', key: 'favorite' },
+    { icon: 'magic-star', label: 'Starred', key: 'favorite' },
     { icon: 'pin', label: 'Pin', key: 'pin' },
     { icon: 'directory', label: 'Directory', key: 'directory' },
     // { icon: 'todo', label: 'To-do', key: 'todo' },

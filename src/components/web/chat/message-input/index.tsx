@@ -457,7 +457,7 @@ const MessageInput = ({
               draftKey={draftKey}
               enableDraft={true}
               draftSaveDelay={500}
-              placeholder={replyingTo ? `Reply to ${replyingTo.sender.name}...` : `Message ${selectedChat.name}`}
+              placeholder={replyingTo ? `Reply to ${replyingTo.sender.name}...` : `Write a message to ${selectedChat.name}`}
             />
           </div>
         </div>
