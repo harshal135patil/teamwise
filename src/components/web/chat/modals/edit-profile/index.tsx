@@ -4,7 +4,7 @@ import { toast } from 'react-toastify'
 import { TabContent, TabPane } from 'reactstrap'
 import { mutations, queries } from '../../../../../api'
 import { ImageBaseUrl } from '../../../../../constants'
-import { SimpleModal } from '../../../../../shared/modal'
+import { ConfirmModal, SimpleModal } from '../../../../../shared/modal'
 import TabHeader from '../../../../../shared/tab/TabHeader'
 import { useAppSelector } from '../../../../../store/hooks'
 import { EditProfileFormValues, UpdatePasswordFormValues } from '../../../../../types'
@@ -27,6 +27,7 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
   const { t } = useTranslation()
   const { previewUrl: avatarPreview, handleFileSelect, clearPreview, setPreviewUrl } = useImagePreview()
   const [activeTab, setActiveTab] = useState('1')
+  const [confirmRemoveMemberOpen, setConfirmRemoveMemberOpen] = useState(false)
 
   // Safely parse member custom fields (may be null or JSON string or object)
   const rawCustomField = (userTeamData as any)?.custom_field as unknown
@@ -82,7 +83,7 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
     [handleFileSelect],
   )
 
-  const handleRemoveAvatar = useCallback(() => {
+  const confirmRemoveAvatar = useCallback(() => {
     setAvatar(null)
     clearPreview()
     setRemoveAvatar(true)
@@ -91,7 +92,12 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
     if (fileInput) {
       fileInput.value = ''
     }
+    setConfirmRemoveMemberOpen(false)
   }, [clearPreview])
+
+  const handleRemoveAvatar = () => {
+    setConfirmRemoveMemberOpen(true)
+  }
 
   const handleProfileSubmit = useCallback(
     async (values: EditProfileFormValues) => {
@@ -163,48 +169,49 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
   }, [hasOtherDetails])
 
   return (
-    <SimpleModal
-      isOpen={isOpen}
-      onClose={toggle}
-      // bodyClassName='custom-form-modal-input'
-      title="Preferences"
-      size="lg"
-      className="edit-profile-modal custom-form-modal-input"
-      closeOnBackdrop={!isPending && !isPasswordPending}
-      closeOnEscape={!isPending && !isPasswordPending}
-      closable={!isPending && !isPasswordPending}
-    >
-      <TabHeader
-        activeId={activeTab}
-        setActiveId={(id) => {
-          setActiveTab(id)
-        }}
-        tabs={tabItems}
-      />
-      <TabContent activeTab={activeTab}>
-        <TabPane tabId="1">
-          <PersonalDetails
-            user={user}
-            hasAvatar={hasAvatar}
-            avatarPreview={avatarPreview}
-            onAvatarChange={handleAvatarChange}
-            onRemoveAvatar={handleRemoveAvatar}
-            onSubmit={handleProfileSubmit}
-            isPending={isPending}
-          />
-        </TabPane>
-
-        <TabPane tabId="2">
-          <ChangePassword onSubmit={handlePasswordSubmit} isPending={isPasswordPending} />
-        </TabPane>
-        {hasOtherDetails && (
-          <TabPane tabId="3">
-            <UserCustomFields customFieldValues={customFieldValues} />
+    <>
+      <SimpleModal
+        isOpen={isOpen}
+        onClose={toggle}
+        // bodyClassName='custom-form-modal-input'
+        title="Preferences"
+        size="lg"
+        className="edit-profile-modal custom-form-modal-input"
+        closeOnBackdrop={!isPending && !isPasswordPending}
+        closeOnEscape={!isPending && !isPasswordPending}
+        closable={!isPending && !isPasswordPending}
+      >
+        <TabHeader
+          activeId={activeTab}
+          setActiveId={(id) => {
+            setActiveTab(id)
+          }}
+          tabs={tabItems}
+        />
+        <TabContent activeTab={activeTab}>
+          <TabPane tabId="1">
+            <PersonalDetails
+              user={user}
+              hasAvatar={hasAvatar}
+              avatarPreview={avatarPreview}
+              onAvatarChange={handleAvatarChange}
+              onRemoveAvatar={handleRemoveAvatar}
+              onSubmit={handleProfileSubmit}
+              isPending={isPending}
+            />
           </TabPane>
-        )}
-      </TabContent>
-        
-      {/* <div className="account-section">
+
+          <TabPane tabId="2">
+            <ChangePassword onSubmit={handlePasswordSubmit} isPending={isPasswordPending} />
+          </TabPane>
+          {hasOtherDetails && (
+            <TabPane tabId="3">
+              <UserCustomFields customFieldValues={customFieldValues} />
+            </TabPane>
+          )}
+        </TabContent>
+
+        {/* <div className="account-section">
         <div className="account-info"> 
           <div>
             <small className="text-muted">Logged in as -</small>
@@ -212,7 +219,22 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
           </div>
         </div>
       </div> */}
-    </SimpleModal>
+      </SimpleModal>
+      <ConfirmModal
+        isOpen={confirmRemoveMemberOpen}
+        onClose={() => {
+          setConfirmRemoveMemberOpen(false)
+        }}
+        onConfirm={confirmRemoveAvatar}
+        title="Remove Profile Picture"
+        subtitle={`Are you sure you want to remove profile picture.`}
+        confirmText="Remove Member"
+        cancelText="Cancel"
+        variant="danger"
+        showIcon={true}
+        iconId="user-remove"
+      />
+    </>
   )
 }
 

@@ -284,7 +284,7 @@ const UserChannelSidebar = () => {
                 ))}
               </ul>
             </>
-          )}
+          )}  
 
           {/* No results message if nothing matches (only after search settles) */}
           {search.trim() && debouncedSearch === search && totalFiltered === 0 && searchResults.length === 0 && (

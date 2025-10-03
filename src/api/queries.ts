@@ -22,6 +22,9 @@ const queries = {
   useGetTeamList: () =>
     useApiGet<TeamListResponse>([KEYS.GET_TEAM], () => get(URL_KEYS.Team.TeamList), { enabled: false }),
 
+  useGetDashboard: () =>
+    useApiGet<TeamListResponse>([KEYS.DASHBOARD], () => get(URL_KEYS.Team.Dashboard), { enabled: false }),
+
   useGetFindTeam: (params?: Params, options?: any) =>
     useApiGet<FindTeamResponse, Params>([KEYS.FIND_KEY, params], () => get(URL_KEYS.Team.FindTeam, params), {
       ...options,

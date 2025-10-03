@@ -1,12 +1,18 @@
+import { useEffect } from 'react'
+import { queries } from '../../../api'
 
 const Dashboard = () => {
+  const { data, refetch } = queries.useGetDashboard()
+  useEffect(() => {
+    refetch()
+  }, [])
   return (
     <div className="dashboardadmin">
       <div className="row">
         <div className="col-3">
           <div className="row">
             <div className="col-12">
-              <div className="card widget-1">
+              <div className="card widget">
                 <div className="card-body">
                   <div className="widget-content">
                     <div className="widget-round secondary">
@@ -31,7 +37,7 @@ const Dashboard = () => {
               </div>
             </div>
             <div className="col-12">
-              <div className="card widget-1">
+              <div className="card widget">
                 <div className="card-body">
                   <div className="widget-content">
                     <div className="widget-round secondary">
@@ -60,7 +66,7 @@ const Dashboard = () => {
         <div className="col-3">
           <div className="row">
             <div className="col-12">
-              <div className="card widget-1">
+              <div className="card widget">
                 <div className="card-body">
                   <div className="widget-content">
                     <div className="widget-round secondary">
@@ -85,7 +91,7 @@ const Dashboard = () => {
               </div>
             </div>
             <div className="col-12">
-              <div className="card widget-1">
+              <div className="card widget">
                 <div className="card-body">
                   <div className="widget-content">
                     <div className="widget-round secondary">
@@ -114,7 +120,7 @@ const Dashboard = () => {
         <div className="col-3">
           <div className="row">
             <div className="col-12">
-              <div className="card widget-1">
+              <div className="card widget">
                 <div className="card-body">
                   <div className="widget-content">
                     <div className="widget-round secondary">
@@ -139,7 +145,7 @@ const Dashboard = () => {
               </div>
             </div>
             <div className="col-12">
-              <div className="card widget-1">
+              <div className="card widget">
                 <div className="card-body">
                   <div className="widget-content">
                     <div className="widget-round secondary">
@@ -166,10 +172,33 @@ const Dashboard = () => {
           </div>
         </div>
         <div className="col-3">
-          <div className="card widget-1">
-            <div className="card-body">
-              
-            </div>
+          <div className="card">
+            <div className="card-body"></div>
+          </div>
+        </div>
+        <div className="col-6">
+          <div className="card">
+            <div className="card-body"></div>
+          </div>
+        </div>
+        <div className="col-6">
+          <div className="card">
+            <div className="card-body"></div>
+          </div>
+        </div>
+        <div className="col-4">
+          <div className="card">
+            <div className="card-body"></div>
+          </div>
+        </div>
+        <div className="col-4">
+          <div className="card">
+            <div className="card-body"></div>
+          </div>
+        </div>
+        <div className="col-4">
+          <div className="card">
+            <div className="card-body"></div>
           </div>
         </div>
       </div>

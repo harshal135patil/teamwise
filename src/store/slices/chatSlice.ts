@@ -647,11 +647,29 @@ const chatSlice = createSlice({
       const { target_id, target_type, muted_until, duration } = action.payload
       const chatKey = `${target_type}_${target_id}`
       state.mutedChats[chatKey] = { muted_until, duration }
+      if (state.selectedChat && String(state.selectedChat.id) === String(target_id)) {
+        state.selectedChat = {
+          ...state.selectedChat,
+          is_muted: true,
+          mute_duration: duration,
+          muted_until: muted_until,
+        }
+        storage.setItem(STORAGE_KEYS.SELECTED_CHAT, state.selectedChat)
+      }
     },
     unmuteChat: (state, action: PayloadAction<{ target_id: string | number; target_type: string }>) => {
       const { target_id, target_type } = action.payload
       const chatKey = `${target_type}_${target_id}`
       delete state.mutedChats[chatKey]
+      if (state.selectedChat && String(state.selectedChat.id) === String(target_id)) {
+        state.selectedChat = {
+          ...state.selectedChat,
+          is_muted: false,
+          mute_duration: null,
+          muted_until: null,
+        }
+        storage.setItem(STORAGE_KEYS.SELECTED_CHAT, state.selectedChat)
+      }
     },
     setMutedChats: (state, action: PayloadAction<Record<string, { muted_until: string; duration: string }>>) => {
       state.mutedChats = action.payload

@@ -271,8 +271,26 @@
   }
 }
 
+.shortcuts-list {
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    +li {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(var(--light-border-color), 1);
+    }
+  }
+}
+
 .account-section {
   margin-bottom: 16px;
+
   .account-info {
     display: flex;
     align-items: center;
@@ -2282,6 +2300,7 @@ $btn-color in ((primary, variables.$primary-color),
 
     .status-dot {
       position: absolute;
+      inset: unset;
       bottom: -2px;
       right: -2px;
       width: 11px;
@@ -3172,6 +3191,50 @@ $btn-color in ((primary, variables.$primary-color),
       }
     }
   }
+
+  &.fade {
+    transition: all 5m ease-in-out;
+
+    .modal-dialog {
+      transform: scale(0.85);
+    }
+  }
+
+  &.show {
+    transition: all 5m ease-in-out;
+
+    .modal-dialog {
+      transform: none;
+    }
+  }
+
+  .modal-header {
+    border-bottom: 1px solid rgba(var(--light-border-color), 1) !important;
+    padding: calc(12px + (16 - 12) * ((100vw - 320px) / (1920 - 320)));
+
+    .modal-title {
+      font-size: calc(20px + (22 - 20) * ((100vw - 320px) / (1920 - 320)));
+    }
+
+    .btn-close {
+      position: relative;
+      inset: unset;
+      margin: 0 0 0 auto;
+      background-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
+    }
+  }
+
+  // .modal-header {
+  //   .modal-title{
+
+  //   }
+  //   .btn-close {
+  //     position: relative;
+  //     inset: unset;
+  //     margin: 0 0 0 auto;
+  //     background-size: calc(14px + 2*(100vw - 320px) / 1600);
+  //   }
+  // }
 }
 
 /* Call Modal Styles */
@@ -3274,7 +3337,32 @@ $btn-color in ((primary, variables.$primary-color),
     margin: 0;
   }
 
-  &:has(.remote-video>video.video-element) {
+  &:has(.remote-video>video[class="video-element"]) {
+    .call-header {
+      padding: 0;
+
+      .call-actions {
+        display: none;
+      }
+
+      .name-aligns {
+        position: absolute;
+        top: calc(10px + (15 - 10) * ((100vw - 320px) / (1920 - 320)));
+        left: calc(10px + (15 - 10) * ((100vw - 320px) / (1920 - 320)));
+        background-color: rgba(0, 0, 0, 0.4588235294);
+        padding: calc(6px + (9 - 6) * ((100vw - 320px) / (1920 - 320))) calc(12px + (20 - 12) * ((100vw - 320px) / (1920 - 320)));
+        z-index: 1;
+        border-radius: calc(6px + (7 - 6) * ((100vw - 320px) / (1920 - 320)));
+
+        .call-duration {
+          font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
+          color: rgba(var(--white), 1);
+          font-weight: 600;
+          letter-spacing: 0.5px;
+        }
+      }
+    }
+
     .video-area {
       padding: 0;
 
@@ -3284,13 +3372,13 @@ $btn-color in ((primary, variables.$primary-color),
         .local-video {
           position: absolute;
           z-index: 1;
-          bottom: 10px;
-          right: 10px;
+          bottom: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
+          right: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
           min-width: unset;
 
           .video-placeholder {
-            width: 180px;
-            height: 180px;
+            width: calc(132px + (180 - 132) * ((100vw - 320px) / (1920 - 320)));
+            height: calc(132px + (180 - 132) * ((100vw - 320px) / (1920 - 320)));
             min-height: unset;
 
             &::before {
@@ -3376,9 +3464,10 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 .call-duration {
-  font-size: 0.875rem;
-  color: rgba(var(--white), 0.8);
-  font-family: 'Courier New', monospace;
+  font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
+  color: rgba(var(--white), 1);
+  font-weight: 600;
+  letter-spacing: 0.5px;
 }
 
 .participants-count {
@@ -3461,18 +3550,18 @@ $btn-color in ((primary, variables.$primary-color),
 
   .video-placeholder {
     position: relative;
-    border-radius: 12px;
+    border-radius: calc(10px + (12 - 10) * ((100vw - 320px) / (1920 - 320)));
     overflow: hidden;
     background: rgba(0, 0, 0, 0.3);
     min-height: 160px;
     height: 160px;
 
     .video-off-indicator {
-      height: 22px;
-      width: 22px;
+      height: calc(18px + (22 - 18) * ((100vw - 320px) / (1920 - 320)));
+      width: calc(18px + (22 - 18) * ((100vw - 320px) / (1920 - 320)));
       position: absolute;
-      top: 12px;
-      right: 12px;
+      top: calc(10px + (12 - 10) * ((100vw - 320px) / (1920 - 320)));
+      right: calc(10px + (12 - 10) * ((100vw - 320px) / (1920 - 320)));
       stroke: none;
       fill: rgba(var(--white), 1);
     }
@@ -3512,9 +3601,9 @@ $btn-color in ((primary, variables.$primary-color),
   background: rgb(0 69 103 / 10%);
 
   .avatar-placeholder {
-    height: 60px;
-    width: 60px;
-    font-size: 26px;
+    height: calc(48px + (60 - 48) * ((100vw - 320px) / (1920 - 320)));
+    width: calc(48px + (60 - 48) * ((100vw - 320px) / (1920 - 320)));
+    font-size: calc(20px + (26 - 20) * ((100vw - 320px) / (1920 - 320)));
   }
 }
 
@@ -3607,20 +3696,55 @@ $btn-color in ((primary, variables.$primary-color),
   gap: calc(8px + (12 - 8) * ((100vw - 320px) / (1920 - 320)));
   position: relative;
   margin-top: 12px;
+
+  .avatar-circle {
+    width: 108px;
+    height: 108px;
+    background-color: #6c757d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    font-weight: 600;
+    color: rgba(var(--white), 1);
+    overflow: hidden;
+    position: relative;
+    border-radius: 24px;
+    background-color: rgba(var(--primary-color), 1);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+  }
+
+  &.local {
+    .avatar-circle {
+      border: 3px solid rgba(var(--success-color), 1);
+    }
+  }
+
+  &.remote {
+    .avatar-circle {
+      border: 3px solid rgba(var(--white), 0.3);
+    }
+  }
+
+  .muted-indicator {
+    position: absolute;
+    bottom: 85%;
+    left: 80%;
+    background: rgba(var(--danger-color), 1);
+    border-radius: 50%;
+    padding: 6px;
+    width: 30px;
+    height: 30px;
+    fill: rgba(var(--white), 1);
+  }
 }
 
-.participant-avatar .avatar-circle {
-  border-radius: 24px;
-  background-color: rgba(var(--primary-color), 1);
-}
-
-.participant-avatar.local .avatar-circle {
-  border: 3px solid rgba(var(--success-color), 1);
-}
-
-.participant-avatar.remote .avatar-circle {
-  border: 3px solid rgba(var(--white), 0.3);
-}
 
 .avatar-circle {
   width: 108px;
@@ -3635,24 +3759,12 @@ $btn-color in ((primary, variables.$primary-color),
   color: rgba(var(--white), 1);
   overflow: hidden;
   position: relative;
-}
 
-.avatar-circle img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.participant-avatar .muted-indicator {
-  position: absolute;
-  bottom: 85%;
-  left: 80%;
-  background: rgba(var(--danger-color), 1);
-  border-radius: 50%;
-  padding: 6px;
-  width: 30px;
-  height: 30px;
-  fill: rgba(var(--white), 1);
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 }
 
 /* Call Controls */
@@ -3897,6 +4009,7 @@ $btn-color in ((primary, variables.$primary-color),
 
   .video-container {
     min-height: 150px;
+    min-width: calc(50% - 0.5rem);
   }
 
   .avatar-circle {
@@ -4261,6 +4374,12 @@ $btn-color in ((primary, variables.$primary-color),
     display: flex;
     flex-direction: column;
     gap: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320)));
+
+    .loading {
+      body.dark & {
+        color: rgba(var(--white), 1) !important;
+      }
+    }
 
     .message-result {
       padding: calc(10px + (12 - 10) * ((100vw - 320px) / (1920 - 320)));
@@ -4710,18 +4829,18 @@ $btn-color in ((primary, variables.$primary-color),
       transition: all 0.2s ease;
 
       &:hover {
-        background-color: rgba(var(--secondary-color), 0.1);
+        background-color: rgba(var(--primary-color), 0.1);
         color: rgba(var(--secondary-color), 1);
       }
 
       &--selected,
       &--keyboard-selected {
-        background-color: rgba(var(--secondary-color), 1) !important;
+        background-color: rgba(var(--primary-color), 1) !important;
         color: rgba(var(--white), 1) !important;
       }
 
       &--today {
-        border: 1px solid rgba(var(--secondary-color), 1);
+        border: 1px solid rgba(var(--primary-color), 1);
         font-weight: 600;
       }
 
@@ -4788,21 +4907,21 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 .search-modal-container {
-  .modal-header {
-    border-bottom: 1px solid rgba(var(--light-border-color), 1) !important;
-    padding: calc(12px + (16 - 12) * ((100vw - 320px) / (1920 - 320)));
+  // .modal-header {
+  //   border-bottom: 1px solid rgba(var(--light-border-color), 1) !important;
+  //   padding: calc(12px + (16 - 12) * ((100vw - 320px) / (1920 - 320)));
 
-    .modal-title {
-      font-size: calc(20px + (22 - 20) * ((100vw - 320px) / (1920 - 320)));
-    }
+  //   .modal-title {
+  //     font-size: calc(20px + (22 - 20) * ((100vw - 320px) / (1920 - 320)));
+  //   }
 
-    .btn-close {
-      position: relative;
-      inset: unset;
-      margin: 0 0 0 auto;
-      background-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
-    }
-  }
+  //   .btn-close {
+  //     position: relative;
+  //     inset: unset;
+  //     margin: 0 0 0 auto;
+  //     background-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
+  //   }
+  // }
 
   .modal-content {
     // min-height: auto;
@@ -4986,18 +5105,18 @@ $btn-color in ((primary, variables.$primary-color),
             justify-content: center;
 
             &:hover {
-              background-color: rgba(var(--secondary-color), 0.1);
-              color: rgba(var(--secondary-color), 1);
+              background-color: rgba(var(--primary-color), 0.1);
+              color: rgba(var(--primary-color), 1);
             }
 
             &--selected,
             &--keyboard-selected {
-              background-color: rgba(var(--secondary-color), 1) !important;
+              background-color: rgba(var(--primary-color), 1) !important;
               color: rgba(var(--white), 1) !important;
             }
 
             &--today {
-              border: 1px solid rgba(var(--secondary-color), 1);
+              border: 1px solid rgba(var(--primary-color), 1);
               font-weight: 600;
             }
 
@@ -6136,6 +6255,10 @@ $btn-color in ((primary, variables.$primary-color),
   background: rgba(var(--white), 1);
   overflow: hidden;
   height: 100px;
+
+  .chat-link {
+    text-align: center !important;
+  }
 }
 
 .file-thumbnail {
@@ -7442,11 +7565,13 @@ $btn-color in ((primary, variables.$primary-color),
             align-items: center;
             // flex-direction: row-reverse;
             justify-content: flex-end;
-            gap: 4px;
+            gap: 2px;
 
             .common-svg-hw-btn {
-              height: 16px;
-              width: 16px;
+              height: 12px;
+              width: 12px;
+              fill: rgba(var(--time-text-color), 1);
+              margin-inline: -1px;
             }
 
             .chat-content-pinned {
@@ -7568,6 +7693,7 @@ $btn-color in ((primary, variables.$primary-color),
                   -webkit-box-orient: vertical;
                   white-space: normal;
                   text-align: start;
+                  word-break: break-all;
                 }
               }
             }
@@ -7897,7 +8023,7 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 .bg-overlay {
-  @media (max-width: 575.98px) {
+  @media (max-width: 767.98px) {
     position: fixed;
     top: 0;
     left: 0;
@@ -7946,12 +8072,13 @@ $btn-color in ((primary, variables.$primary-color),
             align-items: center;
             // flex-direction: row-reverse;
             justify-content: flex-end;
-            gap: 4px;
+            gap: 2px;
 
             .common-svg-hw-btn {
-              height: 16px;
-              width: 16px;
+              height: 12px;
+              width: 12px;
               fill: rgba(var(--gray-medium), 1);
+              margin-inline: -1px;
             }
 
             .chat-content-pinned {
@@ -8301,24 +8428,6 @@ $btn-color in ((primary, variables.$primary-color),
   }
 }
 
-.modal {
-  &.fade {
-    transition: all 5m ease-in-out;
-
-    .modal-dialog {
-      transform: scale(0.85);
-    }
-  }
-
-  &.show {
-    transition: all 5m ease-in-out;
-
-    .modal-dialog {
-      transform: none;
-    }
-  }
-}
-
 .audio-participants-sidebar .avatar-circle {
   width: 40px;
   height: 40px;
@@ -8517,5 +8626,26 @@ $btn-color in ((primary, variables.$primary-color),
       3px 4.5px 1.5px -3px #B3B3B333 inset,
       4.5px 4.5px 1.5px -5.25px #FFFFFF80 inset,
       -4.5px -4.5px 1.5px -5.25px #FFFFFF80 inset;
+  }
+}
+
+.call-highlight-class {
+  box-shadow: 0 0 10px 5px rgba(23, 194, 0, 0.13);
+  border: 2px solid rgba(18, 155, 0, 0.425) !important;
+}
+
+.message-sub-title {
+  &.emoji-only-message {
+    background-color: unset !important;
+
+    .chat-pinned-box {
+      .common-svg-hw-btn {
+        fill: rgba(var(--input-text-color), 1) !important;
+      }
+    }
+
+    .visible-chat-time {
+      color: rgba(var(--input-text-color), 1) !important;
+    }
   }
 }

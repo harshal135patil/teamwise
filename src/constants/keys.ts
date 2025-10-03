@@ -10,6 +10,7 @@ export const KEYS = {
   DELETE_CUSTOM_FIELD: 'delete-create-custom',
   DELETE_TEAM_MEMBER: 'delete-team-member',
   FIND_KEY: 'find-team',
+  DASHBOARD: 'dashboard',
   GET_CUSTOM_FIELD: 'get-custom-field',
   GET_TEAM: 'get-team',
   INVITE_MEMBERS: 'invite-team',

@@ -22,7 +22,17 @@ export const emailSchema = Yup.object({
     ),
 })
 
-export const mailSchema = Yup.string().email('Invalid email address').required('Email is required')
+export const mailSchema = Yup.string()
+  .email('Invalid email address')
+  .required('Email is required')
+
+  export const strictMailSchema = Yup.string()
+    .email('Invalid email address')
+    .required('Email is required')
+    .matches(
+      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+      'Please enter a valid email address (e.g., example@domain.com)',
+    )
 
 export const passwordSchema = Yup.string()
   .required('Password is required')

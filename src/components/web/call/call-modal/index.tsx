@@ -343,7 +343,7 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
             {/* Call Header */}
             <div className="call-header">
               <div className="name-aligns">
-                <h5>{getCallerName()}</h5>
+                {/* <h5>{getCallerName()}</h5> */}
                 <span className="call-duration">{getCallStatusText()}</span>
               </div>
               <div className="call-actions">
@@ -432,7 +432,7 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
                           }}
                           autoPlay
                           playsInline
-                          className={`video-element ${!participant.isVideoEnabled ? 'video-disabled' : ''}`}
+                          className={`video-element${!participant.isVideoEnabled ? ' video-disabled' : ''}`}
                           onClick={() =>
                             participant.isVideoEnabled &&
                             participant.stream &&

@@ -19,6 +19,7 @@ const URL = {
     GetSettings: 'setting',
   },
   Team: {
+    Dashboard: 'team/dashboard',
     CreateTeam: 'team/create',
     AddTeam: 'team/add',
     SetupProfile: 'team/setup/profile',

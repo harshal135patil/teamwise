@@ -24,7 +24,6 @@ const ChatListItem = memo(
     const userStatusData = chat?.id ? userStatus[chat.id] : { status: 'offline', lastSeen: null }
     const status = userStatusData?.status
     const isMe = user?.id == chat?.id && chat?.type != Channel
-
     const chatKey = `${chat.type}_${chat.id}`
     const hasUnreadMention = hasUnreadMentions[chatKey] || false
     const shouldShowMentionBadge = (chat.unread_count ?? 0) > 0 && hasUnreadMention
@@ -37,7 +36,7 @@ const ChatListItem = memo(
 
     return (
       <li
-        className={`chat-item ${isActive ? 'active' : ''} ${currentCallStatus !== '' && callHighLightChannel && chat.id !== user.id ? 'border-success' : ''}`}
+        className={`chat-item ${isActive ? 'active' : ''} ${currentCallStatus !== '' && callHighLightChannel && chat.id !== user.id ? 'call-highlight-class' : ''}`}
         onClick={onSelect}
       >
         <div className="avatar-container">
@@ -48,6 +47,7 @@ const ChatListItem = memo(
           <div className="chat-name">{`${chat.name} ${isMe ? '(ME)' : ''}`}</div>
           <div className="chat-message">{getMessagePreview(chat?.last_message)}</div>
         </div>
+        {chat.is_muted && <SvgIcon className="" iconId="unmute" />}
         <div className="chat-meta">
           {(chat.unread_count ?? 0) > 0 && user.id !== chat.id && (
             <div className={`${hasUnreadMention ? 'counter-mention' : ''}`}>

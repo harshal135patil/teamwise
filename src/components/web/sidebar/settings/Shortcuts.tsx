@@ -34,16 +34,15 @@ const Shortcuts = () => {
         size="md"
         bodyClassName="p-3"
       >
-        <div className="shortcuts-list">
-          <ul className="list-unstyled m-0">
-            {shortcuts.map((item, idx) => (
-              <li key={idx} className="d-flex align-items-center justify-content-between py-2 border-bottom">
-                <span className="fw-semibold text-nowrap me-3">{item.keys}</span>
-                <span className="text-muted flex-grow-1 ms-3">{item.label}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="shortcuts-list">
+          {shortcuts.map((item, idx) => (
+            <li key={idx}>
+              <span className="fw-semibold text-nowrap">{item.keys}</span>
+              <span>-</span>
+              <span className="text-muted flex-grow-1">{item.label}</span>
+            </li>
+          ))}
+        </ul>
       </SimpleModal>
     </>
   )

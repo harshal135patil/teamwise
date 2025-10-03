@@ -34,8 +34,9 @@ const UserProfile = () => {
       {
         onSuccess: async () => {
           const { data: updatedData } = await refetch()
-          if (updatedData && updatedData?.teams?.length) {
-            dispatch(setTeam(updatedData?.teams[0]))
+          const activeTeams = updatedData?.teams?.filter((team: any) => team.status === 'active') || []
+          if (activeTeams.length > 0) {
+            dispatch(setTeam(activeTeams[0]))
             window.location.reload()
             return
           }
@@ -101,7 +102,9 @@ const UserProfile = () => {
                   <DropdownItem
                     key={team.id}
                     className={`team-data team-btn ${team?.id == userTeamData?.team_id ? 'active' : ''}`}
-                    onClick={team.id !== userTeamData?.team_id ? () => switchTeam(team) : undefined}
+                    onClick={
+                      team.id !== userTeamData?.team_id && team.status == 'active' ? () => switchTeam(team) : undefined
+                    }
                   >
                     <div className="team-des">
                       <div className="user-info">
@@ -113,16 +116,21 @@ const UserProfile = () => {
                           {team.memberCount} {team.memberCount > 1 ? t('members') : t('member')}
                         </span>
                       </div>
-                      {/* {team.id === userTeamData?.team_id && ( */}
-                      <SvgIcon
-                        iconId="log-out"
-                        className="common-svg-hw log-out"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          handleLeaveTeam(team.id)
-                        }}
-                      />
-                      {/* )} */}
+                      {team.status == 'active' && (
+                        <SvgIcon
+                          iconId="log-out"
+                          className="common-svg-hw log-out"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            handleLeaveTeam(team.id)
+                          }}
+                        />
+                      )}
+                      {team.status == 'pending' && (
+                        <div className="team-link-text lock-btn gap-2 flex-between">
+                          <SvgIcon className="base-svg-hw" iconId="reminder" />
+                        </div>
+                      )}
                     </div>
                   </DropdownItem>
                 ))}

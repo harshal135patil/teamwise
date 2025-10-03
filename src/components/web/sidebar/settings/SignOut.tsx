@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
 import { SvgIcon } from '../../../../shared/icons'
 import { ConfirmModal } from '../../../../shared/modal'
 import { useAppDispatch } from '../../../../store/hooks'
@@ -11,7 +10,6 @@ const SignOut = () => {
   const [showLogoutModal, setShowLogoutModal] = useState(false)
   const dispatch = useAppDispatch()
   const { t } = useTranslation()
-  const navigate = useNavigate()
 
   const handleLogoutClick = () => {
     setShowLogoutModal(true)
@@ -19,7 +17,6 @@ const SignOut = () => {
   }
 
   const handleLogoutConfirm = () => {
-    navigate(`/`, { replace: true })
     setShowLogoutModal(false)
     dispatch(logout())
   }

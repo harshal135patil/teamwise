@@ -14,10 +14,20 @@ const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
 
   const canAcceptFiles = selectedChat?.id && user?.id && hasPermission('upload_file_with_limit')
 
+  // Utility to detect only file drags
+  const isFileDrag = (e: DragEvent) => {
+    // Defensive: check for null
+    if (!e.dataTransfer) return false
+    return Array.from(e.dataTransfer.types).includes('Files')
+  }
+
+  // Handlers updated to only react when files are being dragged
   const handleDragEnter = useCallback(
     (e: DragEvent) => {
       e.preventDefault()
       e.stopPropagation()
+      if (!e.dataTransfer) return
+      if (!isFileDrag(e)) return
 
       if (!canAcceptFiles) {
         if (user?.id && selectedChat?.id) {
@@ -30,18 +40,19 @@ const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
         }
         return
       }
-
       if (e.dataTransfer?.items && e.dataTransfer.items.length > 0) {
         setIsDragOver(true)
       }
     },
-    [canAcceptFiles, checkPermission],
+    [canAcceptFiles, checkPermission, user, selectedChat],
   )
 
   const handleDragLeave = useCallback(
     (e: DragEvent) => {
       e.preventDefault()
       e.stopPropagation()
+      if (!e.dataTransfer) return
+      if (!isFileDrag(e)) return
 
       if (!canAcceptFiles) return
 
@@ -56,6 +67,8 @@ const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
     (e: DragEvent) => {
       e.preventDefault()
       e.stopPropagation()
+      if (!e.dataTransfer) return
+      if (!isFileDrag(e)) return
 
       if (!canAcceptFiles) return
 
@@ -70,6 +83,8 @@ const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
     (e: DragEvent) => {
       e.preventDefault()
       e.stopPropagation()
+      if (!e.dataTransfer) return
+      if (!isFileDrag(e)) return
 
       if (!canAcceptFiles) {
         if (user?.id && selectedChat?.id) {
@@ -90,8 +105,7 @@ const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
       if (files.length > 0) {
         // Check file size limits using the new function
         const { validFiles: sizeValidFiles, invalidFiles: sizeInvalidFiles } = checkFileSizeLimit(files)
-
-        // Check file types (keeping existing type validation)
+        // Check file types
         const allowedTypes: any = [
           'image/',
           'video/',
@@ -103,7 +117,6 @@ const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
           'application/vnd.ms-powerpoint',
           'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-          'text/',
           'application/json',
           'application/zip',
           'application/x-rar-compressed',
@@ -115,7 +128,6 @@ const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
         const typeInvalidFiles: { file: File; reason: string }[] = []
 
         sizeValidFiles.forEach((file) => {
-          // Check file type
           const isValidType = allowedTypes?.some((type: any) => file.type.startsWith(type) || file.type === type)
           if (!isValidType) {
             typeInvalidFiles.push({
@@ -124,7 +136,6 @@ const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
             })
             return
           }
-
           validFiles.push(file)
         })
 
@@ -133,7 +144,6 @@ const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
 
         // Show modal for invalid files
         if (allInvalidFiles.length > 0) {
-          // Check if it's a size limit error (all files have same reason)
           const isSizeLimitError =
             allInvalidFiles.length === sizeInvalidFiles.length &&
             allInvalidFiles.every((f) => f.reason.includes('Total file size'))
@@ -165,7 +175,7 @@ const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
         }
       }
     },
-    [canAcceptFiles, checkPermission, checkFileSizeLimit, dispatch, onFilesSelected, teamSetting],
+    [canAcceptFiles, checkPermission, checkFileSizeLimit, dispatch, onFilesSelected, teamSetting, user, selectedChat],
   )
 
   useEffect(() => {

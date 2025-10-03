@@ -391,8 +391,8 @@ body {
                 background-color: unset;
 
                 .date-badge {
-                  background-color: rgba(var(--darkest-color-2), 1);
-                  border-color: rgba(var(--darkest-color-2), 1);
+                  background-color: rgba(var(--darkest-color), 1);
+                  border-color: rgba(var(--darkest-color), 1);
                 }
 
                 &::before {
@@ -807,6 +807,14 @@ body {
                   color: rgba(var(--white), 1);
                 }
 
+                .reminder-content{
+                  .reminder-text{
+                    h6{
+                      color: rgba(var(--white), 1);
+                    }
+                  }
+                }
+
                 .reminder-action {
                   border-color: rgba(var(--white), 20%);
                 }
@@ -843,7 +851,7 @@ body {
                     }
 
                     .react-select__control {
-                      background-color: #121316 !important;
+                      background-color: rgba(var(--darkest-color-3), 1) !important;
                       border-color: rgba(var(--white), 30%) !important;
 
                       .react-select__placeholder {
@@ -860,8 +868,9 @@ body {
                     }
 
                     input {
-                      background-color: rgb(18 19 22) !important;
+                      background-color: rgba(var(--darkest-color-3), 1) !important;
                       border-color: rgba(var(--white), 30%) !important;
+                      color: rgba(var(--white), 1);
 
                       &::placeholder {
                         color: rgba(var(--white), 60%);
@@ -869,8 +878,9 @@ body {
                     }
 
                     .time-options-grid {
-                      .time-option {
+                      .time-option {/*  */
                         border-color: rgba(var(--white), 20%);
+                        background-color: rgba(var(--darkest-color-3), 1);
 
                         &.selected {
                           border-color: rgba(var(--primary-color), 1);
@@ -900,7 +910,7 @@ body {
               }
 
               .custom-reminder-calendar {
-                background-color: rgba(var(--darkest-color), 1);
+                background-color: rgba(var(--darkest-color-3), 1);
 
                 .react-datepicker__header {
                   background-color: rgba(var(--darkest-color), 1);
@@ -908,6 +918,19 @@ body {
                   .react-datepicker__current-month {
                     color: rgba(var(--white), 1);
                   }
+                }
+                .react-datepicker__month-select , .react-datepicker__year-select{
+                  background-color: rgba(var(--primary-color), 1);
+                  color: rgba(var(--white), 1);
+                }
+                .react-datepicker__day-name{
+                  color: rgba(var(--white), 1) ;
+                }
+                .react-datepicker__day{
+                  color: rgba(var(--white), 1) !important;
+                }
+                .react-datepicker__day--outside-month{
+                  color: rgba(var(--white), 50%) !important;
                 }
               }
 
@@ -1652,23 +1675,23 @@ body {
         }
       }
     }
-    .Toastify__toast--error{
+    .Toastify__toast--error {
       background-color: rgba(var(--darkest-color), 1);
-      .Toastify__close-button{
-        > svg{
+      .Toastify__close-button {
+        > svg {
           fill: rgba(var(--white), 1);
         }
       }
     }
-    .message-result{
+    .message-result {
       background-color: rgba(var(--darkest-color-3), 1);
       color: rgba(var(--white), 1);
       border-color: rgba(var(--white), 12%);
       .message-header {
-        .sender-name{
+        .sender-name {
           color: rgba(var(--white), 1) !important;
         }
-        .message-time{
+        .message-time {
           color: rgba(var(--white), 60%) !important;
         }
       }
@@ -2218,6 +2241,25 @@ body {
     }
     .deactivated {
       color: rgba(var(--white), 1) !important;
+    }
+    .dashboardadmin {
+      .card {
+        &.widget {
+          background-blend-mode: color-burn;
+          .card-body {
+            .widget-content {
+              h4 {
+                color: rgba(var(--white), 1);
+              }
+              span {
+                &.f-light {
+                  color: rgba(var(--white), 60%);
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

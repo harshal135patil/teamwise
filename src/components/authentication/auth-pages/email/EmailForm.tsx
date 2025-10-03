@@ -12,9 +12,11 @@ import { clearStorageExcept, getStorage } from '../../../../utils'
 import { toaster } from '../../../../utils/custom-functions'
 import { emailSchema } from '../../../../utils/validation-schemas'
 import { useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 const EmailForm = () => {
   const dispatch = useAppDispatch()
+  const navigate = useNavigate()
   const { loading } = useAppSelector((store) => store.loader)
 
   const storage = getStorage()
@@ -23,13 +25,15 @@ const EmailForm = () => {
 
   useEffect(() => {
     if (keepMail) {
-      // keep both if KEEP_MAIL is valid
       clearStorageExcept([STORAGE_KEYS.CHECK_EMAIL, STORAGE_KEYS.KEEP_MAIL])
     } else {
-      // remove CHECK_EMAIL if KEEP_MAIL not present
       storage.clear()
     }
   }, [keepMail])
+
+  useEffect(() => {
+    navigate(`/`, { replace: true })
+  }, [])
 
   const handleEmailCheck = async (values: EmailFormValues) => {
     try {
@@ -69,9 +73,9 @@ const EmailForm = () => {
                 className: 'form-icon form-mark',
               }}
               label="email_address"
-              name="email" 
+              name="email"
               type="email"
-              placeholder="email_placeholder" 
+              placeholder="email_placeholder"
             />
           </div>
 
