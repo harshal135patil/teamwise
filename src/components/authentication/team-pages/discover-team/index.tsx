@@ -25,7 +25,7 @@ const DiscoverTeam = () => {
       </div>
       <p>{t('look_for_existing_teams_you_can_join')}</p>
       <DiscoverTeamForm />
-      <span className="text-center w-100 common-flex custom-subtitle">
+      <span className="text-center w-100 common-flex custom-subtitle flex-wrap">
         {t('looking_for_a_fresh_start')}
         <div className="link-text ms-1" onClick={() => dispatch(setScreen('email'))}>
           {t('begin_now')}

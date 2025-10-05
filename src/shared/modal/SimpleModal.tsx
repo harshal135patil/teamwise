@@ -1,7 +1,8 @@
 import { FC, useCallback, useEffect, useRef, useState } from 'react'
-import { Modal, ModalBody, ModalFooter, ModalHeader, Spinner } from 'reactstrap'
+import { Button, Modal, ModalBody, ModalFooter, ModalHeader, Spinner } from 'reactstrap'
 import { ModalAction, SimpleModalProps } from '../../types'
 import { SolidButton } from '../button' // Import your custom button
+import { RiCloseLine } from 'react-icons/ri'
 
 const SimpleModal: FC<SimpleModalProps> = ({
   isOpen,
@@ -134,9 +135,14 @@ const SimpleModal: FC<SimpleModalProps> = ({
     >
       {(title || subtitle) && (
         <ModalHeader
-          toggle={closable ? onClose : undefined}
+          // toggle={closable ? onClose : undefined}
           className={headerClassName}
           tag="div" // Override the default h5 tag
+          close={
+            <Button color='transparent' className="btn btn-close" onClick={closable ? onClose : undefined}>
+              <RiCloseLine />
+            </Button>
+          }
         >
           <div className="modal-title-container">
             {title && <h4 className="modal-title mb-0">{title}</h4>}

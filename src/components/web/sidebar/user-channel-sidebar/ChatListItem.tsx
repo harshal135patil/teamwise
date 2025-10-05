@@ -47,7 +47,7 @@ const ChatListItem = memo(
           <div className="chat-name">{`${chat.name} ${isMe ? '(ME)' : ''}`}</div>
           <div className="chat-message">{getMessagePreview(chat?.last_message)}</div>
         </div>
-        {chat.is_muted && <SvgIcon className="" iconId="unmute" />}
+        {chat.is_muted && <SvgIcon className="common-svg-hw unmute" iconId="unmute" />}
         <div className="chat-meta">
           {(chat.unread_count ?? 0) > 0 && user.id !== chat.id && (
             <div className={`${hasUnreadMention ? 'counter-mention' : ''}`}>

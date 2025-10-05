@@ -85,6 +85,8 @@ const TextInput = ({
     />
   )
 
+  const hasIcon = iconProps?.iconId !== undefined
+
   const content = (
     <FormFieldWrapper
       label={label}
@@ -98,26 +100,26 @@ const TextInput = ({
       formGroupClass={formGroupClass}
     >
       <div className="position-relative">
+        {hasIcon && <SvgIcon {...iconProps} />}
         {inputElement}
         {isPassword && (
           <div className="password-wrap" onClick={toggleVisibility} style={{ cursor: 'pointer' }}>
             <SvgIcon className="icon-eye" iconId={show ? 'show-eye' : 'hide-eye'} />
           </div>
         )}
+        {children}
       </div>
-      {children}
     </FormFieldWrapper>
   )
-
-  const hasIcon = iconProps?.iconId !== undefined
-  return hasIcon ? (
-    <div className={containerClass}>
-      <SvgIcon {...iconProps} />
-      {content}
-    </div>
-  ) : (
-    content
-  )
+  // return hasIcon ? (
+  //   <div className={containerClass}>
+  //     <SvgIcon {...iconProps} />
+  //     {content}
+  //   </div>
+  // ) : (
+  //   content
+  // )
+  return content
 }
 
 export default TextInput

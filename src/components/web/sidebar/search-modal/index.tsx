@@ -84,6 +84,17 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
     }
   }, [searchModal])
 
+  useEffect(() => {
+    if (hasSearched && searchTerm) {
+      // Debounce the search to avoid too many API calls
+      const timeoutId = setTimeout(() => {
+        handleSearch()
+      }, 500)
+
+      return () => clearTimeout(timeoutId)
+    }
+  }, [searchedChat, selectedSender, fromDate, toDate])
+
   // Handle search results and pagination
   useEffect(() => {
     if (searchResults && hasSearched) {
@@ -328,7 +339,7 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
 
         {/* Search Results Section */}
         {hasSearched && allMessages.length > 0 && (
-          <div className="search-results-section">
+          <div className="search-results-section custom-scrollbar">
             <h4>Search Results ({pagination?.total || allMessages.length})</h4>
             <div className="results-list">
               {allMessages.map((message: SearchMessage) => {

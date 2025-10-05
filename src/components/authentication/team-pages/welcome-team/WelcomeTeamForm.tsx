@@ -9,6 +9,7 @@ import { setScreen } from '../../../../store/slices/screenSlice'
 import { setTeam, setTeamRole } from '../../../../store/slices/teamSlice'
 import { Team } from '../../../../types'
 import { getInitials } from '../../../../utils'
+import { safeJsonParse } from '../../../web/utils/custom-functions'
 
 const WelcomeTeamForm = () => {
   const dispatch = useAppDispatch()
@@ -16,11 +17,13 @@ const WelcomeTeamForm = () => {
   const { t } = useTranslation()
 
   const handleOpenTeam = (team: Team) => {
+    const lengthobject = Object.keys(safeJsonParse(team.teamCustomField || 0)).length
+    const lengtharray = team?.fields?.length
     dispatch(setTeam(team))
     dispatch(setTeamRole(team?.role))
-    if (team.teamCustomField || !team.fields?.length) {
+    if (lengthobject === lengtharray || !team?.fields?.length) {
       dispatch(setScreen('webScreen'))
-    } else if (team.fields?.length) {
+    } else {
       dispatch(setScreen('customFields'))
     }
   }
@@ -31,42 +34,43 @@ const WelcomeTeamForm = () => {
 
   return (
     <>
-      {teamList?.teams.map((team: Team) => (
-        <div className="team-data team-records" key={team.id}>
-          <div className="team-des">
-            <div className="user-info">
-              <span>{getInitials(team.name)}</span>
+      <div className="teams-scrollable custom-scrollbar">
+        {teamList?.teams.map((team: Team) => (
+          <div className="team-data team-records" key={team.id}>
+            <div className="team-des">
+              <div className="user-info">
+                <span>{getInitials(team.name)}</span>
+              </div>
+              <div className="user-data">
+                <h5>{team.name}</h5>
+              </div>
             </div>
-            <div className="user-data">
-              <h5>{team.name}</h5>
-            </div>
+            {team.status == 'deactivated' ? (
+              <Hint label="Your account has been deactivated">
+                <div className="team-link-text lock-btn gap-2 flex-between">
+                  <SvgIcon className="base-svg-hw" iconId="lock" />
+                </div>
+              </Hint>
+            ) : team.status == 'pending' ? (
+              <Hint label="Team admin haven't accepted your invitation">
+                <div className="team-link-text lock-btn gap-2 flex-between">
+                  <SvgIcon className="base-svg-hw" iconId="reminder" />
+                </div>
+              </Hint>
+            ) : (
+              <Button
+                className="team-link-text btn-outline-primary gap-2 flex-between"
+                disabled={team.status == 'deactivated'}
+                onClick={() => handleOpenTeam(team)}
+              >
+                {t('open')}
+                <SvgIcon className="base-svg-hw" iconId="left-arrow" />
+              </Button>
+            )}
           </div>
-
-          {team.status == 'deactivated' ? (
-            <Hint label="Your account has been deactivated">
-              <div className="team-link-text lock-btn gap-2 flex-between">
-                <SvgIcon className="base-svg-hw" iconId="lock" />
-              </div>
-            </Hint>
-          ) : team.status == 'pending' ? (
-            <Hint label="Team admin haven't accepted your invitation">
-              <div className="team-link-text lock-btn gap-2 flex-between">
-                <SvgIcon className="base-svg-hw" iconId="reminder" />
-              </div>
-            </Hint>
-          ) : (
-            <Button
-              className="team-link-text btn-outline-primary gap-2 flex-between"
-              disabled={team.status == 'deactivated'}
-              onClick={() => handleOpenTeam(team)}
-            >
-              {t('open')}
-              <SvgIcon className="base-svg-hw" iconId="left-arrow" />
-            </Button>
-          )}
-        </div>
-      ))}
-      </>
+        ))}
+      </div>
+    </>
   )
 }
 

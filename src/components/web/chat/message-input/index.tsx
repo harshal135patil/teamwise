@@ -61,6 +61,11 @@ const MessageInput = ({
           alt: message.file_name || 'File',
           text: plainText,
         }
+      case MessageType.Call:
+        return {
+          type: 'call',
+          text: plainText,
+        }
       default:
         return {
           type: 'text',
@@ -72,6 +77,7 @@ const MessageInput = ({
   }
 
   const messagePreview = getMessagePreview(replyingTo || null)
+  console.log('🚀 ~ MessageInput ~ messagePreview:', messagePreview)
 
   const { data: channelData } = queries.useGetChannelById(
     { id: selectedChat?.id },
@@ -425,6 +431,26 @@ const MessageInput = ({
                       </div>
                     )}
 
+                    {messagePreview.type === 'call' && (
+                      <div className="reply-media-preview">
+                        <div
+                          style={{
+                            width: '40px',
+                            height: '40px',
+                            backgroundColor: '#f0f0f0',
+                            borderRadius: '4px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            marginRight: '8px',
+                          }}
+                        >
+                          <SvgIcon iconId="call" className="common-svg-md call-icon" />
+                        </div>
+                        <span className="reply-media-type">reply to call</span>
+                      </div>
+                    )}
+
                     {/* Text Content */}
                     {messagePreview.text && (
                       <span className="reply-preview-text">
@@ -457,7 +483,9 @@ const MessageInput = ({
               draftKey={draftKey}
               enableDraft={true}
               draftSaveDelay={500}
-              placeholder={replyingTo ? `Reply to ${replyingTo.sender.name}...` : `Write a message to ${selectedChat.name}`}
+              placeholder={
+                replyingTo ? `Reply to ${replyingTo.sender.name}...` : `Write a message to ${selectedChat.name}`
+              }
             />
           </div>
         </div>

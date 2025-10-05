@@ -1,14 +1,13 @@
-import { useEffect } from 'react'
+import { Row } from 'reactstrap'
 import { queries } from '../../../api'
 
 const Dashboard = () => {
-  const { refetch } = queries.useGetDashboard()
-  useEffect(() => {
-    refetch()
-  }, [])
+  const { data } = queries.useGetDashboard()
+  console.log('🚀 ~ Dashboard ~ data:', data)
+
   return (
     <div className="dashboardadmin">
-      <div className="row">
+      <Row>
         <div className="col-3">
           <div className="row">
             <div className="col-12">
@@ -201,7 +200,7 @@ const Dashboard = () => {
             <div className="card-body"></div>
           </div>
         </div>
-      </div>
+      </Row>
     </div>
   )
 }

@@ -58,7 +58,7 @@ const CreateChannelForm = () => {
             />
           </div>
 
-          <SolidButton title="submit" loading={isPending} type="submit" color="primary" className="w-100 Login-btn" />
+          <SolidButton title="submit" loading={isPending} type="submit" color="primary" className="w-100 login-btn" />
           <div onClick={() => dispatch(setScreen('webScreen'))} className="link-text">
             {t('skip')}
           </div>

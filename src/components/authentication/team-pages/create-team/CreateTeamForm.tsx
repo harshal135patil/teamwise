@@ -44,7 +44,7 @@ const CreateTeamForm = () => {
     >
       {() => (
         <Form className="login-form">
-          <div className="login-input margin-b-15">
+          <div className="login-input">
             <TextInput
               autoFocus
               layout="vertical"
@@ -56,14 +56,14 @@ const CreateTeamForm = () => {
             />
           </div>
 
-          <p className="margin-b-30 lh-custom">
+          <p className="margin-b-30 lh-custom w-100">
             {t('looking_to_join_an_existing_team')}{' '}
             <a className="forgot-pass small recover-ease" onClick={() => dispatch(setScreen('discoverTeam'))}>
               {t('find_your_team')}
             </a>
           </p>
 
-          <SolidButton title="next" loading={loading} type="submit" color="primary" className="w-100 Login-btn" />
+          <SolidButton title="next" loading={loading} type="submit" color="primary" className="w-100 login-btn" />
         </Form>
       )}
     </Formik>

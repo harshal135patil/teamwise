@@ -723,14 +723,14 @@ const Editor = forwardRef<EditorRef, EditorProps>(
               <div className="editor-toolbar-send">
                 {variant === 'update' ? (
                   <div className="ml-auto flex items-center gap-x-2">
-                    <Button className="me-2 ms-2 btn-bg-light" size="sm" onClick={onCancel} disabled={disabled}>
+                    <Button color="light" className="me-2" onClick={onCancel} disabled={disabled}>
                       Cancel
                     </Button>
                     <Button
-                      className="btn-bg-secondary"
+                      color="primary"
                       disabled={disabled || (isEmpty && selectedFiles.length === 0) || isOverLimit || isSubmitting}
                       onClick={submitMessage}
-                      size="sm"
+                    
                     >
                       {isSubmitting ? 'Saving...' : 'Save'}
                     </Button>

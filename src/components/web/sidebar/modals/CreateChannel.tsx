@@ -129,7 +129,7 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
                 loading={isPending}
                 type="submit"
                 color="primary"
-                className="w-100 Login-btn"
+                className="w-100 login-btn"
               />
             </Form>
           )

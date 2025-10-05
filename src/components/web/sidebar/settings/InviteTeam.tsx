@@ -26,7 +26,7 @@ const InviteTeam = () => {
   return (
     <>
       <li className="chat-item" onClick={handleInviteMembersClick}>
-        <SvgIcon className="common-svg-hw dnd" iconId="user-add" />
+        <SvgIcon className="common-svg-hw dnd" iconId="invite-team" />
         Invite Team
       </li>
       <InviteMembersModal isOpen={inviteMembersModal} toggle={() => setInviteMembersModal(false)} />

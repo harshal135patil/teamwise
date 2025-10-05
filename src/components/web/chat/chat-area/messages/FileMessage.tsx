@@ -1,9 +1,10 @@
 import { FC, MouseEvent } from 'react'
 import { MessageTypeProps } from '../../../../../types/common'
 import { downloadFile, formatFileSize, getFileColor, getFileIcon, getMetadata } from '../../../utils/custom-functions'
+import { format } from 'date-fns'
 
 const FileMessage: FC<MessageTypeProps> = (props) => {
-  const { message } = props
+  const { message, hideIcon } = props
   let fileName = message.file_name || message.content || 'Download file'
 
   if (message.metadata) {
@@ -30,7 +31,7 @@ const FileMessage: FC<MessageTypeProps> = (props) => {
 
   return (
     // <MessageWrapper {...props}>
-    <>
+    <div className='file-aligns'>
       <div className="file-message-container">
         <div
           className="file-attachment"
@@ -73,7 +74,12 @@ const FileMessage: FC<MessageTypeProps> = (props) => {
           </div>
         </div>
       </div>
-    </>
+      {!hideIcon && (
+        <span className="visible-chat-time">
+          {message?.created_at && format(new Date(message.created_at), 'hh:mm a')}
+        </span>
+      )}
+    </div>
     // </MessageWrapper>
   )
 }

@@ -1,8 +1,9 @@
 import { FC } from 'react'
 import { MessageTypeProps } from '../../../../../types/common'
+import { format } from 'date-fns'
 
 const ReminderMessage: FC<MessageTypeProps> = (props) => {
-  const { message } = props
+  const { message, hideIcon } = props
   const isChannel = !!message.channel_id
 
   return (
@@ -21,6 +22,11 @@ const ReminderMessage: FC<MessageTypeProps> = (props) => {
           </div>
         </div>
       </div>
+      {!hideIcon && (
+        <span className="visible-chat-time">
+          {message?.created_at && format(new Date(message.created_at), 'hh:mm a')}
+        </span>
+      )}
       {/* <div className="btn btn-outline-badge-secondary reminder-badge">
         <SvgIcon iconId="reminder"/>
         Send Reminder

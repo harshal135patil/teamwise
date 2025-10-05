@@ -6,9 +6,10 @@ import { ImageGallery } from '../../../../../shared/swiper'
 import { MessageTypeProps } from '../../../../../types/common'
 import { downloadFile } from '../../../utils/custom-functions'
 import Renderer from '../../widgets/Renderer'
+import { format } from 'date-fns'
 
 const ImageMessage: FC<MessageTypeProps> = memo((props) => {
-  const { message, allChatMessages } = props
+  const { message, allChatMessages, hideIcon } = props
   const [showModal, setShowModal] = useState(false)
   const [showDownload, setShowDownload] = useState(false)
 
@@ -99,7 +100,15 @@ const ImageMessage: FC<MessageTypeProps> = memo((props) => {
           }}
         />
         {showDownload && <SvgIcon iconId="download-icon" onClick={handleDownload} className="image-download-icon" />}
-        {message.content && <Renderer value={message.content} />}
+        {message.content ? (
+          <Renderer value={message.content} message={message} hideIcon={hideIcon} />
+        ) : (
+          !hideIcon && (
+            <span className="visible-chat-time">
+              {message?.created_at && format(new Date(message.created_at), 'hh:mm a')}
+            </span>
+          )
+        )}
       </div>
 
       {showModal && (

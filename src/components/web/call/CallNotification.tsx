@@ -6,7 +6,7 @@ import { SvgIcon } from '../../../shared/icons'
 interface CallNotificationProps {
   onAccept: () => void
   onDecline: () => void
-  onEndAndAccept?: () => void  // New prop for ending current call and accepting new one
+  onEndAndAccept?: () => void
   isVisible: boolean
 }
 
@@ -18,15 +18,12 @@ const CallNotification: FC<CallNotificationProps> = ({
 }) => {
   const [callState, setCallState] = useState<CallState>(webrtcService.getCallState())
 
-  // Determine if user is busy (in a call) and has a waiting incoming call
   const isBusyWithIncomingCall = callState.isInCall && callState.waitingIncoming
 
-  // Get the display name for the incoming call
   let displayedName = 'Caller'
   let callType = 'voice'
 
   if (isBusyWithIncomingCall && callState.waitingIncoming) {
-    // Use waiting incoming call data
     displayedName = callState.waitingIncoming.initiator.name
     callType = callState.waitingIncoming.callType
   } else if (callState.chatType === 'dm' && callState.participants && callState.participants.size > 0) {
@@ -86,7 +83,6 @@ const CallNotification: FC<CallNotificationProps> = ({
             </div>
             <div className="call-actions">
               {isBusyWithIncomingCall ? (
-                // Show "End & Accept" and "Decline" when user is busy
                 <>
                   <div className=''>
                     <Button
@@ -97,7 +93,6 @@ const CallNotification: FC<CallNotificationProps> = ({
                       title="End current call and accept new call"
                     >
                       <SvgIcon iconId="phone" />
-                      {/* <span className="ms-1">End & Accept</span> */}
                     </Button>
                   </div>
                   <Button
@@ -107,12 +102,10 @@ const CallNotification: FC<CallNotificationProps> = ({
                     title="Decline incoming call"
                   >
                     <SvgIcon iconId="phone-off" />
-                    {/* <span className="ms-1">Decline</span> */}
                   </Button>
 
                 </>
               ) : (
-                // Show normal "Accept" and "Decline" when user is not busy
                 <>
                   <Button color="success" size="sm" onClick={onAccept} className="">
                     <SvgIcon iconId="phone" />

@@ -25,7 +25,7 @@ const WelcomeTeam = () => {
           <div className="bg-img bg-2 "></div>
         </Col>
         <Col xl="7" className="common-flex card-flex">
-          <div className="login-card text-center p-4">
+          <div className="login-card text-center">
             <div className="logo">
               <Image src="/logo/logo.png" alt="ChatLogo" />
             </div>
@@ -40,13 +40,13 @@ const WelcomeTeam = () => {
               </a>
             </p>
             <WelcomeTeamForm />
-            <span className="text-center w-100 common-flex custom-subtitle">
+            <span className="text-center w-100 common-flex custom-subtitle flex-wrap">
               {t('looking_for_a_fresh_start')}
               <div className="link-text ms-1" onClick={() => dispatch(setScreen('email'))}>
                 {t('begin_now')}
               </div>
             </span>
-            <span className="text-center w-100 common-flex custom-subtitle">
+            <span className="text-center w-100 common-flex custom-subtitle flex-wrap">
               Want to add or join new team?
               <div className="link-text ms-1" onClick={handleJoinAddTeam}>
                 {t('add or join')}

@@ -43,7 +43,7 @@ const ForgotPasswordForm = () => {
             type="email"
             placeholder="Enter your email"
           />
-          <SolidButton loading={isPending} title="send" type="submit" color="primary" className="w-100 Login-btn" />
+          <SolidButton loading={isPending} title="send" type="submit" color="primary" className="w-100 login-btn" />
         </Form>
       )}
     </Formik>

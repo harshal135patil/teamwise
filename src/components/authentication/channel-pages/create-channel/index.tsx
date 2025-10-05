@@ -14,7 +14,7 @@ const CreateChannel = () => {
     <Container fluid className="login-wrapper welcome-card invite-channel auth-background">
       <Row className="g-0 min-vh-100">
         <Col className="common-flex card-flex">
-          <div className="login-card text-center p-4">
+          <div className="login-card text-center">
             <div className="back-btn-badge" onClick={() => dispatch(setScreen('channelBanner'))}>
               <SvgIcon iconId="back-arrow-icon" className="common-svg-hw back-btn-icon" />
             </div>
@@ -26,14 +26,14 @@ const CreateChannel = () => {
             </div>
             <p className="margin-b-15">{t('create_channel_subtitle')}</p>
             <CreateChannelForm />
-            <span className="text-center w-100 common-flex custom-subtitle">
+            <span className="text-center w-100 common-flex custom-subtitle flex-wrap">
               {t('looking_for_a_fresh_start')}
               <div className="link-text ms-1" onClick={() => dispatch(setScreen('email'))}>
                 {t('begin_now')}
               </div>
             </span>
           </div>
-        </Col> 
+        </Col>
       </Row>
     </Container>
   )

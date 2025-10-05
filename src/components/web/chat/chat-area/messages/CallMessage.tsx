@@ -5,6 +5,7 @@ import { CallState, webrtcService } from '../../../../../services/webrtc.service
 import { SvgIcon } from '../../../../../shared/icons'
 import { useAppSelector } from '../../../../../store/hooks'
 import { MessageTypeProps } from '../../../../../types/common'
+import { format } from 'date-fns'
 
 const CallMessage: FC<MessageTypeProps> = (props) => {
   const { message } = props
@@ -19,9 +20,8 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
   const isChannelCall = !!message.channel_id
   const callId = localMetadata.call_id
   const participantCount = localMetadata.participant_count || 1
-  const callAcceptedTime = localMetadata.call_accepted_time // When call was actually accepted
+  const callAcceptedTime = localMetadata.call_accepted_time
 
-  // Track if current user is in this specific call
   const isCurrentUserInCall = useMemo(() => {
     return callState?.callId === callId && callState?.isInCall
   }, [callState, callId])
@@ -44,16 +44,12 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
     }
   }, [])
 
-  // Calculate individual duration while in call (from user's join time)
   useEffect(() => {
     if (isCurrentUserInCall && callState?.individualJoinTime) {
       const updateIndividualDuration = () => {
         const now = new Date()
-
-        // For initiators, use call accepted time instead of their join time
         let startTime: Date
         if (callState.isInitiator && callAcceptedTime) {
-          // Initiator's time should start from when call was accepted, not initiated
           startTime = new Date(callAcceptedTime)
         } else if (callState.individualJoinTime) {
           // For non-initiators, use their actual join time
@@ -75,7 +71,6 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
     }
   }, [isCurrentUserInCall, callState?.individualJoinTime, callState?.isInitiator, callAcceptedTime])
 
-  // Calculate overall call duration for ongoing calls (from acceptance time)
   useEffect(() => {
     if (callStatus === 'ongoing' && callAcceptedTime) {
       const updateCallDuration = () => {
@@ -93,7 +88,6 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
     }
   }, [callStatus, callAcceptedTime])
 
-  // Listen for call updates
   useEffect(() => {
     const handleCallUpdate = (updatedMessage: any) => {
       if (updatedMessage.id === message.id) {
@@ -137,22 +131,18 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
   }
 
   const getCallStatusText = (): string | JSX.Element => {
-    // Handle ongoing calls
     if (callStatus === 'ongoing') {
       if (isCurrentUserInCall) {
-        // User is in the call - show individual duration
         if (individualDuration !== null && individualDuration > 0) {
           return <>In Call • {formatDuration(individualDuration)}</>
         }
         return 'In Call'
       } else if (isChannelCall) {
-        // Channel call - user not in call
         if (participantCount >= 2) {
-          return 'Join Now' // This will be handled as a button
+          return 'Join Now'
         }
         return `In Call (${participantCount} participant${participantCount !== 1 ? 's' : ''})`
       } else {
-        // DM call - show overall call duration for non-participants
         if (callDuration !== null && callDuration > 0) {
           return <>In Call • {formatDuration(callDuration)}</>
         }
@@ -160,7 +150,6 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
       }
     }
 
-    // Handle calling status (before acceptance)
     if (callStatus === 'calling') {
       if (isCurrentUserSender) {
         return 'Calling...'
@@ -169,12 +158,10 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
       }
     }
 
-    // Handle ended calls with duration
     if (callStatus === 'ended' && durationSec && durationSec >= 1 && hasUserEverJoinedThisCall) {
       return formatDuration(durationSec)
     }
 
-    // Handle ended calls without duration (no answer/missed)
     if (callStatus === 'ended' && (!durationSec || durationSec <= 0 || !hasUserEverJoinedThisCall)) {
       if (isCurrentUserSender) {
         return 'No answer'
@@ -183,7 +170,6 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
       }
     }
 
-    // Handle explicit missed call states
     if (recipientView === 'missed' || callStatus === 'missed') {
       if (isCurrentUserSender) {
         return 'No answer'
@@ -202,7 +188,7 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
   const getCallIcon = (): string => {
     if (callStatus === 'ongoing') {
       if (isCurrentUserInCall) {
-        return callKind === 'video' ? 'video-call' : 'voice-call-active'
+        return callKind === 'video' ? 'video-call' : 'voice-call'
       }
       return callKind === 'video' ? 'video-call' : 'voice-call'
     }
@@ -280,7 +266,7 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
 
   return (
     // <MessageWrapper {...props}>
-    <>
+    <div className='call-width'>
       <div
         className={`call-message ${getCallStatusClass()} ${shouldShowJoinButton ? 'clickable' : ''}`}
         onClick={shouldShowJoinButton ? handleJoinCall : undefined}
@@ -296,7 +282,10 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
           </div>
         </div>
       </div>
-    </>
+      <span className="visible-chat-time">
+        {message?.created_at && format(new Date(message.created_at), 'hh:mm a')}
+      </span>
+    </div>
     // </MessageWrapper>
   )
 }

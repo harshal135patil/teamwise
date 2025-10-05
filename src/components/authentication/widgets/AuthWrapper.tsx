@@ -11,10 +11,10 @@ const AuthWrapper = ({ children, bg = '' }: AuthWrapperProps) => {
           <div className="bg-img bg-2"></div>
         </Col>
         <Col lg="7" className="common-flex card-flex">
-          <div className="login-card text-center p-4">
+          <div className="login-card text-center">
             <div className="logo">
               <Image src={`/logo/logo.png`} alt="ChatLogo" />
-            </div> 
+            </div>
             {children}
           </div>
         </Col>

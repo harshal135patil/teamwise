@@ -7,7 +7,7 @@ import { PhoneInputGroupProps } from '../../types'
 import { Image } from '../image'
 
 
-const PhoneInput = ({label, name, codeName, formGroupClass = '', xxlClass=2, xxlClass2=4 }: PhoneInputGroupProps) => {
+const PhoneInput = ({ label, name, codeName, formGroupClass = '', xxlClass = 2, xxlClass2 = 4 }: PhoneInputGroupProps) => {
   const [codeField, codeMeta, codeHelpers] = useField(codeName)
   const [phoneField, phoneMeta] = useField(name)
   const { t } = useTranslation()
@@ -22,9 +22,9 @@ const PhoneInput = ({label, name, codeName, formGroupClass = '', xxlClass=2, xxl
   const selectedCode = countryCodeOptions.find((opt) => opt.value === codeField.value)
 
   return (
-    <FormGroup className={`${formGroupClass} text-start margin-b-19 `}>
+    <FormGroup className={`${formGroupClass} text-start mb-0`}>
       {label && <Label>{t(label)}</Label>}
-      <Row className="g-3">
+      <Row className="g-md-3 g-2">
         <Col xxl={xxlClass} xl={4} sm={4} xs={5}>
           <Select
             className="phone-input"
@@ -53,7 +53,7 @@ const PhoneInput = ({label, name, codeName, formGroupClass = '', xxlClass=2, xxl
             <FormFeedback style={{ display: 'block' }}>{codeMeta.error}</FormFeedback>
           )}
         </Col>
-        <Col xxl={xxlClass2} xl={8} sm="8" xs={7} >
+        <Col xxl={xxlClass2} xl={8} sm={8} xs={7}>
           <Input
             autoComplete="off"
             {...phoneField}
@@ -72,7 +72,7 @@ const PhoneInput = ({label, name, codeName, formGroupClass = '', xxlClass=2, xxl
           />
           {phoneMeta.touched && phoneMeta.error && <FormFeedback>{phoneMeta.error}</FormFeedback>}
         </Col>
-       
+
       </Row>
     </FormGroup>
   )

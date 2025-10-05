@@ -1,6 +1,7 @@
 import { FC, useEffect, useRef, useState } from 'react'
 import DynamicPopover from '../../../../shared/popover'
 import { EmojiMartPicker, EmojiWrapperProps } from '../../../../types'
+import { useAppSelector } from '../../../../store/hooks'
 
 const EmojiWrapper: FC<EmojiWrapperProps> = ({
   children,
@@ -16,6 +17,7 @@ const EmojiWrapper: FC<EmojiWrapperProps> = ({
   const pickerContainerRef = useRef<HTMLDivElement>(null)
   const pickerInstanceRef = useRef<EmojiMartPicker | null>(null)
   const cleanupRef = useRef<(() => void) | null>(null)
+  const { mixBackgroundLayout } = useAppSelector((store) => store.theme)
 
   const togglePopover = (newState?: boolean) => {
     const nextState = newState !== undefined ? newState : !popoverOpen
@@ -68,7 +70,7 @@ const EmojiWrapper: FC<EmojiWrapperProps> = ({
               return response.json()
             },
             onEmojiSelect: handleEmojiSelect,
-            theme: 'light',
+            theme: mixBackgroundLayout == 'light' ? 'light' : 'dark',
             previewPosition: 'none',
             searchPosition: 'sticky',
             navPosition: 'bottom',

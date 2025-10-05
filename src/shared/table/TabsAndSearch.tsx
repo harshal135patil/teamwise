@@ -6,7 +6,7 @@ const TabsAndSearch: FC<ToolbarWithTabsAndSearchProps> = ({
   showTabs = true,
   tabItems = [],
   activeTab = '',
-  setActiveTab = () => {},
+  setActiveTab = () => { },
 
   // showSearch=true,
   // searchText,
@@ -25,11 +25,11 @@ const TabsAndSearch: FC<ToolbarWithTabsAndSearchProps> = ({
           activeId={activeTab}
           setActiveId={(id) => {
             setActiveTab(id)
-           
+
           }}
           tabs={tabItems}
         />
-      )} 
+      )}
 
       {/* <div className="flex-end members-toolbar">
       {showSearch &&<div className="login-form">
@@ -56,7 +56,7 @@ const TabsAndSearch: FC<ToolbarWithTabsAndSearchProps> = ({
               title={actionButtonLabel}
               type="submit"
               color="secondary"
-              className="Login-btn btn-member-action"
+              className="login-btn btn-member-action"
               onClick={onActionClick}
             >
               <SvgIcon className="plus" iconId={actionButtonIconId} />

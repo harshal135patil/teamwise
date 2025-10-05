@@ -15,7 +15,7 @@
   --header-bg-color: 241, 241, 241; //#F1F1F1
   --search-text-color: 0, 0, 0, 0.631; // #000000A1
   --gray-medium: 136, 136, 136; //#888888 
-  --bs-emphasis-color-rgb: #f4f4f4; 
+  --bs-emphasis-color-rgb: #f4f4f4;
   --bs-table-hover-bg: #fafafa;
   --btn-disabled-bg: #6c757d;
   --pagination-disable: 221, 219, 219; //#dddbdb
@@ -108,7 +108,7 @@
   // --25: #e0d59f;
   // --26: #ea8295;
 
-  --darkest-color: 41, 46, 67 ; //#292E43 
+  --darkest-color: 41, 46, 67; //#292E43 
   --darkest-color-2: 33, 37, 54; //#212536
   --darkest-color-3: 29, 33, 48; //#1D2130
 
@@ -116,7 +116,7 @@
 
   //dashboard-colors****
 
-  --success-d-color: 13, 175, 124 ;//#0DAF7C
+  --success-d-color: 13, 175, 124; //#0DAF7C
   --danger-d-color: 226, 54, 37; //#E23625
 
 
@@ -124,6 +124,7 @@
 
 
 }
+
 //   --white: 255, 255, 255; //#ffffff
 //   --white-bg-header: 0, 58, 87; //#003B58
 
@@ -171,10 +172,11 @@ $heading_4: 22px;
 $heading_5: 20px;
 $heading_6: 18px;
 $common_letter_spacing: 0.5px;
-$input-line-height: 32.96px;
+$input-line-height: calc(22px + (32.96 - 22) * ((100vw - 320px) / (1920 - 320)));
 
 /*=========== Font Family ===========*/
-$dm-Sans-font: 'DM Sans', sans-serif;
+$dm-Sans-font: 'DM Sans',
+sans-serif;
 
 /*=========== Card Settings ===========*/
 $card-padding: 20px 25px;

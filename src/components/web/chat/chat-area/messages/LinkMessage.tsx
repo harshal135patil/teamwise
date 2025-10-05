@@ -3,13 +3,11 @@ import { MessageTypeProps } from '../../../../../types/common'
 import Renderer from '../../widgets/Renderer'
 
 const LinkMessage: FC<MessageTypeProps> = (props) => {
-  const { message } = props
+  const { message, hideIcon } = props
 
   return (
     // <MessageWrapper {...props}>
-    <>
-      <Renderer value={message.content} />
-    </>
+    <Renderer value={message.content} message={message} hideIcon={hideIcon} />
     // </MessageWrapper>
   )
 }

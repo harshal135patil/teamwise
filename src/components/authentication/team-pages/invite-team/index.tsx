@@ -15,7 +15,7 @@ const InviteTeam = () => {
       </div>
       <p className="margin-b-30">{t('invite_team_subtitle')}</p>
       <InviteTeamForm />
-      <span className="text-center w-100 common-flex custom-subtitle">
+      <span className="text-center w-100 common-flex custom-subtitle flex-wrap">
         {t('looking_for_a_fresh_start')}
         <div className="link-text ms-1" onClick={() => dispatch(setScreen('email'))}>
           {t('begin_now')}

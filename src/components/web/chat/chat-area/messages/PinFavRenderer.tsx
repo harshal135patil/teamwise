@@ -28,25 +28,25 @@ const PinFavRenderer: FC<PinFavRendererProps> = memo(
           return <TextMessage {...props} hideIcon={true} />
 
         case MessageType.Reminder:
-          return <ReminderMessage {...props} />
+          return <ReminderMessage {...props} hideIcon={true} />
 
         case MessageType.Image:
-          return <ImageMessage {...props} allChatMessages={allChatMessages} />
+          return <ImageMessage {...props} allChatMessages={allChatMessages} hideIcon={true} />
 
         case MessageType.Video:
-          return <VideoMessage {...props} />
+          return <VideoMessage {...props} hideIcon={true} />
 
         case MessageType.File:
-          return <FileMessage {...props} />
+          return <FileMessage {...props} hideIcon={true} />
 
         case MessageType.Call:
           return <CallMessage {...props} />
 
         case MessageType.Audio:
-          return <AudioMessage {...props} />
+          return <AudioMessage {...props} hideIcon={true} />
 
         case MessageType.Link:
-          return <LinkMessage {...props} />
+          return <LinkMessage {...props} hideIcon={true} />
 
         default:
           console.warn('Unknown message type:', message.message_type, message)

@@ -99,7 +99,7 @@ const NewPasswordForm = () => {
               }
             />
           </div>
-          <SolidButton loading={isPending} type="submit" color="primary" title="Submit" className=" w-100 Login-btn" />
+          <SolidButton loading={isPending} type="submit" color="primary" title="Submit" className=" w-100 login-btn" />
         </Form>
       )}
     </Formik>

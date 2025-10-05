@@ -14,12 +14,14 @@ import UserSelectionModal from '../../modals/UserSelectionModal'
 import EmojiWrapper from '../../widgets/EmojiWrapper'
 
 const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageHoverChange }: MessageActionsProps) => {
+  console.log('🚀 ~ MessageActions ~ message:', message)
   const { editMsg, deleteMsg, copyMsg, forwardMsg } = actionPermission
   const [forwardModalOpen, setForwardModalOpen] = useState(false)
   const [infoModalOpen, setInfoModalOpen] = useState(false)
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null)
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied'>('idle')
   const { user } = useAppSelector((store) => store.auth)
+  console.log('🚀 ~ MessageActions ~ user:', user.id)
   const { mutate: deleteMutate, isPending } = mutations.useDeleteMessage()
   const { mutate: pinMessage } = mutations.usePinMessage()
   const { mutate: unpinMessage } = mutations.useUnpinMessage()
@@ -196,66 +198,73 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
           </EmojiWrapper>
         </li>
 
-        <Dropdown isOpen={dropdownOpen} toggle={toggleDropdown} direction="up">
-          <DropdownToggle tag="li" className="list-unstyled" caret={false}>
-            <SvgIcon className="common-svg-hw-btn" iconId="more-horizontal" />
-          </DropdownToggle>
+        {(message.message_type !== 'call' || message.sender_id === user.id) && (
+          <Dropdown isOpen={dropdownOpen} toggle={toggleDropdown} direction="up">
+            <DropdownToggle tag="li" className="list-unstyled" caret={false}>
+              <SvgIcon className="common-svg-hw-btn" iconId="more-horizontal" />
+            </DropdownToggle>
 
-          <DropdownMenu>
-            {editMsg && (
-              <DropdownItem onClick={handleEdit}>
-                <SvgIcon className="common-svg-hw-btn" iconId="edit" /> Edit
-              </DropdownItem>
-            )}
+            <DropdownMenu container="body">
+              {editMsg && (
+                <DropdownItem onClick={handleEdit}>
+                  <SvgIcon className="common-svg-hw-btn" iconId="edit" /> Edit
+                </DropdownItem>
+              )}
 
-            {forwardMsg && (<DropdownItem onClick={pinUnpinMessage}>
-              <SvgIcon className="common-svg-hw-btn" iconId="dropdown-pin" />
-              {`${message.isPinned ? 'Unpin' : 'Pin'}`}
-            </DropdownItem>
-            )}
+              {forwardMsg && (
+                <DropdownItem onClick={pinUnpinMessage}>
+                  <SvgIcon className="common-svg-hw-btn" iconId="dropdown-pin" />
+                  {`${message.isPinned ? 'Unpin' : 'Pin'}`}
+                </DropdownItem>
+              )}
 
-            {forwardMsg && (<DropdownItem onClick={handleFavoriteMessage}>
-              <SvgIcon className={`common-svg-hw-btn star-svg-icon ${message.isFavorite ? 'star-svg' : ''}`} iconId="dropdown-star" />{' '}
-              {`${message.isFavorite ? 'Unfavorite' : 'Favorite'}`}
-            </DropdownItem>
-            )}
+              {forwardMsg && (
+                <DropdownItem onClick={handleFavoriteMessage}>
+                  <SvgIcon
+                    className={`common-svg-hw-btn star-svg-icon ${message.isFavorite ? 'star-svg' : ''}`}
+                    iconId="dropdown-star"
+                  />{' '}
+                  {`${message.isFavorite ? 'Unfavorite' : 'Favorite'}`}
+                </DropdownItem>
+              )}
 
-            {copyMsg && (
-              <DropdownItem onClick={handleCopyMessage}>
-                <SvgIcon
-                  className={`common-svg-hw-btn copied-success ${copyStatus === 'copied' ? 'copied-success' : ''}`}
-                  iconId={copyStatus === 'copied' ? 'copied-icon' : 'copy-icon'}
-                />{' '}
-                Copy
-              </DropdownItem>
-            )}
+              {copyMsg && (
+                <DropdownItem onClick={handleCopyMessage}>
+                  <SvgIcon
+                    className={`common-svg-hw-btn copied-success ${copyStatus === 'copied' ? 'copied-success' : ''}`}
+                    iconId={copyStatus === 'copied' ? 'copied-icon' : 'copy-icon'}
+                  />{' '}
+                  Copy
+                </DropdownItem>
+              )}
 
-            {deleteMsg && (
-              <DropdownItem onClick={() => setConfirmDeleteOpen(true)}>
-                <SvgIcon className="common-svg-hw-btn delete" iconId="trash-icon" />
-                Delete
-              </DropdownItem>
-            )}
+              {deleteMsg && (
+                <DropdownItem onClick={() => setConfirmDeleteOpen(true)}>
+                  <SvgIcon className="common-svg-hw-btn delete" iconId="trash-icon" />
+                  Delete
+                </DropdownItem>
+              )}
 
-            {forwardMsg && (
-              <DropdownItem
-                onClick={() => {
-                  setSelectedMessage(message)
-                  setForwardModalOpen(true)
-                }}
-              >
-                <SvgIcon className="common-svg-hw-btn" iconId="forward-icon" />
-                Forward
-              </DropdownItem>
-            )}
+              {forwardMsg && (
+                <DropdownItem
+                  onClick={() => {
+                    setSelectedMessage(message)
+                    setForwardModalOpen(true)
+                  }}
+                >
+                  <SvgIcon className="common-svg-hw-btn" iconId="forward-icon" />
+                  Forward
+                </DropdownItem>
+              )}
 
-            {selectedChat?.type === 'channel' && isMe && (
-              <DropdownItem onClick={handleShowInfo}>
-                <SvgIcon className="common-svg-hw-btn read-by" iconId="read-by-close" /> Ready By
-              </DropdownItem>
-            )}
-          </DropdownMenu>
-        </Dropdown>
+              {selectedChat?.type === 'channel' && isMe && (
+                <DropdownItem onClick={handleShowInfo}>
+                  <SvgIcon className="common-svg-hw-btn read-by" iconId="read-by-close" /> Ready By
+                </DropdownItem>
+              )}
+            </DropdownMenu>
+          </Dropdown>
+        )}
       </ul>
 
       <ConfirmModal
@@ -268,7 +277,7 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
         confirmText="Delete"
         cancelText="Cancel"
         variant="danger"
-      // showIcon={false}
+        // showIcon={false}
       />
       <UserSelectionModal
         isOpen={forwardModalOpen}
@@ -285,7 +294,7 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
         message={message}
         selectedChat={selectedChat}
         user={user}
-      // channelMembers={selectedChat?.type === Channel ? channelData?.channel?.members : undefined}
+        // channelMembers={selectedChat?.type === Channel ? channelData?.channel?.members : undefined}
       />
     </>
   )

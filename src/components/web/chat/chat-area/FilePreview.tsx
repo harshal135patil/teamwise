@@ -1,8 +1,8 @@
 import { FC, useCallback, useMemo, useState } from 'react'
-import { formatFileSize, getFileIcon } from '../../utils/custom-functions'
-import { ImageGallery } from '../../../../shared/swiper'
 import { SvgIcon } from '../../../../shared/icons'
+import { ImageGallery } from '../../../../shared/swiper'
 import { FilePreviewProps } from '../../../../types'
+import { formatFileSize, getFileIcon } from '../../utils/custom-functions'
 
 // Check if file is an image for preview
 const isImage = (file: File): boolean => {
@@ -11,6 +11,7 @@ const isImage = (file: File): boolean => {
 
 const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile, setFiles }) => {
   const [showModal, setShowModal] = useState(false)
+  const [activeMediaIndex, setActiveMediaIndex] = useState(0)
 
   const galleryImages = useMemo(() => {
     if (!files) return []
@@ -34,7 +35,8 @@ const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile, setFiles }) =>
     return images.filter((file) => file.type == 'image' || file.type == 'video')
   }, [files])
 
-  const handleImageClick = useCallback(() => {
+  const handleImageClick = useCallback((index: number) => {
+    setActiveMediaIndex(index)
     setShowModal(true)
   }, [])
 
@@ -49,7 +51,7 @@ const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile, setFiles }) =>
       className="file-preview-container"
       style={{
         padding: '12px',
-        borderTop: '1px solid #e1e5e9',
+        // borderTop: '1px solid #e1e5e9',
         backgroundColor: '#f8f9fa',
       }}
     >
@@ -91,12 +93,13 @@ const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile, setFiles }) =>
               gap: '12px',
               maxWidth: '450px',
               width: '450px',
+              minWidth: '250px',
             }}
           >
             {/* File icon or image preview */}
             <div
               className="file-preview-container"
-              onClick={handleImageClick}
+              onClick={() => handleImageClick(index)}
               style={{
                 minWidth: '40px',
                 height: '40px',
@@ -139,6 +142,10 @@ const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile, setFiles }) =>
                   color: '#1d1c1d',
                   marginBottom: '2px',
                   wordBreak: 'break-word',
+                  WebkitLineClamp: '1',
+                  WebkitBoxOrient: 'vertical',
+                  display: '-webkit-box',
+                  overflow: 'hidden',
                 }}
               >
                 {file.name}
@@ -153,7 +160,10 @@ const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile, setFiles }) =>
                   gap: '8px',
                 }}
               >
-                <span>{formatFileSize(file.size)}</span>
+                <span style={{
+                  flexWrap: 'nowrap',
+                  whiteSpace: 'nowrap'
+                }}>{formatFileSize(file.size)}</span>
                 <span>•</span>
                 <span>{file.type || 'Unknown type'}</span>
               </div>
@@ -181,8 +191,9 @@ const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile, setFiles }) =>
       {showModal && (
         <ImageGallery
           images={galleryImages}
+          initialIndex={activeMediaIndex}
           onClose={handleCloseModal}
-          onSlideChange={(index) => console.log('Active slide index:', index)}
+          onSlideChange={(index: number) => setActiveMediaIndex(index)}
           className="image-modal-overlay fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
         />
       )}

@@ -21,21 +21,13 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
   const [participants, setParticipants] = useState<Map<string, CallParticipant>>(new Map())
   const [callDuration, setCallDuration] = useState<string>('00:00')
   const [isMaximized, setIsMaximized] = useState<boolean>(false)
-  const [showVideoModal, setShowVideoModal] = useState(false)
-  const [selectedVideoStream, setSelectedVideoStream] = useState<{
-    stream: MediaStream | null
-    name: string
-    isLocal: boolean
-  } | null>(null)
   const { user } = useAppSelector((store) => store.auth)
 
   const localVideoRef = useRef<HTMLVideoElement>(null)
   const remoteVideosRef = useRef<Map<string, HTMLVideoElement>>(new Map())
   const remoteAudiosRef = useRef<Map<string, HTMLAudioElement>>(new Map())
-  const fullscreenVideoRef = useRef<HTMLVideoElement>(null)
+  const autoOpenedScreenShareRef = useRef(false)
   const dispatch = useDispatch()
-
-  // Helper function to attach local video or screen share stream
   const attachLocalStream = useCallback(() => {
     const video = localVideoRef.current
     if (!video) return
@@ -73,30 +65,6 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
     }
   }, [participants, user?.id, callState.callType])
 
-  // Handle video click for fullscreen
-  const handleVideoClick = useCallback((stream: MediaStream | null, name: string, isLocal: boolean) => {
-    if (stream && stream.getVideoTracks().length > 0) {
-      setSelectedVideoStream({ stream, name, isLocal })
-      setShowVideoModal(true)
-    }
-  }, [])
-
-  const handleCloseVideoModal = useCallback(() => {
-    setShowVideoModal(false)
-    setSelectedVideoStream(null)
-  }, [])
-
-  // Attach stream to fullscreen video
-  useEffect(() => {
-    if (showVideoModal && selectedVideoStream?.stream && fullscreenVideoRef.current) {
-      const video = fullscreenVideoRef.current
-      video.srcObject = selectedVideoStream.stream
-      video.onloadedmetadata = () => {
-        video.play().catch((error) => console.warn('Fullscreen video play error:', error))
-      }
-    }
-  }, [showVideoModal, selectedVideoStream])
-
   useEffect(() => {
     participants.forEach((participant, userId) => {
       if (participant.stream && userId !== user?.id) {
@@ -109,7 +77,7 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
         }
       }
     })
-  }, [participants, user?.id, isMinimized])
+  }, [participants, user?.id, isMinimized, callState.isScreenSharing])
 
   useEffect(() => {
     const unsubscribeState = webrtcService.onStateChange(setCallState)
@@ -255,6 +223,21 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
     }
   }, [callState.isScreenSharing, callState.isVideoEnabled])
 
+  useEffect(() => {
+    const isAnyoneScreenSharing =
+      callState.isScreenSharing ||
+      Array.from(participants.values()).some(
+        (participant) => participant.isScreenSharing && participant.userId !== user?.id
+      );
+    if (isAnyoneScreenSharing && !autoOpenedScreenShareRef.current) {
+      setIsMaximized(true);
+      autoOpenedScreenShareRef.current = true;
+    } else if (!isAnyoneScreenSharing) {
+      autoOpenedScreenShareRef.current = false
+      setIsMaximized(false);
+    }
+  }, [callState.isScreenSharing, callState.screenShareStream, participants, user?.id])
+
   const getCallStatusText = () => {
     switch (callState.callStatus) {
       case 'calling':
@@ -393,7 +376,6 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
                         muted
                         playsInline
                         className="video-element"
-                        onClick={() => handleVideoClick(callState.screenShareStream, 'You (Screen Sharing)', true)}
                         style={{ cursor: 'pointer' }}
                       />
                     ) : callState.localStream && callState.localStream.getVideoTracks().length > 0 ? (
@@ -403,7 +385,6 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
                         muted
                         playsInline
                         className={`video-element ${!callState.isVideoEnabled ? 'video-disabled' : ''}`}
-                        onClick={() => callState.isVideoEnabled && handleVideoClick(callState.localStream, 'You', true)}
                         style={{ cursor: callState.isVideoEnabled ? 'pointer' : 'default' }}
                       />
                     ) : null}
@@ -432,12 +413,7 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
                           }}
                           autoPlay
                           playsInline
-                          className={`video-element${!participant.isVideoEnabled ? ' video-disabled' : ''}`}
-                          onClick={() =>
-                            participant.isVideoEnabled &&
-                            participant.stream &&
-                            handleVideoClick(participant.stream, participant.name, false)
-                          }
+                          className={`video-element ${!participant.isVideoEnabled ? ' video-disabled' : ''}`}
                           style={{ cursor: participant.isVideoEnabled ? 'pointer' : 'default' }}
                         />
                       ) : null}
@@ -451,7 +427,9 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
                         </div>
                       )}
                       <div className="video-overlay">
-                        <span className="participant-name">{participant.name}</span>
+                        <span className="participant-name">
+                          {participant.name} {participant.isScreenSharing ? '(Screen Sharing)' : ''}
+                        </span>
                       </div>
                     </div>
                   ))}
@@ -498,48 +476,6 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
           </div>
         </ModalBody>
       </Modal>
-
-      {/* Fullscreen Video Modal */}
-      {showVideoModal && selectedVideoStream && (
-        <div
-          className="image-modal-overlay fixed inset-0 bg-black flex items-center justify-center z-50"
-          onClick={handleCloseVideoModal}
-        >
-          <div className="gallery-container max-w-6xl w-full h-[90vh] relative" onClick={(e) => e.stopPropagation()}>
-            <button
-              className="image-close-button absolute top-4 right-4 text-white text-2xl font-bold bg-black bg-opacity-70 rounded-full w-10 h-10 flex items-center justify-center hover:bg-opacity-90 transition z-10"
-              onClick={handleCloseVideoModal}
-            >
-              ✕
-            </button>
-
-            <div className="absolute top-4 left-4 text-white text-lg bg-black bg-opacity-70 px-3 py-1 rounded z-10">
-              {selectedVideoStream.name}
-            </div>
-
-            <video
-              ref={fullscreenVideoRef}
-              autoPlay
-              muted={selectedVideoStream.isLocal}
-              playsInline
-              style={{
-                maxWidth: '100%',
-                maxHeight: '100%',
-                width: 'auto',
-                height: 'auto',
-                objectFit: 'contain',
-                borderRadius: '8px',
-                display: 'block',
-                margin: '0 auto',
-                position: 'absolute',
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-              }}
-            />
-          </div>
-        </div>
-      )}
     </>
   )
 }

@@ -6,9 +6,14 @@ import ChatAvatar from '../../../../shared/image/ChatAvatar'
 import DynamicPopover from '../../../../shared/popover'
 import { useAppSelector } from '../../../../store/hooks'
 import { isChatMuted } from '../../../../utils/mute-utils'
+import { useCallback, useMemo, useState } from 'react'
+import { ImageGallery } from '../../../../shared/swiper'
+import { safeJsonParse } from '../../utils/custom-functions'
 
 const HeaderInfo = ({ setDetailModal }: any) => {
   const { selectedChat, mutedChats } = useAppSelector((store) => store.chat)
+  const customFields = safeJsonParse(selectedChat.custom_field)
+  console.log('🚀 ~ HeaderInfo ~ customFields:', customFields)
   const { userStatus } = useAppSelector((store) => store.userStatus)
   const { user } = useAppSelector((store) => store.auth)
   const userStatusData = selectedChat?.id ? userStatus[selectedChat.id] : { status: 'offline', lastSeen: null }
@@ -22,11 +27,36 @@ const HeaderInfo = ({ setDetailModal }: any) => {
   const isMuted = selectedChat ? isChatMuted(mutedChats, selectedChat.id, selectedChat.type) : false
   const chatKey = selectedChat ? `${selectedChat.type}_${selectedChat.id}` : ''
   const muteInfo = mutedChats[chatKey]
+  const [showModal, setShowModal] = useState(false)
 
   const handleOpenDetailsModal = () => {
     if (selectedChat?.type === DM) return
     setDetailModal(true)
   }
+
+  const handleImageClick = useCallback(() => {
+    setShowModal(true)
+  }, [])
+
+  const handleCloseModal = useCallback(() => {
+    setShowModal(false)
+  }, [])
+
+  const galleryImages = useMemo(() => {
+    if (!selectedChat) return []
+
+    const images: Array<{
+      src: string
+      alt: string
+    }> = []
+
+    images.push({
+      src: selectedChat.avatar,
+      alt: 'image',
+    })
+
+    return images
+  }, [selectedChat])
 
   const getStatusDisplay = () => {
     if (isMuted && muteInfo) {
@@ -63,7 +93,9 @@ const HeaderInfo = ({ setDetailModal }: any) => {
     return (
       <div className="user-profile-popover">
         <div className="popover-header">
-          <ChatAvatar data={selectedChat} name={selectedChat} customClass="popover-avatar" />
+          <div onClick={() => (selectedChat.avatar ? handleImageClick() : '')}>
+            <ChatAvatar data={selectedChat} name={selectedChat} customClass="popover-avatar" />
+          </div>
           <div className="popover-user-info">
             <h3 className="popover-username">{selectedChat?.name}</h3>
             <div className="popover-status">
@@ -79,6 +111,16 @@ const HeaderInfo = ({ setDetailModal }: any) => {
               <span className="detail-text">{selectedChat.email}</span>
             </div>
           )}
+
+          {customFields &&
+            Object.entries(customFields)
+              .filter(([_, value]) => value !== '')
+              .map(([key, value]) => (
+                <div className="detail-item" key={key}>
+                  <div className="text-dark">{key} : </div>
+                  <span className="text-secondary">{String(value)}</span>
+                </div>
+              ))}
 
           {selectedChat?.phone && (
             <div className="detail-item">
@@ -136,7 +178,9 @@ const HeaderInfo = ({ setDetailModal }: any) => {
       ) : (
         <div className="user-info avatar-container">
           <div className="user-profile">
-            <ChatAvatar data={selectedChat} name={selectedChat} customClass="avatar" />
+            <div onClick={() => (selectedChat.avatar ? handleImageClick() : '')}>
+              <ChatAvatar data={selectedChat} name={selectedChat} customClass="avatar" />
+            </div>
             {!isMyChat && selectedChat?.type !== Channel && <span className={`status-dot ${status}`} />}
 
             <div className="text-group" onClick={handleOpenDetailsModal}>
@@ -145,6 +189,13 @@ const HeaderInfo = ({ setDetailModal }: any) => {
             </div>
           </div>
         </div>
+      )}
+      {showModal && (
+        <ImageGallery
+          images={galleryImages}
+          onClose={handleCloseModal}
+          className="image-modal-overlay fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
+        />
       )}
     </>
   )

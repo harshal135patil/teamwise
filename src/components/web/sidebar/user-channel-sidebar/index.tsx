@@ -6,7 +6,7 @@ import { setSidebarToggle } from '../../../../store/slices/admin/layoutSlice'
 import { addNewChat, selectChat, togglePinChat } from '../../../../store/slices/chatSlice'
 import { ChatItem, ExtendedChatItem } from '../../../../types'
 import { getStorage } from '../../../../utils'
-import { useDebounce } from '../../../../utils/hooks'
+import { useClickOutside, useDebounce } from '../../../../utils/hooks'
 import ChatListItem from './ChatListItem'
 import SearchBox from './search/SearchBox'
 import SearchResultItem from './search/SearchResultItem'
@@ -21,6 +21,7 @@ const UserChannelSidebar = () => {
   const debouncedSearch = useDebounce(search, 500)
   const { mutate: pinUnpinChat } = mutations.usePinUnpinChat()
   const searchRef = useRef<HTMLInputElement>(null)
+  const sidebarRef = useRef<HTMLDivElement>(null)
   const { data: allTeamMembers } = queries.useGetTeamMembersList(
     {
       search: debouncedSearch,
@@ -222,14 +223,16 @@ const UserChannelSidebar = () => {
       searchRef.current?.focus()
     },
     {
-      enableOnFormTags: true, 
+      enableOnFormTags: true,
       preventDefault: true,
     },
   )
 
+  useClickOutside(sidebarRef, () => setSearch(''))
+
   return (
     <>
-      <div className="chat-sidebar">
+      <div className="chat-sidebar" ref={sidebarRef}>
         <SearchBox ref={searchRef} value={search} onChange={setSearch} />
         <div className="custom-scrollbar chat-sidebar-menu">
           {/* Pinned Chats Section */}
@@ -284,7 +287,7 @@ const UserChannelSidebar = () => {
                 ))}
               </ul>
             </>
-          )}  
+          )}
 
           {/* No results message if nothing matches (only after search settles) */}
           {search.trim() && debouncedSearch === search && totalFiltered === 0 && searchResults.length === 0 && (

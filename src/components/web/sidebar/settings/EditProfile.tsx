@@ -14,7 +14,7 @@ const EditProfile = () => {
   return (
     <>
       <li className="chat-item" onClick={handleEditProfileClick}>
-        <SvgIcon className="common-svg-hw" iconId="editprofile" />
+        <SvgIcon className="common-svg-hw" iconId="edit-profile" />
         Edit Profile
       </li>
       <EditProfileModal isOpen={editProfileModal} toggle={() => setEditProfileModal(false)} />

@@ -97,7 +97,7 @@ const PasswordForm = () => {
               {t('forgot_password')}
             </div>
           </div>
-          <SolidButton title="Join In" type="submit" color="primary" className="w-100 Login-btn" loading={loading} />
+          <SolidButton title="Join In" type="submit" color="primary" className="w-100 login-btn" loading={loading} />
         </Form>
       )}
     </Formik>

@@ -70,15 +70,15 @@ const ReturningUserPrompt = () => {
         title="continue_team_setup"
         type="submit"
         color="primary"
-        className="w-100 Login-btn margin-b-30"
+        className="w-100 login-btn margin-b-30"
         onClick={handleContinue}
       />
 
       <p className="text-center w-100 common-flex">
         {t('looking_for_a_fresh_start')}
         <div className="link-text ms-1" onClick={() => dispatch(setScreen('email'))}>
-          {t('begin_now')} 
-        </div> 
+          {t('begin_now')}
+        </div>
       </p>
     </>
   )

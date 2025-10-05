@@ -128,8 +128,8 @@ const VerifyOtpForm = () => {
             />
           </div>
 
-       
-          <p className="margin-b-30">
+
+          <p>
             {t('didnt_receive_the_pin')}{' '}
             <a
               role="button"
@@ -140,7 +140,7 @@ const VerifyOtpForm = () => {
             </a>
           </p>
 
-          <SolidButton loading={isPending} title="verify" type="submit" color="primary" className="w-100 Login-btn" />
+          <SolidButton loading={isPending} title="verify" type="submit" color="primary" className="mb-0 login-btn" />
         </Form>
       )}
     </Formik>

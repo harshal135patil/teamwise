@@ -44,14 +44,10 @@ const TermReviewForm = () => {
   }
   return (
     <>
-      <p className="small">
-        These user terms of service govern your access and use of our online workplace productivity tools and platform.
-        Please read them carefully. Even though you are signing onto an existing workspace, these user terms apply to
-        you—the prospective user reading these words. We are grateful you're here.
-      </p>
+      <p className="small">These user terms of service govern your access and use of our online workplace productivity tools and platform. Please read them carefully. Even though you are signing onto an existing workspace, these user terms apply to you-the prospective user reading these words. We are grateful you're here.</p>
 
-      <div className="teams-data gap-bottom">
-        <span className="text-center  consent-footer">By choosing “I Agree”, you understand and agree to app’s</span>
+      <div className="teams-data gap-bottom text-start">
+        <span className="consent-footer">By choosing “I Agree”, you understand and agree to app's</span>
         <div className="team-link">
           <div className="flex-between gap-2">
             <div className="team-link-text">{t('terms_of_use')}</div>
@@ -65,7 +61,7 @@ const TermReviewForm = () => {
         loading={loading || isPending}
         type="submit"
         color="primary"
-        className="w-100 Login-btn"
+        className="w-100 login-btn"
         onClick={handleSubmit}
       />
     </>

@@ -11,10 +11,10 @@ const ChangePassword: FC<ChangePasswordProps> = ({ onSubmit, isPending }) => {
   const { t } = useTranslation()
 
   return (
-    <div className="password-section mb-4">
-      <div className="section-header d-flex align-items-center justify-content-between">
-        {/* <h6 className="mb-0">{t('change_password')}</h6> */}
-      </div>
+    <div className="password-section">
+      {/* <div className="section-header d-flex align-items-center justify-content-between">
+       <h6 className="mb-0">{t('change_password')}</h6> 
+      </div>*/}
 
       <Formik
         initialValues={{
@@ -27,8 +27,8 @@ const ChangePassword: FC<ChangePasswordProps> = ({ onSubmit, isPending }) => {
       >
         {({ submitForm }) => (
           <div className="mt-3">
-            <Row>
-              <Col md={4}>
+            <Row className='g-3'>
+              <Col md={6}>
                 <TextInput
                   layout="vertical"
                   label={t('old_password')}
@@ -37,7 +37,7 @@ const ChangePassword: FC<ChangePasswordProps> = ({ onSubmit, isPending }) => {
                   placeholder={t('enter_old_password')}
                 />
               </Col>
-              <Col md={4}>
+              <Col md={6}>
                 <TextInput
                   layout="vertical"
                   label={t('new_password')}
@@ -46,7 +46,7 @@ const ChangePassword: FC<ChangePasswordProps> = ({ onSubmit, isPending }) => {
                   placeholder={t('enter_new_password')}
                 />
               </Col>
-              <Col md={4}>
+              <Col md={6}>
                 <TextInput
                   layout="vertical"
                   label={t('confirm_password')}

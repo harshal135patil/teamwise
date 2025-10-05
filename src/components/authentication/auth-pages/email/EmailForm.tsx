@@ -83,7 +83,7 @@ const EmailForm = () => {
             title="login_or_create_team"
             type="submit"
             color="primary"
-            className="w-100 Login-btn margin-b-23"
+            className="w-100 login-btn mb-0"
             loading={loading}
           />
         </Form>

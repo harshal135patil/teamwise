@@ -92,15 +92,15 @@ const SetupProfileForm = () => {
                 //   dispatch(setScreen('customFields'))
                 // }
                 //  else {
-                  // fetchTeams().then(() => {
-                    // if (teamList?.teams?.length) {
-                      dispatch(setScreen('welcome'))
-                    // }
-                    // else {
-                    //   dispatch(setTeamRole(res.teamMemberRole))
-                    //   dispatch(setScreen('webScreen'))
-                    // }
-                  // })
+                // fetchTeams().then(() => {
+                // if (teamList?.teams?.length) {
+                dispatch(setScreen('welcome'))
+                // }
+                // else {
+                //   dispatch(setTeamRole(res.teamMemberRole))
+                //   dispatch(setScreen('webScreen'))
+                // }
+                // })
                 // }
               }
             },
@@ -135,8 +135,8 @@ const SetupProfileForm = () => {
       {() => (
         <Form className="login-form">
           <div className="login-input">
-            <Row className="margin-b-19">
-              <Col>
+            <Row className="g-3 margin-b-19">
+              <Col md="6" xs="12">
                 <TextInput
                   autoFocus
                   layout="vertical"
@@ -148,7 +148,7 @@ const SetupProfileForm = () => {
                   onlyAlphabets={true}
                 />
               </Col>
-              <Col>
+              <Col xs="12" md="6">
                 <TextInput
                   layout="vertical"
                   className="custom-input"
@@ -159,62 +159,70 @@ const SetupProfileForm = () => {
                   onlyAlphabets={true}
                 />
               </Col>
+              <Col xs="12">
+                <TextInput
+                  layout="vertical"
+                  className="custom-input"
+                  placeholder=""
+                  label="email_address"
+                  name="email"
+                  type="text"
+                  readOnly
+                />
+              </Col>
+              <Col xs="12">
+                <PhoneInput xxlClass={3} xxlClass2={9} label="phone" name="phoneNumber" codeName="countryCode" />
+              </Col>
+              <Col xs="12">
+                <TextInput
+                  layout="vertical"
+                  // formGroupClass="margin-b-19"
+                  label="password"
+                  iconProps={{ iconId: 'lock', className: 'form-icon form-mark' }}
+                  name="password"
+                  type={showPassword.password ? 'text' : 'password'}
+                  placeholder="**********"
+                  children={
+                    <div className="password-wrap password-box " onClick={() => handleShowPassword('password')}>
+                      {showPassword.password ? (
+                        <SvgIcon className="icon-eye" iconId="hide-eye" />
+                      ) : (
+                        <SvgIcon className="icon-eye" iconId="show-eye" />
+                      )}
+                    </div>
+                  }
+                />
+              </Col>
+              <Col xs="12">
+                <TextInput
+                  layout="vertical"
+                  // formGroupClass="margin-b-30"
+                  label="confirm_password"
+                  iconProps={{ iconId: 'lock', className: 'form-icon form-mark  ' }}
+                  name="confirmPassword"
+                  type={showPassword.confirm_password ? 'text' : 'password'}
+                  placeholder="**********"
+                  children={
+                    <div className="password-wrap password-box" onClick={() => handleShowPassword('confirm_password')}>
+                      {showPassword.confirm_password ? (
+                        <SvgIcon className="icon-eye" iconId="hide-eye" />
+                      ) : (
+                        <SvgIcon className="icon-eye" iconId="show-eye" />
+                      )}
+                    </div>
+                  }
+                />
+              </Col>
             </Row>
+            <SolidButton
+              loading={createTeamLoading || setupProfileLoading}
+              type="submit"
+              color="primary"
+              className="w-100 login-btn"
+              title="submit"
+            />
           </div>
-          <TextInput
-            layout="vertical"
-            className="custom-input margin-b-19"
-            placeholder=""
-            label="email_address"
-            name="email"
-            type="text"
-            readOnly
-          />
-          <PhoneInput xxlClass={3} xxlClass2={9} label="phone" name="phoneNumber" codeName="countryCode" />
-          <TextInput
-            layout="vertical"
-            formGroupClass="margin-b-19"
-            label="password"
-            iconProps={{ iconId: 'lock', className: 'form-icon form-mark' }}
-            name="password"
-            type={showPassword.password ? 'text' : 'password'}
-            placeholder="**********"
-            children={
-              <div className="password-wrap password-box " onClick={() => handleShowPassword('password')}>
-                {showPassword.password ? (
-                  <SvgIcon className="icon-eye" iconId="hide-eye" />
-                ) : (
-                  <SvgIcon className="icon-eye" iconId="show-eye" />
-                )}
-              </div>
-            }
-          />
 
-          <TextInput
-            layout="vertical"
-            formGroupClass="margin-b-30"
-            label="confirm_password"
-            iconProps={{ iconId: 'lock', className: 'form-icon form-mark  ' }}
-            name="confirmPassword"
-            type={showPassword.confirm_password ? 'text' : 'password'}
-            placeholder="**********"
-            children={
-              <div className="password-wrap password-box" onClick={() => handleShowPassword('confirm_password')}>
-                {showPassword.confirm_password ? (
-                  <SvgIcon className="icon-eye" iconId="hide-eye" />
-                ) : (
-                  <SvgIcon className="icon-eye" iconId="show-eye" />
-                )}
-              </div>
-            }
-          />
-          <SolidButton
-            loading={createTeamLoading || setupProfileLoading}
-            type="submit"
-            color="primary"
-            className="w-100 Login-btn"
-            title="submit"
-          />
         </Form>
       )}
     </Formik>

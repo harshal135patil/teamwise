@@ -23,12 +23,12 @@ const OtpVerification = () => {
     <AuthWrapper bg='otp-screen'>
       <div className="content-title">
         <div className='back-btn-badge' onClick={handleRedirectToMail}>
-          <SvgIcon className="back-btn-icon" iconId="back-arrow-icon"  />
+          <SvgIcon className="back-btn-icon" iconId="back-arrow-icon" />
         </div>
         {/* <span className='back-btn' >Back</span> */}
         <h1>{t('enter_your_otp_to_proceed')}</h1>
       </div>
-      <p className="margin-b-38 w-100">
+      <p className="w-100">
         {t('a_code_has_been_sent_to')}{' '}
         <a className="link-text" href={Href}>
           {email}

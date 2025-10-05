@@ -14,7 +14,7 @@ const CreateTeam = () => {
       </div>
       <p className="w-80 margin-b-30">{t('create_team_subtitle')}</p>
       <CreateTeamForm />
-      <span className="text-center w-100 common-flex custom-subtitle">
+      <span className="text-center w-100 common-flex custom-subtitle flex-wrap">
         {t('looking_for_a_fresh_start')}
         <div className="link-text ms-1" onClick={() => dispatch(setScreen('email'))}>
           {t('begin_now')}

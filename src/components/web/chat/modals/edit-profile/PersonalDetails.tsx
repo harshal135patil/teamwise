@@ -1,6 +1,7 @@
 import { Field, Form, Formik } from 'formik'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
+import { RiCloseLargeLine } from 'react-icons/ri'
 import { Col, FormGroup, Input, Label, Row } from 'reactstrap'
 import { SolidButton } from '../../../../../shared/button/SolidButton'
 import { PhoneInput } from '../../../../../shared/form-fields'
@@ -21,7 +22,7 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
   const { t } = useTranslation()
 
   return (
-    <div className="profile-section mb-4">
+    <div className="profile-section">
       {/* <div className="section-header d-flex align-items-center justify-content-between">
                 <h6 className="mb-0">Personal details</h6>
             </div> */}
@@ -65,20 +66,15 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                   <SvgIcon iconId="camera" className="common-svg-hw" />
                 </label>
                 {hasAvatar && (
-                  <button
-                    type="button"
-                    className="avatar-remove-btn position-absolute"
-                    onClick={onRemoveAvatar}
-                    title="Remove image"
-                  >
-                    ×
+                  <button type="button" className="avatar-remove-btn " onClick={onRemoveAvatar} title="Remove image">
+                    <RiCloseLargeLine />
                   </button>
                 )}
               </div>
               <div className="flex-grow-1">
-                <Row className='g-3'>
+                <Row className="g-3">
                   <Col md={6}>
-                    <FormGroup>
+                    <FormGroup className="no-margin">
                       <Label>First Name</Label>
                       <Field
                         name="first_name"
@@ -93,7 +89,7 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                     </FormGroup>
                   </Col>
                   <Col md={6}>
-                    <FormGroup>
+                    <FormGroup className="no-margin">
                       <Label>Last Name</Label>
                       <Field
                         name="last_name"
@@ -107,33 +103,23 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                       )}
                     </FormGroup>
                   </Col>
-                </Row>
-                <Row className='g-3'>
-                  <Col md={12}>
-                    {/* <FormGroup>
-                                            <Label>Phone</Label>
-                                            <Field
-                                                name="phone"
-                                                as={Input}
-                                                placeholder="Phone Number"
-                                                invalid={!!(errors.phone && touched.phone)}
-                                            />
-                                            {errors.phone && touched.phone && <div className="text-danger small">{errors.phone as string}</div>}
-                                        </FormGroup> */}
-
+                  <Col md={6} className="profile-phone">
                     <PhoneInput xxlClass2={4} user={user} codeName="country_code" name="phone" label={t('phone')} />
-                    <Col xxl={6} xl={8} sm="8" xs={7}>
-                      <div className="account-section">
-                        <div className="account-info">
-                          <SvgIcon iconId="mail-icon" className='mail-info' />
-                          <div className='account-details'>
-                            <p className='mb-0' >{user?.email}</p>
-                          </div>
+                  </Col>
+                  <Col xxl={6} xl={8} sm={8} xs={7}>
+                    <div className="account-section">
+                      <Label>Email</Label>
+                      <div className="account-info">
+                        <SvgIcon iconId="mail-icon" className="mail-info" />
+                        <div className="account-details">
+                          <p className="mb-0">{user?.email}</p>
                         </div>
                       </div>
-                    </Col> 
+                    </div>
                   </Col>
                 </Row>
+                {/* <Row className='g-3'>
+                </Row> */}
               </div>
             </div>
             {/* <div className="account-section">

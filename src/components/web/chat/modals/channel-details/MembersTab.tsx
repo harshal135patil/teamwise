@@ -150,7 +150,7 @@ const MembersTab = ({ handleLeaveChannel }: any) => {
         cancelText="Cancel"
         variant="danger"
         showIcon={true}
-        iconId="user-remove"
+        iconId="login"
       />
     </>
   )

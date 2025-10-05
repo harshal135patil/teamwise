@@ -92,7 +92,7 @@ const DoNotDisturbModal = ({ isOpen, toggle, toggleModal }: DoNotDisturbModalPro
       </div>
 
       <div className="d-flex gap-2 mt-4">
-        <SolidButton title={t('Cancel')} color="secondary" onClick={toggleModal} className="flex-grow-1" />
+        <SolidButton title={t('Cancel')} color="light" onClick={toggleModal} className="flex-grow-1" />
         <SolidButton title={t('DND')} loading={isPending} color="primary" onClick={handleDND} className="flex-grow-1" />
       </div>
     </SimpleModal>

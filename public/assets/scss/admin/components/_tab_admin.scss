@@ -25,11 +25,12 @@
         }
 
         .nav-link {
+          cursor: pointer;
           border: none;
           padding: 3px 15px;
           font-size: 16px;
           font-weight: 500;
-          color: rgba(var(--text-color),1);
+          color: rgba(var(--text-color), 1);
 
           &:focus-visible {
             outline: none;
@@ -37,7 +38,7 @@
           }
 
           .common-svg-btn {
-            stroke: rgba(var(--text-color),1);
+            stroke: rgba(var(--text-color), 1);
           }
 
           &.active {
@@ -45,13 +46,13 @@
 
             .common-svg-btn {
               stroke: rgba(var(--secondary-color), 1);
-            } 
+            }
 
             &::after {
               content: '';
               background-color: rgba(var(--primary-color), 1);
               width: calc(100% - 0px);
-              position: absolute; 
+              position: absolute;
               height: 2px;
               bottom: -8px;
               left: 1px;
@@ -74,10 +75,13 @@
         }
       }
     }
-    .channel-actions { 
+    .channel-actions {
       .common-svg-hw {
         fill: rgba(var(--text-color), 1);
         stroke: unset;
+        body.dark & {
+          fill: rgba(var(--white), 1);
+        }
       }
     }
   }
@@ -119,10 +123,10 @@
           border-radius: 5px;
           width: 336px;
           padding: 10px 44px 10px 20px;
-          border: 1px solid rgba(var(--search-input-color),1);
+          border: 1px solid rgba(var(--search-input-color), 1);
 
           &::placeholder {
-            color: rgba(var(--text-color),1);
+            color: rgba(var(--text-color), 1);
           }
         }
 
@@ -309,7 +313,7 @@
         .member-item {
           .member-actions {
             stroke: rgba(var(--text-color), 1);
-            fill: unset ;
+            fill: unset;
           }
         }
       }

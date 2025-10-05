@@ -51,7 +51,7 @@ export const useSocketHandlers = () => {
 
     const handleReceiveMessage = (newMessage: any) => {
       const currentState = Store.getState().chat
-      const teamState = Store.getState().team;
+      const teamState = Store.getState().team
       const currentSections = currentState?.selectedChatMessages || []
       const currentSelectedChat = currentState?.selectedChat
       const currentUserId = user?.id
@@ -152,7 +152,8 @@ export const useSocketHandlers = () => {
         isMessageForUser = newMessage.recipient_id === currentUserId
       }
 
-      shouldNotify = !teamState.userTeamData.do_not_disturb && isMessageForUser && newMessage.sender_id !== currentUserId
+      shouldNotify =
+        !teamState.userTeamData.do_not_disturb && isMessageForUser && newMessage.sender_id !== currentUserId
 
       if (newMessage.message_type === MessageType.Call) {
         shouldNotify = false
@@ -221,10 +222,17 @@ export const useSocketHandlers = () => {
             ? `${currentSelectedChat?.name || 'Channel'}`
             : `${senderName}`
           const plainPreview = getPlainTextFromContent(newMessage.content).substring(0, 30)
+          const chat = currentState.allChats.find((c) => c.id.toString() === chatId.toString() && c.type === chatType)
           NotificationService.showBrowserNotification(notificationTitle, {
             body: plainPreview,
             icon: notificationIcon,
+            currentSelectedChat: chat,
           })
+        } else {
+          // Tab is visible but user might be in different tab - still highlight
+          if (document.hidden) {
+            NotificationService.startTabHighlight()
+          }
         }
       }
 
@@ -563,5 +571,5 @@ export const useSocketHandlers = () => {
       socket.off(SOCKET.Listeners.Do_Not_Disturb_Updated, handleDndStatusUpdated)
       socket.off(SOCKET.Listeners.Member_Status_Updated, handleMemberStatusUpdated)
     }
-  }, [dispatch, user,userTeamData, selectedChatMessages, selectedChat, queryClient])
+  }, [dispatch, user, userTeamData, selectedChatMessages, selectedChat, queryClient])
 }

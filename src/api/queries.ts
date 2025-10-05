@@ -23,7 +23,7 @@ const queries = {
     useApiGet<TeamListResponse>([KEYS.GET_TEAM], () => get(URL_KEYS.Team.TeamList), { enabled: false }),
 
   useGetDashboard: () =>
-    useApiGet<TeamListResponse>([KEYS.DASHBOARD], () => get(URL_KEYS.Team.Dashboard), { enabled: false }),
+    useApiGet<TeamListResponse>([KEYS.DASHBOARD], () => get(URL_KEYS.Team.Dashboard)),
 
   useGetFindTeam: (params?: Params, options?: any) =>
     useApiGet<FindTeamResponse, Params>([KEYS.FIND_KEY, params], () => get(URL_KEYS.Team.FindTeam, params), {
@@ -170,6 +170,7 @@ const queries = {
         searchParams?.scope,
         searchParams?.channel_id,
         searchParams?.recipient_id,
+        searchParams?.sender_id,
       ],
       queryFn: async ({ pageParam = 0 }) => {
         const response: any = await get(URL_KEYS.Chat.SearchMessages, {
@@ -177,6 +178,7 @@ const queries = {
           scope: searchParams?.scope, // "channel" or "dm"
           channel_id: searchParams?.scope === 'channel' ? searchParams?.channel_id : null,
           recipient_id: searchParams?.scope === 'dm' ? searchParams?.recipient_id : null,
+          sender_id: searchParams?.sender_id || null,
           limit: searchParams?.limit || 20,
           offset: pageParam,
         })

@@ -13,7 +13,7 @@ const Header = () => {
   const dispatch = useDispatch()
 
   return (
-    <div className={`page-header ${!isSidebarOpen ? 'close_icon' : ''}`}>
+    <div className={`page-header ${isSidebarOpen ? 'close_icon' : ''}`}>
       <Row className="header-wrapper m-0">
         <div className="nav-right">
           <div className="toggle-sidebar">

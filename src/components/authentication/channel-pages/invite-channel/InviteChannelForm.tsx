@@ -5,7 +5,7 @@ import { TextInput } from '../../../../shared/form-fields'
 import { emailSchema } from '../../../../utils/validation-schemas'
 
 const InviteChannelForm = () => {
-  const handleEmailCheck = async () => {}
+  const handleEmailCheck = async () => { }
   const { t } = useTranslation()
 
   return (
@@ -33,7 +33,7 @@ const InviteChannelForm = () => {
             />
           </div>
 
-          <SolidButton title="next" type="submit" color="primary" className="w-100 Login-btn" />
+          <SolidButton title="next" type="submit" color="primary" className="w-100 login-btn" />
 
           <div>
             <p className="link-text">{t('skip')}</p>

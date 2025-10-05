@@ -57,10 +57,18 @@ function AppContent() {
   useEffect(() => {
     const handleResize = () => {
       const width = window.innerWidth
-      if (width <= 991) dispatch(toggleSidebar(false))
+      // if (width <= 991) dispatch(toggleSidebar(false))
       dispatch(setSidebarToggle(width >= 768))
       dispatch(setToolSidebarToggle(width >= 768))
-      dispatch(toggleSidebar(width >= 1200))
+      // dispatch(toggleSidebar(width >= 1200))
+      if (width <= 1200) {
+        dispatch(toggleSidebar(true))
+      }
+      if (width <= 992) {
+        dispatch(toggleSidebar(true))
+      } else {
+        dispatch(toggleSidebar(false))
+      }
     }
 
     handleResize()

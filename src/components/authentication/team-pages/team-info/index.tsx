@@ -110,7 +110,7 @@ const TeamInfo = () => {
               </Row>
             </div>
 
-            <SolidButton type="submit" color="primary" className="w-100 Login-btn" title="next" />
+            <SolidButton type="submit" color="primary" className="w-100 login-btn" title="next" />
 
             <div>
               <div className="recover-ease">{t('remind_me_later')}</div>
