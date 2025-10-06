@@ -1,5 +1,6 @@
 export const KEYS = {
   ALL_TEAMS: 'all-teams',
+  GET_CURRENT_TEAM: 'get-current-team',
   ALL_USERS: 'all-users',
   CHECK_EMAIL: 'check-email',
   CREATE_CHANNEL: 'create-channel',
@@ -22,6 +23,7 @@ export const KEYS = {
   SETTINGS: 'settings',
   SETUP_PROFILE: 'setup-profile',
   TEAM_STATUS: 'team-status',
+  TEAM_UPDATE: 'team-update',
   TEAM_SETTING: 'team-setting',
   TEAM_SETTING_UPDATE: 'team-setting-update',
   USER: 'user-details',

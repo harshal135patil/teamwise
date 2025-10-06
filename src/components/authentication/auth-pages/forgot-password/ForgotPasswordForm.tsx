@@ -31,7 +31,13 @@ const ForgotPasswordForm = () => {
   }
 
   return (
-    <Formik initialValues={{ email: checkEmail || '' }} validationSchema={emailSchema} onSubmit={handleSubmit}>
+    <Formik
+      initialValues={{ email: checkEmail || '' }}
+      validationSchema={emailSchema}
+      onSubmit={handleSubmit}
+      validateOnBlur={false}
+      validateOnChange={false}
+    >
       {() => (
         <Form className="login-form">
           <TextInput
@@ -43,7 +49,13 @@ const ForgotPasswordForm = () => {
             type="email"
             placeholder="Enter your email"
           />
-          <SolidButton loading={isPending} title="send" type="submit" color="primary" className="w-100 login-btn" />
+          <SolidButton
+            loading={isPending}
+            title="send"
+            type="submit"
+            color="primary"
+            className="w-100 login-btn mt-3"
+          />
         </Form>
       )}
     </Formik>

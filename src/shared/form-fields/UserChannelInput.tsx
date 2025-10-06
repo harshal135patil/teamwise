@@ -233,14 +233,15 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
     console.log('🚀 ~ UserChannelSelector ~ option:', option)
     const isChannel = option.data?.type === 'channel'
     return (
-      <div className="d-flex align-items-center ">
+      <div className="d-flex align-items-center">
         <div className="me-2">
           <div
             className="rounded-circle text-white flex-center"
             style={{
-              width: '24px',
-              height: '24px',
-              fontSize: '10px',
+              width: 'calc(24px + (28 - 24) * ((100vw - 320px) / (1920 - 320)))',
+              minWidth: 'calc(24px + (28 - 24) * ((100vw - 320px) / (1920 - 320)))',
+              height: 'calc(24px + (28 - 24) * ((100vw - 320px) / (1920 - 320)))',
+              fontSize: '14px',
               backgroundColor: option.data?.profile_color ? option.data?.profile_color : '#5579F8',
             }}
           >
@@ -267,7 +268,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
           </div>
         </div>
         <div>
-          <div className="fw-medium">{option.label.replace(/^#/, '')}</div>
+          <div className="fw-medium lh-1">{option.label.replace(/^#/, '')}</div>
           {!isChannel && option.data?.email && <small className="text-muted">{option.data.email}</small>}
         </div>
       </div>

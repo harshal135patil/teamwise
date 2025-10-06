@@ -4,10 +4,10 @@ import { SvgIcon } from '../../../../shared/icons'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setSidebarToggle } from '../../../../store/slices/admin/layoutSlice'
 import ChannelDetailsModal from '../modals/channel-details'
-import HeaderInfo from './HeaderInfo'
-import Calling from './widgets/Calling'
-import Mute from './widgets/Mute'
-import Search from './widgets/Search'
+import HeaderInfo from './ChatInformation'
+import Calling from './Calling'
+import Search from './Search'
+import Mute from './Mute'
 
 const ChatHeader = () => {
   const { selectedChat } = useAppSelector((store) => store.chat)

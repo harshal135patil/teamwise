@@ -30,9 +30,9 @@ const WelcomeTeam = () => {
               <Image src="/logo/logo.png" alt="ChatLogo" />
             </div>
             <div className="content-title">
-              <h1>{t('great_to_see_you')} – welcome!</h1>
+              <h1>{t('great_to_see_you')} - welcome!</h1>
             </div>
-            <p>{t('choose_a_team_below_to_get_back_to_working_with_your_team')}</p>
+            <p className='w-100'>{t('choose_a_team_below_to_get_back_to_working_with_your_team')}</p>
             <p className="mb-2">
               {t('teams_for')}{' '}
               <a href={Href} className="email-text">
@@ -40,16 +40,16 @@ const WelcomeTeam = () => {
               </a>
             </p>
             <WelcomeTeamForm />
-            <span className="text-center w-100 common-flex custom-subtitle flex-wrap">
+            <span className="text-center w-100 common-flex custom-subtitle flex-wrap fs-16">
               {t('looking_for_a_fresh_start')}
               <div className="link-text ms-1" onClick={() => dispatch(setScreen('email'))}>
                 {t('begin_now')}
               </div>
             </span>
-            <span className="text-center w-100 common-flex custom-subtitle flex-wrap">
+            <span className="text-center w-100 common-flex custom-subtitle flex-wrap fs-16">
               Want to add or join new team?
               <div className="link-text ms-1" onClick={handleJoinAddTeam}>
-                {t('add or join')}
+                {t('Add or Join')}
               </div>
             </span>
           </div>

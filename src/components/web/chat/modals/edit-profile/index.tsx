@@ -6,7 +6,7 @@ import { mutations, queries } from '../../../../../api'
 import { ImageBaseUrl } from '../../../../../constants'
 import { ConfirmModal, SimpleModal } from '../../../../../shared/modal'
 import TabHeader from '../../../../../shared/tab/TabHeader'
-import { useAppSelector } from '../../../../../store/hooks'
+import { useAppDispatch, useAppSelector } from '../../../../../store/hooks'
 import { EditProfileFormValues, UpdatePasswordFormValues } from '../../../../../types'
 import { EditProfileModalProps } from '../../../../../types/common'
 import { toaster } from '../../../../../utils/custom-functions'
@@ -15,6 +15,7 @@ import { safeJsonParse } from '../../../utils/custom-functions'
 import ChangePassword from './ChangePassword'
 import PersonalDetails from './PersonalDetails'
 import UserCustomFields from './UserCustomFields'
+import { selectChat, setAllChats } from '../../../../../store/slices/chatSlice'
 
 const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
   const { refetch } = queries.useGetUserDetails()
@@ -28,6 +29,8 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
   const { previewUrl: avatarPreview, handleFileSelect, clearPreview, setPreviewUrl } = useImagePreview()
   const [activeTab, setActiveTab] = useState('1')
   const [confirmRemoveMemberOpen, setConfirmRemoveMemberOpen] = useState(false)
+  const dispatch = useAppDispatch()
+  const { selectedChat, allChats } = useAppSelector((store) => store.chat)
 
   // Safely parse member custom fields (may be null or JSON string or object)
   const rawCustomField = (userTeamData as any)?.custom_field as unknown
@@ -96,7 +99,11 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
   }, [clearPreview])
 
   const handleRemoveAvatar = () => {
-    setConfirmRemoveMemberOpen(true)
+    if (user.avatar) {
+      setConfirmRemoveMemberOpen(true)
+    } else {
+      confirmRemoveAvatar()
+    }
   }
 
   const handleProfileSubmit = useCallback(
@@ -120,6 +127,14 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
             refetch()
             toggle()
             resolve()
+            if (selectedChat.id === user.id) {
+              dispatch(selectChat({ ...selectedChat, ...response.user }))
+            }
+            const foundChat = allChats.find((chat) => chat.id == user.id)
+            if (foundChat) {
+              const updatedChats = allChats.map((item) => (item.id == user.id ? { ...item, ...response?.user } : item))
+              dispatch(setAllChats(updatedChats))
+            }
           },
           onError: (err: any) => {
             toast.error(err.message || 'Failed to update profile')
@@ -206,7 +221,7 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
           </TabPane>
           {hasOtherDetails && (
             <TabPane tabId="3">
-              <UserCustomFields customFieldValues={customFieldValues} />
+              <UserCustomFields customFieldValues={customFieldValues} toggle={toggle} />
             </TabPane>
           )}
         </TabContent>
@@ -228,11 +243,11 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
         onConfirm={confirmRemoveAvatar}
         title="Remove Profile Picture"
         subtitle={`Are you sure you want to remove profile picture.`}
-        confirmText="Remove Member"
+        confirmText="Remove"
         cancelText="Cancel"
         variant="danger"
         showIcon={true}
-        iconId="user-remove"
+        iconId="edit-profile"
       />
     </>
   )

@@ -265,7 +265,6 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
   )
 
   return (
-    // <MessageWrapper {...props}>
     <div className='call-width'>
       <div
         className={`call-message ${getCallStatusClass()} ${shouldShowJoinButton ? 'clickable' : ''}`}
@@ -286,7 +285,6 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
         {message?.created_at && format(new Date(message.created_at), 'hh:mm a')}
       </span>
     </div>
-    // </MessageWrapper>
   )
 }
 

@@ -1,14 +1,16 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { queries } from '../../../../../api'
-import { Channel } from '../../../../../constants'
-import { SvgIcon } from '../../../../../shared/icons'
-import { useAppDispatch, useAppSelector } from '../../../../../store/hooks'
-import { setSearchInput } from '../../../../../store/slices/shortCutKeySlice'
-import { Message } from '../../../../../types/common'
-import { getPlainTextFromMessage } from '../../../../../utils'
-import { useGlobalRedirect } from '../../../../../utils/hooks/useGlobalRedirect'
+import { queries } from '../../../../api'
+import { Channel } from '../../../../constants'
+import { SvgIcon } from '../../../../shared/icons'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
+import { setSearchInput } from '../../../../store/slices/shortCutKeySlice'
+import { Message } from '../../../../types/common'
+import { getPlainTextFromMessage } from '../../../../utils'
+import { useGlobalRedirect } from '../../../../utils/hooks/useGlobalRedirect'
+import { useTranslation } from 'react-i18next'
 
 const Search = () => {
+  const { t } = useTranslation()
   const { selectedChat } = useAppSelector((store) => store.chat)
   const dispatch = useAppDispatch()
   const { searchInput } = useAppSelector((state) => state.shortCutKey)
@@ -128,7 +130,7 @@ const Search = () => {
                 ref={searchInputRef}
                 className="search-input form-control-plaintext w-100"
                 type="text"
-                placeholder="Search anything .."
+                placeholder={t('search_anything')}
                 name="q"
                 autoFocus={searchInput}
                 value={searchTerm}
@@ -147,7 +149,7 @@ const Search = () => {
         {searchInput && debouncedSearchTerm.length > 0 && (
           <div className="search-results-dropdown">
             {/* Loading State */}
-            {isSearchLoading && <div className="loading">Searching...</div>}
+            {isSearchLoading && <div className="loading">{t('searching')}</div>}
 
             {/* Results */}
             {searchResults && searchResults?.pages?.length > 0 ? (
@@ -162,7 +164,7 @@ const Search = () => {
                           onClick={() => handleResultClick(message)}
                         >
                           <div className="message-header">
-                            <span className="sender-name">{message.sender?.name || 'You'}</span>
+                            <span className="sender-name">{message.sender?.name || t('you')}</span>
                             <span className="message-time">{formatDate(message.created_at)}</span>
                           </div>
                           <div className="message-content">
@@ -171,7 +173,7 @@ const Search = () => {
                         </div>
                       ))
                     ) : (
-                      <div className="no-results">No messages found.</div>
+                      <div className="no-results">{t('no_messages_found')}</div>
                     )}
                   </Fragment>
                 ))}
@@ -181,12 +183,12 @@ const Search = () => {
                     onClick={() => fetchNextPage()}
                     disabled={isFetchingNextPage}
                   >
-                    {isFetchingNextPage ? 'Loading...' : 'Load More'}
+                    {isFetchingNextPage ? t('loading') : t('load_more')}
                   </button>
                 )}
               </>
             ) : (
-              !isSearchLoading && <div className="no-results">No messages found.</div>
+              !isSearchLoading && <div className="no-results">{t('no_messages_found')}</div>
             )}
           </div>
         )}

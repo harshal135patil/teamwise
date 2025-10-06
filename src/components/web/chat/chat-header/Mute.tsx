@@ -1,12 +1,14 @@
 import { useState } from 'react'
-import { mutations } from '../../../../../api'
-import { Channel, DM } from '../../../../../constants'
-import { SvgIcon } from '../../../../../shared/icons'
-import { useAppDispatch, useAppSelector } from '../../../../../store/hooks'
-import { unmuteChat } from '../../../../../store/slices/chatSlice'
-import MuteChatModal from '../../modals/MuteChatModal'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
+import { mutations } from '../../../../api'
+import { unmuteChat } from '../../../../store/slices/chatSlice'
+import { Channel, DM } from '../../../../constants'
+import { SvgIcon } from '../../../../shared/icons'
+import MuteChatModal from '../modals/MuteChatModal'
+import { useTranslation } from 'react-i18next'
 
 const Mute = () => {
+  const { t } = useTranslation()
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { user } = useAppSelector((store) => store.auth)
   const dispatch = useAppDispatch()
@@ -40,7 +42,7 @@ const Mute = () => {
         <button
           className="settings mute-chat "
           onClick={selectedChat.is_muted ? handleUnmuteClick : handleMuteClick}
-          title={selectedChat.is_muted ? 'Unmute chat' : 'Mute chat'}
+          title={selectedChat.is_muted ? t('unmute_chat') : t('mute_chat')}
         >
           <SvgIcon className="fill-none" iconId={selectedChat.is_muted ? 'unmute' : 'mute-chat'} />
         </button>

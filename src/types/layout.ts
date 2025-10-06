@@ -1,4 +1,3 @@
-// File 3
 export interface MenuItem {
   title: string
   lanClass?: string

@@ -431,25 +431,15 @@ export interface FieldFormatOptions {
   // Status
   statusMap?: Record<string, string>
   statusSwitch?: {
-    /** The value that represents the active/on state (default: 'active') */
     activeValue?: string | boolean | number
-    /** The value that represents the inactive/off state (default: 'inactive') */
     inactiveValue?: string | boolean | number
-    /** Label to display when in active state */
     activeLabel?: string
-    /** Label to display when in inactive state */
     inactiveLabel?: string
-    /** Custom onChange handler - if not provided, will trigger default onActionPerform */
     onChange?: (row: any, newStatus: boolean) => void
-    /** Additional CSS class for the switch container */
     className?: string
-    /** Size variant of the switch */
     size?: 'sm' | 'md' | 'lg'
-    /** Color when active (default: primary) */
     activeColor?: string
-    /** Color when inactive (default: secondary) */
     inactiveColor?: string
-    /** Disables the switch if true */
     disabled?: boolean
 
     actionMap?: {
@@ -457,7 +447,6 @@ export interface FieldFormatOptions {
       activate: string
     }
   }
-  // TextProfile
   length?: number
 }
 
@@ -478,6 +467,7 @@ export interface CommonTableProps<T> {
   setSearchText?: any
   handleSetSearch?: any
   customDataList?: string
+  hasChecks?: boolean
 }
 
 export interface PerPageProps {
@@ -554,16 +544,16 @@ export interface AcknowledgementModalProps {
 
 export interface ModalAction {
   text?: string
-  title?: string // For translation key
+  title?: string
   onClick: () => void | Promise<void>
-  color?: string // Using 'color' to match SolidButton
+  color?: string 
   disabled?: boolean
   loading?: boolean
   className?: string
-  autoClose?: boolean // Auto close modal after action
-  confirmRequired?: boolean // Require confirmation before executing
+  autoClose?: boolean
+  confirmRequired?: boolean 
   confirmText?: string
-  icon?: string // Icon support from SolidButton
+  icon?: string 
   iconClass?: string
   type?: 'button' | 'submit' | 'reset'
 }
@@ -572,49 +562,30 @@ export interface SimpleModalProps {
   isOpen: boolean
   onClose: () => void
   subtitle?: string | ReactNode
-  // Content
   title?: string | ReactNode
   children: ReactNode
-
-  // Actions
   actions?: ModalAction[]
-
-  // Appearance
-  size?: 'sm' | 'md' | 'lg' | 'xl'
   centered?: boolean
   scrollable?: boolean
   fullscreen?: boolean
-
-  // Behavior
   closable?: boolean
   closeOnBackdrop?: boolean
   closeOnEscape?: boolean
   autoFocus?: boolean
   returnFocusAfterClose?: boolean
-
-  // Loading state
   loading?: boolean
   loadingText?: string
-
-  // Styling
   className?: string
   headerClassName?: string
   bodyClassName?: string
   footerClassName?: string
   modalClassName?: string
-
-  // Events
   onOpened?: () => void
   onClosed?: () => void
-
-  // Accessibility
-  ariaLabel?: string
+  ariaLabel?: string,
+  size?: 'sm' | 'md' | 'lg' | 'xl'
   ariaDescribedBy?: string
-
-  // Footer layout
   footerJustify?: 'start' | 'center' | 'end' | 'between' | 'around'
-
-  // Animation
   fade?: boolean
   backdropTransition?: object
   modalTransition?: object

@@ -2,24 +2,23 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from 'reactstrap'
 import { mutations, queries } from '../../../../../api'
+import { STORAGE_KEYS, UserTeamStatus } from '../../../../../constants'
 import { SvgIcon } from '../../../../../shared/icons'
-import { getInitials, getStorage } from '../../../../../utils'
+import ChatAvatar from '../../../../../shared/image/ChatAvatar'
 import { ConfirmModal } from '../../../../../shared/modal'
 import { useAppDispatch, useAppSelector } from '../../../../../store/hooks'
-import { logout } from '../../../../../store/slices/authSlice'
 import { setSidebarToggle, setToolSidebarToggle } from '../../../../../store/slices/admin/layoutSlice'
-import { Team } from '../../../../../types'
+import { logout } from '../../../../../store/slices/authSlice'
 import { setTeam } from '../../../../../store/slices/teamSlice'
-import { STORAGE_KEYS } from '../../../../../constants'
-import ChatAvatar from '../../../../../shared/image/ChatAvatar'
+import { Team } from '../../../../../types'
+import { getInitials, getStorage } from '../../../../../utils'
 
 const UserProfile = () => {
   const { user } = useAppSelector((store) => store.auth)
-  const { userTeamData } = useAppSelector((store) => store.team)
+  const { userTeamData, team } = useAppSelector((store) => store.team)
   const { toolSidebarToggle } = useAppSelector((store) => store.admin_layout)
   const { mutate: leaveTeam } = mutations.useLeaveTeam()
   const { data, refetch } = queries.useGetTeamList()
-  const { team } = useAppSelector((store) => store.team)
   const { t } = useTranslation()
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false)
@@ -34,7 +33,7 @@ const UserProfile = () => {
       {
         onSuccess: async () => {
           const { data: updatedData } = await refetch()
-          const activeTeams = updatedData?.teams?.filter((team: any) => team.status === 'active') || []
+          const activeTeams = updatedData?.teams?.filter((team: any) => team.status === UserTeamStatus.Active) || []
           if (activeTeams.length > 0) {
             dispatch(setTeam(activeTeams[0]))
             window.location.reload()
@@ -86,7 +85,7 @@ const UserProfile = () => {
                 </div>
                 {/* <div className="status">Available</div> */}
               </DropdownToggle>
-              <DropdownMenu bottom className="team-dropdown">
+              <DropdownMenu className="team-dropdown">
                 <div className="my-profile">
                   <div className="position-relative d-md-block d-none">
                     <ChatAvatar data={user} name={user} customClass="avatar" />
@@ -103,7 +102,9 @@ const UserProfile = () => {
                     key={team.id}
                     className={`team-data team-btn ${team?.id == userTeamData?.team_id ? 'active' : ''}`}
                     onClick={
-                      team.id !== userTeamData?.team_id && team.status == 'active' ? () => switchTeam(team) : undefined
+                      team.id !== userTeamData?.team_id && team.status == UserTeamStatus.Active
+                        ? () => switchTeam(team)
+                        : undefined
                     }
                   >
                     <div className="team-des">
@@ -116,7 +117,7 @@ const UserProfile = () => {
                           {team.memberCount} {team.memberCount > 1 ? t('members') : t('member')}
                         </span>
                       </div>
-                      {team.status == 'active' && (
+                      {team.status == UserTeamStatus.Active && (
                         <SvgIcon
                           iconId="log-out"
                           className="common-svg-hw log-out"

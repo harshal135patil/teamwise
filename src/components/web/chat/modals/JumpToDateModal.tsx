@@ -46,7 +46,7 @@ const JumpToDateModal = ({ isOpen, onClose, forceScrollToBottom }: DateJumpModal
   }
 
   return (
-    <SimpleModal isOpen={isOpen} onClose={onClose} title="Select a date to jump to" size="md">
+    <SimpleModal className="calender-modal" isOpen={isOpen} onClose={onClose} title="Select a date to jump to" size="md">
       <div className="calendar-container">
         <DatePicker
           showMonthDropdown

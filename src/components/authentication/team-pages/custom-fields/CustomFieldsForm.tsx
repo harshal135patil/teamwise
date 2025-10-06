@@ -11,6 +11,7 @@ import { CustomField } from '../../../../types'
 import { toaster } from '../../../../utils/custom-functions'
 import { yupObject } from '../../../../utils/validation-schemas'
 import { safeJsonParse } from '../../../web/utils/custom-functions'
+import { stringify } from '../../../../utils'
 
 interface CustomFieldFormProps {
   onSubmit: (values: Record<string, string | string[]>) => void
@@ -90,11 +91,11 @@ const CustomFieldForm: FC<CustomFieldFormProps> = ({ onSubmit }) => {
     <Formik<FormValues>
       initialValues={initialValues}
       validationSchema={validationSchema}
-      validateOnChange
-      validateOnBlur
+      validateOnBlur={false}
+      validateOnChange={false}
       onSubmit={(values, { setSubmitting }) => {
         try {
-          const payload = { value: JSON.stringify(values) }
+          const payload = { value:stringify(values) }
           updateCustomFields(payload, {
             onSuccess: () => {
               onSubmit(values)
@@ -153,9 +154,7 @@ const CustomFieldForm: FC<CustomFieldFormProps> = ({ onSubmit }) => {
                           }
                           touched={(touched as FormikTouched<FormValues>)[field.field_name]}
                           showAddButton={field?.is_user_add_value}
-                          onAddClick={(option) =>
-                            handleAddCustomValue(field.field_name, String(option?.value || ''))
-                          }
+                          onAddClick={(option) => handleAddCustomValue(field.field_name, String(option?.value || ''))}
                           noOptionsMessage={() =>
                             field?.is_user_add_value ? 'Type to add new option' : 'No options available'
                           }

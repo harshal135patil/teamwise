@@ -5,12 +5,18 @@ import { ROUTES } from './routes'
 import { KEYS } from './keys'
 import { CHAT_CONSTANTS } from './web'
 import { SOCKET } from './socket'
+import { FALLBACKS } from './fallback'
 
 export const Href: string = '#Javascript'
 export const ImagePath: string = '/assets/images'
 export const ImageBaseUrl = import.meta.env.VITE_STORAGE_URL
 export const Channel = 'channel'
 export const DM = 'dm'
+
+export enum ChatType {
+  Channel = 'channel',
+  DM = 'dm',
+}
 
 export enum RoleType {
   Admin = 'admin',
@@ -28,6 +34,20 @@ export enum ChannelRole {
   Admin = 'admin',
   User = 'user',
   Member = 'member',
+}
+
+export enum UserAvailabilityStatus {
+  Online = 'online',
+  Offline = 'offline',
+  Away = 'away',
+}
+
+export enum UserTeamStatus {
+  Active = 'active',
+  Deactivated = 'deactivated',
+  Requested = 'requested',
+  Rejected='rejected',
+  Joined= 'joined'
 }
 
 export enum MessageType {
@@ -50,4 +70,4 @@ export enum MessageType {
   Reminder = 'reminder',
 }
 
-export { HTTP_STATUS, URL_KEYS, STORAGE_KEYS, ROUTES, KEYS, CHAT_CONSTANTS, SOCKET }
+export { HTTP_STATUS, URL_KEYS, STORAGE_KEYS, ROUTES, KEYS, CHAT_CONSTANTS, SOCKET,FALLBACKS }

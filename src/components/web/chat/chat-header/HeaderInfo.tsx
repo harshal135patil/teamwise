@@ -13,7 +13,6 @@ import { safeJsonParse } from '../../utils/custom-functions'
 const HeaderInfo = ({ setDetailModal }: any) => {
   const { selectedChat, mutedChats } = useAppSelector((store) => store.chat)
   const customFields = safeJsonParse(selectedChat.custom_field)
-  console.log('🚀 ~ HeaderInfo ~ customFields:', customFields)
   const { userStatus } = useAppSelector((store) => store.userStatus)
   const { user } = useAppSelector((store) => store.auth)
   const userStatusData = selectedChat?.id ? userStatus[selectedChat.id] : { status: 'offline', lastSeen: null }

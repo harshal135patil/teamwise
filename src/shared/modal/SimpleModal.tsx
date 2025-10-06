@@ -145,7 +145,7 @@ const SimpleModal: FC<SimpleModalProps> = ({
           }
         >
           <div className="modal-title-container">
-            {title && <h4 className="modal-title mb-0">{title}</h4>}
+            {title && <h4>{title}</h4>}
 
             {subtitle && (
               <p className="modal-subtitle text-muted mb-0 mt-1" style={{ fontSize: '0.875rem' }}>

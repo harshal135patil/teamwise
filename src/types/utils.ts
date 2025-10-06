@@ -1,5 +1,3 @@
-// File 6
-
 import { RefObject } from 'react'
 import { ChatItem } from './components/chat'
 

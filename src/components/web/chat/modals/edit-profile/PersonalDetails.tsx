@@ -41,6 +41,8 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
         })}
         enableReinitialize
         onSubmit={onSubmit}
+        validateOnBlur={false}
+        validateOnChange={false}
       >
         {({ values, errors, touched, submitForm }) => (
           <Form>
@@ -106,8 +108,8 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                   <Col md={6} className="profile-phone">
                     <PhoneInput xxlClass2={4} user={user} codeName="country_code" name="phone" label={t('phone')} />
                   </Col>
-                  <Col xxl={6} xl={8} sm={8} xs={7}>
-                    <div className="account-section">
+                  <Col md={6}>
+                    <div className="account-section no-margin">
                       <Label>Email</Label>
                       <div className="account-info">
                         <SvgIcon iconId="mail-icon" className="mail-info" />
@@ -130,7 +132,7 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                 </div>
               </div>
             </div> */}
-            <div className="d-flex justify-content-end mt-3">
+            <div className="preferences-btn-box">
               <SolidButton
                 loading={isPending}
                 title={t('save')}

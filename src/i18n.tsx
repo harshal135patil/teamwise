@@ -199,6 +199,10 @@ i18n
           email_preferences: 'Email Preferences',
           specify_another_parent_value: 'Specify another parent value',
           active: 'Active',
+          team_name: 'Team name',
+          enter_team_name: 'Enter team name',
+          team_profile_updated_successfully: 'Team profile updated successfully',
+          team_profile: 'Team profile',
           rejected: 'Rejected',
           invitations_member: 'Invitations Member',
           manage_permission_settings_to_invite_members_in_this_Iteam:
@@ -320,6 +324,7 @@ i18n
           manage_custom_fields: 'Manage Custom Fields',
           created_at: 'Created At',
           joined_at: 'Joined At',
+          request_id: 'Request ID',
           display_name: 'Display Name',
           created_by: 'Created By',
           user_status_updated_successfully: 'User status updated successfully',
@@ -350,6 +355,56 @@ i18n
           member_can_create_channel_helper: 'Allow all team members to create new channels',
           public_channel_creation_helper: 'Set who can create visible channels for all team members',
           private_channel_creation_helper: 'Define who can create invite-only channels for restricted access',
+          date: 'Date',
+          id: 'ID',
+          join_date: 'Join Date',
+          request_approved_successfully: 'Request Approved Successfully',
+          request_rejected_successfully: 'Request Rejected Successfully',
+          something_went_wrong: 'Something went wrong',
+
+          // Chat Header i18n variables
+          muted: 'Muted',
+          online: 'Online',
+          away: 'Away',
+          away_since: 'Away since',
+          last_seen: 'Last seen',
+          offline: 'Offline',
+          me: 'ME',
+          channel: 'Channel',
+          image: 'image',
+
+          // Search component i18n variables
+          search_anything: 'Search anything ..',
+          searching: 'Searching...',
+          no_messages_found: 'No messages found.',
+          loading: 'Loading...',
+          load_more: 'Load More',
+          you: 'You',
+
+          // Mute component i18n variables
+          unmute_chat: 'Unmute chat',
+          mute_chat: 'Mute chat',
+
+          // Calling component i18n variables
+          start_video_call: 'Start video call',
+          start_audio_call: 'Start audio call',
+          video_calls: 'Video Calls',
+          audio_calls: 'Audio Calls',
+          call_screen_sharing: 'Call Screen Sharing',
+          maximum_message_length: 'Maximum Message Length',
+          audio_messages: 'Audio Messages',
+          // Message Actions i18n variables
+          pin: 'Pin',
+          unpin: 'Unpin',
+          favorite: 'Favorite',
+          unfavorite: 'Unfavorite',
+          copy: 'Copy',
+          forward: 'Forward',
+          read_by: 'Read By',
+          delete_message: 'Delete Message?',
+          action_cannot_be_undone: 'This action cannot be undone.',
+          forward_to: 'Forward to...',
+          message_cannot_be_deleted: 'This message cannot be deleted',
         },
       },
       cn: {
@@ -514,6 +569,46 @@ i18n
           want_to_pick_up_where_you_left_off: '是否想从上次停下的地方继续？',
           webhooks: 'Webhooks',
           yes: '是',
+
+          // Chat Header i18n variables - Chinese
+          muted: '已静音',
+          online: '在线',
+          away: '离开',
+          away_since: '离开时间',
+          last_seen: '最后上线',
+          offline: '离线',
+          me: '我',
+          channel: '频道',
+          image: '图片',
+
+          // Search component i18n variables - Chinese
+          search_anything: '搜索任何内容 ..',
+          searching: '搜索中...',
+          no_messages_found: '未找到消息。',
+          loading: '加载中...',
+          load_more: '加载更多',
+          you: '您',
+
+          // Mute component i18n variables - Chinese
+          unmute_chat: '取消静音',
+          mute_chat: '静音',
+
+          // Calling component i18n variables - Chinese
+          start_video_call: '开始视频通话',
+          start_audio_call: '开始语音通话',
+
+          // Message Actions i18n variables - Chinese
+          pin: '置顶',
+          unpin: '取消置顶',
+          favorite: '收藏',
+          unfavorite: '取消收藏',
+          copy: '复制',
+          forward: '转发',
+          read_by: '已读',
+          delete_message: '删除消息？',
+          action_cannot_be_undone: '此操作无法撤销。',
+          forward_to: '转发到...',
+          message_cannot_be_deleted: '无法删除此消息',
         },
       },
       ae: {

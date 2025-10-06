@@ -22,7 +22,7 @@ const PhoneInput = ({ label, name, codeName, formGroupClass = '', xxlClass = 2, 
   const selectedCode = countryCodeOptions.find((opt) => opt.value === codeField.value)
 
   return (
-    <FormGroup className={`${formGroupClass} text-start mb-0`}>
+    <FormGroup className={`${formGroupClass} text-start no-margin`}>
       {label && <Label>{t(label)}</Label>}
       <Row className="g-md-3 g-2">
         <Col xxl={xxlClass} xl={4} sm={4} xs={5}>

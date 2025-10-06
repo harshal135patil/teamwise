@@ -7,6 +7,7 @@ export interface EditProfileFormValues {
   avatar?: string
 }
 
+
 export interface EditProfileProps {
   profileImageFile: File | null
 }

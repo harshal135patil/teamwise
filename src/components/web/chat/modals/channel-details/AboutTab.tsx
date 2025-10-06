@@ -9,6 +9,7 @@ import { setCurrentChannel, setCurrentUserRoleInChannel } from '../../../../../s
 import { updateChatName } from '../../../../../store/slices/chatSlice'
 import { ChannelMember } from '../../../../../types'
 import { useImagePreview } from '../../../../../utils/hooks'
+import { RiCloseLargeLine } from 'react-icons/ri'
 
 const AboutTab = ({ detailsModal, handleLeaveChannel }: any) => {
   const { selectedChat } = useAppSelector((store) => store.chat)
@@ -196,7 +197,7 @@ const AboutTab = ({ detailsModal, handleLeaveChannel }: any) => {
                   onClick={handleRemoveAvatar}
                   title="Remove image"
                 >
-                  x
+                   <RiCloseLargeLine />
                 </button>
               )}
             </>
@@ -251,7 +252,7 @@ const AboutTab = ({ detailsModal, handleLeaveChannel }: any) => {
               <button className="btn btn-primary btn-sm" onClick={handleSaveChannelInfo} disabled={!editedName.trim()}>
                 Save
               </button>
-              <button className="btn btn-outline-secondary btn-sm" onClick={handleCancelEdit}>
+              <button className="btn btn-outline-primary btn-sm" onClick={handleCancelEdit}>
                 Cancel
               </button>
             </>

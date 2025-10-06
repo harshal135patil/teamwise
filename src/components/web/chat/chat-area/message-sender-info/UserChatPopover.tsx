@@ -1,6 +1,6 @@
 import { formatDistanceToNow } from 'date-fns'
 import { FC, useState } from 'react'
-import { DM, ImageBaseUrl, ImagePath } from '../../../../../constants'
+import { DM, ImageBaseUrl, ImagePath, UserAvailabilityStatus } from '../../../../../constants'
 import { SolidButton } from '../../../../../shared/button/SolidButton'
 import ChatAvatar from '../../../../../shared/image/ChatAvatar'
 import { GalleryMedia, ImageGallery } from '../../../../../shared/swiper'
@@ -16,7 +16,6 @@ const UserChatPopover: FC<UserChatPopoverProps> = ({ message }) => {
   const userStatusData = message?.sender_id ? userStatus[message?.sender_id] : { status: 'offline', lastSeen: null }
   const [showAvatarModal, setShowAvatarModal] = useState(false)
 
-  // Prepare gallery data for the avatar
   const avatarSrc = message?.sender?.avatar || `${ImagePath}/user/placeholder.png`
   const isPlaceholder = avatarSrc === `${ImagePath}/user/placeholder.png`
 
@@ -61,13 +60,13 @@ const UserChatPopover: FC<UserChatPopoverProps> = ({ message }) => {
   const getStatusDisplay = () => {
     if (!userStatusData) return
     switch (userStatusData?.status) {
-      case 'online':
+      case UserAvailabilityStatus.Online:
         return 'Online'
-      case 'away':
+      case UserAvailabilityStatus.Away:
         return userStatusData.lastSeen
           ? `Away since ${formatDistanceToNow(new Date(userStatusData.lastSeen), { addSuffix: true })}`
           : 'Away'
-      case 'offline':
+      case UserAvailabilityStatus.Offline:
         return userStatusData.lastSeen
           ? `Last seen ${formatDistanceToNow(new Date(userStatusData.lastSeen), { addSuffix: true })}`
           : 'Offline'

@@ -35,14 +35,9 @@ const SenderName = ({ message, customSenderName }: SenderNameProps) => {
 
   const senderName = message?.sender_id === user?.id ? 'Me' : message?.sender?.name
   return (
-    <>
-      <span className="message-title" onClick={() => redirectToChat(message)}>
-        {customSenderName || senderName}
-      </span>
-      {/* // <Hint label={format(new Date(message.created_at), "d MMMM 'at' hh.mm.ss a")}> */}
-      {/* <span className="visible-chat-time">{format(new Date(message.created_at), 'HH:mm')}</span> */}
-      {/* // </Hint> */}
-    </>
+    <span className="message-title" onClick={() => redirectToChat(message)}>
+      {customSenderName || senderName}
+    </span>
   )
 }
 

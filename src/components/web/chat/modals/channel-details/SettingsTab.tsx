@@ -47,22 +47,7 @@ const SettingsTab = ({ setDetailModal }: any) => {
     <>
       <div className="settings-section">
         <div className="setting-group mb-4">
-          <h6 className="setting-group-title mb-3">Notifications</h6>
-          <div className="setting-item d-flex align-items-center justify-content-between py-2">
-            <div>
-              <label className="mb-0">Message notifications</label>
-              <div className="text-muted small">Get notifications for new messages</div>
-            </div>
-            <select className="form-select" style={{ width: 'auto' }}>
-              <option>All messages</option>
-              <option>Mentions only</option>
-              <option>Mute</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="setting-group mb-4">
-          <h6 className="setting-group-title mb-3">Channel Settings</h6>
+          <h6 className="setting-group-title">Channel Settings</h6>
           <div className="setting-item d-flex align-items-center justify-content-between py-2">
             <div>
               <label className="mb-0">Channel visibility</label>
@@ -71,6 +56,18 @@ const SettingsTab = ({ setDetailModal }: any) => {
             <select className="form-select" style={{ width: 'auto' }}>
               <option>Public</option>
               <option>Private</option>
+            </select>
+          </div>
+        </div>
+        <div className="setting-group mb-4">
+          <h6 className="setting-group-title">Permissions</h6>
+          <div className="setting-item d-flex align-items-center justify-content-between py-2">
+            <div>
+              <label className="mb-0">Who can add/remove members to this channel?</label>
+            </div>
+            <select className="form-select" style={{ width: 'auto' }}>
+              <option>Any channel members</option>
+              <option>Only channel admins</option>
             </select>
           </div>
         </div>

@@ -29,7 +29,6 @@ const ChatSection = () => {
   const { userTeamData, team } = useAppSelector((state) => state.team)
   const { user } = useAppSelector((state) => state.auth)
   const { mutate: doNotDisturbMutate } = mutations.useDoNotDisturb()
-  console.log("🚀 ~ ChatSection ~ userTeamData:", userTeamData)
   const {
     data: messagesData,
     fetchNextPage,

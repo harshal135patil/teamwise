@@ -11,6 +11,7 @@ import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { selectChat } from '../../../../store/slices/chatSlice'
 import { CreateChannelFormValues, CreateChannelProps } from '../../../../types'
 import { dynamicNameSchema } from '../../../../utils/validation-schemas'
+import { Col } from 'reactstrap'
 
 const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateChannelModal }) => {
   const { mutate, isPending } = mutations.useChannelCreate()
@@ -78,59 +79,69 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
         }}
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
+        validateOnBlur={false}
+        validateOnChange={false}
       >
         {({ setFieldValue, values, touched, errors }) => {
           return (
-            <Form className="login-form">
-              <TextInput
-                formGroupClass="margin-b-15"
-                layout="vertical"
-                label="Channel Name"
-                name="name"
-                type="text"
-                placeholder="Dev squad, kudos corner, design hub, etc..."
-                className="custom-input"
-              />
+            <Form className="row g-3">
+              <Col xs={12}>
+                <TextInput
+                  // formGroupClass="margin-b-15"
+                  layout="vertical"
+                  label="Channel Name"
+                  name="name"
+                  type="text"
+                  placeholder="Dev squad, kudos corner, design hub, etc..."
+                  className="custom-input"
+                />
+              </Col>
 
-              <TextInput
-                formGroupClass="margin-b-30"
-                layout="vertical"
-                label="Description"
-                name="description"
-                type="textarea"
-                placeholder="Enter a short description for your channel"
-                className="custom-input"
-              />
+              <Col xs={12}>
+                <TextInput
+                  // formGroupClass="margin-b-30"
+                  layout="vertical"
+                  label="Description"
+                  name="description"
+                  type="textarea"
+                  placeholder="Enter a short description for your channel"
+                  className="custom-input"
+                />
+              </Col>
 
-              <UserChannelSelector
-                layout="vertical"
-                label="Members"
-                name="members"
-                placeholder="Select members..."
-                isMulti={true}
-                includeUsers={true}
-                includeChannels={false}
-                excludeIds={[authUserId]}
-                value={values.members}
-                // value={memberOptions.filter((opt) =>
-                //   values.members?.includes(Number(opt.value))
-                // )}
-                onSelectionChange={(selectedOptions) => {
-                  const selectedMembers = Array.isArray(selectedOptions) ? selectedOptions : []
-                  setFieldValue('members', selectedMembers)
-                }}
-                touched={touched.members}
-                error={errors.members}
-                formGroupClass="margin-b-30"
-                noWrapper={false}
-              />
-              <SolidButton
-                title="Submit"
-                loading={isPending}
-                type="submit"
-                color="primary"
-                className="w-100 login-btn"
-              />
+              <Col xs={12}>
+                <UserChannelSelector
+                  layout="vertical"
+                  label="Members"
+                  name="members"
+                  placeholder="Select members..."
+                  isMulti={true}
+                  includeUsers={true}
+                  includeChannels={false}
+                  excludeIds={[authUserId]}
+                  value={values.members}
+                  // value={memberOptions.filter((opt) =>
+                  //   values.members?.includes(Number(opt.value))
+                  // )}
+                  onSelectionChange={(selectedOptions) => {
+                    const selectedMembers = Array.isArray(selectedOptions) ? selectedOptions : []
+                    setFieldValue('members', selectedMembers)
+                  }}
+                  touched={touched.members}
+                  error={errors.members}
+                  // formGroupClass="margin-b-30"
+                  noWrapper={false}
+                />
+              </Col>
+              <Col xs={12}>
+                <SolidButton
+                  title="Submit"
+                  loading={isPending}
+                  type="submit"
+                  color="primary"
+                  className="w-100 login-btn"
+                />
+              </Col>
             </Form>
           )
         }}

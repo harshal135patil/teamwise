@@ -4,7 +4,7 @@ import { SvgIcon } from '../../../../shared/icons'
 import ChatAvatar from '../../../../shared/image/ChatAvatar'
 import { useAppSelector } from '../../../../store/hooks'
 import { ChatItem } from '../../../../types'
-import { getMessagePreview } from '../../utils/custom-functions'
+import { getLastMessagePreview } from '../../utils/custom-functions'
 
 const ChatListItem = memo(
   ({
@@ -45,7 +45,7 @@ const ChatListItem = memo(
         </div>
         <div className="chat-text">
           <div className="chat-name">{`${chat.name} ${isMe ? '(ME)' : ''}`}</div>
-          <div className="chat-message">{getMessagePreview(chat?.last_message)}</div>
+          <div className="chat-message">{getLastMessagePreview(chat?.last_message)}</div>
         </div>
         {chat.is_muted && <SvgIcon className="common-svg-hw unmute" iconId="unmute" />}
         <div className="chat-meta">

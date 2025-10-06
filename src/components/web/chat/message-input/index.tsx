@@ -23,6 +23,7 @@ const MessageInput = ({
   const { mutate } = mutations.useStartConversation()
   const { selectedChat } = useAppSelector((store) => store.chat)
   const editorRef = useRef<EditorRef>(null)
+  const { teamSetting } = useAppSelector((store) => store.teamSetting)
   const [isTyping, setIsTyping] = useState(false)
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const plainText = replyingTo?.content ? extractTextWithMentions(replyingTo.content) : ''
@@ -77,7 +78,6 @@ const MessageInput = ({
   }
 
   const messagePreview = getMessagePreview(replyingTo || null)
-  console.log('🚀 ~ MessageInput ~ messagePreview:', messagePreview)
 
   const { data: channelData } = queries.useGetChannelById(
     { id: selectedChat?.id },
@@ -351,7 +351,6 @@ const MessageInput = ({
                     <span className="reply-sender-name">{`${isMyMessage ? 'You' : replyingTo.sender.name}`}</span>
                   </div>
                   <div className="message-reply">
-                    {/* Media Preview */}
                     {messagePreview.type === 'image' && messagePreview.content && (
                       <div className="reply-media-preview">
                         <Image
@@ -374,80 +373,25 @@ const MessageInput = ({
 
                     {messagePreview.type === 'video' && messagePreview.content && (
                       <div className="reply-media-preview">
-                        <div
-                          style={{
-                            width: '40px',
-                            height: '40px',
-                            backgroundColor: '#f0f0f0',
-                            borderRadius: '4px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            marginRight: '8px',
-                          }}
-                        >
-                          <SvgIcon iconId="video" className="w-5 h-5" />
-                        </div>
+                        <span className="reply-media-type">🎥 Video</span>
                       </div>
                     )}
 
                     {messagePreview.type === 'audio' && messagePreview.content && (
                       <div className="reply-media-preview">
-                        <div
-                          style={{
-                            width: '40px',
-                            height: '40px',
-                            backgroundColor: '#f0f0f0',
-                            borderRadius: '4px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            marginRight: '8px',
-                          }}
-                        >
-                          <SvgIcon iconId="audio" className="w-5 h-5" />
-                        </div>
                         <span className="reply-media-type">🎵 Audio</span>
                       </div>
                     )}
 
                     {messagePreview.type === 'file' && messagePreview.content && (
                       <div className="reply-media-preview">
-                        <div
-                          style={{
-                            width: '40px',
-                            height: '40px',
-                            backgroundColor: '#f0f0f0',
-                            borderRadius: '4px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            marginRight: '8px',
-                          }}
-                        >
-                          <SvgIcon iconId="file" className="w-5 h-5" />
-                        </div>
                         <span className="reply-media-type">📄 File</span>
                       </div>
                     )}
 
                     {messagePreview.type === 'call' && (
                       <div className="reply-media-preview">
-                        <div
-                          style={{
-                            width: '40px',
-                            height: '40px',
-                            backgroundColor: '#f0f0f0',
-                            borderRadius: '4px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            marginRight: '8px',
-                          }}
-                        >
-                          <SvgIcon iconId="call" className="common-svg-md call-icon" />
-                        </div>
-                        <span className="reply-media-type">reply to call</span>
+                        <span className="reply-media-type">📞 Call</span>
                       </div>
                     )}
 
@@ -461,7 +405,7 @@ const MessageInput = ({
                     )}
 
                     {/* Fallback for messages without text or media */}
-                    {!messagePreview.text && !messagePreview.content && (
+                    {!messagePreview.text && !messagePreview.content && !messagePreview.type && (
                       <span className="reply-preview-text" style={{ fontStyle: 'italic', color: '#666' }}>
                         {messagePreview.type === 'text' ? 'Empty message' : `${messagePreview.type} message`}
                       </span>
@@ -476,6 +420,7 @@ const MessageInput = ({
           )}
           <div className="message-editor">
             <TextEditor
+              maxLength={teamSetting?.maximum_message_length}
               onChange={handleTyping}
               ref={editorRef}
               onCancel={() => console.log('cancelled')}

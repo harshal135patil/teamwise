@@ -2,17 +2,18 @@ import { Form, Formik } from 'formik'
 import { useState } from 'react'
 import { Accordion, AccordionBody, AccordionHeader, AccordionItem, Col, Container, Row } from 'reactstrap'
 import { mutations, queries } from '../../../api'
-import { TeamRole } from '../../../constants'
+import { FALLBACKS, TeamRole } from '../../../constants'
 import { SolidButton } from '../../../shared/button'
 import { CardWrapper } from '../../../shared/card'
 import { toaster } from '../../../utils/custom-functions'
-import FileSharingTab from './FileSharingTab'
-import NotificationAndMessageTab from './NotificationAndMessageTab'
-import PermissionsTab from './PermissionsTab'
-import InviteMembers from './InviteMembers'
-import TeamSignUp from './TeamSignUp'
 import AutoAddUsers from './AutoAddUsers'
 import ChannelManagement from './ChannelManagement'
+import FileSharingTab from './FileSharingTab'
+import GeneralTab from './GeneralTab'
+import InviteMembers from './InviteMembers'
+import NotificationAndMessageTab from './NotificationAndMessageTab'
+import PermissionsTab from './PermissionsTab'
+import TeamSignUp from './TeamSignUp'
 
 const TeamSetting = () => {
   const [open, setOpen] = useState<string>('1')
@@ -60,6 +61,13 @@ const TeamSetting = () => {
         allowed_file_upload_member_ids: data?.teamSetting?.allowed_file_upload_member_ids || [],
         team_file_upload_limit_mb: data?.teamSetting?.team_file_upload_limit_mb || 1000,
         member_file_upload_limit_mb: data?.teamSetting?.member_file_upload_limit_mb || 100,
+        // General tab
+        audio_calls_enabled: data?.teamSetting?.audio_calls_enabled || FALLBACKS.AudioCalls,
+        video_calls_enabled: data?.teamSetting?.video_calls_enabled || FALLBACKS.VideoCalls,
+        audio_messages_enabled: data?.teamSetting?.audio_messages_enabled || FALLBACKS.AudioMessages,
+        screen_sharing_in_calls_enabled: data?.teamSetting?.screen_sharing_in_calls_enabled || FALLBACKS.ScreenSharing,
+        maximum_message_length: data?.teamSetting?.maximum_message_length || FALLBACKS.MaxMessageLength,
+        default_theme_mode: data?.teamSetting?.default_theme_mode || FALLBACKS.DefaultThemeMode,
       }}
       // validationSchema={yupObject({})}
       onSubmit={handleSubmit}
@@ -67,7 +75,7 @@ const TeamSetting = () => {
       {() => (
         <Container fluid>
           <Row>
-            <Col xl="12"> 
+            <Col xl="12">
               <CardWrapper
                 heading={{
                   title: 'team_permissions',
@@ -75,64 +83,81 @@ const TeamSetting = () => {
               >
                 <Form className="login-form vertical-tabs ">
                   <Row>
-                    <Accordion open={open} toggle={toggle}>
-                      <AccordionItem>
-                        <AccordionHeader targetId="1">Invite Members</AccordionHeader>
-                        <AccordionBody accordionId="1">
-                          <InviteMembers />
-                        </AccordionBody>
-                      </AccordionItem>
+                    <Col xl="6">
+                      <Accordion open={open} toggle={toggle}>
+                        <AccordionItem>
+                          <AccordionHeader targetId="1">Invite Members</AccordionHeader>
+                          <AccordionBody accordionId="1">
+                            <InviteMembers />
+                          </AccordionBody>
+                        </AccordionItem>
 
-                      <AccordionItem>
-                        <AccordionHeader targetId="2">Team sign up permissions</AccordionHeader>
-                        <AccordionBody accordionId="2">
-                          <TeamSignUp />
-                        </AccordionBody>
-                      </AccordionItem>
+                        <AccordionItem>
+                          <AccordionHeader targetId="2">Team sign up permissions</AccordionHeader>
+                          <AccordionBody accordionId="2">
+                            <TeamSignUp />
+                          </AccordionBody>
+                        </AccordionItem>
 
-                      <AccordionItem>
-                        <AccordionHeader targetId="3">Automatically add users to the team</AccordionHeader>
-                        <AccordionBody accordionId="3">
-                          <AutoAddUsers />
-                        </AccordionBody>
-                      </AccordionItem>
+                        <AccordionItem>
+                          <AccordionHeader targetId="3">Automatically add users to the team</AccordionHeader>
+                          <AccordionBody accordionId="3">
+                            <AutoAddUsers />
+                          </AccordionBody>
+                        </AccordionItem>
 
-                      <AccordionItem>
-                        <AccordionHeader targetId="4">Channel Management</AccordionHeader>
-                        <AccordionBody accordionId="4">
-                          <ChannelManagement />
-                        </AccordionBody>
-                      </AccordionItem>
+                        <AccordionItem>
+                          <AccordionHeader targetId="4">Channel Management</AccordionHeader>
+                          <AccordionBody accordionId="4">
+                            <ChannelManagement />
+                          </AccordionBody>
+                        </AccordionItem>
 
-                      <AccordionItem>
-                        <AccordionHeader targetId="5">Permissions</AccordionHeader>
-                        <AccordionBody accordionId="5">
-                          <PermissionsTab />
-                        </AccordionBody>
-                      </AccordionItem>
-
-                      <AccordionItem>
-                        <AccordionHeader targetId="6">File sharing permissions</AccordionHeader>
-                        <AccordionBody accordionId="6">
-                          <FileSharingTab />
-                        </AccordionBody>
-                      </AccordionItem>
-
-                      <AccordionItem>
-                        <AccordionHeader targetId="7">Notifications & Messages</AccordionHeader>
-                        <AccordionBody accordionId="7">
-                          <NotificationAndMessageTab />
-                        </AccordionBody>
-                      </AccordionItem>
-
-                      {/* <AccordionItem>
+                        {/* <AccordionItem>
                         <AccordionHeader targetId="1">General</AccordionHeader>
                         <AccordionBody accordionId="1">
                           <GeneralTab />
                         </AccordionBody>
                       </AccordionItem> */}
-                    </Accordion> 
+                      </Accordion>
+                    </Col>
+                    <Col xl="6">
+                      <Accordion open={open} toggle={toggle}>
+                        <AccordionItem>
+                          <AccordionHeader targetId="5">Permissions</AccordionHeader>
+                          <AccordionBody accordionId="5">
+                            <PermissionsTab />
+                          </AccordionBody>
+                        </AccordionItem>
 
+                        <AccordionItem>
+                          <AccordionHeader targetId="6">File sharing permissions</AccordionHeader>
+                          <AccordionBody accordionId="6">
+                            <FileSharingTab />
+                          </AccordionBody>
+                        </AccordionItem>
+
+                        <AccordionItem>
+                          <AccordionHeader targetId="7">Notifications & Messages</AccordionHeader>
+                          <AccordionBody accordionId="7">
+                            <NotificationAndMessageTab />
+                          </AccordionBody>
+                        </AccordionItem>
+                        <AccordionItem>
+                          <AccordionHeader targetId="8">General</AccordionHeader>
+                          <AccordionBody accordionId="8">
+                            <GeneralTab />
+                          </AccordionBody>
+                        </AccordionItem>
+
+                        {/* <AccordionItem>
+                        <AccordionHeader targetId="1">General</AccordionHeader>
+                        <AccordionBody accordionId="1">
+                          <GeneralTab />
+                        </AccordionBody>
+                      </AccordionItem> */}
+                      </Accordion>
+                    </Col>
                     <div className="form-actions">
                       <SolidButton loading={isPending} color="primary" title="submit" type="submit" />
                     </div>

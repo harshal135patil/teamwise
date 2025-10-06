@@ -89,6 +89,15 @@ export interface AccountResponse {
   }
 }
 
+export interface TeamResponse {
+  id: string
+  name: string
+  avatar: string
+  role: string
+  status: string
+  memberCount: number
+}
+
 export interface AccountPayload {
   name?: string
   avatar?: string
@@ -136,16 +145,17 @@ export interface SingleTeam {
   user_id: number
   name: string
   email: string
-  created_at: string // ISO string format
+  created_at: string
   created_by: TeamUser
   total_members: number
   team_role: string
-  status: string
+  status: 'active' | 'pending' | 'blocked' | 'deactivated' | string // Restrict status values
   display_name: string
   admins: TeamUser[]
   latest_message_at?: string | null
   avatar?: string | null
   profile_color: string
+  country_code?: string
 }
 
 export interface TeamCount {
@@ -226,7 +236,7 @@ export interface TeamSettingField {
   email_notifications_enabled: boolean
   file_sharing_access: string
   file_sharing_type_scope: string
-  allowed_file_upload_types: string
+  allowed_file_upload_types: any
   invite_only: boolean
   invitation_permission: string
   member_file_upload_limit_mb: number
@@ -243,6 +253,12 @@ export interface TeamSettingField {
   allowed_public_channel_creator_ids: any
   allowed_file_upload_member_ids: any
   allowed_private_channel_creator_ids: any
+  video_calls_enabled: boolean
+  audio_calls_enabled: boolean
+  audio_messages_enabled: boolean
+  screen_sharing_in_calls_enabled: boolean
+  maximum_message_length: string | number
+  default_theme_mode: string
 }
 
 // export interface SingleTeamSettingField extends TeamSettingField {
@@ -296,6 +312,12 @@ export interface SingleTeamSettingField {
   allowed_public_channel_creator_ids: any
   allowed_file_upload_member_ids: any
   allowed_private_channel_creator_ids: any
+  video_calls_enabled: boolean
+  audio_calls_enabled: boolean
+  audio_messages_enabled: boolean
+  screen_sharing_in_calls_enabled: boolean
+  maximum_message_length: string | number
+  default_theme_mode: string
   teamSetting: TeamSettingField
 }
 

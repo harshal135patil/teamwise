@@ -33,10 +33,12 @@ const CreateChannelForm = () => {
         description: dynamicNameSchema('Description'),
       })}
       onSubmit={handleSubmit}
+      validateOnBlur={false}
+      validateOnChange={false}
     >
       {() => (
         <Form className="login-form">
-          <div className="login-input margin-b-15">
+          <div className="login-input margin-b-15 adasdasd">
             <TextInput
               layout="vertical"
               label="channel_name"

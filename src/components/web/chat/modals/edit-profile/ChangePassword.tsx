@@ -24,10 +24,12 @@ const ChangePassword: FC<ChangePasswordProps> = ({ onSubmit, isPending }) => {
         }}
         validationSchema={updatePasswordSchema}
         onSubmit={onSubmit}
+        validateOnBlur={false}
+        validateOnChange={false}
       >
         {({ submitForm }) => (
           <div className="mt-3">
-            <Row className='g-3'>
+            <Row className="g-3">
               <Col md={6}>
                 <TextInput
                   layout="vertical"
@@ -57,7 +59,7 @@ const ChangePassword: FC<ChangePasswordProps> = ({ onSubmit, isPending }) => {
               </Col>
             </Row>
 
-            <div className="d-flex justify-content-end mt-3">
+            <div className="preferences-btn-box">
               <SolidButton
                 loading={isPending}
                 title={t('save')}

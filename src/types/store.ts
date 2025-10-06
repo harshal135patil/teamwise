@@ -1,3 +1,4 @@
+import { UserAvailabilityStatus } from '../constants'
 import { ChatItem, Screen } from './components'
 
 export interface ExtendedChatItem extends ChatItem {
@@ -31,7 +32,7 @@ export interface ScreenState {
 }
 
 export interface UserStatus {
-  status: 'online' | 'offline' | 'away' | string
+  status: UserAvailabilityStatus.Online | UserAvailabilityStatus.Offline | UserAvailabilityStatus.Away | string
   lastSeen?: string | null
 }
 

@@ -12,6 +12,7 @@ const ManageChannel = () => {
               title: 'manage_channels',
             }}
             createChannelBtn={true}
+            className="manage-card-header"
           >
             <ChannelTable />
           </CardWrapper>

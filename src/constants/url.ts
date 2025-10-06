@@ -24,6 +24,7 @@ const URL = {
     AddTeam: 'team/add',
     SetupProfile: 'team/setup/profile',
     TeamList: 'team',
+    CurrentTeam: 'team/current-team',
     FindTeam: 'team/find',
     JoinTeam: 'team/join',
     DoNotDisturb: 'team/update/do-not-disturb',
@@ -42,6 +43,7 @@ const URL = {
     UpdateTeamSetting: 'team-setting/update',
     UserCustomFields: 'custom-field/user/value',
     LeaveTeam: 'team/leave',
+    UpdateTeam: 'team/update/profile',
   },
   Chat: {
     GetConversations: 'message/conversations',

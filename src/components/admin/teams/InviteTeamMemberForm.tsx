@@ -59,6 +59,8 @@ const InviteTeamMemberForm = ({ isOpen, toggle }: InviteTeamMemberModalProps) =>
       validationSchema={validationSchema}
       onSubmit={handleSubmit}
       enableReinitialize
+      validateOnBlur={false}
+      validateOnChange={false}
     >
       {({ values, validateForm, handleSubmit, setFieldTouched, resetForm }) => {
         useEffect(() => {
@@ -74,7 +76,7 @@ const InviteTeamMemberForm = ({ isOpen, toggle }: InviteTeamMemberModalProps) =>
             title={t('invite_team_member')}
             iconId="user-add"
             isLoading={isPending}
-            submitLabel={t('send_invite')} 
+            submitLabel={t('send_invite')}
             cancelLabel={t('cancel')}
             onSubmit={(e: FormEvent) => {
               e.preventDefault()

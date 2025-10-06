@@ -770,8 +770,8 @@ const CreateCustomFieldForm = () => {
                     loading={isPending}
                     title={isEdit ? 'update' : 'save'}
                     type="submit"
-                    color="secondary"
-                    className="btn btn-secondary"
+                    color="primary"
+                    className="btn btn-primary"
                   />
                   <SolidButton
                     title="cancel"

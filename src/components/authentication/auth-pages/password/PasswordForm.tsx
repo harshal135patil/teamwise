@@ -28,8 +28,6 @@ const PasswordForm = () => {
     try {
       dispatch(showLoader())
       const result: LoginResponse = await post(URL_KEYS.Auth.Login, values)
-      // dispatch(setTeam(result))
-      // dispatch(setTeamRole(result.teamMemberRole))
       dispatch(loginSuccess(result))
 
       if (result.showTeamsScreen) {
@@ -62,6 +60,8 @@ const PasswordForm = () => {
       }}
       validationSchema={emailSchema}
       onSubmit={handleSubmit}
+      validateOnBlur={false}
+      validateOnChange={false}
     >
       {() => (
         <Form className="login-form ">
@@ -77,9 +77,9 @@ const PasswordForm = () => {
             children={
               <div className="password-wrap password-box" onClick={() => setShowPassword(!showPassword)}>
                 {showPassword ? (
-                  <SvgIcon className="icon-eye" iconId="hide-eye" />
-                ) : (
                   <SvgIcon className="icon-eye" iconId="show-eye" />
+                ) : (
+                  <SvgIcon className="icon-eye" iconId="hide-eye" />
                 )}
               </div>
             }

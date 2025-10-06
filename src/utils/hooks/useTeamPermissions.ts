@@ -1,6 +1,10 @@
-import { TeamRole } from '../../constants'
+import { CHAT_CONSTANTS, TeamRole } from '../../constants'
+import { FileTypes } from '../../data'
 import { useAppDispatch, useAppSelector } from '../../store/hooks'
 import { hidePermissionModal, showPermissionModal } from '../../store/slices/teamSettingSlice'
+
+// Define the type for FileTypes to ensure type safety
+type FileTypeKey = keyof typeof FileTypes
 
 const useTeamPermissions = () => {
   const dispatch = useAppDispatch()
@@ -63,11 +67,9 @@ const useTeamPermissions = () => {
 
   const checkPermission = (
     action: string,
-    // userId?: number,
     modalConfig?: { title: string; content: string; variant?: 'info' | 'warning' | 'success' | 'danger' },
   ) => {
     const allowed = hasPermission(action)
-    console.log('🚀 ~ checkPermission ~ allowed:', allowed)
     if (!allowed && modalConfig) {
       dispatch(showPermissionModal(modalConfig))
     }
@@ -103,6 +105,74 @@ const useTeamPermissions = () => {
     return { validFiles, invalidFiles }
   }
 
-  return { hasPermission, checkPermission, hidePermissionModal: hideModal, checkFileSizeLimit }
+  const getAllowedFileTypes = (): string[] => {
+    const allowedTypes = teamSetting?.allowed_file_upload_types || []
+
+    // If no restrictions are set, return all default allowed types
+    if (allowedTypes.length === 0) {
+      return Object.values(FileTypes)
+        .filter((type) => !type?.extensions?.startsWith('.')) // Exclude direct extensions
+        .flatMap((type) => type?.mime)
+    }
+
+    // Map allowed types to their MIME types
+    const mimeTypes: string[] = []
+    allowedTypes.forEach((type: string) => {
+      const normalizedType = type.toLowerCase() as FileTypeKey
+      if (FileTypes[normalizedType]) {
+        mimeTypes.push(...FileTypes[normalizedType].mime)
+      }
+    })
+
+    return mimeTypes
+  }
+
+  const getAcceptAttribute = (): string => {
+    const allowedTypes = teamSetting?.allowed_file_upload_types || []
+
+    if (allowedTypes.length === 0) {
+      return CHAT_CONSTANTS.FILE_TYPE_ALLOWANCE
+    }
+
+    // Map allowed types to their extensions
+    const extensions: string[] = []
+    allowedTypes.forEach((type: string) => {
+      const normalizedType = type.toLowerCase() as FileTypeKey
+      if (FileTypes[normalizedType]) {
+        extensions.push(FileTypes[normalizedType].extensions)
+      }
+    })
+
+    return extensions.join(',')
+  }
+
+  const validateFileType = (file: File): { isValid: boolean; reason?: string } => {
+    const allowedMimeTypes = getAllowedFileTypes()
+
+    const isValid = allowedMimeTypes.some((type) => file.type.startsWith(type) || file.type === type)
+
+    if (!isValid) {
+      const allowedCategories = teamSetting?.allowed_file_upload_types || []
+      const categoryList = allowedCategories.length > 0 ? allowedCategories.join(', ') : 'all supported types'
+
+      return {
+        isValid: false,
+        reason: `File type '${file.type}' is not allowed. Allowed types: ${categoryList}.`,
+      }
+    }
+
+    return { isValid: true }
+  }
+
+  return {
+    hasPermission,
+    checkPermission,
+    hidePermissionModal: hideModal,
+    checkFileSizeLimit,
+    getAllowedFileTypes,
+    getAcceptAttribute,
+    validateFileType,
+  }
 }
+
 export default useTeamPermissions

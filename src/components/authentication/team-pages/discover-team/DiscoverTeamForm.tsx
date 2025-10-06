@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { mutations, queries } from '../../../../api'
-import { Href, STORAGE_KEYS } from '../../../../constants'
+import { Href, STORAGE_KEYS, UserTeamStatus } from '../../../../constants'
 import { SolidButton } from '../../../../shared/button'
 import { SvgIcon } from '../../../../shared/icons'
 import { useAppDispatch } from '../../../../store/hooks'
@@ -31,15 +31,18 @@ const DiscoverTeamForm = () => {
   )
 
   const getButtonProps = (status: string) => ({
-    label: status === 'joined' ? 'Joined' : status === 'requested' ? 'Requested' : 'Join',
-    className: status === 'requested' || status === 'joined' ? 'btn btn-primary' : 'btn btn-outline-primary',
-    disabled: status === 'requested',
+    label: status === UserTeamStatus.Joined ? 'Joined' : status === UserTeamStatus.Requested ? 'Requested' : 'Join',
+    className:
+      status === UserTeamStatus.Requested || status === UserTeamStatus.Joined
+        ? 'btn btn-primary'
+        : 'btn btn-outline-primary',
+    disabled: status === UserTeamStatus.Requested,
   })
 
   const handleJoinTeam = (teamId: number, status: string) => {
-    if (status === 'requested')  return 
-    if (status === 'joined') return dispatch(setScreen('welcome'))
-    setLoadingTeamId(teamId) // set clicked button ID
+    if (status === UserTeamStatus.Requested) return
+    if (status === UserTeamStatus.Joined) return dispatch(setScreen('welcome'))
+    setLoadingTeamId(teamId) 
 
     joinTeam(
       { email: checkEmail, team_id: teamId },
@@ -47,9 +50,7 @@ const DiscoverTeamForm = () => {
         onSuccess: async (res: any) => {
           if (showProfileScreen || res.isProfileUpdated) {
             dispatch(setScreen('welcome'))
-          }
-          // else if (res.status == 'active') {
-          else {
+          } else {
             setTimeout(() => dispatch(setScreen('setupProfile')), 700)
           }
           await refetch()

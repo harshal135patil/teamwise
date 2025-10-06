@@ -3,6 +3,7 @@ import { SOCKET } from '../constants'
 import { toaster } from '../utils/custom-functions'
 import { NotificationService } from './notification.service'
 import { socket } from './socket-setup'
+import { stringify } from '../utils'
 
 export interface CallParticipant {
   userId: string
@@ -997,7 +998,7 @@ class WebRTCService {
     ) {
       localStorage.setItem(
         'activeCall',
-        JSON.stringify({
+        stringify({
           callId: this.callState.callId,
           chatId: this.callState.chatId,
           chatType: this.callState.chatType,

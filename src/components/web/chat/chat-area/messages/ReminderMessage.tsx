@@ -7,7 +7,6 @@ const ReminderMessage: FC<MessageTypeProps> = (props) => {
   const isChannel = !!message.channel_id
 
   return (
-    // <MessageWrapper hideStatus {...props} customIcon="reminder-svg" customSenderName="Reminder">
     <>
       <div className="reminder-message-content">
         <span>{`${message?.sender?.name} wanted me to remind ${isChannel ? 'you all' : 'you'}`} </span>
@@ -27,12 +26,7 @@ const ReminderMessage: FC<MessageTypeProps> = (props) => {
           {message?.created_at && format(new Date(message.created_at), 'hh:mm a')}
         </span>
       )}
-      {/* <div className="btn btn-outline-badge-secondary reminder-badge">
-        <SvgIcon iconId="reminder"/>
-        Send Reminder
-      </div> */}
     </>
-    // </MessageWrapper>
   )
 }
 

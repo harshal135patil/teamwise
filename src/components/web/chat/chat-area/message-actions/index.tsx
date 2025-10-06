@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from 'reactstrap'
 import { mutations } from '../../../../../api'
-import { Channel, DM } from '../../../../../constants'
+import { Channel, ChannelRole, DM, MessageType } from '../../../../../constants'
 import { SvgIcon } from '../../../../../shared/icons'
 import { ConfirmModal } from '../../../../../shared/modal'
 import { useAppSelector } from '../../../../../store/hooks'
@@ -13,15 +14,13 @@ import MessageInfoModal from '../../modals/ReadMessageModal'
 import UserSelectionModal from '../../modals/UserSelectionModal'
 import EmojiWrapper from '../../widgets/EmojiWrapper'
 
-const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageHoverChange }: MessageActionsProps) => {
-  console.log('🚀 ~ MessageActions ~ message:', message)
-  const { editMsg, deleteMsg, copyMsg, forwardMsg } = actionPermission
+const MessageActions = ({ message, onReply, onEdit, onMessageHoverChange }: MessageActionsProps) => {
+  const { t } = useTranslation()
   const [forwardModalOpen, setForwardModalOpen] = useState(false)
   const [infoModalOpen, setInfoModalOpen] = useState(false)
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null)
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied'>('idle')
   const { user } = useAppSelector((store) => store.auth)
-  console.log('🚀 ~ MessageActions ~ user:', user.id)
   const { mutate: deleteMutate, isPending } = mutations.useDeleteMessage()
   const { mutate: pinMessage } = mutations.usePinMessage()
   const { mutate: unpinMessage } = mutations.useUnpinMessage()
@@ -33,10 +32,79 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const isMe = user.id == message?.sender_id
   const { selectedChat } = useAppSelector((store) => store.chat)
+  const { currentUserRole } = useAppSelector((store) => store.channel)
+
+  const isMyMessage = useMemo(() => message.sender_id == user.id, [message.sender_id, user.id])
+
+  const canEdit = useCallback(() => {
+    if (!isMyMessage) return false
+    if (
+      [
+        MessageType.File,
+        MessageType.Image,
+        MessageType.System,
+        MessageType.Video,
+        MessageType.Call,
+        MessageType.Audio,
+        MessageType.Reminder,
+      ].includes(message.message_type)
+    )
+      return false
+    return true
+  }, [isMyMessage, message.message_type])
+
+  const canDelete = useCallback(() => {
+    if ([MessageType.System, MessageType.Reminder].includes(message.message_type)) {
+      return false
+    }
+    if (isMyMessage) {
+      return true
+    }
+    if (selectedChat.type === Channel && currentUserRole === ChannelRole.Admin) {
+      return true
+    }
+
+    return false
+  }, [message.message_type, isMyMessage, selectedChat.type, currentUserRole])
+
+  const canCopy = useCallback(() => {
+    if (
+      [
+        MessageType.File,
+        MessageType.Image,
+        MessageType.Audio,
+        MessageType.Video,
+        MessageType.Sticker,
+        MessageType.Call,
+      ].includes(message.message_type)
+    )
+      return false
+    return true
+  }, [message.message_type])
+
+  const canForward = useCallback(() => {
+    if ([MessageType.Call].includes(message.message_type)) return false
+    return true
+  }, [message.message_type])
+
+  const canReact = useCallback(() => {
+    if ([MessageType.Call, MessageType.Reminder].includes(message.message_type)) return false
+    return true
+  }, [message.message_type])
+
+  const actionPermission = useMemo(
+    () => ({
+      editMsg: canEdit(),
+      deleteMsg: canDelete(),
+      copyMsg: canCopy(),
+      forwardMsg: canForward(),
+      reactMessage:canReact
+    }),
+    [canEdit, canDelete, canCopy],
+  )
 
   const handleCopyMessage = async () => {
     try {
-      // Try to copy both plain text and HTML to clipboard
       const plainText = extractFormattedText(message.content)
       const htmlContent = extractAsHTML(message.content)
 
@@ -147,7 +215,7 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
           setConfirmDeleteOpen(false)
         },
         onError: () => {
-          toaster('error', 'This message cannot be deleted')
+          toaster('error', t('message_cannot_be_deleted'))
         },
       },
     )
@@ -205,47 +273,47 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
             </DropdownToggle>
 
             <DropdownMenu container="body">
-              {editMsg && (
+              {actionPermission.editMsg && (
                 <DropdownItem onClick={handleEdit}>
-                  <SvgIcon className="common-svg-hw-btn" iconId="edit" /> Edit
+                  <SvgIcon className="common-svg-hw-btn" iconId="edit" /> {t('edit')}
                 </DropdownItem>
               )}
 
-              {forwardMsg && (
+              {actionPermission.forwardMsg && (
                 <DropdownItem onClick={pinUnpinMessage}>
                   <SvgIcon className="common-svg-hw-btn" iconId="dropdown-pin" />
-                  {`${message.isPinned ? 'Unpin' : 'Pin'}`}
+                  {message.isPinned ? t('unpin') : t('pin')}
                 </DropdownItem>
               )}
 
-              {forwardMsg && (
+              {actionPermission.forwardMsg && (
                 <DropdownItem onClick={handleFavoriteMessage}>
                   <SvgIcon
                     className={`common-svg-hw-btn star-svg-icon ${message.isFavorite ? 'star-svg' : ''}`}
                     iconId="dropdown-star"
-                  />{' '}
-                  {`${message.isFavorite ? 'Unfavorite' : 'Favorite'}`}
+                  />
+                  {message.isFavorite ? t('unfavorite') : t('favorite')}
                 </DropdownItem>
               )}
 
-              {copyMsg && (
+              {actionPermission.copyMsg && (
                 <DropdownItem onClick={handleCopyMessage}>
                   <SvgIcon
                     className={`common-svg-hw-btn copied-success ${copyStatus === 'copied' ? 'copied-success' : ''}`}
                     iconId={copyStatus === 'copied' ? 'copied-icon' : 'copy-icon'}
-                  />{' '}
-                  Copy
+                  />
+                  {t('copy')}
                 </DropdownItem>
               )}
 
-              {deleteMsg && (
+              {actionPermission.deleteMsg && (
                 <DropdownItem onClick={() => setConfirmDeleteOpen(true)}>
                   <SvgIcon className="common-svg-hw-btn delete" iconId="trash-icon" />
-                  Delete
+                  {t('delete')}
                 </DropdownItem>
               )}
 
-              {forwardMsg && (
+              {actionPermission.forwardMsg && (
                 <DropdownItem
                   onClick={() => {
                     setSelectedMessage(message)
@@ -253,13 +321,13 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
                   }}
                 >
                   <SvgIcon className="common-svg-hw-btn" iconId="forward-icon" />
-                  Forward
+                  {t('forward')}
                 </DropdownItem>
               )}
 
               {selectedChat?.type === 'channel' && isMe && (
                 <DropdownItem onClick={handleShowInfo}>
-                  <SvgIcon className="common-svg-hw-btn read-by" iconId="read-by-close" /> Ready By
+                  <SvgIcon className="common-svg-hw-btn read-by" iconId="read-by-close" /> {t('read_by')}
                 </DropdownItem>
               )}
             </DropdownMenu>
@@ -272,18 +340,18 @@ const MessageActions = ({ message, onReply, onEdit, actionPermission, onMessageH
         isOpen={confirmDeleteOpen}
         onClose={() => setConfirmDeleteOpen(false)}
         onConfirm={confirmDelete}
-        title="Delete Message?"
-        subtitle="This action cannot be undone."
-        confirmText="Delete"
-        cancelText="Cancel"
+        title={t('delete_message')}
+        subtitle={t('action_cannot_be_undone')}
+        confirmText={t('delete')}
+        cancelText={t('cancel')}
         variant="danger"
         // showIcon={false}
       />
       <UserSelectionModal
         isOpen={forwardModalOpen}
         onClose={() => setForwardModalOpen(false)}
-        title="Forward to..."
-        submitButtonText="Forward"
+        title={t('forward_to')}
+        submitButtonText={t('forward')}
         onSubmit={forwardMessage}
         isMulti={true}
         excludeUsers={[user.id]}

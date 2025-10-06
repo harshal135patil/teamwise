@@ -1,38 +1,34 @@
-import { useFormikContext } from 'formik'
 import { useTranslation } from 'react-i18next'
 import { Container } from 'reactstrap'
-import { SearchableSelectInput } from '../../../shared/form-fields'
+import { SwitchInput, TextInput } from '../../../shared/form-fields'
 
 const GeneralTab = () => {
   const { t } = useTranslation()
-  const { values, setFieldValue, touched, errors } = useFormikContext<any>()
-
-  const timezoneOptions: any[] = [
-    'UTC',
-    'America/New_York',
-    'Europe/London',
-    'Asia/Kolkata',
-    'Asia/Tokyo',
-    'Australia/Sydney',
-  ].map((tz) => ({ label: tz, value: tz }))
 
   return (
     <Container fluid>
-      <SearchableSelectInput
-        formGroupClass="margin-b-18"
-        label={t('timezone')}
-        name="timezone"
-        options={timezoneOptions}
-        value={values?.timezone ? timezoneOptions.find((opt) => opt.value === values.timezone) || null : null}
-        onOptionChange={(selected) => {
-          if (Array.isArray(selected) || !selected) {
-            setFieldValue('timezone', '')
-          } else {
-            setFieldValue('timezone', selected.value)
-          }
-        }}
-        touched={!!touched.timezone}
-        error={typeof errors.timezone === 'string' ? errors.timezone : undefined}
+      <SwitchInput formGroupClass="margin-b-20" name="video_calls_enabled" labelClass="mb-0" label={t('video_calls')} />
+      <SwitchInput formGroupClass="margin-b-20" name="audio_calls_enabled" labelClass="mb-0" label={t('audio_calls')} />
+      <SwitchInput
+        formGroupClass="margin-b-20"
+        name="screen_sharing_in_calls_enabled"
+        labelClass="mb-0"
+        label={t('call_screen_sharing')}
+      />
+      <SwitchInput
+        formGroupClass="margin-b-20"
+        name="audio_messages_enabled"
+        labelClass="mb-0"
+        label={t('audio_messages')}
+      />
+      
+      <TextInput
+        formGroupClass="margin-b-20"
+        type="number"
+        name="maximum_message_length"
+        label={t('maximum_message_length')}
+        min={1}
+        placeholder={t('enter_limit')}
       />
     </Container>
   )

@@ -53,7 +53,6 @@ const PinFavRenderer: FC<PinFavRendererProps> = memo(
           return (
             <li className="unknown-message-container">
               <div className="message-unknown">
-                <span className="unknown-type-indicator">❓</span>
                 <span>{message.content || 'Unsupported message type'}</span>
               </div>
             </li>

@@ -22,10 +22,10 @@ const Settings = () => {
         {isTeamAdmin && (
           <li className="chat-item" onClick={redirectToTeamAdmin}>
             <SvgIcon className="common-svg-hw" iconId="administration" />
-            Team Administration 
+            Team Administration
           </li>
         )}
-        <EditProfile /> 
+        <EditProfile />
         <ThemeMode />
         <DoNotDisturb />
         <InviteTeam />
@@ -33,6 +33,7 @@ const Settings = () => {
         <li className="chat-item">
           <SvgIcon className="common-svg-hw version" iconId="version" />
           Version
+          <span className="d-flex justify-content-end flex-grow-1 text-secondary me-1">1.0.0</span>
         </li>
         <SignOut />
       </ul>

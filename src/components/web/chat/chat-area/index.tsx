@@ -14,13 +14,13 @@ import {
 } from '../../../../store/slices/chatSlice'
 import Store from '../../../../store/store'
 import { ExtendedChatAreaProps, Message, Status } from '../../../../types/common'
-import { formatMessagesForCopy, shouldGroupWithPrevious } from '../../utils/custom-functions'
-import { useChatScroll, useScrollActive, useTypingIndicator } from '../hooks'
+import { formatMessagesForCopy, formatMessagesForHTMLCopy, shouldGroupWithPrevious } from '../../utils/custom-functions'
+import { useChatScroll, useTypingIndicator } from '../hooks'
 import DateLabel from './date-label'
 import MessageRenderer from './messages'
 
 const ChatArea = ({
-  onReply, 
+  onReply,
   onEdit,
   onLoadMore,
   hasMore,
@@ -89,7 +89,7 @@ const ChatArea = ({
   )
 
   const getUserName = useCallback(
-    (uid: string | number): string => { 
+    (uid: string | number): string => {
       const id = String(uid)
 
       if (String(user?.id) === id) {
@@ -178,7 +178,7 @@ const ChatArea = ({
         }
         anchorMessageIdRef.current = anchorId
         anchorOffsetRef.current = anchorOffset
-      } catch {}
+      } catch { }
 
       loadLockRef.current = true
       pendingPrependRef.current = true
@@ -192,7 +192,7 @@ const ChatArea = ({
         updateMessagePinStateWithData({
           messageId: data.message_id,
           pinned: data.isPinned,
-          pins: data.pins, 
+          pins: data.pins,
         }),
       )
     }
@@ -463,7 +463,6 @@ const ChatArea = ({
         data-message-id={message.id}
         className={`chat-item-data flex-items-end msg-hover ${message.reactions.length ? 'message-reactions-added' : ''} ${isMyMessage ? 'sent' : 'received'} ${message.message_type == 'reminder' ? 'reminder-message' : ''} ${message.isPinned ? 'message-pinned' : ''} chat-content-list`}
       >
-        {/* <div> */}
         {messageContent}
         {children.length > 0 && (
           <ul className="grouped-messages ps-0">
@@ -472,13 +471,12 @@ const ChatArea = ({
             )}
           </ul>
         )}
-        {/* </div> */}
       </li>
     )
   }
 
   const isMyChat = user?.id == selectedChat?.id && selectedChat?.type != Channel
-  const isScrollActive = useScrollActive(containerRef, [selectedChatMessages])
+  // const isScrollActive = useScrollActive(containerRef, [selectedChatMessages])
 
   useEffect(() => {
     const handleCopy = (e: ClipboardEvent) => {
@@ -503,10 +501,28 @@ const ChatArea = ({
 
       if (selectedMessages.length > 0) {
         e.preventDefault()
-        const formatted = formatMessagesForCopy(selectedMessages, getUserNameForPin)
-        navigator.clipboard.writeText(formatted).catch((err) => {
-          console.error('Failed to copy formatted messages:', err)
-        })
+        const plainText = formatMessagesForCopy(selectedMessages, getUserNameForPin)
+        const htmlText = formatMessagesForHTMLCopy(selectedMessages, getUserNameForPin)
+
+        if (navigator.clipboard && window.ClipboardItem) {
+          navigator.clipboard
+            .write([
+              new ClipboardItem({
+                'text/plain': new Blob([plainText], { type: 'text/plain' }),
+                'text/html': new Blob([htmlText], { type: 'text/html' }),
+              }),
+            ])
+            .catch((err) => {
+              console.error('Failed to copy formatted messages:', err)
+              navigator.clipboard.writeText(plainText).catch((fallbackErr) => {
+                console.error('Fallback copy also failed:', fallbackErr)
+              })
+            })
+        } else {
+          navigator.clipboard.writeText(plainText).catch((err) => {
+            console.error('Failed to copy formatted messages:', err)
+          })
+        }
       }
     }
 
@@ -529,7 +545,7 @@ const ChatArea = ({
   ) : (
     <div className="contact-chat">
       <div className="contact-talk-section custom-scrollbar">
-        <div className={`${!isScrollActive ? 'contact-chat-end' : ''} contact-chat-sub`}>
+        <div className="contact-chat-end contact-chat-sub">
           <ul className="chat-list custom-scrollbar" ref={containerRef} onScroll={handleScroll}>
             {!hasMore && (
               <li className="chat-date-description">
@@ -548,7 +564,7 @@ const ChatArea = ({
             {selectedChatMessages?.map((section, index) => (
               <div className="dateSection" key={`section-${section.label}-${index}`}>
                 <li
-                  className={`chat-date-divider chat-menu position-sticky z-100 ${isScrolling ? '' : ''}`}
+                  className={`chat-date-divider chat-menu position-sticky ${isScrolling ? '' : ''}`}
                   data-section-id={section?.label}
                 >
                   <DateLabel section={section} containerRef={containerRef} forceScrollToBottom={forceScrollToBottom} />

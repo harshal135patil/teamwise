@@ -12,6 +12,7 @@ export const TableBody = <T extends Record<string, any>>({
   selectedRows,
   toggleRowSelection,
   isRefetching = false,
+  hasChecks
 }: {
   data: T[]
   columns: Column<T>[]
@@ -21,6 +22,7 @@ export const TableBody = <T extends Record<string, any>>({
   selectedRows: Set<number>
   toggleRowSelection: (rowIndex: number) => void
   isRefetching?: boolean
+  hasChecks?: boolean
 }) => {
   if (data.length === 0 && !isRefetching) {
     return (
@@ -45,16 +47,18 @@ export const TableBody = <T extends Record<string, any>>({
       )}
       {data.map((row, rowIndex) => (
         <tr key={row.id || rowIndex}>
-          <td className="form-check-input checkbox-secondary">
-            <label className="custom-checkbox-wrapper">
-              <input
-                type="checkbox"
-                checked={selectedRows.has(rowIndex)}
-                onChange={() => toggleRowSelection(rowIndex)}
-              />
-              <span className="custom-checkbox"></span>
-            </label>
-          </td>
+          {hasChecks && (
+            <td className="form-check-input checkbox-secondary">
+              <label className="custom-checkbox-wrapper">
+                <input
+                  type="checkbox"
+                  checked={selectedRows.has(rowIndex)}
+                  onChange={() => toggleRowSelection(rowIndex)}
+                />
+                <span className="custom-checkbox"></span>
+              </label>
+            </td>
+          )}
           {columns.map(
             (col, colIndex) =>
               visibleColumns[col.title] && (

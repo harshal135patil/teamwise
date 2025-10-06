@@ -7,6 +7,7 @@
 body {
     margin: 0;
     font-family: variables.$dm-Sans-font;
+    transition: all 0.3s ease-in-out;
 
     // &:has(.login-wrapper) {
     //     .bg-overlay {

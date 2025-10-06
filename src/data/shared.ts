@@ -1,5 +1,5 @@
 export const countryCodes = [
-  { code: '+1', name: '+1', flag: 'https://flagcdn.com/us.svg' },
+  { code: '+1', name: 'United States of America', flag: 'https://flagcdn.com/us.svg' },
   { code: '+7', name: 'Russia / Kazakhstan', flag: 'https://flagcdn.com/ru.svg' },
   { code: '+20', name: 'Egypt', flag: 'https://flagcdn.com/eg.svg' },
   { code: '+27', name: 'South Africa', flag: 'https://flagcdn.com/za.svg' },

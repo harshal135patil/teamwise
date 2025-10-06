@@ -1,14 +1,14 @@
 import { FC } from 'react'
-import { MessageType } from '../../../../constants'
-import { SvgIcon } from '../../../../shared/icons'
-import { Image } from '../../../../shared/image'
-import { ThreadPreview } from '../../../../shared/thread'
-import { useAppSelector } from '../../../../store/hooks'
-import { extractTextWithMentions, getPlainTextFromMessage } from '../../../../utils'
-import { getFileName } from '../../utils/custom-functions'
-import { ReplyMessagePreviewProps } from '../../../../types'
+import { MessageType } from '../../../../../constants'
+import { SvgIcon } from '../../../../../shared/icons'
+import { Image } from '../../../../../shared/image'
+import { ThreadPreview } from '../../../../../shared/thread'
+import { useAppSelector } from '../../../../../store/hooks'
+import { extractTextWithMentions, getPlainTextFromMessage } from '../../../../../utils'
+import { getFileName } from '../../../utils/custom-functions'
+import { ReplyMessageProps } from '../../../../../types'
 
-const ReplyMessagePreview: FC<ReplyMessagePreviewProps> = ({ parentMessage, onClick, message, isLastMessage }) => {
+const RepliedMessage: FC<ReplyMessageProps> = ({ parentMessage, onClick, message, isLastMessage }) => {
   const { user } = useAppSelector((store) => store.auth)
   const isMe = user.id == parentMessage.sender_id
 
@@ -195,7 +195,6 @@ const ReplyMessagePreview: FC<ReplyMessagePreviewProps> = ({ parentMessage, onCl
       }
     }
 
-    // For text messages
     try {
       const textWithMentions = extractTextWithMentions(parentMessage.content)
       if (textWithMentions && textWithMentions !== parentMessage.content) {
@@ -223,4 +222,4 @@ const ReplyMessagePreview: FC<ReplyMessagePreviewProps> = ({ parentMessage, onCl
   )
 }
 
-export default ReplyMessagePreview
+export default RepliedMessage

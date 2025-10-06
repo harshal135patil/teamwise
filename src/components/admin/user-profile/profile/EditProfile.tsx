@@ -51,6 +51,8 @@ const EditProfileForm: FC<EditProfileProps> = ({ profileImageFile }) => {
       })}
       enableReinitialize
       onSubmit={handleSubmit}
+      validateOnBlur={false}
+      validateOnChange={false}
     >
       {() => (
         <Form className="login-form">
@@ -78,13 +80,7 @@ const EditProfileForm: FC<EditProfileProps> = ({ profileImageFile }) => {
           </Row>
           <PhoneInput codeName="country_code" name="phone" label={t('phone')} />
           <div className="form-actions">
-            <SolidButton
-              loading={isPending}
-              title={t('save')}
-              type="submit"
-              color="primary"
-              className="btn btn-primary"
-            />
+            <SolidButton loading={isPending} title={t('save')} type="submit" color="primary" />
           </div>
         </Form>
       )}

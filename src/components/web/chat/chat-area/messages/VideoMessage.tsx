@@ -8,7 +8,6 @@ const VideoMessage: FC<MessageTypeProps> = (props) => {
   const { message, hideIcon } = props
 
   return (
-    // <MessageWrapper {...props}>
     <>
       <div className="message-video">
         <video
@@ -31,7 +30,6 @@ const VideoMessage: FC<MessageTypeProps> = (props) => {
           )
         )}
       </div>
-      {/* </MessageWrapper> */}
     </>
   )
 }

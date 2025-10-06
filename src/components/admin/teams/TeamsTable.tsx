@@ -122,25 +122,6 @@ const TeamsTable = () => {
         },
       ],
     },
-    // {
-    //   title: t('status'),
-    //   dataField: [
-    //     {
-    //       field: 'status',
-    //       type: COLUMN_TYPE.StatusSwitch,
-    //       formatOptions: {
-    //         statusSwitch: {
-    //           actionMap: {
-    //             deactivate: 'deactivate',
-    //             activate: 'reactivate',
-    //           },
-    //           activeValue: 'active',
-    //           inactiveValue: 'deactivated',
-    //         },
-    //       },
-    //     },
-    //   ],
-    // },
   ]
 
   const statusColumn: Column<SingleTeam> = {

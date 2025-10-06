@@ -1,4 +1,5 @@
 import Quill, { Delta, QuillOptions } from 'quill'
+import { Mention, MentionBlot } from 'quill-mention'
 import {
   forwardRef,
   useCallback,
@@ -9,19 +10,19 @@ import {
   useRef,
   useState,
 } from 'react'
+import { useHotkeys } from 'react-hotkeys-hook'
 import { Button } from 'reactstrap'
+import { queries } from '../../../../api'
+import { DM } from '../../../../constants'
 import { SvgIcon } from '../../../../shared/icons'
 import { Hint } from '../../../../shared/tooltip'
-import { EditorProps, EditorRef, MentionUser } from '../../../../types'
-import EmojiWrapper from './EmojiWrapper'
-import { CHAT_CONSTANTS, DM } from '../../../../constants'
 import { useAppSelector } from '../../../../store/hooks'
-import { queries } from '../../../../api'
-import { Mention, MentionBlot } from 'quill-mention'
+import { EditorProps, EditorRef, MentionUser } from '../../../../types'
+import { stringify } from '../../../../utils'
 import FilePreview from '../chat-area/FilePreview'
 import FileUploadDropdown from '../chat-area/FileUploadDropdown'
 import AudioRecorder from './AudioRecorder'
-import { useHotkeys } from 'react-hotkeys-hook'
+import EmojiWrapper from './EmojiWrapper'
 
 Quill.register({ 'blots/mention': MentionBlot, 'modules/mention': Mention })
 
@@ -56,10 +57,10 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       disabled = false,
       innerRef,
       variant = 'create',
-      maxLength = CHAT_CONSTANTS.MESSAGE_MAX_LENGTH,
+      maxLength,
       draftKey,
       enableDraft = true,
-      draftSaveDelay = CHAT_CONSTANTS.MESSAGE_MAX_LENGTH,
+      draftSaveDelay ,
       onMaxLengthExceeded,
     },
     ref,
@@ -77,6 +78,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
     const defaultValueRef = useRef(defaultValue)
     const containerRef = useRef<HTMLDivElement>(null)
     const draftSaveTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+    const { teamSetting } = useAppSelector((store) => store.teamSetting)
 
     const clearDraft = useCallback(() => {
       if (!enableDraft || !draftKey) return
@@ -323,7 +325,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       }
 
       // Check if content exceeds max length and show toast
-      if (maxLength && textContent.length > maxLength) {
+      if (maxLength && textContent?.length > maxLength) {
         if (onMaxLengthExceeded) {
           onMaxLengthExceeded(textContent.length, maxLength)
         }
@@ -332,7 +334,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
 
       setIsSubmitting(true)
       try {
-        const body = hasRealContent ? JSON.stringify(deltaContent) : ''
+        const body = hasRealContent ? stringify(deltaContent) : ''
 
         await submitRef.current({
           body,
@@ -479,56 +481,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
               }
             },
           },
-          clipboard: {
-            matchers: [
-              [
-                'p',
-                (node: HTMLElement) => {
-                  if (node.tagName === 'PRE' || node.tagName === 'CODE') {
-                    const text = node.textContent || ''
-                    const lines = text.split('\n').map((line) => ({ insert: line + '\n' }))
-                    return new Delta(lines)
-                  } else if (node.tagName === 'P') {
-                    const text = node.textContent || ''
-                    return new Delta().insert(text + '\n')
-                  }
-                  const text = node.textContent || ''
-                  const lines = text.split('\n').map((line) => ({ insert: line + '\n' }))
-                  return new Delta(lines)
-                },
-              ],
-              [
-                '*',
-                (node: HTMLElement) => {
-                  const allowedFormats = [
-                    'bold',
-                    'italic',
-                    'underline',
-                    'strike',
-                    'color',
-                    'background',
-                    'link',
-                    'mention',
-                  ]
-                  const text = node.textContent || ''
-                  const lines = text.split('\n').map((line) => ({ insert: line + '\n' }))
-                  const ops = lines.map((op: any) => {
-                    if (op?.attributes) {
-                      const filteredAttributes: { [key: string]: any } = {}
-                      for (const key of allowedFormats) {
-                        if (op?.attributes[key]) {
-                          filteredAttributes[key] = op.attributes[key]
-                        }
-                      }
-                      return { ...op, attributes: filteredAttributes }
-                    }
-                    return op
-                  })
-                  return new Delta(ops)
-                },
-              ],
-            ],
-          },
+          clipboard: true,
           keyboard: {
             bindings: {
               enter: {
@@ -625,7 +578,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       quill.on('text-change', (_delta, _oldDelta, source) => {
         if (source === 'user') {
           const currentText = quill.getText()
-          const isCurrentlyOverLimit = maxLength ? currentText.trim().length > maxLength : false
+          const isCurrentlyOverLimit = maxLength ? currentText?.trim().length > maxLength : false
           setIsOverLimit(isCurrentlyOverLimit)
         }
       })
@@ -707,7 +660,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
                     </Button>
                   </Hint>
                 </EmojiWrapper>
-                {variant !== 'update' && (
+                {teamSetting?.audio_messages_enabled && variant !== 'update' && (
                   <Hint label="Record Audio">
                     <Button disabled={disabled} size="iconSm" color="transparent" onClick={handleRecordClick}>
                       <SvgIcon className="editor-svg-hw mic" iconId="mic" />
@@ -730,7 +683,6 @@ const Editor = forwardRef<EditorRef, EditorProps>(
                       color="primary"
                       disabled={disabled || (isEmpty && selectedFiles.length === 0) || isOverLimit || isSubmitting}
                       onClick={submitMessage}
-                    
                     >
                       {isSubmitting ? 'Saving...' : 'Save'}
                     </Button>

@@ -49,7 +49,7 @@ const ChangePassword = () => {
       <CardWrapper
         headerProps={{ onClick: () => toggle('1') }}
         className="custom-according"
-        heading={{ 
+        heading={{
           title: t('change_password'),
           subtitle: t('one_password_for_all_teams', { email: user?.email }),
         }}
@@ -65,13 +65,15 @@ const ChangePassword = () => {
                 }}
                 validationSchema={updatePasswordSchema}
                 onSubmit={handleSubmit}
+                validateOnBlur={false}
+                validateOnChange={false}
               >
                 {() => (
                   <Form className="login-form">
                     <Container fluid className="mb-3">
                       <Row>
                         <Col lg="4">
-                          <TextInput 
+                          <TextInput
                             layout="vertical"
                             formGroupClass="margin-b-30"
                             label={t('old_password')}
@@ -85,7 +87,7 @@ const ChangePassword = () => {
                               onClick={() => handleShowPassword('old_password')}
                             >
                               {showPassword.old_password ? (
-                                <SvgIcon className="icon-eye" iconId="hide-eye" />
+                                <SvgIcon className="icon-eye" iconId="show-eye" />
                               ) : (
                                 <SvgIcon className="icon-eye" iconId="show-eye" />
                               )}
@@ -132,7 +134,7 @@ const ChangePassword = () => {
                                 <SvgIcon className="icon-eye" iconId="hide-eye" />
                               ) : (
                                 <SvgIcon className="icon-eye" iconId="show-eye" />
-                              )} 
+                              )}
                             </div>
                           </TextInput>
                         </Col>
@@ -144,7 +146,7 @@ const ChangePassword = () => {
                         loading={isPending}
                         title={t('save')}
                         type="submit"
-                        color="primary" 
+                        color="primary"
                         className="btn btn-primary"
                       />
                     </div>

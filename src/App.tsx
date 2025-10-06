@@ -6,6 +6,7 @@ import { BrowserRouter, RouterProvider } from 'react-router-dom'
 import { ToastContainer } from 'react-toastify'
 import { queries } from './api'
 import ComponentNavigation from './components/ComponentNavigation'
+import { STORAGE_KEYS } from './constants'
 import InternetConnectionWrapper from './layout/InternetConnectionWrapper'
 import SocketProvider from './layout/web/components/SocketProvider'
 import Router from './routers'
@@ -15,32 +16,59 @@ import { setSidebarToggle, setToolSidebarToggle, toggleSidebar } from './store/s
 import { setUserData } from './store/slices/authSlice'
 import { setSearchInput, setSearchModal } from './store/slices/shortCutKeySlice'
 import { hidePermissionModal } from './store/slices/teamSettingSlice'
-import { setUserTeamData } from './store/slices/teamSlice'
+import { setTeam, setUserTeamData } from './store/slices/teamSlice'
 import Store from './store/store'
-import { getToken } from './utils'
+import { getStorage, getToken } from './utils'
 import { useAccountSockets } from './utils/hooks'
 
 function AppContent() {
   const isAdmin = window.location.pathname.startsWith('/admin')
   const dispatch = useDispatch()
+  const token = getToken()
+  const storage = getStorage()
   const { permissionModal } = useAppSelector((state) => state.teamSetting)
   const { screen } = useAppSelector((store) => store.screen)
   const { team } = useAppSelector((store) => store.team)
   const { mixBackgroundLayout } = useAppSelector((store) => store.theme)
   const { toolSidebarToggle } = useAppSelector((store) => store.admin_layout)
-  const token = getToken()
-  const { data, refetch } = queries.useGetUserDetails({ enabled: false })
+
+  const { data, refetch } = queries.useGetUserDetails({ enabled: !!token })
+  const { data: teamData, refetch: refetchCurrentTeam } = queries.useGetTeamDetails({
+    enabled: !!token,
+  })
+
+  useEffect(() => {
+    const storedTeam = storage.getItem(STORAGE_KEYS.Team)
+    if (storedTeam && !team) {
+      try {
+        dispatch(setTeam(storedTeam))
+      } catch (e) {
+        console.error('Error parsing stored team:', e)
+      }
+    }
+  }, [dispatch, team])
 
   useEffect(() => {
     if (data) {
       dispatch(setUserTeamData(data?.member))
       dispatch(setUserData(data?.user))
     }
-  }, [data])
+    if (teamData?.team) {
+      dispatch(setTeam(teamData.team))
+    } else if (teamData && !teamData.team) {
+      // Logout if no team is associated
+      console.warn('No team associated with user. Logging out.')
+      storage.clear()
+      window.location.href = '/'
+    }
+  }, [data, teamData, dispatch, storage])
 
   useEffect(() => {
-    if (token) refetch()
-  }, [screen, team])
+    if (token) {
+      refetch()
+      refetchCurrentTeam()
+    }
+  }, [token, refetch, refetchCurrentTeam])
 
   useEffect(() => {
     if (mixBackgroundLayout === 'light') {
@@ -57,15 +85,13 @@ function AppContent() {
   useEffect(() => {
     const handleResize = () => {
       const width = window.innerWidth
-      // if (width <= 991) dispatch(toggleSidebar(false))
       dispatch(setSidebarToggle(width >= 768))
       dispatch(setToolSidebarToggle(width >= 768))
-      // dispatch(toggleSidebar(width >= 1200))
       if (width <= 1200) {
         dispatch(toggleSidebar(true))
-      }
-      if (width <= 992) {
-        dispatch(toggleSidebar(true))
+        if (width <= 992) {
+          dispatch(toggleSidebar(false))
+        }
       } else {
         dispatch(toggleSidebar(false))
       }

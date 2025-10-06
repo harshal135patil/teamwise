@@ -131,6 +131,8 @@ const SetupProfileForm = () => {
         confirmPassword: verifyPasswordSchema,
       })}
       onSubmit={handleSetupProfile}
+      validateOnBlur={false}
+      validateOnChange={false}
     >
       {() => (
         <Form className="login-form">
@@ -222,7 +224,6 @@ const SetupProfileForm = () => {
               title="submit"
             />
           </div>
-
         </Form>
       )}
     </Formik>

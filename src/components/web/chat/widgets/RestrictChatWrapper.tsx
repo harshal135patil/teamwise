@@ -1,4 +1,4 @@
-import { DM } from '../../../../constants'
+import { DM, UserTeamStatus } from '../../../../constants'
 import { SvgIcon } from '../../../../shared/icons'
 import { useAppSelector } from '../../../../store/hooks'
 import { RestrictChatWrapperProps } from '../../../../types'
@@ -8,7 +8,7 @@ const RestrictChatWrapper = ({ selectedChat, children }: RestrictChatWrapperProp
   const isDeactivated =
     selectedChat.type === DM &&
     selectedChat?.id != user?.id &&
-    (selectedChat.team_member_status === 'deactivated' || selectedChat?.status == 'deactivated')
+    (selectedChat.team_member_status === UserTeamStatus.Deactivated || selectedChat?.status == 'deactivated')
   const isDoNotDisturb = selectedChat?.id != user?.id && selectedChat.do_not_disturb
 
   if (isDeactivated) {

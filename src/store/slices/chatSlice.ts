@@ -1,8 +1,8 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
-import { Channel, DM, STORAGE_KEYS } from '../../constants'
+import { Channel, DM, STORAGE_KEYS, UserTeamStatus } from '../../constants'
 import { ChatSliceType, ExtendedChatItem } from '../../types'
 import { Message, Reaction } from '../../types/common'
-import { getStorage } from '../../utils'
+import { getStorage, stringify } from '../../utils'
 
 const storage = getStorage()
 
@@ -29,7 +29,7 @@ const chatSlice = createSlice({
     setAllChats: (state, action: PayloadAction<ExtendedChatItem[]>) => {
       // Only update if the data has actually changed
       const newChats = action.payload
-      if (JSON.stringify(state.allChats) === JSON.stringify(newChats)) {
+      if (stringify(state.allChats) === stringify(newChats)) {
         return
       }
 
@@ -76,7 +76,7 @@ const chatSlice = createSlice({
     setSelectedChatMessages: (state, action: PayloadAction<any[]>) => {
       // Only update if messages have actually changed
       const newMessages = action.payload
-      if (JSON.stringify(state.selectedChatMessages) === JSON.stringify(newMessages)) {
+      if (stringify(state.selectedChatMessages) === stringify(newMessages)) {
         return
       }
       state.selectedChatMessages = newMessages
@@ -678,7 +678,7 @@ const chatSlice = createSlice({
       state,
       action: PayloadAction<{
         user_id: string | number
-        status?: 'active' | 'deactivated' | 'rejected' | string
+        status?: UserTeamStatus.Active | UserTeamStatus.Deactivated | UserTeamStatus.Rejected | string
         role?: 'admin' | 'member' | string
       }>,
     ) => {

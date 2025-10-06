@@ -43,7 +43,13 @@ const TeamInfo = () => {
         <h1>{t('the_following_information_is_required_for_your_team')}</h1>
       </div>
       <p className="margin-b-15">{t('providing_this_information_ensures_a_tailored_experience_for_your_team')}</p>
-      <Formik initialValues={{ name: '' }} validationSchema={nameSchema} onSubmit={handleCreateTeam}>
+      <Formik
+        initialValues={{ name: '' }}
+        validationSchema={nameSchema}
+        onSubmit={handleCreateTeam}
+        validateOnBlur={false}
+        validateOnChange={false}
+      >
         {() => (
           <Form className="login-form">
             <div className="margin-b-30">

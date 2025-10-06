@@ -33,8 +33,8 @@ const PinMessage: FC<PinMessageProps> = ({ message }) => {
         </div>
         <div className='time-aligns'>
           <span className="chat-time">{format(new Date(message?.created_at), 'HH:mm')}</span>
-          <SvgIcon iconId="pin" className="common-svg-hw-btn" onClick={pinUnpinMessage} />
-        </div> 
+          <SvgIcon iconId="pin-1" className="common-svg-hw-btn" onClick={pinUnpinMessage} />
+        </div>
       </div>
       <PinFavRenderer message={message} />
     </div>

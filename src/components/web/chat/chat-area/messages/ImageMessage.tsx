@@ -61,17 +61,12 @@ const ImageMessage: FC<MessageTypeProps> = memo((props) => {
     [message.file_url, fileName, message.file_type],
   )
 
-  const handleImageLoad = useCallback(() => {
-    // Image loaded successfully
-  }, [])
-
   const handleImageError = useCallback((e: SyntheticEvent<HTMLImageElement>) => {
     const target = e.target as HTMLImageElement
     target.src = `${ImagePath}/user/placeholder.png`
   }, [])
 
   return (
-    // <MessageWrapper {...props}>
     <>
       <div
         className="message-image"
@@ -88,7 +83,6 @@ const ImageMessage: FC<MessageTypeProps> = memo((props) => {
           alt={message.file_name || 'image'}
           className="chat-media-image"
           onClick={handleImageClick}
-          onLoad={handleImageLoad}
           onError={handleImageError}
           loading="lazy"
           style={{
@@ -116,12 +110,10 @@ const ImageMessage: FC<MessageTypeProps> = memo((props) => {
           images={galleryImages}
           initialIndex={initialImageIndex}
           onClose={handleCloseModal}
-          onSlideChange={(index) => console.log('Active slide index:', index)}
           className="image-modal-overlay fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
         />
       )}
     </>
-    // </MessageWrapper>
   )
 })
 

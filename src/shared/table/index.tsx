@@ -9,10 +9,14 @@ import { TableHeader } from './TableHeader'
 export const CommonTable = <T extends Record<string, any>>({
   tableConfiguration,
   onActionPerform,
-  // isRefetching = false,
   sort,
   setSelectedRowsCount,
-}: CommonTableProps<T> & { setSelectedRowsCount?: (count: number) => void }) => {
+  showHeader = true,
+  hasChecks = true
+}: CommonTableProps<T> & {
+  setSelectedRowsCount?: (count: number) => void
+  showHeader?: boolean
+}) => {
   const { t } = useTranslation()
   const [activeSort, setActiveSort] = useState<{
     field: keyof T
@@ -81,14 +85,17 @@ export const CommonTable = <T extends Record<string, any>>({
     >
       <div className="table-responsive custom-scrollbar">
         <Table hover className="mb-0">
-          <TableHeader
-            columns={tableConfiguration?.columns || []}
-            visibleColumns={visibleColumns}
-            toggleSort={toggleSort}
-            toggleAll={toggleAll}
-            isAllSelected={isAllSelected}
-            hasActions={tableConfiguration?.actionsDropDown?.length > 0}
-          />
+          {showHeader && (
+            <TableHeader
+              columns={tableConfiguration?.columns || []}
+              visibleColumns={visibleColumns}
+              toggleSort={toggleSort}
+              toggleAll={toggleAll}
+              isAllSelected={isAllSelected}
+              hasActions={tableConfiguration?.actionsDropDown?.length > 0}
+              hasChecks={hasChecks}
+            />
+          )}
           <TableBody
             data={tableConfiguration?.data || []}
             columns={tableConfiguration?.columns || []}
@@ -97,6 +104,7 @@ export const CommonTable = <T extends Record<string, any>>({
             onActionPerform={onActionPerform}
             selectedRows={selectedRows}
             toggleRowSelection={toggleRowSelection}
+            hasChecks={hasChecks}
           />
         </Table>
       </div>

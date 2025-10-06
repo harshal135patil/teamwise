@@ -5,8 +5,9 @@ import { SolidButton } from '../../../../../shared/button/SolidButton'
 import { SearchableSelectInput, TextInput } from '../../../../../shared/form-fields'
 import { OptionType, UserCustomFieldsProps } from '../../../../../types'
 import { toaster } from '../../../../../utils/custom-functions'
+import { stringify } from '../../../../../utils'
 
-const UserCustomFields = ({ customFieldValues }: UserCustomFieldsProps) => {
+const UserCustomFields = ({ customFieldValues, toggle }: UserCustomFieldsProps) => {
   const { mutate: updateCustomFields, isPending: isCustomFieldsPending } = mutations.useUpdateCustomFields()
   const { data } = queries.useGetCustomFieldList()
   const { refetch } = queries.useGetUserDetails()
@@ -57,14 +58,17 @@ const UserCustomFields = ({ customFieldValues }: UserCustomFieldsProps) => {
       enableReinitialize
       initialValues={customFieldValues}
       validationSchema={createValidationSchema()}
+      validateOnBlur={false}
+      validateOnChange={false}
       onSubmit={(values, { setSubmitting }) => {
         updateCustomFields(
-          { value: JSON.stringify(values) },
+          { value: stringify(values) },
           {
             onSuccess: () => {
               toaster('success', 'Custom fields updated successfully')
               setSubmitting(false)
               refetch()
+              toggle()
             },
             onError: (err: any) => {
               toaster('error', err?.message || 'Failed to update custom fields')

@@ -10,6 +10,7 @@ import { setTeam, setTeamRole } from '../../../../store/slices/teamSlice'
 import { Team } from '../../../../types'
 import { getInitials } from '../../../../utils'
 import { safeJsonParse } from '../../../web/utils/custom-functions'
+import { UserTeamStatus } from '../../../../constants'
 
 const WelcomeTeamForm = () => {
   const dispatch = useAppDispatch()
@@ -45,7 +46,7 @@ const WelcomeTeamForm = () => {
                 <h5>{team.name}</h5>
               </div>
             </div>
-            {team.status == 'deactivated' ? (
+            {team.status == UserTeamStatus.Deactivated ? (
               <Hint label="Your account has been deactivated">
                 <div className="team-link-text lock-btn gap-2 flex-between">
                   <SvgIcon className="base-svg-hw" iconId="lock" />
@@ -60,7 +61,7 @@ const WelcomeTeamForm = () => {
             ) : (
               <Button
                 className="team-link-text btn-outline-primary gap-2 flex-between"
-                disabled={team.status == 'deactivated'}
+                disabled={team.status == UserTeamStatus.Deactivated}
                 onClick={() => handleOpenTeam(team)}
               >
                 {t('open')}

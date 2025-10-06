@@ -4,6 +4,7 @@ import { SvgIcon } from '../../../../shared/icons'
 import { useAppSelector } from '../../../../store/hooks'
 
 const CallControls = ({ callState, onClose }: { callState: CallState; onClose: () => void }) => {
+  const { teamSetting } = useAppSelector((store) => store.teamSetting)
   const { user } = useAppSelector((store) => store.auth)
   const handleToggleVideo = async () => {
     await webrtcService.toggleVideo()
@@ -69,16 +70,18 @@ const CallControls = ({ callState, onClose }: { callState: CallState; onClose: (
             </Button>
           )}
 
-          {callState.callStatus === 'connected' && callState.callType === 'video' && (
-            <Button
-              color="button-glass"
-              onClick={callState.isScreenSharing ? handleStopScreenShare : handleStartScreenShare}
-              className="control-btn"
-              title={callState.isScreenSharing ? 'Stop sharing' : 'Share screen'}
-            >
-              <SvgIcon iconId={callState.isScreenSharing ? 'monitor-off' : 'monitor'} />
-            </Button>
-          )} 
+          {teamSetting?.screen_sharing_in_calls_enabled &&
+            callState.callStatus === 'connected' &&
+            callState.callType === 'video' && (
+              <Button
+                color="button-glass"
+                onClick={callState.isScreenSharing ? handleStopScreenShare : handleStartScreenShare}
+                className="control-btn"
+                title={callState.isScreenSharing ? 'Stop sharing' : 'Share screen'}
+              >
+                <SvgIcon iconId={callState.isScreenSharing ? 'monitor-off' : 'monitor'} />
+              </Button>
+            )}
           <Button color="danger" onClick={handleEndCall} className="control-btn end-call-btn" title="End call">
             <SvgIcon iconId="phone-off" />
           </Button>

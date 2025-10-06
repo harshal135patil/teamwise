@@ -58,6 +58,8 @@ const InviteMembersModal = ({ isOpen, toggle }: InviteMembersModalProps) => {
         initialValues={{ emails: [''] }}
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
+        validateOnBlur={false}
+        validateOnChange={false}
       >
         {({ values, setFieldTouched, validateForm }) => (
           <Form>

@@ -1,12 +1,14 @@
-import { useEffect, useRef, FC } from 'react'
-import { EditMessageInputProps, EditorRef } from '../../../../types'
-import TextEditor from '../widgets/TextEditor'
+import { FC, useEffect, useRef } from 'react'
 import { mutations } from '../../../../api'
+import { useAppSelector } from '../../../../store/hooks'
+import { EditMessageInputProps, EditorRef } from '../../../../types'
 import { safeJsonParse } from '../../utils/custom-functions'
+import TextEditor from '../widgets/TextEditor'
 
 const EditMessageInput: FC<EditMessageInputProps> = ({ message, onCancel, onSave }) => {
   const editorRef = useRef<EditorRef>(null)
   const { mutate: editMessage, isPending } = mutations.useEditMessage()
+  const { teamSetting } = useAppSelector((store) => store.teamSetting)
 
   useEffect(() => {
     if (editorRef.current) {
@@ -46,11 +48,9 @@ const EditMessageInput: FC<EditMessageInputProps> = ({ message, onCancel, onSave
   }, [])
 
   const handleSave = ({ body }: { body: string }) => {
-    // Enhanced validation: check if body has meaningful content
     const trimmedBody = body?.trim()
     if (!trimmedBody || trimmedBody.length === 0) return
 
-    // Additional check for rich text content
     try {
       const parsedContent = safeJsonParse(body)
       const hasValidContent = parsedContent.ops?.some((op: any) => {
@@ -66,7 +66,6 @@ const EditMessageInput: FC<EditMessageInputProps> = ({ message, onCancel, onSave
 
       if (!hasValidContent) return
     } catch {
-      // If not JSON, check if it's meaningful text
       if (trimmedBody.length === 0) return
     }
 
@@ -94,6 +93,7 @@ const EditMessageInput: FC<EditMessageInputProps> = ({ message, onCancel, onSave
   return (
     <div className="edit-message-container">
       <TextEditor
+        maxLength={teamSetting?.maximum_message_length}
         ref={editorRef}
         onCancel={onCancel}
         onSubmit={handleSave}

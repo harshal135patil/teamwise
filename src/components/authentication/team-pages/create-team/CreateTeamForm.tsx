@@ -41,6 +41,8 @@ const CreateTeamForm = () => {
       initialValues={{ name: '' }}
       validationSchema={yupObject({ name: nameSchema('Team name') })}
       onSubmit={handleCreateTeam}
+      validateOnBlur={false}
+      validateOnChange={false}  
     >
       {() => (
         <Form className="login-form">

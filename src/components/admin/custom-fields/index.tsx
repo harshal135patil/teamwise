@@ -19,6 +19,7 @@ const CustomFields = () => {
               showExport: true,
               showImport: true,
             }}
+            className="custom-card-header"
           >
             <CustomFieldTable />
           </CardWrapper>

@@ -114,7 +114,13 @@ const VerifyOtpForm = () => {
   }, [])
 
   return (
-    <Formik<OtpPayload> initialValues={{ otp: '' }} validationSchema={otpSchema} onSubmit={handleSubmit}>
+    <Formik<OtpPayload>
+      initialValues={{ otp: '' }}
+      validationSchema={otpSchema}
+      onSubmit={handleSubmit}
+      validateOnBlur={false}
+      validateOnChange={false}
+    >
       {({ setFieldValue }) => (
         <Form className="otp-form">
           <div className="otp-input-wrapper">
@@ -127,7 +133,6 @@ const VerifyOtpForm = () => {
               }}
             />
           </div>
-
 
           <p>
             {t('didnt_receive_the_pin')}{' '}

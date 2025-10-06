@@ -26,7 +26,7 @@ const TextInput = ({
 
   const { t } = useTranslation()
   const inputId = props.id || props.name
-  const hasError = meta.touched && !!meta.error
+  const hasError = !!meta.error
   const isNumberType = props.type === 'number'
   const isPassword = props.type === 'password'
 
@@ -93,7 +93,7 @@ const TextInput = ({
       id={inputId}
       name={props.name}
       error={meta.error}
-      touched={meta.touched}
+      // touched={meta.touched}
       helperText={helperText}
       layout={layout}
       labelClass={labelClass}

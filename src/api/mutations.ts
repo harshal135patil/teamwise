@@ -184,6 +184,10 @@ const mutations = {
     useApiPost<{ user_id: string; team_id: string }, void>([KEYS.LEAVE_TEAM], (input) =>
       post(URL_KEYS.Team.LeaveTeam, input),
     ),
+  useUpdateTeam: () =>
+    useApiPost<{ team_name: string } | FormData, void>([KEYS.TEAM_UPDATE, KEYS.GET_CURRENT_TEAM], (input) =>
+      put(URL_KEYS.Team.UpdateTeam, input),
+    ),
 
   useUpdateChannel: () =>
     useApiPost<any, void>([URL_KEYS.Channel.UpdateChannel, KEYS.GET_CONVERSATIONS], (input) => {

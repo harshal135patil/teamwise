@@ -69,7 +69,7 @@ const MuteChatModal = ({ isOpen, toggle, targetId, targetType, onMuteSuccess }: 
     >
       <div className="mute-options">
         {durationOptions.map((option) => (
-          <div key={option.value} className="form-check mb-3">
+          <div key={option.value} className="form-check">
             <input
               className="form-check-input"
               type="radio"

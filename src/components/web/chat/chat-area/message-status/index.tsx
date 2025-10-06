@@ -13,12 +13,10 @@ const MessageStatus: FC<MessageStatusProps> = ({ message, isLastMessage }) => {
     { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
   )
 
-  // Common function to find last message with specific status
   const findLastMessageByStatus = useCallback(
     (statusType: 'seen' | 'delivered') => {
       if (!selectedChatMessages || !user?.id) return null
 
-      // Flatten all messages from all date groups
       const allMessages: Message[] = []
       selectedChatMessages.forEach((dateGroup: any) => {
         if (dateGroup.messages && Array.isArray(dateGroup.messages)) {
@@ -39,11 +37,9 @@ const MessageStatus: FC<MessageStatusProps> = ({ message, isLastMessage }) => {
 
       // Find the last message that has the specified status
       for (const msg of userMessages) {
-        // Check if any status has the specified status type
         const hasTargetStatus = msg?.statuses?.find((status) => status.status === statusType)
 
         if (hasTargetStatus) {
-          // Check if the absolute last message is from others and newer than this message
           if (absoluteLastMessage && absoluteLastMessage.sender_id !== user.id) {
             const messageTime = new Date(msg.created_at).getTime()
             const lastMessageTime = new Date(absoluteLastMessage.created_at).getTime()
@@ -63,7 +59,6 @@ const MessageStatus: FC<MessageStatusProps> = ({ message, isLastMessage }) => {
     [selectedChatMessages, user?.id],
   )
 
-  // Get both last message IDs using the common function
   const lastReadMessageId = findLastMessageByStatus('seen')
   const lastDeliveredMessageId = findLastMessageByStatus('delivered')
 

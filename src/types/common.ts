@@ -145,3 +145,43 @@ export interface ChatParams extends Params {
   id: string | number
   type: string
 }
+
+export interface ProgressBarProps {
+  seriesValue: number
+  title: string
+  subtitle: string
+  color: string
+  backgroundColor?: string
+}
+
+export interface DashboardResponse {
+  data?: {
+    charts?: {
+      messageTypeDistribution?: { message_type: string; count: number }[]
+      activeUsersGraph?: { date: string; active_users: number }[]
+      growthMemberChart?: {date: string; new_members: number; total_members: string }[]
+    }
+    counts?: {
+      totalMembers?: number
+      newThisWeek?: number
+      totalChannels?: number
+      fileShared?: number
+      totalOnlineUsers?: number
+      totalChats?: number
+      totalMembersGrowth?: string
+      newThisWeekGrowth?: string
+      totalChannelsGrowth?: string
+      totalOnlineUsersGrowth?: string
+      totalChatsGrowth?: string
+      fileSharedGrowth?: string
+    }
+  }
+}
+
+export interface Stats {
+  icon: string
+  count: number
+  label: string
+  trendValue: number
+  isIncrease: boolean
+}

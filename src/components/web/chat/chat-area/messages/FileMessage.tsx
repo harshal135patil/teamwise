@@ -30,7 +30,6 @@ const FileMessage: FC<MessageTypeProps> = (props) => {
   }
 
   return (
-    // <MessageWrapper {...props}>
     <div className='file-aligns'>
       <div className="file-message-container">
         <div
@@ -80,7 +79,6 @@ const FileMessage: FC<MessageTypeProps> = (props) => {
         </span>
       )}
     </div>
-    // </MessageWrapper>
   )
 }
 

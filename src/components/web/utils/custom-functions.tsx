@@ -237,7 +237,8 @@ export const formatFileSize = (bytes: number = 0): string => {
   const i = Math.floor(Math.log(bytes) / Math.log(k))
   return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i]
 }
-export const getMessagePreview = (message: any): string => {
+
+export const getLastMessagePreview = (message: any): string => {
   if (!message) return ''
   try {
     // Handle different message types
@@ -246,7 +247,7 @@ export const getMessagePreview = (message: any): string => {
         return `${message.content}`
 
       case MessageType.Image:
-        return '🖼️ xPhoto'
+        return '🖼️ Image'
 
       case MessageType.Video:
         return '🎥 Video'
@@ -287,7 +288,7 @@ export const getMessagePreview = (message: any): string => {
         if (callType === 'audio') {
           return '📞'
         } else if (callType === 'video') {
-          return '📹'
+          return '🎥'
         }
         return '📞'
 
@@ -443,7 +444,7 @@ export const extractAsHTML = (content: string): string => {
                 mentionValue = 'unknown'
               }
 
-              text = `<span class="mention">@${mentionValue}</span>`
+              text = `@${mentionValue}`
             } else if (op.insert.image) {
               text = `<img src="${op.insert.image}" alt="Image" />`
             }
@@ -533,6 +534,44 @@ export const formatMessagesForCopy = (messages: Message[], getUserName: (userId:
     })
     .join('\n')
 }
+
+export const formatMessagesForHTMLCopy = (messages: Message[], getUserName: (userId: string) => string): string => {
+  return messages
+    .map((message) => {
+      const senderName = getUserName(message.sender_id);
+      const timestamp = format(new Date(message.created_at), 'MMM d, yyyy HH:mm');
+      let messageContent = '';
+
+      switch (message.message_type) {
+        case MessageType.Text:
+          messageContent = extractAsHTML(message.content);
+          break;
+        case MessageType.Image:
+          messageContent = message.content ? extractAsHTML(message.content) : '[Image]';
+          break;
+        case MessageType.Video:
+          messageContent = message.content ? extractAsHTML(message.content) : '[Video]';
+          break;
+        case MessageType.File:
+          messageContent = message.content ? extractAsHTML(message.content) : '[File]';
+          break;
+        case MessageType.Audio:
+          messageContent = message.content ? extractAsHTML(message.content) : '[Audio]';
+          break;
+        case MessageType.Call:
+          messageContent = '[Call]';
+          break;
+        case MessageType.System:
+          messageContent = extractAsHTML(message.content);
+          break;
+        default:
+          messageContent = message.content || '';
+      }
+
+      return `<div>[${timestamp}] <strong>${senderName}:</strong> ${messageContent}</div>`;
+    })
+    .join('<br>');
+};
 
 export const getConsecutiveSystemMessages = (messages: Message[], currentIndex: number): Message[] => {
   const consecutiveMessages: Message[] = []

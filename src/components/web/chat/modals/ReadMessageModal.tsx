@@ -10,7 +10,6 @@ const MessageInfoModal: FC<MessageInfoModalProps> = ({
   message,
   selectedChat,
   user,
-  // channelMembers,
 }) => {
   if (!isOpen) return null
 

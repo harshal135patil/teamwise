@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
-import { useInternetConnection } from '../utils/hooks'
 import NoInternetPage from '../pages/NoInternetPage'
+import { useInternetConnection } from '../utils/hooks'
 
 interface InternetConnectionWrapperProps {
   children: ReactNode
@@ -8,6 +8,7 @@ interface InternetConnectionWrapperProps {
 
 const InternetConnectionWrapper = ({ children }: InternetConnectionWrapperProps) => {
   const { isOnline, isChecking, retry } = useInternetConnection()
+  // const { isLoading } = queries.useGetConversations()
 
   if (isChecking) {
     return (

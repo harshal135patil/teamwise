@@ -1,7 +1,6 @@
 import { FC, memo, useEffect, useState } from 'react'
 import { SystemMessageProps } from '../../../../../types'
 
-// Global store for system message group states
 const systemMessageGroupStates = new Map<string, boolean>()
 
 const SystemMessage: FC<SystemMessageProps> = memo(
@@ -14,7 +13,6 @@ const SystemMessage: FC<SystemMessageProps> = memo(
         ? `group-${consecutiveSystemMessages[0].id}`
         : `single-${message.id}`
 
-    // Get or set the group state
     useEffect(() => {
       if (isGrouped && consecutiveSystemMessages && consecutiveSystemMessages.length > 1) {
         const currentState = systemMessageGroupStates.get(groupId) ?? false
@@ -35,7 +33,6 @@ const SystemMessage: FC<SystemMessageProps> = memo(
       )
     }
 
-    // Listen for toggle events from other components in the same group
     useEffect(() => {
       if (isGrouped && consecutiveSystemMessages && consecutiveSystemMessages.length > 1) {
         const handleGroupToggle = (event: CustomEvent) => {
@@ -56,10 +53,8 @@ const SystemMessage: FC<SystemMessageProps> = memo(
 
       return (
         <div className="system-message-group text-center">
-          {/* Always show the current message content if it should be visible */}
           {shouldShowMessage && <div className="system-message">{message.content}</div>}
 
-          {/* Only show the toggle button on the last message */}
           {isLastMessage && (
             <button className="system-message-toggle-btn" onClick={handleToggle}>
               {showAll ? 'Hide All' : `View All (${consecutiveSystemMessages.length})`}
@@ -69,7 +64,6 @@ const SystemMessage: FC<SystemMessageProps> = memo(
       )
     }
 
-    // Single system message or not grouped
     return <div className="system-message text-center">{message.content}</div>
   },
 )

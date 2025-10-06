@@ -217,7 +217,7 @@ const UserChannelSidebar = () => {
   }, [allChats, selectedChat, dispatch, storage])
 
   useHotkeys(
-    'ctrl+k',
+    'alt+k',
     (event) => {
       event.preventDefault()
       searchRef.current?.focus()

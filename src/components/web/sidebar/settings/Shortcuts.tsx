@@ -6,7 +6,7 @@ const Shortcuts = () => {
   const [open, setOpen] = useState(false)
 
   const shortcuts = [
-    { keys: 'Ctrl + K', label: 'New Chat' },
+    { keys: 'Alt + K', label: 'New Chat' },
     { keys: 'Ctrl + D', label: 'Recent Chats, Contacts and Directory' },
     { keys: 'Ctrl + e', label: 'Focus On Message Editor' },
     { keys: 'Ctrl + f', label: 'Search In Chat Messages' },

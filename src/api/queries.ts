@@ -11,19 +11,19 @@ import {
   ReminderApiResponse,
   SettingsResponse,
   TeamListResponse,
+  TeamResponse,
   TeamSettingResponse,
   TeamsResponse,
 } from '../types'
 import get from './get'
 import { useApiGet } from './hooks'
-import { Message } from '../types/common'
+import { DashboardResponse, Message } from '../types/common'
 
 const queries = {
   useGetTeamList: () =>
     useApiGet<TeamListResponse>([KEYS.GET_TEAM], () => get(URL_KEYS.Team.TeamList), { enabled: false }),
 
-  useGetDashboard: () =>
-    useApiGet<TeamListResponse>([KEYS.DASHBOARD], () => get(URL_KEYS.Team.Dashboard)),
+  useGetDashboard: () => useApiGet<DashboardResponse>([KEYS.DASHBOARD], () => get(URL_KEYS.Team.Dashboard)),
 
   useGetFindTeam: (params?: Params, options?: any) =>
     useApiGet<FindTeamResponse, Params>([KEYS.FIND_KEY, params], () => get(URL_KEYS.Team.FindTeam, params), {
@@ -41,6 +41,9 @@ const queries = {
 
   useGetUserDetails: (options?: any) =>
     useApiGet<AccountResponse>([KEYS.USER], () => get(URL_KEYS.Profile.Details), options),
+
+  useGetTeamDetails: (options?: any) =>
+    useApiGet<TeamResponse>([KEYS.GET_CURRENT_TEAM], () => get(URL_KEYS.Team.CurrentTeam), options),
 
   useGetCustomFieldList: (params?: Params) =>
     useApiGet<CustomFieldListResponse>([KEYS.GET_CUSTOM_FIELD, params], () =>

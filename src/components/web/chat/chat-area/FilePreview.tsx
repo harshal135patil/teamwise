@@ -4,7 +4,6 @@ import { ImageGallery } from '../../../../shared/swiper'
 import { FilePreviewProps } from '../../../../types'
 import { formatFileSize, getFileIcon } from '../../utils/custom-functions'
 
-// Check if file is an image for preview
 const isImage = (file: File): boolean => {
   return file.type.startsWith('image/')
 }
@@ -51,7 +50,6 @@ const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile, setFiles }) =>
       className="file-preview-container"
       style={{
         padding: '12px',
-        // borderTop: '1px solid #e1e5e9',
         backgroundColor: '#f8f9fa',
       }}
     >
@@ -96,7 +94,6 @@ const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile, setFiles }) =>
               minWidth: '250px',
             }}
           >
-            {/* File icon or image preview */}
             <div
               className="file-preview-container"
               onClick={() => handleImageClick(index)}
@@ -121,7 +118,6 @@ const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile, setFiles }) =>
                     objectFit: 'cover',
                   }}
                   onLoad={(e) => {
-                    // Clean up object URL after image loads
                     setTimeout(() => {
                       URL.revokeObjectURL((e.target as HTMLImageElement).src)
                     }, 1000)
@@ -132,7 +128,6 @@ const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile, setFiles }) =>
               )}
             </div>
 
-            {/* File info */}
             <div className="file-info" style={{ flex: 1 }}>
               <div
                 className="file-name"
@@ -169,7 +164,6 @@ const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile, setFiles }) =>
               </div>
             </div>
 
-            {/* Remove button */}
             <button
               onClick={() => onRemoveFile(index)}
               className="remove-file-btn"

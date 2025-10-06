@@ -74,31 +74,6 @@ const UserSelectionModal: FC<UserSelectionModalProps> = ({
             </div>
           </div>
         </div>
-        {/* 
-        {totalSelected > 0 && (
-          <div className="margin-b-20">
-            <div className="d-flex flex-wrap gap-2 align-items-center">
-              <small className="text-muted fw-medium">
-                Selected: {totalSelected} recipient{totalSelected > 1 ? 's' : ''}
-              </small>
-              {selectedItems
-                ?.filter((item: any) => item.data.type === 'channel')
-                .map((channel: any) => (
-                  <span key={`channel-${channel.data.id}`} className="badge bg-primary">
-                    # {channel.label.replace('# ', '')}
-                  </span>
-                ))}
-              {selectedItems
-                ?.filter((item: any) => item.data.type === 'user')
-                .map((user: any) => (
-                  <span key={`user-${user.data.id}`} className="badge bg-secondary">
-                    @ {user.label}
-                  </span>
-                ))}
-            </div>
-          </div>
-        )} */}
-
         <div className="margin-t-20 forward-btn">
           <SolidButton
             title={submitButtonText}

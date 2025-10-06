@@ -10,7 +10,6 @@ export const JumpToMenu = ({
   onOpenDateModal,
 }: JumpToMenuProps & { onOpenDateModal: () => void }) => {
   const { selectedChatMessages: chatSections } = useAppSelector((store) => store.chat)
-
   const jumpToBeginning = () => {
     chatContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
     onClose?.()

@@ -1,5 +1,3 @@
-// File 7
-
 import Quill, { Delta, Op } from 'quill'
 import { ChangeEvent, ReactNode, RefObject } from 'react'
 import { BaseMessageProps, ID, Message, ReplyMessage, Section } from '../common'
@@ -44,7 +42,7 @@ export interface EditorProps {
   defaultValue?: Delta | Op[]
   innerRef?: RefObject<Quill | null>
   variant?: 'create' | 'update'
-  maxLength?: number
+  maxLength?:  any
   // Draft functionality props
   draftKey?: string // Unique key for this chat/conversation (e.g., userId, channelId)
   enableDraft?: boolean
@@ -118,7 +116,6 @@ export interface MessageActionsProps {
   message: Message
   onReply: (message: Message) => void
   onEdit: (message: Message) => void
-  actionPermission?: any
   onMessageHoverChange?: (isHovered: boolean) => void
 }
 
@@ -224,7 +221,7 @@ export interface FileUploadDropdownProps {
   disabled?: boolean
 }
 
-export interface ReplyMessagePreviewProps {
+export interface ReplyMessageProps {
   parentMessage: any
   onClick: () => void
   message: any
@@ -258,6 +255,7 @@ export interface PersonalDetailsProps {
 
 export interface UserCustomFieldsProps {
   customFieldValues: Record<string, any>
+  toggle: () => void
 }
 
 export interface DoNotDisturbModalProps {
