@@ -2,18 +2,17 @@ import { Form, Formik } from 'formik'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Col, Row } from 'reactstrap'
-import { mutations, queries } from '../../../../api'
+import { mutations } from '../../../../api'
 import { SolidButton } from '../../../../shared/button/SolidButton'
 import { TextInput } from '../../../../shared/form-fields'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
+import { setTeam } from '../../../../store/slices/teamSlice'
 import { EditProfileProps } from '../../../../types'
 import { toaster } from '../../../../utils/custom-functions'
 import { nameSchema, yupObject } from '../../../../utils/validation-schemas'
-import { setTeam } from '../../../../store/slices/teamSlice'
 
 const UpdateTeamForm: FC<EditProfileProps> = ({ profileImageFile }) => {
   const { mutate: updateTeamProfile, isPending } = mutations.useUpdateTeam()
-  const { refetch } = queries.useGetUserDetails()
   const { team } = useAppSelector((store) => store.team)
   const { t } = useTranslation()
   const dispatch = useAppDispatch()
@@ -28,11 +27,9 @@ const UpdateTeamForm: FC<EditProfileProps> = ({ profileImageFile }) => {
 
     updateTeamProfile(formData, {
       onSuccess: (response: any) => {
-        console.log("🚀 ~ handleSubmit ~ response:", response)
         const message = response?.message || t('team_profile_updated_successfully')
         toaster('success', message)
-        dispatch(setTeam({ ...team, avatar: response.avatar, name: response.name }))
-        refetch()
+        dispatch(setTeam({ ...team, avatar: response.team?.avatar, name: response.team?.name }))
       },
     })
   }

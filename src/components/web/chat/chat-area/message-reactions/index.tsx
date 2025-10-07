@@ -3,13 +3,14 @@ import { mutations, queries } from '../../../../../api'
 import { Hint } from '../../../../../shared/tooltip'
 import { useAppSelector } from '../../../../../store/hooks'
 import { MessageReactionProps } from '../../../../../types'
+import { ChatType } from '../../../../../constants'
 
 const MessageReactions: FC<MessageReactionProps> = ({ message, findMessageById }) => {
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { user } = useAppSelector((store) => store.auth)
   const { data: channelData } = queries.useGetChannelById(
     { id: selectedChat?.id },
-    { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
+    { enabled: selectedChat?.type === ChatType.Channel && !!selectedChat?.id },
   )
   const { mutate: addReaction } = mutations.useAddReaction()
   const { mutate: removeReaction } = mutations.useRemoveReaction()
@@ -22,11 +23,11 @@ const MessageReactions: FC<MessageReactionProps> = ({ message, findMessageById }
         return 'You'
       }
 
-      if (selectedChat?.type === 'channel' && channelData?.channel?.members) {
+      if (selectedChat?.type === ChatType.Channel && channelData?.channel?.members) {
         const member = channelData.channel.members.find((m) => String(m.user_id) === id)
         if (member) return member.User.name
       }
-      if (selectedChat?.type === 'dm') {
+      if (selectedChat?.type === ChatType.DM) {
         if (message.sender && String(message.sender.id) === id) {
           return message.sender.name
         }

@@ -12,6 +12,7 @@ import CustomDatePicker from './CustomDatePicker'
 import QuickTimeOptions from './QuickTimeOptions'
 import RepeatSelector from './RepeatSelector'
 import TimePreview from './TimePreview'
+import { ChatType } from '../../../../../constants'
 
 interface ReminderForData {
   type: string
@@ -238,7 +239,7 @@ const CreateReminder: FC<{ onBack: () => void }> = ({ onBack }) => {
       const payload = {
         remind_at: remindAt.toISOString(),
         note: reminderAbout.trim(),
-        ...(type === 'channel' ? { channel_id: parseInt(id) } : { recipient_id: parseInt(id) }),
+        ...(type === ChatType.Channel ? { channel_id: parseInt(id) } : { recipient_id: parseInt(id) }),
       }
 
       await setReminder(payload)

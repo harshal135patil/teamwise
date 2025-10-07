@@ -15,9 +15,7 @@ const AutoAddUsers = () => {
         name="direct_join_enabled"
         label={t('auto_join')}
         labelClass="mb-0"
-        //   onToggle={handleToggle}
         checked={values?.direct_join_enabled}
-        //   disabled={loading}
       />
     </Container>
   )

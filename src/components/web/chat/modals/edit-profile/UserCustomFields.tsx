@@ -79,7 +79,7 @@ const UserCustomFields = ({ customFieldValues, toggle }: UserCustomFieldsProps) 
       }}
     >
       {({ isSubmitting, setFieldValue, values, errors, touched }) => (
-        <Form className="p-2">
+        <Form className="mt-3">
           {Object.keys(customFieldValues).map((fieldKey) => {
             const field = getFieldByName(fieldKey)
             const hasPredefinedValues = field?.value && field.value.trim() !== ''
@@ -130,13 +130,15 @@ const UserCustomFields = ({ customFieldValues, toggle }: UserCustomFieldsProps) 
               </div>
             )
           })}
-          <SolidButton
-            type="submit"
-            color="primary"
-            className="mt-2"
-            title="Save"
-            loading={isSubmitting || isCustomFieldsPending}
-          />
+          <div className="preferences-btn-box">
+            <SolidButton
+              type="submit"
+              color="primary"
+              // className="mt-2"
+              title="Save"
+              loading={isSubmitting || isCustomFieldsPending}
+            />
+          </div>
         </Form>
       )}
     </Formik>

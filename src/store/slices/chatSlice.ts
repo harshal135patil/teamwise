@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
-import { Channel, DM, STORAGE_KEYS, UserTeamStatus } from '../../constants'
+import {  ChatType, STORAGE_KEYS, UserTeamStatus } from '../../constants'
 import { ChatSliceType, ExtendedChatItem } from '../../types'
 import { Message, Reaction } from '../../types/common'
 import { getStorage, stringify } from '../../utils'
@@ -134,7 +134,7 @@ const chatSlice = createSlice({
         const chatIndex = state.allChats.findIndex(
           (chat) =>
             chat.id === (isChannel ? newMessage.channel_id : newMessage.sender_id) &&
-            chat.type === (isChannel ? Channel : DM || 'me'),
+            chat.type === (isChannel ? ChatType.Channel : ChatType.DM || 'me'),
         )
         if (chatIndex !== -1) {
           state.allChats[chatIndex].unread_count = state.unreadCounts[chatKey]
@@ -147,7 +147,7 @@ const chatSlice = createSlice({
           : newMessage.sender_id
 
       const chatIndex = state.allChats.findIndex(
-        (chat) => chat.id === chatId && chat.type === (isChannel ? Channel : DM || 'me'),
+        (chat) => chat.id === chatId && chat.type === (isChannel ? ChatType.Channel : ChatType.DM || 'me'),
       )
 
       if (chatIndex !== -1) {
@@ -170,7 +170,7 @@ const chatSlice = createSlice({
       } else {
         if (isChannel) {
           const newChannelChat = {
-            type: Channel,
+            type: ChatType.Channel,
             id: newMessage.channel_id,
             name: newMessage.channel?.name || `Channel ${newMessage.channel_id}`,
             email: null,
@@ -187,7 +187,7 @@ const chatSlice = createSlice({
         } else {
           const isFromCurrentUser = newMessage.sender_id === currentUserId
           const newChat = {
-            type: 'dm',
+            type: ChatType.DM,
             id: chatId,
             name: isFromCurrentUser
               ? newMessage.recipient?.name || `User ${newMessage.recipient_id}`
@@ -254,7 +254,7 @@ const chatSlice = createSlice({
       const { channelId, memberIds } = action.payload
       if (!Array.isArray(memberIds) || memberIds.length === 0) return
 
-      const channel = state.allChats.find((chat) => chat.id === channelId && chat.type === Channel)
+      const channel = state.allChats.find((chat) => chat.id === channelId && chat.type === ChatType.Channel)
       if (channel) {
         if (!channel.members) {
           channel.members = []
@@ -618,14 +618,14 @@ const chatSlice = createSlice({
 
       // Update DM chat item for the user
       state.allChats = state.allChats.map((chat) => {
-        if (chat.type === DM && String(chat.id) === String(userId)) {
+        if (chat.type === ChatType.DM && String(chat.id) === String(userId)) {
           return { ...chat, do_not_disturb, do_not_disturb_until } as any
         }
         return chat
       })
 
       // Update selectedChat if it's the same user
-      if (state.selectedChat && state.selectedChat.type === DM && String(state.selectedChat.id) === String(userId)) {
+      if (state.selectedChat && state.selectedChat.type === ChatType.DM && String(state.selectedChat.id) === String(userId)) {
         state.selectedChat = {
           ...state.selectedChat,
           do_not_disturb,
@@ -685,7 +685,7 @@ const chatSlice = createSlice({
       const { user_id, status, role } = action.payload
       // Update DM chat entry matching the user
       state.allChats = state.allChats.map((chat) => {
-        if (chat.type === DM && String(chat.id) === String(user_id)) {
+        if (chat.type === ChatType.DM && String(chat.id) === String(user_id)) {
           return {
             ...chat,
             ...(status ? { team_member_status: status, status } : {}),
@@ -696,7 +696,7 @@ const chatSlice = createSlice({
       })
 
       // Update selected chat if it matches
-      if (state.selectedChat && state.selectedChat.type === DM && String(state.selectedChat.id) === String(user_id)) {
+      if (state.selectedChat && state.selectedChat.type === ChatType.DM && String(state.selectedChat.id) === String(user_id)) {
         state.selectedChat = {
           ...state.selectedChat,
           ...(status ? { team_member_status: status, status } : {}),

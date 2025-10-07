@@ -34,7 +34,9 @@ apiClient.interceptors.request.use(
     const token = getToken()
     const storage = getStorage()
     const team = storage.getItem(STORAGE_KEYS.Team)
-    const team_id = team?.teamId | team?.id
+    console.log("🚀 ~ team:", team)
+    const team_id = team?.teamId | team?.id | team?.team?.teamId
+    console.log("🚀 ~ team_id:", team_id)
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`

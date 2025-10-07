@@ -1,6 +1,6 @@
 import { formatDistanceToNow } from 'date-fns'
 import { FC, useState } from 'react'
-import { DM, ImageBaseUrl, ImagePath, UserAvailabilityStatus } from '../../../../../constants'
+import { ChatType, ImageBaseUrl, ImagePath, UserAvailabilityStatus } from '../../../../../constants'
 import { SolidButton } from '../../../../../shared/button/SolidButton'
 import ChatAvatar from '../../../../../shared/image/ChatAvatar'
 import { GalleryMedia, ImageGallery } from '../../../../../shared/swiper'
@@ -42,7 +42,7 @@ const UserChatPopover: FC<UserChatPopoverProps> = ({ message }) => {
       dispatch(selectChat(foundChat))
     } else {
       const newChat: ExtendedChatItem = {
-        type: DM,
+        type: ChatType.DM,
         id: sender.id,
         name: sender.name,
         email: sender.email,

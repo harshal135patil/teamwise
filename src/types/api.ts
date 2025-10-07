@@ -1,4 +1,4 @@
-import { TeamRole } from '../constants'
+import { ChatType, TeamRole } from '../constants'
 import { ID, Status } from './common'
 import { ChatItem } from './components'
 
@@ -122,6 +122,7 @@ export interface UpdatePasswordPayload {
 
 export interface SettingsResponse {
   settings: {
+    sidebar_logo_url: string
     logo_url: string
     app_name: string
     smtp_host: string | null
@@ -329,7 +330,7 @@ export interface MessagePayload {
   channel_id: number | null
   recipient_id: number | null
   content: string
-  message_type: 'text' | 'image' | 'video' | 'file' | string // extend as needed
+  message_type: 'text' | 'image' | 'video' | 'file' | string 
   file_url: string | null
   file_type: string | null
   metadata: Record<string, any> | null
@@ -339,7 +340,7 @@ export interface MessagePayload {
 }
 
 export interface PinConversationPayload {
-  type: 'dm' | 'channel' | string
+  type: ChatType.DM | ChatType.Channel | string
   target_id: number | string
   pin: boolean
 }

@@ -6,8 +6,8 @@ import { GalleryMedia, MediaGallery } from '../../../../shared/swiper'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setFileModalOpen } from '../../../../store/slices/admin/layoutSlice'
 import { ChatParams, FileItem } from '../../../../types/common'
-import { downloadFile, getFileColor, getFileIcon } from '../../utils/custom-functions'
 import Renderer from '../../chat/widgets/Renderer'
+import { downloadFile, getFileIcon } from '../../utils/custom-functions'
 
 interface FilesProps {
   selectedChatId?: string
@@ -136,8 +136,7 @@ const Files: FC<FilesProps> = () => {
               if (file.type === 'image' || file.type === 'video') {
                 handleMediaClick(file)
               }
-              // Do not set onClick for links; let <a> tags handle it
-            }}
+3            }}
           >
             <div className="file-preview">
               {file.type === 'image' ? (
@@ -167,13 +166,7 @@ const Files: FC<FilesProps> = () => {
                   <Renderer value={file.content || ''} />
                 </div>
               ) : (
-                <div
-                  className="file-thumbnail file-thumbnail-generic"
-                  style={{
-                    backgroundColor: `${getFileColor(file.fileType, file.fileName)}15`,
-                    border: `1px solid ${getFileColor(file.fileType, file.fileName)}30`,
-                  }}
-                >
+                <div className="file-thumbnail file-thumbnail-generic">
                   <span className="file-icon">{getFileIcon(file.fileType, file.fileName)}</span>
                 </div>
               )}

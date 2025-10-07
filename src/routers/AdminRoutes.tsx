@@ -1,17 +1,15 @@
 import { ReactNode } from 'react'
 import { RouteObject } from 'react-router-dom'
+import ManageChannel from '../components/admin/channel'
+import ChannelMembers from '../components/admin/channel/ChannelMember'
 import CustomFields from '../components/admin/custom-fields'
-import TeamSetting from '../components/admin/team-setting'
 import CreateCustomFieldForm from '../components/admin/custom-fields/CreateCustomFieldForm'
-import CreateCustomFieldNew from '../components/admin/custom-fields/CreateCustomFieldNew'
+import Dashboard from '../components/admin/dashboard'
+import TeamSetting from '../components/admin/team-setting'
 import ManageTeams from '../components/admin/teams'
 import UserProfileContainer from '../components/admin/user-profile'
 import { ROUTES } from '../constants'
 import Error404 from '../pages/ErrorPage404'
-import ManageChannel from '../components/admin/channel'
-import ChannelMembers from '../components/admin/channel/ChannelMember'
-import Dashboard from '../components/admin/dashboard'
-import TeamSettingOld from '../components/admin/team-setting/teamsettingOld'
 
 type Role = 'admin' | 'user'
 
@@ -39,11 +37,7 @@ export const AdminRoutes: AdminRoutes[] = [
     element: <CreateCustomFieldForm />,
     access: ['admin'],
   },
-  {
-    path: '/admin/create/custom-field-new',
-    element: <CreateCustomFieldNew />,
-    access: ['admin'],
-  },
+
   {
     path: ROUTES.ADMIN.DASHBOARD,
     element: <Dashboard />,
@@ -72,11 +66,6 @@ export const AdminRoutes: AdminRoutes[] = [
   {
     path: ROUTES.ADMIN.TEAM_PERMISSION,
     element: <TeamSetting />,
-    access: ['admin'],
-  },
-  {
-    path: '/admin/team-permission-new',
-    element: <TeamSettingOld />,
     access: ['admin'],
   },
 ]

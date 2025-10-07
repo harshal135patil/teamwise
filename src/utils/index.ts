@@ -1,5 +1,5 @@
 import CryptoJS from 'crypto-js'
-import { Channel, DM, STORAGE_KEYS } from '../constants'
+import {  ChatType, STORAGE_KEYS } from '../constants'
 
 export const stringify = (value: unknown): string => {
   try {
@@ -377,7 +377,7 @@ export const isChatMuted = (
   chatId: string | number,
   chatType: string
 ): boolean => {
-  const chatKey = chatType === Channel ? `${Channel}_${chatId}` : `${DM}_${chatId}`
+  const chatKey = chatType === ChatType.Channel ? `${ChatType.Channel}_${chatId}` : `${ChatType.DM}_${chatId}`
   const muteInfo = mutedChats[chatKey]
 
   if (!muteInfo) return false

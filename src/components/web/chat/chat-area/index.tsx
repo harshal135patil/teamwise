@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { queries } from '../../../../api'
-import { Channel, SOCKET } from '../../../../constants'
+import { ChatType, SOCKET } from '../../../../constants'
 import { socket } from '../../../../services/socket-setup'
 import { SvgIcon } from '../../../../shared/icons'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
@@ -85,7 +85,7 @@ const ChatArea = ({
 
   const { data: channelData } = queries.useGetChannelById(
     { id: selectedChat?.id },
-    { enabled: selectedChat?.type === Channel && !!selectedChat?.id },
+    { enabled: selectedChat?.type === ChatType.Channel && !!selectedChat?.id },
   )
 
   const getUserName = useCallback(
@@ -96,12 +96,12 @@ const ChatArea = ({
         return 'You'
       }
 
-      if (selectedChat?.type === Channel && channelData?.channel?.members) {
+      if (selectedChat?.type === ChatType.Channel && channelData?.channel?.members) {
         const member = channelData.channel.members.find((m) => String(m.user_id) === id)
         if (member) return member.User.name
       }
 
-      if (selectedChat?.type === 'dm' && selectedChatMessages) {
+      if (selectedChat?.type === ChatType.DM && selectedChatMessages) {
         for (const section of selectedChatMessages) {
           for (const message of section.messages) {
             if (message.sender && String(message.sender.id) === id) {
@@ -178,7 +178,7 @@ const ChatArea = ({
         }
         anchorMessageIdRef.current = anchorId
         anchorOffsetRef.current = anchorOffset
-      } catch { }
+      } catch {}
 
       loadLockRef.current = true
       pendingPrependRef.current = true
@@ -256,12 +256,12 @@ const ChatArea = ({
     }
 
     const handleMessagesRead = (data: { readerId: string; channelId?: string }) => {
-      if (data.channelId && selectedChat?.type === Channel && selectedChat?.id === data.channelId) {
+      if (data.channelId && selectedChat?.type === ChatType.Channel && selectedChat?.id === data.channelId) {
         dispatch(markAllAsSeenBy({ readerId: data.readerId }))
-        dispatch(markChatAsRead({ chatId: data.channelId, type: Channel }))
-      } else if (!data.channelId && selectedChat?.type === 'dm') {
+        dispatch(markChatAsRead({ chatId: data.channelId, type: ChatType.Channel }))
+      } else if (!data.channelId && selectedChat?.type === ChatType.DM) {
         dispatch(markAllAsSeenBy({ readerId: data.readerId }))
-        dispatch(markChatAsRead({ chatId: selectedChat?.id, type: 'dm' }))
+        dispatch(markChatAsRead({ chatId: selectedChat?.id, type: ChatType.DM }))
       }
     }
 
@@ -328,8 +328,8 @@ const ChatArea = ({
             }
             socket.emit('mark-last-message-seen', {
               lastMessageId: visibleMessageIds[visibleMessageIds?.length - 1],
-              channelId: selectedChat?.type == Channel ? selectedChat?.id : null,
-              recipientId: selectedChat?.type != Channel ? selectedChat?.id : null,
+              channelId: selectedChat?.type == ChatType.Channel ? selectedChat?.id : null,
+              recipientId: selectedChat?.type != ChatType.Channel ? selectedChat?.id : null,
             })
           }
         }
@@ -475,7 +475,7 @@ const ChatArea = ({
     )
   }
 
-  const isMyChat = user?.id == selectedChat?.id && selectedChat?.type != Channel
+  const isMyChat = user?.id == selectedChat?.id && selectedChat?.type != ChatType.Channel
   // const isScrollActive = useScrollActive(containerRef, [selectedChatMessages])
 
   useEffect(() => {
@@ -552,7 +552,7 @@ const ChatArea = ({
                 <p>
                   {isMyChat
                     ? 'Store quick notes, files, and links for later and keep your personal tasks right at your fingertips'
-                    : `This marks the beginning of your conversation ${selectedChat?.type === Channel ? 'in ' : 'with '} ${selectedChat?.name}`}
+                    : `This marks the beginning of your conversation ${selectedChat?.type === ChatType.Channel ? 'in ' : 'with '} ${selectedChat?.name}`}
                 </p>
               </li>
             )}

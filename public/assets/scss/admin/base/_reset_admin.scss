@@ -782,6 +782,105 @@ $page-colors: (
       }
     }
   }
+  .table-responsive {
+    table {
+      &.invited-members-table {
+        min-height: 295px;
+        overflow: auto;
+        tbody{
+          tr{
+            &:first-child{
+              td{
+                padding-top: 0 !important;
+              }
+            }
+            td{
+              &:first-child{
+                min-width: 80px;
+                width: 80px;
+              }
+              &:nth-child(2){
+                h6{
+                  font-size: 14px;
+                }
+              }
+              &:nth-child(3){
+                min-width: 160px;
+                width: 160px;
+                span{
+                  font-size: 14px;
+                  line-height: unset;
+                }
+              }
+            }
+          }
+        }
+      }
+      &.pending-request-table {
+        min-height: 368px;
+        overflow: auto;
+        tbody{
+          tr{
+            td{
+              &:nth-child(2){
+                min-width: 136px;
+                width: 136px;
+              }
+              &:nth-child(3){
+                h6{
+                  font-size: 14px;
+                }
+              }
+              &:nth-child(4){
+                span{
+                  font-size: 14px;
+                  line-height: unset;
+                }
+              }
+            }
+          }
+        }
+      }
+      &.recent-joined-table {
+        thead {
+          tr {
+            th {
+              &:nth-child(2) {
+                min-width: 80px;
+                max-width: 100px;
+                width: 100px;
+              }
+              &:nth-child(6) {
+                min-width: 250px;
+              }
+            }
+          }
+        }
+        tbody {
+          tr {
+            td {
+              &:nth-child(2) {
+                min-width: 80px;
+                max-width: 100px;
+                width: 100px;
+              }
+              &:nth-child(3) {
+                h6 {
+                  font-size: 14px;
+                }
+              }
+              &:nth-child(4) {
+                span {
+                  line-height: unset !important;
+                  font-size: 14px;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 }
 
 .card {
@@ -1157,6 +1256,18 @@ $page-colors: (
         &:nth-child(4) {
           th {
             text-align: end;
+          }
+        }
+      }
+    }
+    tbody{
+      tr{
+        td{
+          &:nth-child(2){
+            h5{
+              max-width: 650px;
+              text-wrap: wrap;
+            }
           }
         }
       }
@@ -2848,7 +2959,7 @@ li {
     cursor: pointer;
 
     &::before {
-      content: "";
+      content: '';
       position: absolute;
       top: 50%;
       transform: translateY(-50%) translateX(3px);

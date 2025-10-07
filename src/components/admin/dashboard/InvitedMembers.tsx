@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Card, CardBody, CardHeader, Col } from "reactstrap";
 import CommonTable from '../../../shared/table';
 import { mutations, queries } from '../../../api';
-import { useTableManager } from '../../../utils/hooks/useTablemanager';
+import { useTableManager } from '../../../utils/hooks';
 import { Action, Column, COLUMN_TYPE, SingleTeam, TableConfig } from '../../../types';
 import { toaster } from '../../../utils/custom-functions';
 import { SolidButton } from '../../../shared/button';
@@ -134,11 +134,12 @@ const InvitedMembers = () => {
             <Card>
                 <CardHeader className="card-no-border">
                     <div className="header-top">
-                        <h5>Pending Request</h5>
+                        <h5>Invited Members</h5>
                     </div>
                 </CardHeader>
                 <CardBody className="pt-0">
                     <CommonTable
+                    className='invited-members-table custom-scrollbar'
                         isRefetching={isRefetching}
                         tableConfiguration={config}
                         showHeader={false}

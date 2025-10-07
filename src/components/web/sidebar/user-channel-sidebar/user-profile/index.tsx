@@ -83,7 +83,6 @@ const UserProfile = () => {
                   {team?.name}
                   <SvgIcon iconId="drop-down-menu" className="dropdown-icon" />
                 </div>
-                {/* <div className="status">Available</div> */}
               </DropdownToggle>
               <DropdownMenu className="team-dropdown">
                 <div className="my-profile">
@@ -93,7 +92,6 @@ const UserProfile = () => {
                   </div>
                   <div className="profile-info">
                     <div className="name">{user?.name}</div>
-                    <div className="status">Available</div>
                   </div>
                 </div>
                 <span className="team-divider">All Teams: </span>
@@ -139,7 +137,7 @@ const UserProfile = () => {
             </Dropdown>
           </div>
           <button className="close-btn-icon btn d-md-none d-flex" onClick={() => dispatch(setSidebarToggle(false))}>
-            <SvgIcon iconId="close-btn-icon" className="" />
+            <SvgIcon iconId="close-btn-icon" />
           </button>
         </div>
       </div>

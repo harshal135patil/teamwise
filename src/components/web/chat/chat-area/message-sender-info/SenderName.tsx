@@ -1,4 +1,4 @@
-import { DM } from '../../../../../constants'
+import { ChatType } from '../../../../../constants'
 import { useAppDispatch, useAppSelector } from '../../../../../store/hooks'
 import { addNewChat, selectChat } from '../../../../../store/slices/chatSlice'
 import { Message } from '../../../../../types/common'
@@ -18,7 +18,7 @@ const SenderName = ({ message, customSenderName }: SenderNameProps) => {
       dispatch(selectChat(foundChat))
     } else {
       const newChat: ExtendedChatItem = {
-        type: DM,
+        type: ChatType.DM,
         id: sender.id,
         name: sender.name,
         email: sender.email,

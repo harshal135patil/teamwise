@@ -99,6 +99,8 @@ export const populateStats = (data: DashboardResponse['data'] | undefined): Stat
         trendValue: data.counts.totalMembersGrowth ? parseFloat(data.counts.totalMembersGrowth) : 0,
         isIncrease: data.counts.totalMembersGrowth ? parseFloat(data.counts.totalMembersGrowth) >= 0 : false,
       },
+    ],
+    [
       {
         icon: '../assets/svg/widget-2.svg',
         count: data.counts.newThisWeek || 0,
@@ -115,6 +117,8 @@ export const populateStats = (data: DashboardResponse['data'] | undefined): Stat
         trendValue: data.counts.totalChannelsGrowth ? parseFloat(data.counts.totalChannelsGrowth) : 0,
         isIncrease: data.counts.totalChannelsGrowth ? parseFloat(data.counts.totalChannelsGrowth) >= 0 : false,
       },
+    ],
+    [
       {
         icon: '../assets/svg/widget-4.svg',
         count: data.counts.fileShared || 0,
@@ -127,14 +131,34 @@ export const populateStats = (data: DashboardResponse['data'] | undefined): Stat
       {
         icon: '../assets/svg/widget-5.svg',
         count: data.counts.totalOnlineUsers || 0,
-        label: 'Total Online Users',
+        label: 'Online Users',
         trendValue: data.counts.totalOnlineUsersGrowth ? parseFloat(data.counts.totalOnlineUsersGrowth) : 0,
         isIncrease: data.counts.totalOnlineUsersGrowth ? parseFloat(data.counts.totalOnlineUsersGrowth) >= 0 : false,
       },
+    ],
+    [
       {
         icon: '../assets/svg/widget-6.svg',
         count: data.counts.totalChats || 0,
         label: 'Total Chats',
+        trendValue: data.counts.totalChatsGrowth ? parseFloat(data.counts.totalChatsGrowth) : 0,
+        isIncrease: data.counts.totalChatsGrowth ? parseFloat(data.counts.totalChatsGrowth) >= 0 : false,
+      },
+    ],
+    [
+      {
+        icon: '../assets/svg/widget-5.svg',
+        count: data.counts.totalOnlineUsers || 0,
+        label: ' Online Users.........',
+        trendValue: data.counts.totalOnlineUsersGrowth ? parseFloat(data.counts.totalOnlineUsersGrowth) : 0,
+        isIncrease: data.counts.totalOnlineUsersGrowth ? parseFloat(data.counts.totalOnlineUsersGrowth) >= 0 : false,
+      },
+    ],
+    [
+      {
+        icon: '../assets/svg/widget-6.svg',
+        count: data.counts.totalChats || 0,
+        label: 'Total Chats+++++++++',
         trendValue: data.counts.totalChatsGrowth ? parseFloat(data.counts.totalChatsGrowth) : 0,
         isIncrease: data.counts.totalChatsGrowth ? parseFloat(data.counts.totalChatsGrowth) >= 0 : false,
       },
@@ -535,10 +559,6 @@ export const FileTypes = {
     mime: ['application/json'],
     extensions: '.json',
   },
-  archive: {
-    mime: ['application/zip', 'application/x-rar-compressed', 'application/x-7z-compressed'],
-    extensions: '.zip,.rar,.7z',
-  },
   // direct extensions mapping
   '.png': { mime: ['image/png'], extensions: '.png' },
   '.jpg': { mime: ['image/jpeg'], extensions: '.jpg' },
@@ -548,4 +568,7 @@ export const FileTypes = {
   '.webp': { mime: ['image/webp'], extensions: '.webp' },
   '.bmp': { mime: ['image/bmp'], extensions: '.bmp' },
   '.csv': { mime: ['text/csv'], extensions: '.csv' },
+  '.zip': { mime: ['application/zip', 'application/x-zip-compressed'], extensions: '.zip' },
+  '.mp4': { mime: ['video/mp4'], extensions: '.mp4' },
+  '.mp3': { mime: ['audio/mpeg'], extensions: '.mp3' },
 }

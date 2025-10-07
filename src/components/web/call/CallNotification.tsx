@@ -2,6 +2,7 @@ import { useEffect, useState, FC } from 'react'
 import { Button, Toast, ToastBody } from 'reactstrap'
 import { CallState, webrtcService } from '../../../services/webrtc.service'
 import { SvgIcon } from '../../../shared/icons'
+import { ChatType } from '../../../constants'
 
 interface CallNotificationProps {
   onAccept: () => void
@@ -10,12 +11,7 @@ interface CallNotificationProps {
   isVisible: boolean
 }
 
-const CallNotification: FC<CallNotificationProps> = ({
-  isVisible,
-  onAccept,
-  onDecline,
-  onEndAndAccept
-}) => {
+const CallNotification: FC<CallNotificationProps> = ({ isVisible, onAccept, onDecline, onEndAndAccept }) => {
   const [callState, setCallState] = useState<CallState>(webrtcService.getCallState())
 
   const isBusyWithIncomingCall = callState.isInCall && callState.waitingIncoming
@@ -26,10 +22,10 @@ const CallNotification: FC<CallNotificationProps> = ({
   if (isBusyWithIncomingCall && callState.waitingIncoming) {
     displayedName = callState.waitingIncoming.initiator.name
     callType = callState.waitingIncoming.callType
-  } else if (callState.chatType === 'dm' && callState.participants && callState.participants.size > 0) {
+  } else if (callState.chatType === ChatType.DM && callState.participants && callState.participants.size > 0) {
     displayedName = Array.from(callState.participants.values())[0].name || 'Caller'
     callType = callState.callType
-  } else if (callState.chatType === 'channel') {
+  } else if (callState.chatType === ChatType.Channel) {
     displayedName = callState.chatName || 'Channel'
     callType = callState.callType
   }
@@ -38,9 +34,9 @@ const CallNotification: FC<CallNotificationProps> = ({
   let avatarInitial = 'U'
   if (isBusyWithIncomingCall && callState.waitingIncoming) {
     avatarInitial = callState.waitingIncoming.initiator.name?.charAt(0) || 'U'
-  } else if (callState.participants.size > 0 && callState.chatType === 'dm') {
+  } else if (callState.participants.size > 0 && callState.chatType === ChatType.DM) {
     avatarInitial = Array.from(callState.participants.values())[0].name?.charAt(0) || 'U'
-  } else if (callState.chatType === 'channel') {
+  } else if (callState.chatType === ChatType.Channel) {
     avatarInitial = callState.chatName?.charAt(0) || 'C'
   }
 
@@ -71,9 +67,7 @@ const CallNotification: FC<CallNotificationProps> = ({
         <ToastBody>
           <div className="incoming-call-notification">
             <div className="call-info">
-              <div className="caller-avatar">
-                {avatarInitial}
-              </div>
+              <div className="caller-avatar">{avatarInitial}</div>
               <div className="call-details">
                 <h6>{displayedName}</h6>
                 <span className="call-description">
@@ -84,30 +78,23 @@ const CallNotification: FC<CallNotificationProps> = ({
             <div className="call-actions">
               {isBusyWithIncomingCall ? (
                 <>
-                  <div className=''>
+                  <div className="">
                     <Button
                       color="success"
                       size="sm"
                       onClick={onEndAndAccept}
-                      className=""
                       title="End current call and accept new call"
                     >
                       <SvgIcon iconId="phone" />
                     </Button>
                   </div>
-                  <Button
-                    color="danger"
-                    size="sm"
-                    onClick={onDecline}
-                    title="Decline incoming call"
-                  >
+                  <Button color="danger" size="sm" onClick={onDecline} title="Decline incoming call">
                     <SvgIcon iconId="phone-off" />
                   </Button>
-
                 </>
               ) : (
                 <>
-                  <Button color="success" size="sm" onClick={onAccept} className="">
+                  <Button color="success" size="sm" onClick={onAccept}>
                     <SvgIcon iconId="phone" />
                   </Button>
                   <Button color="danger" size="sm" onClick={onDecline}>

@@ -46,7 +46,7 @@ const WelcomeTeam = () => {
                 {t('begin_now')}
               </div>
             </span>
-            <span className="text-center w-100 common-flex custom-subtitle flex-wrap fs-16">
+            <span className="bottom-footer">
               Want to add or join new team?
               <div className="link-text ms-1" onClick={handleJoinAddTeam}>
                 {t('Add or Join')}

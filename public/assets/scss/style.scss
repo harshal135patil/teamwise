@@ -395,6 +395,20 @@ body,
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  padding: 8px;
+  background-color: rgba(95, 99, 104, 0.082);
+  border: 1px solid rgba(95, 99, 104, 0.19);
+
+  .file-icon-emoji {
+    .chat-icon {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  .chat-message {
+    display: none;
+  }
 }
 
 .file-icon-emoji {

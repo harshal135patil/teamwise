@@ -1,13 +1,13 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { queries } from '../../../../api'
-import { Channel } from '../../../../constants'
+import { ChatType } from '../../../../constants'
 import { SvgIcon } from '../../../../shared/icons'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setSearchInput } from '../../../../store/slices/shortCutKeySlice'
 import { Message } from '../../../../types/common'
 import { getPlainTextFromMessage } from '../../../../utils'
 import { useGlobalRedirect } from '../../../../utils/hooks/useGlobalRedirect'
-import { useTranslation } from 'react-i18next'
 
 const Search = () => {
   const { t } = useTranslation()
@@ -69,12 +69,12 @@ const Search = () => {
 
     const params: any = {
       query: debouncedSearchTerm.trim(),
-      scope: selectedChat.type === Channel ? 'channel' : 'dm',
+      scope: selectedChat.type === ChatType.Channel ? ChatType.Channel : ChatType.DM,
       limit: 5,
       offset: 0,
     }
 
-    if (selectedChat.type === Channel) {
+    if (selectedChat.type === ChatType.Channel) {
       params.channel_id = selectedChat.id
     } else {
       params.recipient_id = selectedChat.id

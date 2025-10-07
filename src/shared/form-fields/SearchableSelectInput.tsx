@@ -83,9 +83,9 @@ const SearchableSelectInput: FC<
   const handleChange = (newValue: SingleValue<OptionType> | MultiValue<OptionType>) => {
     if (isMulti) {
       const multiVal = Array.isArray(newValue) ? newValue : []
-      onOptionChange?.(multiVal.length ? multiVal : null)
+      onOptionChange?.(multiVal.length ? multiVal : [])
     } else {
-      onOptionChange?.(newValue as OptionType | null)
+      onOptionChange?.(newValue as OptionType | [])
     }
   }
 

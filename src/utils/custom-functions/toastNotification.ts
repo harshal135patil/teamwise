@@ -7,7 +7,6 @@ export const toaster = (type: ToastType, message: string): void => {
       toast.success(message)
       break
     case 'error':
-      // toast.error(message || 'Something went wrong, check API integration')
       toast.error(message)
       break
     case 'warn':

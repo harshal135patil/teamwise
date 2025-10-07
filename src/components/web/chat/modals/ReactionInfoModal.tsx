@@ -2,6 +2,7 @@ import { FC } from 'react'
 import { SimpleModal } from '../../../../shared/modal'
 import { MessageInfoModalProps } from '../../../../types/common'
 import UserItem from '../widgets/UserItem'
+import { ChatType } from '../../../../constants'
 
 const ReactionInfoModal: FC<MessageInfoModalProps> = ({
   isOpen,
@@ -16,7 +17,7 @@ const ReactionInfoModal: FC<MessageInfoModalProps> = ({
 
   return (
     <SimpleModal isOpen={isOpen} onClose={onClose} title="Reacted By" >
-      {selectedChat?.type === 'channel' && (
+      {selectedChat?.type === ChatType.Channel && (
         <p>
           Message reacted by {reactedUsers.length} {reactedUsers.length > 1 ? 'users' : 'user'}
         </p>
@@ -29,7 +30,7 @@ const ReactionInfoModal: FC<MessageInfoModalProps> = ({
             <div key={`${u.id}-${index}`} className="user-item-with-emoji">
               <UserItem
                 chat={{
-                  type: 'dm',
+                  type: ChatType.DM,
                   id: u.id,
                   name: u.name,
                   avatar: u.avatar,

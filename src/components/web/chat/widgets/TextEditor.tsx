@@ -13,7 +13,7 @@ import {
 import { useHotkeys } from 'react-hotkeys-hook'
 import { Button } from 'reactstrap'
 import { queries } from '../../../../api'
-import { DM } from '../../../../constants'
+import { ChatType } from '../../../../constants'
 import { SvgIcon } from '../../../../shared/icons'
 import { Hint } from '../../../../shared/tooltip'
 import { useAppSelector } from '../../../../store/hooks'
@@ -60,7 +60,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       maxLength,
       draftKey,
       enableDraft = true,
-      draftSaveDelay ,
+      draftSaveDelay,
       onMaxLengthExceeded,
     },
     ref,
@@ -95,7 +95,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
     const { selectedChat } = useAppSelector((store) => store.chat)
     const { data: channelData } = queries.useGetChannelById(
       { id: selectedChat?.id },
-      { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
+      { enabled: selectedChat?.type === ChatType.Channel && !!selectedChat?.id },
     )
     const { user } = useAppSelector((store) => store.auth)
 
@@ -354,7 +354,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
     }
 
     const getMentionUsers = useCallback((): MentionUser[] => {
-      if (selectedChat?.type === 'channel' && channelData?.channel?.members) {
+      if (selectedChat?.type === ChatType.Channel && channelData?.channel?.members) {
         const members = channelData.channel.members
           .filter((member: any) => member.user_id !== user?.id)
           .map((member: any) => ({
@@ -646,7 +646,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
                     <SvgIcon className="editor-svg-hw" iconId="subsup-text" />
                   </Button>
                 </Hint>
-                {selectedChat.type !== DM && (
+                {selectedChat.type !== ChatType.DM && (
                   <Hint label="Mention">
                     <Button disabled={disabled} size="iconSm" onClick={handleMentionClick}>
                       <SvgIcon className="editor-svg-hw" iconId="at-the-rate" />

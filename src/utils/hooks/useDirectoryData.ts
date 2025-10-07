@@ -1,24 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { queries } from '../../api'
+import { ChatType } from '../../constants'
 import { useAppDispatch, useAppSelector } from '../../store/hooks'
 import { selectChat, setAllTeamMembers } from '../../store/slices/chatSlice'
 import { ChatItem, SingleTeam } from '../../types'
 
 export const useDirectoryData = (activeTab: string) => {
-  // State
   const [searchTerm, setSearchTerm] = useState('')
   const [channelSearchTerm, setChannelSearchTerm] = useState('')
 
   const { allChats, allTeamMembers } = useAppSelector((store) => store.chat)
   const dispatch = useAppDispatch()
 
-  // API call
   const { data: teamMembersData, isLoading: isLoadingMembers } = queries.useGetTeamMembersList(
     { all: true },
     { enabled: activeTab == '2' },
   )
 
-  // Effects
   useEffect(() => {
     if (teamMembersData) {
       dispatch(setAllTeamMembers(teamMembersData))
@@ -30,7 +28,6 @@ export const useDirectoryData = (activeTab: string) => {
     setChannelSearchTerm('')
   }, [activeTab])
 
-  // Data processing functions
   const getRecentChats = useCallback(() => {
     return allChats
       .filter((chat) => chat.latest_message_at)
@@ -42,20 +39,20 @@ export const useDirectoryData = (activeTab: string) => {
       .slice(0, 20)
   }, [allChats])
 
-  const getRecentDMs = useCallback(() => getRecentChats().filter((chat) => chat.type === 'dm'), [getRecentChats])
+  const getRecentDMs = useCallback(() => getRecentChats().filter((chat) => chat.type === ChatType.DM), [getRecentChats])
 
   const getRecentChannels = useCallback(
-    () => getRecentChats().filter((chat) => chat.type === 'channel'),
+    () => getRecentChats().filter((chat) => chat.type === ChatType.Channel),
     [getRecentChats],
   )
 
-  const getChannels = useCallback(() => allChats.filter((chat) => chat.type === 'channel'), [allChats])
+  const getChannels = useCallback(() => allChats.filter((chat) => chat.type === ChatType.Channel), [allChats])
 
   const getTeamMembers = useCallback((): ChatItem[] => {
     if (!Array.isArray(allTeamMembers.members)) return []
     return allTeamMembers.members.map(
       (member: SingleTeam): ChatItem => ({
-        type: 'dm',
+        type: ChatType.DM,
         id: member.id,
         name: member.name || `User ${member.id}`,
         email: member.email || null,
@@ -67,7 +64,6 @@ export const useDirectoryData = (activeTab: string) => {
     )
   }, [allTeamMembers])
 
-  // Filtered data
   const getFilteredTeamMembers = useMemo(() => {
     const allMembers: ChatItem[] = getTeamMembers()
     const filteredMembers: ChatItem[] = searchTerm
@@ -90,19 +86,17 @@ export const useDirectoryData = (activeTab: string) => {
     return filtered
   }, [getChannels, channelSearchTerm])
 
-  // Action handlers
-
   const handleChatSelect = useCallback(
     (selectedItem: ChatItem) => {
-      if (selectedItem.type === 'dm') {
-        const existingDMChat = allChats.find((chat) => chat.type === 'dm' && chat.id === selectedItem.id)
+      if (selectedItem.type === ChatType.DM) {
+        const existingDMChat = allChats.find((chat) => chat.type === ChatType.DM && chat.id === selectedItem.id)
         if (existingDMChat) {
           dispatch(selectChat(existingDMChat))
         } else {
           const dmChat: ChatItem = {
             id: selectedItem.id,
             name: selectedItem.name,
-            type: 'dm',
+            type: ChatType.DM,
             avatar: selectedItem.avatar,
             profile_color: selectedItem.profile_color,
             email: selectedItem.email,

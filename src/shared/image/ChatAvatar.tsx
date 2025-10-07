@@ -1,8 +1,8 @@
 import { FC, useState } from 'react'
+import { ChatType } from '../../constants'
 import { AvatarProps } from '../../types'
 import { getInitials } from '../../utils'
 import Image from './Image'
-import { Channel } from '../../constants'
 
 const ChatAvatar: FC<AvatarProps> = ({ data, placeHolder, name, customClass = '', height = 50, width = 50 }) => {
   const [hasError, setHasError] = useState(false)
@@ -15,7 +15,7 @@ const ChatAvatar: FC<AvatarProps> = ({ data, placeHolder, name, customClass = ''
       style={{ backgroundColor: data?.profile_color ? data?.profile_color : '#5579F8' }}
       className={`user-info img-fluid  user-placeholder-primary d-flex align-items-center justify-content-center ${customClass}`}
     >
-      <span>{data?.type === Channel ? '#' : firstLetter}</span>
+      <span>{data?.type === ChatType.Channel ? '#' : firstLetter}</span>
     </div>
   )
 

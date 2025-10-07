@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from 'reactstrap'
 import { mutations } from '../../../../../api'
-import { Channel, ChannelRole, DM, MessageType } from '../../../../../constants'
+import { ChannelRole, ChatType, MessageType } from '../../../../../constants'
 import { SvgIcon } from '../../../../../shared/icons'
 import { ConfirmModal } from '../../../../../shared/modal'
 import { useAppSelector } from '../../../../../store/hooks'
@@ -60,7 +60,7 @@ const MessageActions = ({ message, onReply, onEdit, onMessageHoverChange }: Mess
     if (isMyMessage) {
       return true
     }
-    if (selectedChat.type === Channel && currentUserRole === ChannelRole.Admin) {
+    if (selectedChat.type === ChatType.Channel && currentUserRole === ChannelRole.Admin) {
       return true
     }
 
@@ -98,7 +98,7 @@ const MessageActions = ({ message, onReply, onEdit, onMessageHoverChange }: Mess
       deleteMsg: canDelete(),
       copyMsg: canCopy(),
       forwardMsg: canForward(),
-      reactMessage:canReact
+      reactMessage: canReact,
     }),
     [canEdit, canDelete, canCopy],
   )
@@ -146,7 +146,7 @@ const MessageActions = ({ message, onReply, onEdit, onMessageHoverChange }: Mess
     }
   }
 
-  const forwardMessage = async (selectedItems: { id: string; type: 'dm' | 'channel' }[]) => {
+  const forwardMessage = async (selectedItems: { id: string; type: ChatType.DM | ChatType.Channel }[]) => {
     if (!selectedMessage || !user?.id) return
 
     try {
@@ -174,8 +174,8 @@ const MessageActions = ({ message, onReply, onEdit, onMessageHoverChange }: Mess
           const trimmedContent = messageContent ? messageContent.trim() : ''
 
           const payload: MessagePayload = {
-            channel_id: item.type === Channel ? Number(item.id) : null,
-            recipient_id: item.type === DM ? Number(item.id) : null,
+            channel_id: item.type === ChatType.Channel ? Number(item.id) : null,
+            recipient_id: item.type === ChatType.DM ? Number(item.id) : null,
             content: trimmedContent,
             message_type: selectedMessage.message_type || 'text',
             file_url: selectedMessage.file_url || null,
@@ -325,7 +325,7 @@ const MessageActions = ({ message, onReply, onEdit, onMessageHoverChange }: Mess
                 </DropdownItem>
               )}
 
-              {selectedChat?.type === 'channel' && isMe && (
+              {selectedChat?.type === ChatType.Channel && isMe && (
                 <DropdownItem onClick={handleShowInfo}>
                   <SvgIcon className="common-svg-hw-btn read-by" iconId="read-by-close" /> {t('read_by')}
                 </DropdownItem>

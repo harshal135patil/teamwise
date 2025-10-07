@@ -5,6 +5,7 @@ import { useAppSelector } from '../../store/hooks'
 import SearchableSelectInput from './SearchableSelectInput'
 import { ID } from '../../types/common'
 import { Image } from '../image'
+import { ChatType } from '../../constants'
 
 export interface UserChannelSelectorProps {
   label?: string
@@ -47,7 +48,7 @@ interface UserChannelOptionType {
 }
 
 const isChannelType = (value: any) => {
-  return value === 'channel'
+  return value === ChatType.Channel
 }
 
 const normalizeId = (id: ID) => String(id)
@@ -112,7 +113,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
 
   // Transform data to options
   const transformToOption = useCallback((item: any): UserChannelOptionType => {
-    const rawType = item.type ?? (item.email ? 'user' : 'channel')
+    const rawType = item.type ?? (item.email ? 'user' : ChatType.Channel)
     const isChannel = isChannelType(rawType)
     const idStr = normalizeId(item.id)
     const label = isChannel ? `# ${item.name}` : item.name
@@ -122,7 +123,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
       data: {
         ...item,
         id: idStr,
-        type: isChannel ? 'channel' : 'user',
+        type: isChannel ? ChatType.Channel : 'user',
         avatar: item.avatar || null,
         email: !isChannel ? item.email : undefined,
       },
@@ -196,8 +197,8 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
     }
 
     return allOptions.sort((a, b) => {
-      const aIsChannel = a?.data?.type === 'channel'
-      const bIsChannel = b?.data?.type === 'channel'
+      const aIsChannel = a?.data?.type === ChatType.Channel
+      const bIsChannel = b?.data?.type === ChatType.Channel
       if (aIsChannel && !bIsChannel) return -1
       if (!aIsChannel && bIsChannel) return 1
       return a.label.localeCompare(b.label)
@@ -223,7 +224,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
   }, [])
 
   const handleSelectionChange = useCallback(
-    (selected: any | any[] | null) => {
+    (selected: any | any[]) => {
       onSelectionChange?.(selected)
     },
     [onSelectionChange],
@@ -231,7 +232,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
 
   const formatOptionLabel = useCallback((option: any) => {
     console.log('🚀 ~ UserChannelSelector ~ option:', option)
-    const isChannel = option.data?.type === 'channel'
+    const isChannel = option.data?.type === ChatType.Channel
     return (
       <div className="d-flex align-items-center">
         <div className="me-2">

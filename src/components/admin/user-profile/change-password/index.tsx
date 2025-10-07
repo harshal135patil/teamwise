@@ -89,7 +89,7 @@ const ChangePassword = () => {
                               {showPassword.old_password ? (
                                 <SvgIcon className="icon-eye" iconId="show-eye" />
                               ) : (
-                                <SvgIcon className="icon-eye" iconId="show-eye" />
+                                <SvgIcon className="icon-eye" iconId="hide-eye" />
                               )}
                             </div>
                           </TextInput>
@@ -109,9 +109,9 @@ const ChangePassword = () => {
                               onClick={() => handleShowPassword('new_password')}
                             >
                               {showPassword.new_password ? (
-                                <SvgIcon className="icon-eye" iconId="hide-eye" />
-                              ) : (
                                 <SvgIcon className="icon-eye" iconId="show-eye" />
+                              ) : (
+                                <SvgIcon className="icon-eye" iconId="hide-eye" />
                               )}
                             </div>
                           </TextInput>
@@ -131,9 +131,9 @@ const ChangePassword = () => {
                               onClick={() => handleShowPassword('confirm_password')}
                             >
                               {showPassword.confirm_password ? (
-                                <SvgIcon className="icon-eye" iconId="hide-eye" />
-                              ) : (
                                 <SvgIcon className="icon-eye" iconId="show-eye" />
+                              ) : (
+                                <SvgIcon className="icon-eye" iconId="hide-eye" />
                               )}
                             </div>
                           </TextInput>

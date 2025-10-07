@@ -99,6 +99,7 @@ const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile, setFiles }) =>
               onClick={() => handleImageClick(index)}
               style={{
                 minWidth: '40px',
+                width: '40px',
                 height: '40px',
                 display: 'flex',
                 alignItems: 'center',
@@ -106,6 +107,7 @@ const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile, setFiles }) =>
                 backgroundColor: '#f8f9fa',
                 borderRadius: '4px',
                 overflow: 'hidden',
+                padding: '6px',
               }}
             >
               {isImage(file) ? (
@@ -124,7 +126,7 @@ const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile, setFiles }) =>
                   }}
                 />
               ) : (
-                <span style={{ fontSize: '20px' }}>{getFileIcon(file.type, file.name)}</span>
+                <span style={{ width: '100%', height: '100%', }}>{getFileIcon(file.type, file.name)}</span>
               )}
             </div>
 

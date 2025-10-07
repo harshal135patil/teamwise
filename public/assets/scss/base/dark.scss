@@ -15,10 +15,22 @@ body {
       .Typeahead {
         .u-posRelative {
           .search-input {
-            background-color: rgba(var(--darkest-color-3), 1);
+            // background-color: rgba(var(--darkest-color-3), 1);
+            // border-color: rgba(var(--white), 0.12);
+            // color: rgba(var(--white), 1);
             border-color: rgba(var(--white), 0.12);
+            background: rgba(var(--darkest-color), 1);
+            border: 1px solid transparent;
+            backdrop-filter: blur(36px);
+            box-shadow: 0 0 30px rgba(242, 242, 242, 0.1019607843) inset, 2px 1px 1.5px -3px #b3b3b3 inset, 2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset, -2px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset, 2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
             color: rgba(var(--white), 1);
           }
+        }
+      }
+
+      .search-results-dropdown {
+        .message-result {
+          background-color: rgba(var(--darkest-color-3), 1);
         }
       }
     }
@@ -598,6 +610,10 @@ body {
                   .chat-text {
                     .chat-message {
                       color: rgba(var(--white), 0.72);
+
+                      .chat-icon {
+                        fill: rgba(var(--white), 0.72);
+                      }
                     }
                   }
 
@@ -1023,6 +1039,7 @@ body {
                   .accordion-header-left {
                     svg {
                       fill: rgba(var(--white), 1);
+                      stroke: none;
                     }
 
                     span {
@@ -1071,6 +1088,45 @@ body {
           &::after {
             background-color: rgba(var(--white), 17%);
           }
+        }
+      }
+    }
+
+    .files-empty-state {
+      p {
+        color: rgba(var(--white), 0.6);
+      }
+    }
+
+    .files-details {
+      .download-icon-svg {
+        background-color: #1d2130 !important;
+        border: 1px solid rgba(var(--white), 0.12);
+
+        .download-icon {
+          fill: rgba(var(--white), 0.8);
+        }
+      }
+
+      .file-info {
+        .file-date {
+          color: rgba(var(--white), 0.6);
+        }
+      }
+    }
+
+    .file-icon-container {
+      .file-icon-emoji {
+        .chat-icon {
+          fill: rgba(var(--white), 1);
+        }
+      }
+    }
+
+    .file-thumbnail-generic {
+      .file-icon {
+        .chat-icon {
+          fill: rgba(var(--white), 0.72);
         }
       }
     }
@@ -1312,6 +1368,9 @@ body {
     .modal {
       .modal-dialog {
         .modal-content {
+          background-color: rgba(var(--darkest-color-3), 1);
+          box-shadow: 0px 4px 40px rgba(var(--primary-color), 0.1);
+
           .text-muted {
             color: rgba(var(--white), 80%) !important;
           }
@@ -1350,8 +1409,6 @@ body {
               -2px 5px 1.5px -5.25px #ffffff80 inset,
               2px 3px 1.5px -5.25px #ffffff80 inset;
           }
-
-          background-color: #11162b;
 
           textarea {
             background: rgba(var(--darkest-color), 1);
@@ -1534,7 +1591,12 @@ body {
             .account-section {
               .account-info {
                 background-color: rgba(var(--darkest-color), 1);
-                border: 1px solid rgba(var(--white), 0.2);
+                // border: 1px solid transparent;
+                border: unset;
+                border-image: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 30%) 1;
+                backdrop-filter: blur(36px);
+                box-shadow: 0 0 30px rgba(242, 242, 242, 0.1019607843) inset, 2px 1px 1.5px -3px #b3b3b3 inset, 2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset, -2px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset, 2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+
 
                 small {
                   color: rgba(var(--white), 0.72) !important;
@@ -1543,6 +1605,37 @@ body {
                 p {
                   color: rgba(var(--white), 1) !important;
                 }
+              }
+            }
+
+            .profile-avatar-section {
+              .phone-input {
+                .react-select__control {
+                  background-color: rgba(var(--darkest-color), 1) !important;
+                  border: unset;
+                  border-image: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 30%) 1;
+                  backdrop-filter: blur(36px);
+                  box-shadow: 0 0 30px rgba(242, 242, 242, 0.1019607843) inset, 2px 1px 1.5px -3px #b3b3b3 inset, 2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset, -2px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset, 2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset !important;
+                }
+              }
+            }
+          }
+        }
+
+        &.custom-form-modal-input {
+          .other-details-tab {
+            .react-select__control {
+              background-color: rgba(var(--darkest-color), 1) !important;
+              border-color: rgba(var(--white), 0.12);
+              color: rgba(var(--white), 1) !important;
+              border: unset;
+              border-image: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 30%) 1;
+              backdrop-filter: blur(36px);
+              box-shadow: 0 0 30px rgba(242, 242, 242, 0.1019607843) inset, 2px 1px 1.5px -3px #b3b3b3 inset, 2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset, -2px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset, 2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset !important;
+
+              .react-select__input {
+                box-shadow: none;
+                backdrop-filter: none;
               }
             }
           }
@@ -1579,6 +1672,28 @@ body {
               .react-datepicker__day-name {
                 background-color: rgba(var(--darkest-color), 1);
                 color: rgba(var(--white), 1);
+              }
+            }
+          }
+
+          .react-datepicker__month {
+            .react-datepicker__day {
+              color: rgba(var(--light-gray-color), 1);
+            }
+
+            .react-datepicker__day--disabled {
+              color: rgba(var(--text-color), 1);
+            }
+
+            .react-datepicker__day--weekend {
+              color: rgba(var(--danger-color), 1);
+            }
+          }
+
+          .react-datepicker__navigation {
+            .react-datepicker__navigation-icon {
+              &::before {
+                border-color: rgba(var(--white), 1);
               }
             }
           }

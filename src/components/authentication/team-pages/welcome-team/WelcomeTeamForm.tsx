@@ -64,7 +64,7 @@ const WelcomeTeamForm = () => {
                 disabled={team.status == UserTeamStatus.Deactivated}
                 onClick={() => handleOpenTeam(team)}
               >
-                {t('open')}
+                <span className='d-sm-inline-block d-none'>{t('open')}</span>
                 <SvgIcon className="base-svg-hw" iconId="left-arrow" />
               </Button>
             )}

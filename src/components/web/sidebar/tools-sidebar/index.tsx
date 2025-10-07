@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { NavLink, useNavigate, useSearchParams } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { SvgIcon } from '../../../../shared/icons'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setCurrentTab } from '../../../../store/slices/screenSlice'
@@ -13,24 +13,28 @@ const ToolSidebar = () => {
   const { currentTab } = useAppSelector((state) => state.screen)
   const { searchModal } = useAppSelector((state) => state.shortCutKey)
   const { toolSidebarToggle } = useAppSelector((store) => store.admin_layout)
-
+  const location = useLocation()
   const dispatch = useAppDispatch()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
+
   const menuItems = [
     { icon: 'home', label: 'Home', key: 'home' },
     { icon: 'search-sidebar', label: 'Search', key: 'Search', actions: () => dispatch(setSearchModal()) },
     { icon: 'folder-open', label: 'Files', key: 'files' },
     { icon: 'reminder', label: 'Reminder', key: 'reminder' },
-    // { icon: 'Notes', label: 'Notes', key: 'notes' },
     { icon: 'magic-star', label: 'Starred', key: 'favorite' },
     { icon: 'pin', label: 'Pin', key: 'pin' },
     { icon: 'directory', label: 'Directory', key: 'directory' },
-    // { icon: 'todo', label: 'To-do', key: 'todo' },
     { icon: 'sidebar-setting', label: 'settings', key: 'settings' },
   ]
+  const faqItem = { icon: 'confirmation', label: 'Help', key: 'help' }
 
   useEffect(() => {
+    if (location.pathname === '/faqs') {
+      return
+    }
+
     const tabFromUrl = searchParams.get('tab')
     const validTabs = menuItems.map((item) => item.key)
 
@@ -43,7 +47,7 @@ const ToolSidebar = () => {
         dispatch(setCurrentTab('home'))
       }
     }
-  }, [searchParams, dispatch, navigate, currentTab])
+  }, [searchParams, dispatch, navigate, currentTab, location.pathname])
 
   useHotkeys(
     'ctrl+d',
@@ -54,24 +58,28 @@ const ToolSidebar = () => {
     },
     {
       enableOnFormTags: true,
-      preventDefault: true, 
+      preventDefault: true,
     },
   )
 
-  const handleTabClick = (item: any, e: React.MouseEvent) => {
-    e.preventDefault()
-    if (item?.actions) {
+  const handleClick = (item: any, e: React.MouseEvent) => {
+    if (item.key !== 'help') {
+      e.preventDefault()
+    }
+    if (item.actions) {
       item.actions()
     } else {
       navigate(`?tab=${item.key}`, { replace: true })
       dispatch(setCurrentTab(item.key))
-      const width = window.innerWidth
-      if (width <= 767) {
-        dispatch(setToolSidebarToggle(false))
-        dispatch(setSidebarToggle(true))
-      }
+    }
+    const width = window.innerWidth
+    if (width <= 767) {
+      dispatch(setToolSidebarToggle(false))
+      dispatch(setSidebarToggle(true))
     }
   }
+
+  const isFaqsPage = location.pathname === '/faqs'
 
   return (
     <>
@@ -89,7 +97,7 @@ const ToolSidebar = () => {
                     const urlTab = searchParams.get('tab') || 'home'
                     return `header-action-icon ${urlTab === item.key ? 'active' : ''}`
                   }}
-                  onClick={(e) => handleTabClick(item, e)}
+                  onClick={(e) => handleClick(item, e)}
                 >
                   <div className="header-symbol btn-effect">
                     <SvgIcon iconId={item.icon} />
@@ -99,7 +107,22 @@ const ToolSidebar = () => {
               </li>
             ))}
           </ul>
-          {/* <Mode /> */}
+          <ul>
+            <li>
+              <NavLink
+                to="/faqs"
+                target="_blank"
+                rel="noopener,noreferrer"
+                className={`header-action-icon ${isFaqsPage ? 'active' : ''}`}
+                onClick={(e) => handleClick(faqItem, e)}
+              >
+                <div className="header-symbol btn-effect">
+                  <SvgIcon iconId={faqItem.icon} className="" />
+                </div>
+                <span className="text-title">{faqItem.label}</span>
+              </NavLink>
+            </li>
+          </ul>
         </div>
       </nav>
       <SearchModal searchModal={searchModal} />

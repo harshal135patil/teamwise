@@ -56,7 +56,7 @@ const GrowthMember = ({ data }: GrowthMemberProps) => {
                         <Row>
                             <Col xs="12">
                                 <div>
-                                    <Chart options={chartOptions} series={chartOptions.series} type="area" height={332} />
+                                    <Chart options={chartOptions} series={chartOptions.series} type="area" height={338} />
                                 </div>
                             </Col>
                         </Row>

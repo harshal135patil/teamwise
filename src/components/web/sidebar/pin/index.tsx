@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { queries } from '../../../../api'
-import { Channel } from '../../../../constants'
+import { ChatType } from '../../../../constants'
 import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setSelectedPinMessages } from '../../../../store/slices/chatSlice'
@@ -48,7 +48,7 @@ const Pin = () => {
 
   const defaultChatOption = useMemo(() => {
     if (!selectedChat) return null
-    const isChannel = selectedChat.type === Channel
+    const isChannel = selectedChat.type === ChatType.Channel
     return {
       value: String(selectedChat.id),
       label: isChannel ? `# ${selectedChat.name}` : selectedChat.name,

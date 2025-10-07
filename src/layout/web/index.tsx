@@ -13,11 +13,14 @@ import { useSocketHandlers } from './hooks/useSocketHandlers'
 const WebLayout = () => {
   const { user } = useAppSelector((store) => store.auth)
   const { userTeamData } = useAppSelector((store) => store.team)
+  console.log("🚀 ~ WebLayout ~ userTeamData:", userTeamData)
   const { data: teamSettingData } = queries.useGetTeamSetting()
+  console.log("🚀 ~ WebLayout ~ teamSettingData:", teamSettingData)
   const dispatch = useAppDispatch()
 
   useEffect(() => {
     if (userTeamData && userTeamData?.team_id && teamSettingData) {
+      console.log('helllllo')
       dispatch(setTeamSetting(teamSettingData?.teamSetting as any))
     }
   }, [userTeamData, teamSettingData])

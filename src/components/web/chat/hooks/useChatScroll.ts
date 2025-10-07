@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Channel, DM } from '../../../../constants'
-import { ChatItem, ScrollMessageSection, ScrollTypingUser, UseScrollManagerReturn } from '../../../../types'
+import {  ChatType } from '../../../../constants'
 import { useAppDispatch } from '../../../../store/hooks'
-import { selectChat, setTargetMessageId, clearTargetMessageId } from '../../../../store/slices/chatSlice'
+import { clearTargetMessageId, selectChat, setTargetMessageId } from '../../../../store/slices/chatSlice'
+import { ChatItem, ScrollMessageSection, ScrollTypingUser, UseScrollManagerReturn } from '../../../../types'
 
 const useChatScroll = (
   selectedChat: ChatItem | null,
   messages: ScrollMessageSection[] | null,
   typingUsers: ScrollTypingUser[],
-): UseScrollManagerReturn & { 
+): UseScrollManagerReturn & {
   maintainScrollPosition: () => void
   globalRedirectToMessage: (messageId: string, targetChat?: ChatItem) => void
 } => {
@@ -23,7 +23,7 @@ const useChatScroll = (
 
   const getChatId = useCallback((chat: ChatItem | null): string | null => {
     if (!chat) return null
-    return chat.type === Channel ? `${Channel}_${chat.id}` : `${DM}_${chat.id}`
+    return chat.type === ChatType.Channel ? `${ChatType.Channel}_${chat.id}` : `${ChatType.DM}_${chat.id}`
   }, [])
 
   const isNearBottom = useCallback((container: HTMLElement | null, threshold: number = 100): boolean => {
@@ -90,27 +90,30 @@ const useChatScroll = (
     }
   }, [])
 
-  const globalRedirectToMessage = useCallback((messageId: string, targetChat?: ChatItem) => {
-    // If targetChat is provided and different from current chat, switch to that chat first
-    if (targetChat && (!selectedChat || selectedChat.id !== targetChat.id || selectedChat.type !== targetChat.type)) {
-      dispatch(selectChat(targetChat))
-      // Add delay to allow chat to load before setting target message
-      setTimeout(() => {
+  const globalRedirectToMessage = useCallback(
+    (messageId: string, targetChat?: ChatItem) => {
+      // If targetChat is provided and different from current chat, switch to that chat first
+      if (targetChat && (!selectedChat || selectedChat.id !== targetChat.id || selectedChat.type !== targetChat.type)) {
+        dispatch(selectChat(targetChat))
+        // Add delay to allow chat to load before setting target message
+        setTimeout(() => {
+          dispatch(setTargetMessageId(messageId))
+          // Clear the target message ID after a delay to prevent re-triggering
+          setTimeout(() => {
+            dispatch(clearTargetMessageId())
+          }, 3000)
+        }, 500)
+      } else {
+        // Same chat, set target message immediately
         dispatch(setTargetMessageId(messageId))
         // Clear the target message ID after a delay to prevent re-triggering
         setTimeout(() => {
           dispatch(clearTargetMessageId())
         }, 3000)
-      }, 500)
-    } else {
-      // Same chat, set target message immediately
-      dispatch(setTargetMessageId(messageId))
-      // Clear the target message ID after a delay to prevent re-triggering
-      setTimeout(() => {
-        dispatch(clearTargetMessageId())
-      }, 3000)
-    }
-  }, [selectedChat, dispatch])
+      }
+    },
+    [selectedChat, dispatch],
+  )
 
   const saveScrollPosition = useCallback((): void => {
     const chatId = getChatId(selectedChat)

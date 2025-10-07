@@ -10,16 +10,13 @@ const LogoWrapper = () => {
   const dispatch = useAppDispatch()
   const { data } = queries.useGetSettings()
 
-  console.log('data:::', data)
-  // if (isLoading) return <Loader />
   return (
     <div className="logo-wrapper">
       <Link to={ROUTES.ADMIN.DASHBOARD} className="text-decoration-none">
         <SvgIcon className="favicon-logo" iconId="logo-favicon" />
-        {data?.settings?.logo_url ? (
-          <Image src={data?.settings?.logo_url} alt="ChatLogo" height={35} />
+        {data?.settings?.sidebar_logo_url  ? (
+          <Image src={data?.settings?.sidebar_logo_url} alt="ChatLogo" height={35} />
         ) : (
-          // <h2 className="text-light">{data?.settings?.app_name || 'Logo Here'}</h2>
           <SvgIcon className="full-logo" iconId="full-logo" />
         )}
       </Link>

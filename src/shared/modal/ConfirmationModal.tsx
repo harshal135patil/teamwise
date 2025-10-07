@@ -16,15 +16,15 @@ const ConfirmModal = ({
   iconId,
   showIcon = true,
   showCancelButton = true,
-  loadingText, 
+  loadingText,
 }: ConfirmModalProps) => {
   const getVariantConfig = () => {
     switch (variant) {
       case 'danger':
         return {
           icon: iconId || 'trash-icon',
-          iconClass: 'danger-fill-stroke', 
-          confirmColor: 'danger' as const, 
+          iconClass: 'danger-fill-stroke',
+          confirmColor: 'danger' as const,
           loaderVariant: 'danger',
         }
       case 'warning':
@@ -32,7 +32,7 @@ const ConfirmModal = ({
           icon: iconId || 'alert-triangle',
           iconClass: 'warning-fill-stroke',
           confirmColor: 'warning' as const,
-          loaderVariant: 'warning', 
+          loaderVariant: 'warning',
         }
       case 'success':
         return {
@@ -44,7 +44,7 @@ const ConfirmModal = ({
       case 'info':
         return {
           icon: iconId || 'confirmation',
-          iconClass: 'info-fill-stroke', 
+          iconClass: 'info-fill-stroke',
           confirmColor: 'primary' as const,
           loaderVariant: 'info',
         }
@@ -57,7 +57,7 @@ const ConfirmModal = ({
         }
     }
   }
- 
+
   const config = getVariantConfig()
 
   return (
@@ -99,8 +99,8 @@ const ConfirmModal = ({
           loading={isLoading}
           className="w-100 btn"
           color={config.confirmColor}
-          onClick={onConfirm} 
-          disabled={isLoading} 
+          onClick={onConfirm}
+          disabled={isLoading}
           title={confirmText}
         />
       </div>

@@ -12,7 +12,8 @@ export const CommonTable = <T extends Record<string, any>>({
   sort,
   setSelectedRowsCount,
   showHeader = true,
-  hasChecks = true
+  hasChecks = true,
+  className,
 }: CommonTableProps<T> & {
   setSelectedRowsCount?: (count: number) => void
   showHeader?: boolean
@@ -84,7 +85,7 @@ export const CommonTable = <T extends Record<string, any>>({
       className={`common-table table-scrollbar ${tableConfiguration?.data?.length <= 1 ? 'table-fixed-height' : ''}`}
     >
       <div className="table-responsive custom-scrollbar">
-        <Table hover className="mb-0">
+        <Table hover className={`${className ? className : ''} mb-0`}>
           {showHeader && (
             <TableHeader
               columns={tableConfiguration?.columns || []}

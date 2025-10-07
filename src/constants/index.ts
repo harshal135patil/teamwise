@@ -1,11 +1,11 @@
-import { HTTP_STATUS } from './httpStatus'
-import { URL_KEYS } from './url'
-import { STORAGE_KEYS } from './storageKeys'
-import { ROUTES } from './routes'
-import { KEYS } from './keys'
-import { CHAT_CONSTANTS } from './web'
-import { SOCKET } from './socket'
 import { FALLBACKS } from './fallback'
+import { HTTP_STATUS } from './httpStatus'
+import { KEYS } from './keys'
+import { ROUTES } from './routes'
+import { SOCKET } from './socket'
+import { STORAGE_KEYS } from './storageKeys'
+import { URL_KEYS } from './url'
+import { CHAT_CONSTANTS } from './web'
 
 export const Href: string = '#Javascript'
 export const ImagePath: string = '/assets/images'
@@ -46,8 +46,8 @@ export enum UserTeamStatus {
   Active = 'active',
   Deactivated = 'deactivated',
   Requested = 'requested',
-  Rejected='rejected',
-  Joined= 'joined'
+  Rejected = 'rejected',
+  Joined = 'joined',
 }
 
 export enum MessageType {
@@ -70,4 +70,5 @@ export enum MessageType {
   Reminder = 'reminder',
 }
 
-export { HTTP_STATUS, URL_KEYS, STORAGE_KEYS, ROUTES, KEYS, CHAT_CONSTANTS, SOCKET,FALLBACKS }
+export { CHAT_CONSTANTS, FALLBACKS, HTTP_STATUS, KEYS, ROUTES, SOCKET, STORAGE_KEYS, URL_KEYS }
+

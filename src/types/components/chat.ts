@@ -2,6 +2,7 @@ import Quill, { Delta, Op } from 'quill'
 import { ChangeEvent, ReactNode, RefObject } from 'react'
 import { BaseMessageProps, ID, Message, ReplyMessage, Section } from '../common'
 import { EditProfileFormValues, UpdatePasswordFormValues } from './profile'
+import { ChatType } from '../../constants'
 
 export interface LastMessage {
   id: number
@@ -13,7 +14,7 @@ export interface LastMessage {
 }
 
 export interface ChatItem {
-  type: 'dm' | 'channel' | string
+  type: ChatType.DM | ChatType.Channel | string
   id: ID
   profile_color?: string | null
   name: string
@@ -283,7 +284,7 @@ export interface UserSelectionModalProps {
   onClose: () => void
   title: string
   submitButtonText?: string
-  onSubmit: (selectedItems: { id: string; type: 'dm' | 'channel' }[]) => void
+  onSubmit: (selectedItems: { id: string; type: ChatType.DM | ChatType.Channel }[]) => void
   initialSelectedUsers?: string[]
   isMulti?: boolean
   excludeUsers?: string[]

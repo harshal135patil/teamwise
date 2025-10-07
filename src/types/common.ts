@@ -159,7 +159,7 @@ export interface DashboardResponse {
     charts?: {
       messageTypeDistribution?: { message_type: string; count: number }[]
       activeUsersGraph?: { date: string; active_users: number }[]
-      growthMemberChart?: {date: string; new_members: number; total_members: string }[]
+      growthMemberChart?: { date: string; new_members: number; total_members: string }[]
     }
     counts?: {
       totalMembers?: number
@@ -174,6 +174,8 @@ export interface DashboardResponse {
       totalOnlineUsersGrowth?: string
       totalChatsGrowth?: string
       fileSharedGrowth?: string
+      mediaSharedGrowth?: string
+      mediaShared?: string
     }
   }
 }

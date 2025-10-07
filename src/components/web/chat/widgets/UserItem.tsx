@@ -1,8 +1,8 @@
 import { memo } from 'react'
+import { ChatType } from '../../../../constants'
 import ChatAvatar from '../../../../shared/image/ChatAvatar'
 import { useAppSelector } from '../../../../store/hooks'
 import { ChatItem } from '../../../../types'
-import { Channel } from '../../../../constants'
 
 const UserItem = memo(
   ({
@@ -29,7 +29,7 @@ const UserItem = memo(
         <div className="custom-avatar-img avatar-container">
           <div className="custom-avatar-img-container">
             <ChatAvatar data={chat} name={chat} customClass="avtar-sm" />
-            {chat.type !== Channel && user?.id != chat.id && !hideDot && (
+            {chat.type !== ChatType.Channel && user?.id != chat.id && !hideDot && (
               <span className={`status-dot ${status || 'offline'}`} />
             )}
           </div>

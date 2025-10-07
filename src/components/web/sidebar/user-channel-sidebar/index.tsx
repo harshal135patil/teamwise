@@ -1,6 +1,7 @@
 import { memo, MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useHotkeys } from 'react-hotkeys-hook'
 import { mutations, queries } from '../../../../api'
-import { DM, STORAGE_KEYS } from '../../../../constants'
+import { ChatType, STORAGE_KEYS } from '../../../../constants'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setSidebarToggle } from '../../../../store/slices/admin/layoutSlice'
 import { addNewChat, selectChat, togglePinChat } from '../../../../store/slices/chatSlice'
@@ -10,7 +11,6 @@ import { useClickOutside, useDebounce } from '../../../../utils/hooks'
 import ChatListItem from './ChatListItem'
 import SearchBox from './search/SearchBox'
 import SearchResultItem from './search/SearchResultItem'
-import { useHotkeys } from 'react-hotkeys-hook'
 
 const UserChannelSidebar = () => {
   const { allChats, selectedChat, unreadCounts } = useAppSelector((store) => store.chat)
@@ -73,7 +73,7 @@ const UserChannelSidebar = () => {
   const handleStartNewChat = useCallback(
     (user: any) => {
       const newChat: ExtendedChatItem = {
-        type: DM,
+        type: ChatType.DM,
         id: user.id,
         name: user.name,
         email: user.email,
@@ -144,7 +144,7 @@ const UserChannelSidebar = () => {
 
     // Filter team members that aren't already in chats (only check DM chats to avoid ID collisions with channels)
     const newMembers = (allTeamMembers?.members || []).filter(
-      (member) => !allChats?.some((chat) => chat.id === member.id && chat.type === DM),
+      (member) => !allChats?.some((chat) => chat.id === member.id && chat.type === ChatType.DM),
     )
 
     setSearchResults(newMembers)

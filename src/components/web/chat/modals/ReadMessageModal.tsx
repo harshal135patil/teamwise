@@ -3,6 +3,7 @@ import { SimpleModal } from '../../../../shared/modal'
 import { MessageInfoModalProps, Status } from '../../../../types/common'
 import UserItem from '../widgets/UserItem'
 import { queries } from '../../../../api'
+import { ChatType } from '../../../../constants'
 
 const MessageInfoModal: FC<MessageInfoModalProps> = ({
   isOpen,
@@ -15,7 +16,7 @@ const MessageInfoModal: FC<MessageInfoModalProps> = ({
 
   const { data: channelData } = queries.useGetChannelById(
     { id: selectedChat?.id },
-    { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
+    { enabled: selectedChat?.type === ChatType.Channel && !!selectedChat?.id },
   )
   const getStatusForUser = (userId: string | number): string => {
     const status = message.statuses?.find((s: Status) => s.user_id === userId)
@@ -23,7 +24,7 @@ const MessageInfoModal: FC<MessageInfoModalProps> = ({
   }
 
   let members: any[] = []
-  if (selectedChat?.type === 'channel') {
+  if (selectedChat?.type === ChatType.Channel) {
     const rawMembers = channelData?.channel.members || selectedChat.members || []
     members = rawMembers
       .filter((m: any) => m.user_id !== user.id)
@@ -33,7 +34,7 @@ const MessageInfoModal: FC<MessageInfoModalProps> = ({
         avatar: m.User.avatar || '/default-avatar.png',
         last_active: m.User.last_active,
       }))
-  } else if (selectedChat?.type === 'dm') {
+  } else if (selectedChat?.type === ChatType.DM) {
     members = [
       {
         id: selectedChat?.id,
@@ -49,12 +50,12 @@ const MessageInfoModal: FC<MessageInfoModalProps> = ({
 
   return (
     <SimpleModal isOpen={isOpen} onClose={onClose} title="Read By">
-      {selectedChat?.type === 'channel' && members.length === 0 && (
+      {selectedChat?.type === ChatType.Channel && members.length === 0 && (
         <section className="read-by-message">
           <p>No one has read this message yet.</p>
         </section>
       )}
-      {selectedChat?.type === 'channel' && members.length > 0 && (
+      {selectedChat?.type === ChatType.Channel && members.length > 0 && (
         <>
           <p className="read-message-title">
             Message read by {seenUsers.length} of {members.length} members
@@ -67,7 +68,7 @@ const MessageInfoModal: FC<MessageInfoModalProps> = ({
                 <UserItem
                   key={u.id}
                   chat={{
-                    type: 'dm',
+                    type: ChatType.DM,
                     id: u.id,
                     name: u.name,
                     avatar: u.avatar,
@@ -91,7 +92,7 @@ const MessageInfoModal: FC<MessageInfoModalProps> = ({
                 <UserItem
                   key={u.id}
                   chat={{
-                    type: 'dm',
+                    type: ChatType.DM,
                     id: u.id,
                     name: u.name,
                     avatar: u.avatar,
@@ -106,7 +107,7 @@ const MessageInfoModal: FC<MessageInfoModalProps> = ({
           </section>
         </>
       )}
-      {selectedChat?.type === 'dm' && (
+      {selectedChat?.type === ChatType.DM && (
         <section className="read-by-message">
           {seenUsers.length === 0 ? (
             <p>No one has read this message yet.</p>
@@ -115,7 +116,7 @@ const MessageInfoModal: FC<MessageInfoModalProps> = ({
               <UserItem
                 key={u.id}
                 chat={{
-                  type: 'dm',
+                  type: ChatType.DM,
                   id: u.id,
                   name: u.name,
                   avatar: u.avatar,

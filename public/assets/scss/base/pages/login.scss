@@ -252,13 +252,13 @@
       }
     }
 
-    .login-card {
-      width: calc(290px + (587 - 290) * ((100vw - 320px) / (1920 - 320)));
-      background: rgba(var(--white), 1);
-      position: relative;
-      padding: calc(18px + (32 - 18) * ((100vw - 320px) / (1920 - 320)));
-      border-radius: calc(8px + (12 - 8) * ((100vw - 320px) / (1920 - 320)));
-      box-shadow: 0px 4px 27px 0px rgba(0, 0, 0, 0.08);
+      .login-card {
+        width: calc(290px + (587 - 290) * ((100vw - 320px) / (1920 - 320)));
+        background: rgba(var(--white), 1);
+        position: relative;
+        padding: calc(18px + (32 - 18) * ((100vw - 320px) / (1920 - 320)));
+        border-radius: calc(8px + (12 - 8) * ((100vw - 320px) / (1920 - 320)));
+        box-shadow: 0px 4px 27px 0px rgba(0, 0, 0, 0.08);
 
       .login-form {
         .phone-input {
@@ -288,7 +288,7 @@
           }
 
           .flex-between {
-            > div {
+            >div {
               font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
             }
           }
@@ -355,7 +355,7 @@
             }
           }
 
-          input[type='checkbox']:checked + .custom-checkbox {
+          input[type='checkbox']:checked+.custom-checkbox {
             background-color: rgba(var(--primary-color), 1);
             border-color: transparent;
 
@@ -451,15 +451,12 @@
             padding: 8px 12px !important;
           }
 
-          > .form-group {
+          >.form-group {
             margin-bottom: calc(18px + (30 - 18) * ((100vw - 320px) / (1920 - 320))) !important;
           }
 
           input {
-            padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320)))
-              calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320)))
-              calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320)))
-              calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
+            padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320))) calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320))) calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320))) calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
             font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
 
             &.is-invalid {
@@ -571,10 +568,10 @@
           gap: 8px;
           width: 100%;
 
-          @media (max-width: 991.98px) {
-            flex-direction: column;
-            align-items: unset;
-          }
+          // @media (max-width: 991.98px) {
+          //   flex-direction: column;
+          //   align-items: unset;
+          // }
 
           .user-info {
             padding: 12px 12px 13px 13px;
@@ -660,6 +657,7 @@
         }
 
         .login-form {
+
           .login-input,
           .position-relative {
             position: relative;
@@ -718,8 +716,7 @@
             }
 
             input {
-              padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320)))
-                calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
+              padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320))) calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
 
               &.is-invalid {
                 background-image: none;
@@ -837,8 +834,7 @@
         }
 
         &.team-records {
-          padding: calc(9px + (11 - 9) * ((100vw - 320px) / (1920 - 320)))
-            calc(8px + (15 - 8) * ((100vw - 320px) / (1920 - 320)));
+          padding: calc(9px + (11 - 9) * ((100vw - 320px) / (1920 - 320))) calc(8px + (15 - 8) * ((100vw - 320px) / (1920 - 320)));
           background-color: rgba(var(--input-border-color), 1) !important;
           border-radius: 5px;
           margin-bottom: calc(12px + (20 - 12) * ((100vw - 320px) / (1920 - 320)));
@@ -924,7 +920,7 @@
               margin-bottom: 0;
 
               li {
-                + li {
+                +li {
                   margin-left: -3%;
                 }
 
@@ -956,7 +952,7 @@
             }
           }
 
-          > .otp-input-wrapper {
+          >.otp-input-wrapper {
             margin-bottom: 0;
           }
 
@@ -1171,11 +1167,11 @@
           font-weight: 500;
           margin: calc(8px + (21 - 8) * ((100vw - 320px) / (1920 - 320))) 0 0 !important;
 
-          + p {
+          +p {
             margin: calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320))) 0 0 !important;
           }
 
-          ~ * {
+          ~* {
             margin-top: calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320)));
           }
         }

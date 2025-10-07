@@ -1,7 +1,7 @@
+import { format } from 'date-fns'
 import { FC, MouseEvent } from 'react'
 import { MessageTypeProps } from '../../../../../types/common'
-import { downloadFile, formatFileSize, getFileColor, getFileIcon, getMetadata } from '../../../utils/custom-functions'
-import { format } from 'date-fns'
+import { downloadFile, formatFileSize, getFileIcon, getMetadata } from '../../../utils/custom-functions'
 
 const FileMessage: FC<MessageTypeProps> = (props) => {
   const { message, hideIcon } = props
@@ -22,7 +22,6 @@ const FileMessage: FC<MessageTypeProps> = (props) => {
 
   const fileIcon = getFileIcon(message.file_type, fileName)
   const fileSize = message.file_size ? formatFileSize(message.file_size) : ''
-  const fileColor = getFileColor(message.file_type, fileName)
 
   const handleFileClick = async (e: MouseEvent) => {
     e.preventDefault()
@@ -30,20 +29,14 @@ const FileMessage: FC<MessageTypeProps> = (props) => {
   }
 
   return (
-    <div className='file-aligns'>
+    <div className="file-aligns">
       <div className="file-message-container">
         <div
           className="file-attachment"
           onClick={handleFileClick}
           style={{ cursor: message.file_url ? 'pointer' : 'default' }}
         >
-          <div
-            className="file-icon-container"
-            style={{
-              backgroundColor: `${fileColor}15`,
-              border: `1px solid ${fileColor}30`,
-            }}
-          >
+          <div className="file-icon-container">
             <span className="file-icon-emoji">{fileIcon}</span>
           </div>
 

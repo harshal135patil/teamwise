@@ -13,18 +13,19 @@ import Router from './routers'
 import { AcknowledgementModal } from './shared/modal'
 import { useAppSelector } from './store/hooks'
 import { setSidebarToggle, setToolSidebarToggle, toggleSidebar } from './store/slices/admin/layoutSlice'
-import { setUserData } from './store/slices/authSlice'
+import { logout, setUserData } from './store/slices/authSlice'
 import { setSearchInput, setSearchModal } from './store/slices/shortCutKeySlice'
 import { hidePermissionModal } from './store/slices/teamSettingSlice'
 import { setTeam, setUserTeamData } from './store/slices/teamSlice'
 import Store from './store/store'
-import { getStorage, getToken } from './utils'
+import { getStorage } from './utils'
 import { useAccountSockets } from './utils/hooks'
+import HelpSection from './components/web/help'
 
 function AppContent() {
-  const isAdmin = window.location.pathname.startsWith('/admin')
+  const isAdminRoute = window.location.pathname.startsWith('/admin')
+  const isFaqsRoute = window.location.pathname === '/faqs'
   const dispatch = useDispatch()
-  const token = getToken()
   const storage = getStorage()
   const { permissionModal } = useAppSelector((state) => state.teamSetting)
   const { screen } = useAppSelector((store) => store.screen)
@@ -32,9 +33,10 @@ function AppContent() {
   const { mixBackgroundLayout } = useAppSelector((store) => store.theme)
   const { toolSidebarToggle } = useAppSelector((store) => store.admin_layout)
 
-  const { data, refetch } = queries.useGetUserDetails({ enabled: !!token })
+  const { data } = queries.useGetUserDetails({ enabled: !!team?.id })
+  // const { data: settings } = queries.useGetSettings()
   const { data: teamData, refetch: refetchCurrentTeam } = queries.useGetTeamDetails({
-    enabled: !!token,
+    enabled: false,
   })
 
   useEffect(() => {
@@ -52,23 +54,15 @@ function AppContent() {
     if (data) {
       dispatch(setUserTeamData(data?.member))
       dispatch(setUserData(data?.user))
+      refetchCurrentTeam()
     }
     if (teamData?.team) {
       dispatch(setTeam(teamData.team))
     } else if (teamData && !teamData.team) {
-      // Logout if no team is associated
       console.warn('No team associated with user. Logging out.')
-      storage.clear()
-      window.location.href = '/'
+      dispatch(logout())
     }
-  }, [data, teamData, dispatch, storage])
-
-  useEffect(() => {
-    if (token) {
-      refetch()
-      refetchCurrentTeam()
-    }
-  }, [token, refetch, refetchCurrentTeam])
+  }, [data, teamData])
 
   useEffect(() => {
     if (mixBackgroundLayout === 'light') {
@@ -125,11 +119,16 @@ function AppContent() {
         {screen === 'webScreen' && (
           <div onClick={onToolSidebarToggle} className={`bg-overlay ${toolSidebarToggle ? 'show' : ''}`} />
         )}
-        {isAdmin ? (
+        {isAdminRoute ? (
           <RouterProvider router={Router} />
         ) : (
           <BrowserRouter>
-            <ComponentNavigation />
+            {isFaqsRoute ? (
+              <HelpSection />
+            ) : (
+              // Render normal web navigation
+              <ComponentNavigation />
+            )}
           </BrowserRouter>
         )}
         <ToastContainer />

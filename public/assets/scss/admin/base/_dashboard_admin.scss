@@ -30,6 +30,22 @@
           }
         }
       }
+      @media screen and (max-width: 1814px) and (min-width: 1400px){
+        .card-body{
+          flex-direction: column;
+          align-items: start;
+          .widget-content{
+            span{
+              &.f-light{
+                text-wrap: nowrap;
+              }
+            }
+          }
+        }
+        .font-success , .font-danger{
+          margin-left: 64px;
+        }
+      }
     }
     .increasing {
       display: flex;

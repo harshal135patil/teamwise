@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, FC } from 'react'
 import { Button, Modal, ModalBody } from 'reactstrap'
-import { CHAT_CONSTANTS } from '../../../../constants'
+import { CHAT_CONSTANTS, ChatType } from '../../../../constants'
 import { CallParticipant, CallState, webrtcService } from '../../../../services/webrtc.service'
 import { SvgIcon } from '../../../../shared/icons'
 import { useAppSelector } from '../../../../store/hooks'
@@ -256,7 +256,7 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
   }
 
   const getCallerName = () => {
-    if (callState.chatType === 'dm' && !callState.isInitiator && callState.callStatus === 'connected' && user?.id) {
+    if (callState.chatType === ChatType.DM && !callState.isInitiator && callState.callStatus === 'connected' && user?.id) {
       const caller = Array.from(participants.values()).find((participant) => participant.userId !== user.id)
       return caller?.name || 'Caller'
     }

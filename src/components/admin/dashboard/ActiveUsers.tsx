@@ -53,7 +53,7 @@ const ActiveUsers = ({ data }: ActiveUsersProps) => {
                                         <CardBody className="p-0">
                                             <div className="activity-wrap">
                                                 <div>
-                                                    <Chart options={chartOptions} series={chartOptions.series} type="bar" height={350} />
+                                                    <Chart options={chartOptions} series={chartOptions.series} type="bar" height={376} />
                                                 </div>
                                             </div>
                                         </CardBody>

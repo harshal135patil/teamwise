@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { mutations, queries } from '../../../../api'
-import { Channel, CHAT_CONSTANTS, ImageBaseUrl, ImagePath, MessageType, SOCKET } from '../../../../constants'
+import { CHAT_CONSTANTS, ChatType, ImageBaseUrl, ImagePath, MessageType, SOCKET } from '../../../../constants'
 import { socket } from '../../../../services/socket-setup'
 import { SvgIcon } from '../../../../shared/icons'
 import { Image } from '../../../../shared/image'
@@ -82,7 +82,7 @@ const MessageInput = ({
   const { data: channelData } = queries.useGetChannelById(
     { id: selectedChat?.id },
 
-    { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
+    { enabled: selectedChat?.type === ChatType.Channel && !!selectedChat?.id },
   )
   const draftKey = useMemo(() => {
     if (selectedChat?.id) {
@@ -120,7 +120,7 @@ const MessageInput = ({
     }
 
     if (isTyping) {
-      if (selectedChat?.type === Channel) {
+      if (selectedChat?.type === ChatType.Channel) {
         socket.emit(SOCKET.Emitters.Typing, {
           channelId: selectedChat?.id,
           userId: user?.id,
@@ -180,8 +180,8 @@ const MessageInput = ({
           formData.append('files', file)
         })
 
-        formData.append('channel_id', selectedChat?.type === Channel ? selectedChat?.id : '')
-        formData.append('recipient_id', selectedChat?.type !== Channel ? selectedChat?.id : '')
+        formData.append('channel_id', selectedChat?.type === ChatType.Channel ? selectedChat?.id : '')
+        formData.append('recipient_id', selectedChat?.type !== ChatType.Channel ? selectedChat?.id : '')
 
         if (hasTextContent) {
           formData.append('content', body)
@@ -218,8 +218,8 @@ const MessageInput = ({
       } else {
         // Handle text or link messages
         const payload: any = {
-          channel_id: selectedChat?.type === Channel ? selectedChat?.id : null,
-          recipient_id: selectedChat?.type !== Channel ? selectedChat?.id : null,
+          channel_id: selectedChat?.type === ChatType.Channel ? selectedChat?.id : null,
+          recipient_id: selectedChat?.type !== ChatType.Channel ? selectedChat?.id : null,
           content: body,
           message_type: messageType, // Use dynamically determined messageType
           file_url: null,
@@ -261,7 +261,7 @@ const MessageInput = ({
 
     if (!isTyping) {
       // Send start typing indicator
-      if (selectedChat.type === Channel) {
+      if (selectedChat.type === ChatType.Channel) {
         socket.emit(SOCKET.Emitters.Typing, {
           channelId: selectedChat.id,
           userId: user.id,
@@ -287,7 +287,7 @@ const MessageInput = ({
 
     // Set new timeout to stop typing indicator
     typingTimeoutRef.current = setTimeout(() => {
-      if (selectedChat.type === Channel) {
+      if (selectedChat.type === ChatType.Channel) {
         socket.emit(SOCKET.Emitters.Typing, {
           channelId: selectedChat.id,
           userId: user.id,
@@ -315,7 +315,7 @@ const MessageInput = ({
       }
       if (isTyping && selectedChat?.id && user?.id) {
         // Send stop typing when leaving
-        if (selectedChat.type === Channel) {
+        if (selectedChat.type === ChatType.Channel) {
           socket.emit(SOCKET.Emitters.Typing, {
             channelId: selectedChat.id,
             userId: user.id,
@@ -351,7 +351,7 @@ const MessageInput = ({
                     <span className="reply-sender-name">{`${isMyMessage ? 'You' : replyingTo.sender.name}`}</span>
                   </div>
                   <div className="message-reply">
-                    {messagePreview.type === 'image' && messagePreview.content && (
+                    {messagePreview.type === MessageType.Image && messagePreview.content && (
                       <div className="reply-media-preview">
                         <Image
                           src={messagePreview.content}

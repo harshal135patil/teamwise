@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { TabContent, TabPane } from 'reactstrap'
 import { mutations } from '../../../../../api'
-import { ChannelRole, SOCKET } from '../../../../../constants'
+import { ChannelRole, ChatType, SOCKET } from '../../../../../constants'
 import { socket } from '../../../../../services/socket-setup'
 import { ConfirmModal, SimpleModal } from '../../../../../shared/modal'
 import { useAppDispatch, useAppSelector } from '../../../../../store/hooks'
@@ -30,7 +30,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
   const dispatch = useAppDispatch()
 
   useEffect(() => {
-    if (!selectedChat?.id || selectedChat.type !== 'channel') return
+    if (!selectedChat?.id || selectedChat.type !== ChatType.Channel) return
 
     const handleMemberAddedToChannel = ({
       channelId,

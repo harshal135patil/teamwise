@@ -14,4 +14,7 @@ export const ROUTES = {
     ERROR_403: '/admin/error/403',
     TEAM_PERMISSION: '/admin/team-permission',
   },
+  CHAT: {
+    FAQS: '/faqs',
+  },
 } as const

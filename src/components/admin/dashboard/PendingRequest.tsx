@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Card, CardBody, CardHeader, Col } from "reactstrap";
 import CommonTable from '../../../shared/table';
 import { mutations, queries } from '../../../api';
-import { useTableManager } from '../../../utils/hooks/useTablemanager';
+import { useTableManager } from '../../../utils/hooks';
 import { Action, Column, COLUMN_TYPE, SingleTeam, TableConfig } from '../../../types';
 import { toaster } from '../../../utils/custom-functions';
 import { SolidButton } from '../../../shared/button';
@@ -139,6 +139,7 @@ const PendingRequest = () => {
                 </CardHeader>
                 <CardBody className="pt-0">
                     <CommonTable
+                    className='pending-request-table custom-scrollbar'
                         isRefetching={isRefetching}
                         tableConfiguration={config}
                     />

@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { Channel, DM } from '../../../../constants'
+import {  ChatType } from '../../../../constants'
 import { SvgIcon } from '../../../../shared/icons'
 import ChatAvatar from '../../../../shared/image/ChatAvatar'
 import { useAppSelector } from '../../../../store/hooks'
@@ -23,14 +23,14 @@ const ChatListItem = memo(
     const { hasUnreadMentions, currentCallStatus, callParticipants } = useAppSelector((state) => state.chat)
     const userStatusData = chat?.id ? userStatus[chat.id] : { status: 'offline', lastSeen: null }
     const status = userStatusData?.status
-    const isMe = user?.id == chat?.id && chat?.type != Channel
+    const isMe = user?.id == chat?.id && chat?.type != ChatType.Channel
     const chatKey = `${chat.type}_${chat.id}`
     const hasUnreadMention = hasUnreadMentions[chatKey] || false
     const shouldShowMentionBadge = (chat.unread_count ?? 0) > 0 && hasUnreadMention
     const callHighLightChannel =
-      callParticipants.chatType == Channel
+      callParticipants.chatType == ChatType.Channel
         ? callParticipants.channelId == chat.id
-        : callParticipants.chatType == DM
+        : callParticipants.chatType == ChatType.DM
           ? callParticipants.participants.includes(chat?.id)
           : false
 
@@ -40,8 +40,16 @@ const ChatListItem = memo(
         onClick={onSelect}
       >
         <div className="avatar-container">
-          <ChatAvatar data={chat} name={chat} customClass="avtar-sm" />
-          {chat.type !== Channel && !isMe && <span className={`status-dot ${status || 'offline'}`} />}
+          {currentCallStatus !== '' && callHighLightChannel && chat.id !== user.id ? (
+            <div className="chat-icon chat-calling-icon">
+              <SvgIcon iconId="call" />
+            </div>
+          ) : (
+            <>
+              <ChatAvatar data={chat} name={chat} customClass="avtar-sm" />
+              {chat.type !== ChatType.Channel && !isMe && <span className={`status-dot ${status || 'offline'}`} />}
+            </>
+          )}
         </div>
         <div className="chat-text">
           <div className="chat-name">{`${chat.name} ${isMe ? '(ME)' : ''}`}</div>

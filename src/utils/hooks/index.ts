@@ -8,9 +8,11 @@ import useToggle from './useToggle'
 import useTeamPermissions from './useTeamPermissions'
 import useAccountSockets from './useAccountSockets'
 import useClickOutside from './useClickOutside'
+import useTableManager from './useTableManager'
 
 export {
   useBasicTableFilterHelper,
+  useTableManager,
   useDebounce,
   useClickOutside,
   useDeleteConfirmation,

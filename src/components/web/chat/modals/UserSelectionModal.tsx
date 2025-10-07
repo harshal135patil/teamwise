@@ -3,6 +3,7 @@ import { SolidButton } from '../../../../shared/button'
 import { SimpleModal } from '../../../../shared/modal'
 import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
 import { UserSelectionModalProps } from '../../../../types'
+import { ChatType } from '../../../../constants'
 
 const UserSelectionModal: FC<UserSelectionModalProps> = ({
   isOpen,
@@ -20,18 +21,18 @@ const UserSelectionModal: FC<UserSelectionModalProps> = ({
   }
 
   const handleSubmit = () => {
-    const allSelected: { id: string; type: 'dm' | 'channel' }[] = [
+    const allSelected: { id: string; type: ChatType.DM | ChatType.Channel }[] = [
       ...(selectedItems
-        ?.filter((item: any) => item.data.type === 'channel')
+        ?.filter((item: any) => item.data.type === ChatType.Channel)
         .map((channel: any) => ({
           id: channel.data.id,
-          type: 'channel' as const,
+          type: ChatType.Channel as const,
         })) || []),
       ...(selectedItems
         ?.filter((item: any) => item.data.type === 'user')
         .map((user: any) => ({
           id: user.data.id,
-          type: 'dm' as const,
+          type: ChatType.DM as const,
         })) || []),
     ]
 

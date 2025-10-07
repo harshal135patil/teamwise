@@ -2,15 +2,15 @@ import { useEffect, useState } from 'react'
 import DatePicker from 'react-datepicker'
 import { Col, Row } from 'reactstrap'
 import { queries } from '../../../../api'
-import { Channel, DM } from '../../../../constants'
+import {  ChatType } from '../../../../constants'
 import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
 import { SimpleModal } from '../../../../shared/modal'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
+import { setSearchModal } from '../../../../store/slices/shortCutKeySlice'
 import { ExtendedChatItem } from '../../../../types'
 import { ID } from '../../../../types/common'
 import { getPlainTextFromMessage } from '../../../../utils'
 import { useGlobalRedirect } from '../../../../utils/hooks/useGlobalRedirect'
-import { setSearchModal } from '../../../../store/slices/shortCutKeySlice'
 
 type SearchParams = {
   query?: string
@@ -19,7 +19,7 @@ type SearchParams = {
   date_from?: string
   date_to?: string
   sender_id?: string | number
-  scope?: 'channel' | 'dm' | 'global'
+  scope?: ChatType.Channel | ChatType.DM | 'global'
   limit?: number
   offset?: number
 }
@@ -155,12 +155,12 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
   const handleSearch = () => {
     const params: SearchParams = {
       query: searchTerm,
-      channel_id: searchedChat?.data?.type === 'channel' ? searchedChat?.data?.id : undefined,
-      recipient_id: searchedChat?.data?.type !== 'channel' ? searchedChat?.data?.id : undefined,
+      channel_id: searchedChat?.data?.type === ChatType.Channel ? searchedChat?.data?.id : undefined,
+      recipient_id: searchedChat?.data?.type !== ChatType.Channel ? searchedChat?.data?.id : undefined,
       date_from: fromDate ? fromDate.toISOString().split('T')[0] : undefined,
       date_to: toDate ? toDate.toISOString().split('T')[0] : undefined,
       sender_id: selectedSender?.data?.id || undefined,
-      scope: searchedChat ? (searchedChat?.data?.type === 'channel' ? 'channel' : 'dm') : 'global',
+      scope: searchedChat ? (searchedChat?.data?.type === ChatType.Channel ? ChatType.Channel : ChatType.DM) : 'global',
       limit: 20,
       offset: 0,
     }
@@ -209,7 +209,7 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
       chat = {
         ...message,
         id: message?.channel.id,
-        type: Channel,
+        type: ChatType.Channel,
         name: message?.channel.name,
         avatar: null,
         pinned: false,
@@ -223,7 +223,7 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
       chat = {
         ...message,
         id: otherUserId,
-        type: DM,
+        type: ChatType.DM,
         name: otherUserName || `User ${otherUserId}`,
         avatar: otherUserAvatar || null,
         pinned: false,

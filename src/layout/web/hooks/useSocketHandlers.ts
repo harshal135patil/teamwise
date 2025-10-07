@@ -2,7 +2,7 @@ import { InfiniteData, useQueryClient } from '@tanstack/react-query'
 import { isSameDay } from 'date-fns'
 import { useEffect } from 'react'
 import { getSectionLabel } from '../../../components/web/utils/custom-functions'
-import { Channel, DM, MessageType, SOCKET } from '../../../constants'
+import {  ChatType, MessageType, SOCKET } from '../../../constants'
 import { NotificationService } from '../../../services/notification.service'
 import { socket } from '../../../services/socket-setup'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
@@ -16,16 +16,16 @@ import {
   selectChat,
   setSelectedChatMessages,
   updateChannelMembers,
+  updateChatDndState,
   updateChatOnNewMessage,
+  updateMemberStatusInChats,
   updateMessageFavoriteState,
   updateMessagePinStateWithData,
   updateMessageReactions,
   updateMessageStatus,
-  updateChatDndState,
-  updateMemberStatusInChats,
 } from '../../../store/slices/chatSlice'
-import { updateMultipleUserStatus, updateUserStatus } from '../../../store/slices/userStatusSlice'
 import { updateDndState, updateMemberRoleLocal } from '../../../store/slices/teamSlice'
+import { updateMultipleUserStatus, updateUserStatus } from '../../../store/slices/userStatusSlice'
 import Store from '../../../store/store'
 import { ExtendedChatItem } from '../../../types'
 import { Reaction } from '../../../types/common'
@@ -62,13 +62,13 @@ export const useSocketHandlers = () => {
       let isMessageForCurrentChat = false
       let isMessageForUser = false
 
-      let chatType: 'dm' | 'channel'
+      let chatType: ChatType.DM | ChatType.Channel
       let chatId: string
       if (newMessage.channel_id) {
-        chatType = Channel
+        chatType = ChatType.Channel
         chatId = newMessage.channel_id
       } else {
-        chatType = DM
+        chatType = ChatType.DM
         chatId = newMessage.recipient_id === currentUserId ? newMessage.sender_id : newMessage.recipient_id
       }
       const queryKey = ['messages', chatId, chatType]
@@ -141,12 +141,12 @@ export const useSocketHandlers = () => {
         })
       }
 
-      if (newMessage.channel_id && currentSelectedChat?.type === Channel) {
+      if (newMessage.channel_id && currentSelectedChat?.type === ChatType.Channel) {
         isMessageForCurrentChat = newMessage.channel_id === currentSelectedChat.id
         isMessageForUser = true
-      } else if (!newMessage.channel_id || newMessage?.type === DM) {
+      } else if (!newMessage.channel_id || newMessage?.type === ChatType.DM) {
         isMessageForCurrentChat =
-          currentSelectedChat?.type === DM &&
+          currentSelectedChat?.type === ChatType.DM &&
           ((newMessage.sender_id === currentSelectedChat.id && newMessage.recipient_id === currentUserId) ||
             (newMessage.sender_id === currentUserId && newMessage.recipient_id === currentSelectedChat.id))
         isMessageForUser = newMessage.recipient_id === currentUserId
@@ -161,7 +161,7 @@ export const useSocketHandlers = () => {
 
       if (shouldNotify) {
         const chatId = newMessage.channel_id || newMessage.sender_id
-        const chatType = newMessage.channel_id ? Channel : DM
+        const chatType = newMessage.channel_id ? ChatType.Channel : ChatType.DM
         const mutedChats = currentState?.mutedChats || {}
 
         if (isChatMuted(mutedChats, chatId, chatType)) {
@@ -271,7 +271,7 @@ export const useSocketHandlers = () => {
     const handleChannelAdded = (channel: any) => {
       dispatch(
         addNewChat({
-          type: Channel,
+          type: ChatType.Channel,
           id: channel.id,
           name: channel.name,
           latest_message_at: new Date().toISOString(),
@@ -372,13 +372,13 @@ export const useSocketHandlers = () => {
       status: string
       userId: string
     }) => {
-        dispatch(
-          updateMessageStatus({
-            messageId: messageId,
-            userId: userId,
-            status: status,
-          }),
-        )
+      dispatch(
+        updateMessageStatus({
+          messageId: messageId,
+          userId: userId,
+          status: status,
+        }),
+      )
 
       if (status === 'seen') {
         const currentState = Store.getState().chat
@@ -421,13 +421,13 @@ export const useSocketHandlers = () => {
       const currentUserId = user?.id
       if (!currentUserId) return
 
-      let chatType: 'dm' | 'channel'
+      let chatType: ChatType.DM | 'channel'
       let chatId: string | number | undefined
       if (data.channel_id) {
-        chatType = Channel
+        chatType = ChatType.Channel
         chatId = data.channel_id
       } else {
-        chatType = DM
+        chatType = ChatType.DM
         chatId = data.recipient_id === currentUserId ? data.sender_id : data.recipient_id
       }
       const queryKey = ['messages', chatId, chatType]

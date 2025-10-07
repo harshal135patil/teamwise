@@ -187,9 +187,9 @@ const SetupProfileForm = () => {
                   children={
                     <div className="password-wrap password-box " onClick={() => handleShowPassword('password')}>
                       {showPassword.password ? (
-                        <SvgIcon className="icon-eye" iconId="hide-eye" />
-                      ) : (
                         <SvgIcon className="icon-eye" iconId="show-eye" />
+                      ) : (
+                        <SvgIcon className="icon-eye" iconId="hide-eye" />
                       )}
                     </div>
                   }
@@ -207,9 +207,9 @@ const SetupProfileForm = () => {
                   children={
                     <div className="password-wrap password-box" onClick={() => handleShowPassword('confirm_password')}>
                       {showPassword.confirm_password ? (
-                        <SvgIcon className="icon-eye" iconId="hide-eye" />
-                      ) : (
                         <SvgIcon className="icon-eye" iconId="show-eye" />
+                      ) : (
+                        <SvgIcon className="icon-eye" iconId="hide-eye" />
                       )}
                     </div>
                   }

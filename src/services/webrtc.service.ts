@@ -1,5 +1,5 @@
 import { toast } from 'react-toastify'
-import { SOCKET } from '../constants'
+import { ChatType, SOCKET } from '../constants'
 import { toaster } from '../utils/custom-functions'
 import { NotificationService } from './notification.service'
 import { socket } from './socket-setup'
@@ -23,7 +23,7 @@ export interface CallState {
   isInCall: boolean
   isInitiator: boolean
   callType: 'audio' | 'video'
-  chatType: 'dm' | 'channel'
+  chatType: ChatType.DM | ChatType.Channel
   chatId: string | null
   chatName: string | null
   participants: Map<string, CallParticipant>
@@ -39,7 +39,7 @@ export interface CallState {
   waitingIncoming: {
     callId: string
     chatId: string
-    chatType: 'dm' | 'channel'
+    chatType: ChatType.DM | ChatType.Channel
     callType: 'audio' | 'video'
     chatName: string
     initiator: {
@@ -55,7 +55,7 @@ const initialCallState: CallState = {
   isInCall: false,
   isInitiator: false,
   callType: 'audio',
-  chatType: 'dm',
+  chatType: ChatType.DM,
   chatId: null,
   chatName: null,
   participants: new Map(),
@@ -150,7 +150,7 @@ class WebRTCService {
   async initiateCall(
     chatId: string,
     chatName: string,
-    chatType: 'dm' | 'channel',
+    chatType: ChatType.DM | ChatType.Channel,
     callType: 'audio' | 'video',
     currentUser: any,
     teamId?: string | number,
@@ -312,7 +312,7 @@ class WebRTCService {
       ...initialCallState,
       callId,
       chatId: user.channelId,
-      chatType: 'channel',
+      chatType: ChatType.Channel,
       callType: user.callType || 'audio',
       chatName: chatName || user.chatName || '',
       isInCall: true,
@@ -991,7 +991,7 @@ class WebRTCService {
   private saveActiveCall() {
     if (
       this.callState.isInCall &&
-      this.callState.chatType === 'channel' &&
+      this.callState.chatType === ChatType.Channel &&
       this.callState.callId &&
       this.callState.chatId &&
       this.callState.callStatus !== 'ended'
@@ -1055,7 +1055,7 @@ class WebRTCService {
         })
 
         NotificationService.showBrowserNotification(`${initiator.name} - Incoming Call`, {
-          body: `Incoming ${callType} call from ${initiator.name}`
+          body: `Incoming ${callType} call from ${initiator.name}`,
         })
 
         NotificationService.playCallSound()
@@ -1152,7 +1152,7 @@ class WebRTCService {
 
     socket.on('call-declined', (data) => {
       const { callId, userId } = data
-      if (this.callState.callId === callId && this.callState.chatType === 'channel') {
+      if (this.callState.callId === callId && this.callState.chatType === ChatType.Channel) {
         const participant = this.callState.participants.get(userId)
         if (participant) {
           const key = `${callId}-${userId}`
@@ -1166,7 +1166,7 @@ class WebRTCService {
         if (this.callState.isInitiator) {
           NotificationService.stopOutgoingCallRingtone()
         }
-        if (this.callState.chatType === 'dm') {
+        if (this.callState.chatType === ChatType.DM) {
           this.endCall()
         }
       }

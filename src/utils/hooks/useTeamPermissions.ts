@@ -84,7 +84,7 @@ const useTeamPermissions = () => {
     files: File[],
   ): { validFiles: File[]; invalidFiles: { file: File; reason: string }[] } => {
     const userFileLimit = teamSetting?.member_file_upload_limit_mb || 0
-    const maxSize = userFileLimit * 1024 * 1024 // Convert MB to bytes
+    const maxSize = userFileLimit * 1024 * 1024
 
     const totalSize = files.reduce((sum, file) => sum + file.size, 0)
 
@@ -108,23 +108,51 @@ const useTeamPermissions = () => {
   const getAllowedFileTypes = (): string[] => {
     const allowedTypes = teamSetting?.allowed_file_upload_types || []
 
-    // If no restrictions are set, return all default allowed types
     if (allowedTypes.length === 0) {
       return Object.values(FileTypes)
         .filter((type) => !type?.extensions?.startsWith('.')) // Exclude direct extensions
         .flatMap((type) => type?.mime)
     }
 
-    // Map allowed types to their MIME types
-    const mimeTypes: string[] = []
+    const mimeTypes: Set<string> = new Set()
+
     allowedTypes.forEach((type: string) => {
-      const normalizedType = type.toLowerCase() as FileTypeKey
-      if (FileTypes[normalizedType]) {
-        mimeTypes.push(...FileTypes[normalizedType].mime)
+      const normalizedType = type.toLowerCase().trim()
+
+      if (normalizedType.includes('/')) {
+        mimeTypes.add(normalizedType)
+        return
+      }
+
+      const fileType = FileTypes[normalizedType as FileTypeKey]
+      if (fileType && fileType.mime) {
+        fileType.mime.forEach((mime: string) => mimeTypes.add(mime))
+        return
+      }
+
+      if (!normalizedType.startsWith('.')) {
+        const category = FileTypes[normalizedType as FileTypeKey]
+        if (category && category.mime) {
+          category.mime.forEach((mime: string) => mimeTypes.add(mime))
+          return
+        }
+      }
+
+      if (normalizedType.startsWith('.')) {
+        Object.values(FileTypes).forEach((ft) => {
+          if (
+            ft &&
+            ft.extensions &&
+            ft.mime &&
+            ft.extensions.split(',').some((ext: string) => ext.trim() === normalizedType)
+          ) {
+            ft.mime.forEach((mime: string) => mimeTypes.add(mime))
+          }
+        })
       }
     })
 
-    return mimeTypes
+    return Array.from(mimeTypes)
   }
 
   const getAcceptAttribute = (): string => {
@@ -134,16 +162,39 @@ const useTeamPermissions = () => {
       return CHAT_CONSTANTS.FILE_TYPE_ALLOWANCE
     }
 
-    // Map allowed types to their extensions
-    const extensions: string[] = []
+    const extensions: Set<string> = new Set()
+
     allowedTypes.forEach((type: string) => {
-      const normalizedType = type.toLowerCase() as FileTypeKey
-      if (FileTypes[normalizedType]) {
-        extensions.push(FileTypes[normalizedType].extensions)
+      const normalizedType = type.toLowerCase().trim()
+
+      if (normalizedType.startsWith('.')) {
+        extensions.add(normalizedType)
+
+        const fileType = FileTypes[normalizedType as FileTypeKey]
+        if (fileType && fileType.extensions) {
+          fileType.extensions.split(',').forEach((ext: string) => extensions.add(ext.trim()))
+        } else {
+          Object.values(FileTypes).forEach((ft) => {
+            if (ft && ft.extensions && ft.extensions.split(',').some((ext: string) => ext.trim() === normalizedType)) {
+              ft.extensions.split(',').forEach((ext: string) => extensions.add(ext.trim()))
+            }
+          })
+        }
+      } else {
+        const fileType = FileTypes[normalizedType as FileTypeKey]
+        if (fileType && fileType.extensions) {
+          fileType.extensions.split(',').forEach((ext: string) => extensions.add(ext.trim()))
+        } else if (normalizedType.includes('/')) {
+          Object.values(FileTypes).forEach((ft) => {
+            if (ft && ft.mime && ft.extensions && ft.mime.includes(normalizedType)) {
+              ft.extensions.split(',').forEach((ext: string) => extensions.add(ext.trim()))
+            }
+          })
+        }
       }
     })
 
-    return extensions.join(',')
+    return Array.from(extensions).join(',')
   }
 
   const validateFileType = (file: File): { isValid: boolean; reason?: string } => {

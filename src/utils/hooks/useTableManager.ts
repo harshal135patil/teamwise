@@ -1,8 +1,6 @@
-// hooks/useTableManager.ts
+import useBasicTableFilterHelper from './useBasicTableFilterHelper'
 
-import useBasicTableFilterHelper from "./useBasicTableFilterHelper"
-
-export const useTableManager = (initialParams = {}) => {
+ const useTableManager = (initialParams = {}) => {
   const {
     pageNumber,
     pageSize,
@@ -20,19 +18,21 @@ export const useTableManager = (initialParams = {}) => {
     pagination: {
       page: pageNumber,
       size: pageSize,
-      total: 0, // To be set by parent
+      total: 0,
       onPageChange: goToPage,
       onSizeChange: handleSetPageSize,
     },
     search: {
       term: searchTerm,
-      placeholder:searchPlaceholder,
+      placeholder: searchPlaceholder,
       onSearch: handleSetSearch,
     },
     sort: {
       onSort: handleSetSortBy,
       toggleSort: toggleSortType,
     },
-    params, // raw params if needed
+    params,
   }
 }
+
+export default useTableManager

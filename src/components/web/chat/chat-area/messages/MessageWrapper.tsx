@@ -1,15 +1,15 @@
 import { FC, memo, useMemo, useState } from 'react'
-import { DM } from '../../../../../constants'
+import { ChatType } from '../../../../../constants'
 import { SvgIcon } from '../../../../../shared/icons'
 import { useAppSelector } from '../../../../../store/hooks'
 import { MessageWrapperProps } from '../../../../../types'
 import { getMetadata } from '../../../utils/custom-functions'
 import EditMessageInput from '../EditMessageInput'
-import RepliedMessage from './RepliedMessage'
 import MessageActions from '../message-actions'
 import MessageReactions from '../message-reactions'
 import { SenderName, UserChatAvatar } from '../message-sender-info'
 import MessageStatus from '../message-status'
+import RepliedMessage from './RepliedMessage'
 
 const MessageWrapper: FC<MessageWrapperProps> = memo(
   ({
@@ -33,7 +33,7 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
   }) => {
     const { user } = useAppSelector((store) => store.auth)
     const { selectedChat } = useAppSelector((store) => store.chat)
-    const [, setIsHovered] = useState(false)
+    const [isHovered, setIsHovered] = useState(false)
 
     const messageMetaData = useMemo(() => getMetadata(message), [message])
     const isForwarded = useMemo(() => (messageMetaData && messageMetaData?.forwarded) || false, [messageMetaData])
@@ -51,7 +51,7 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
         {!groupWithPrevious && !hideAvatar && <UserChatAvatar message={message} customIcon={customIcon} />}
 
         <div className="chat-content">
-          {!groupWithPrevious && !hideSenderName && selectedChat?.type !== DM && message?.sender_id !== user?.id && (
+          {!groupWithPrevious && !hideSenderName && selectedChat?.type !== ChatType.DM && message?.sender_id !== user?.id && (
             <SenderName message={message} isLastMessage={isLastMessage} customSenderName={customSenderName} />
           )}
 
@@ -75,8 +75,8 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
             ) : (
               <div className="chat-messages-width">
                 {children}
-                {/* {!isEditing && !hideActions && isHovered && ( */}
-                {!isEditing && !hideActions && (
+                {!isEditing && !hideActions && isHovered && (
+                // {!isEditing && !hideActions && (
                   <MessageActions
                     onReply={onReply}
                     onEdit={handleEditMessage}

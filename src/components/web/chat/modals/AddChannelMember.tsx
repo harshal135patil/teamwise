@@ -71,7 +71,7 @@ const AddChannelMember = ({ setAddMembersModal }: any) => {
         onClick={handleAddMembersToChannel}
         color="primary"
         className="w-100"
-        disabled={selectedMembers?.length === 0}
+        disabled={selectedMembers.length === 0}
       />
     </div>
   )

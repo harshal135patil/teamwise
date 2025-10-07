@@ -1,17 +1,17 @@
 import { ChangeEvent, useCallback, useEffect, useState } from 'react'
+import { RiCloseLargeLine } from 'react-icons/ri'
 import { Input } from 'reactstrap'
 import { mutations, queries } from '../../../../../api'
 import { ChannelRole, ImageBaseUrl } from '../../../../../constants'
 import { SvgIcon } from '../../../../../shared/icons'
 import { Image } from '../../../../../shared/image'
 import { useAppDispatch, useAppSelector } from '../../../../../store/hooks'
-import { setCurrentChannel, setCurrentUserRoleInChannel } from '../../../../../store/slices/channelSlice'
+import { setCurrentChannel } from '../../../../../store/slices/channelSlice'
 import { updateChatName } from '../../../../../store/slices/chatSlice'
 import { ChannelMember } from '../../../../../types'
 import { useImagePreview } from '../../../../../utils/hooks'
-import { RiCloseLargeLine } from 'react-icons/ri'
 
-const AboutTab = ({ detailsModal, handleLeaveChannel }: any) => {
+const AboutTab = ({ detailsModal, setDetailModal, handleLeaveChannel }: any) => {
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { currentChannel } = useAppSelector((store) => store.channel)
   const { user: userData } = useAppSelector((store) => store.auth)
@@ -19,10 +19,7 @@ const AboutTab = ({ detailsModal, handleLeaveChannel }: any) => {
   const [isEditingChannelInfo, setIsEditingChannelInfo] = useState(false)
   const [editedName, setEditedName] = useState('')
   const [editedDescription, setEditedDescription] = useState('')
-  const { data: channelData, refetch: refetchChannel } = queries.useGetChannelById(
-    { id: selectedChat?.id },
-    { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
-  )
+  const { refetch: refetchChannel } = queries.useGetChannelById({ enabled: false })
   const { mutate: updateChannelMutate } = mutations.useUpdateChannel()
   const dispatch = useAppDispatch()
   const { previewUrl: avatarPreview, handleFileSelect, clearPreview, setPreviewUrl } = useImagePreview()
@@ -61,12 +58,12 @@ const AboutTab = ({ detailsModal, handleLeaveChannel }: any) => {
     }
   }, [detailsModal, currentChannel, setPreviewUrl])
 
-  useEffect(() => {
-    if (channelData?.channel) {
-      dispatch(setCurrentChannel(channelData?.channel))
-      dispatch(setCurrentUserRoleInChannel({ userId: userData.id }))
-    }
-  }, [channelData, selectedChat, dispatch])
+  // useEffect(() => {
+  //   if (channelData?.channel) {
+  //     dispatch(setCurrentChannel(channelData?.channel))
+  //     dispatch(setCurrentUserRoleInChannel({ userId: userData.id }))
+  //   }
+  // }, [channelData, selectedChat, dispatch])
 
   useEffect(() => {
     if (currentChannel) {
@@ -103,7 +100,7 @@ const AboutTab = ({ detailsModal, handleLeaveChannel }: any) => {
           setIsEditingChannelInfo(false)
           setAvatar(null)
           setRemoveAvatar(false)
-
+          setDetailModal(false)
           refetchChannel()
 
           dispatch((dispatch) => {
@@ -169,12 +166,12 @@ const AboutTab = ({ detailsModal, handleLeaveChannel }: any) => {
     <div className="about-section profile-section">
       <div className="profile-avatar-section d-flex align-items-start">
         <div className="avatar-upload-container position-relative mb-3">
-          <div className="profile-avatar"> 
+          <div className="profile-avatar">
             {hasAvatar ? (
               <Image src={avatarPreview!} alt="Profile" className="rounded-circle" />
             ) : (
               <div className="profile-placeholder rounded-circle d-flex align-items-center justify-content-center">
-                # 
+                #
               </div>
             )}
           </div>
@@ -197,7 +194,7 @@ const AboutTab = ({ detailsModal, handleLeaveChannel }: any) => {
                   onClick={handleRemoveAvatar}
                   title="Remove image"
                 >
-                   <RiCloseLargeLine />
+                  <RiCloseLargeLine />
                 </button>
               )}
             </>

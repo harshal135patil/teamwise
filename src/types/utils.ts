@@ -1,5 +1,6 @@
 import { RefObject } from 'react'
 import { ChatItem } from './components/chat'
+import { ChatType } from '../constants'
 
 export type ToastType = 'success' | 'error' | 'warn' | 'info' | 'default'
 export interface TableWrapperConfig {
@@ -28,7 +29,7 @@ export interface TableWrapperConfig {
 
 export interface ScrollChat {
   id: string | number
-  type: 'channel' | 'dm'
+  type: ChatType.Channel | ChatType.DM
   name?: string
 }
 

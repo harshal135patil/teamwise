@@ -1,7 +1,6 @@
 import { Container, Row } from 'reactstrap'
 import ChangePassword from './change-password'
 import Profile from './profile'
-import UserTeams from './users-team'
 import UpdateTeam from './update-team'
 
 const UserProfileContainer = () => {
@@ -11,7 +10,7 @@ const UserProfileContainer = () => {
         <Profile />
         <UpdateTeam />
         <ChangePassword />
-        <UserTeams />
+        {/* <UserTeams /> */}
       </Row>
     </Container>
   )

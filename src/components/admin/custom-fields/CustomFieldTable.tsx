@@ -7,7 +7,7 @@ import { Action, Column, COLUMN_TYPE, SingleCustomField, TableConfig } from '../
 import { toaster } from '../../../utils/custom-functions'
 import TableWrapper from '../../../utils/hoc/TableWrapper'
 import { useDeleteConfirmation } from '../../../utils/hooks'
-import { useTableManager } from '../../../utils/hooks/useTablemanager'
+import { useTableManager } from '../../../utils/hooks'
 import DeleteModal from '../widgets/DeleteModal'
 
 const CustomFieldTable = () => {

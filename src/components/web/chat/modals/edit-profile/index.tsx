@@ -220,7 +220,7 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
             <ChangePassword onSubmit={handlePasswordSubmit} isPending={isPasswordPending} />
           </TabPane>
           {hasOtherDetails && (
-            <TabPane tabId="3">
+            <TabPane tabId="3" className='other-details-tab'>
               <UserCustomFields customFieldValues={customFieldValues} toggle={toggle} />
             </TabPane>
           )}

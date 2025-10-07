@@ -1,8 +1,9 @@
 import { Form, Formik } from 'formik'
 import { FC } from 'react'
+import { Col } from 'reactstrap'
 import * as Yup from 'yup'
 import { mutations } from '../../../../api'
-import { Channel } from '../../../../constants'
+import { ChatType } from '../../../../constants'
 import { SolidButton } from '../../../../shared/button'
 import { TextInput } from '../../../../shared/form-fields'
 import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
@@ -11,7 +12,6 @@ import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { selectChat } from '../../../../store/slices/chatSlice'
 import { CreateChannelFormValues, CreateChannelProps } from '../../../../types'
 import { dynamicNameSchema } from '../../../../utils/validation-schemas'
-import { Col } from 'reactstrap'
 
 const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateChannelModal }) => {
   const { mutate, isPending } = mutations.useChannelCreate()
@@ -34,7 +34,7 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
           const { channel } = data
           dispatch(
             selectChat({
-              type: Channel,
+              type: ChatType.Channel,
               id: channel.id,
               name: channel?.name || `Channel ${channel?.id}`,
               email: null,

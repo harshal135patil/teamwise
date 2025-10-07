@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
-import { mutations } from '../../../../api'
-import { unmuteChat } from '../../../../store/slices/chatSlice'
-import { Channel, DM } from '../../../../constants'
-import { SvgIcon } from '../../../../shared/icons'
-import MuteChatModal from '../modals/MuteChatModal'
 import { useTranslation } from 'react-i18next'
+import { mutations } from '../../../../api'
+import {  ChatType } from '../../../../constants'
+import { SvgIcon } from '../../../../shared/icons'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
+import { unmuteChat } from '../../../../store/slices/chatSlice'
+import MuteChatModal from '../modals/MuteChatModal'
 
 const Mute = () => {
   const { t } = useTranslation()
@@ -13,7 +13,7 @@ const Mute = () => {
   const { user } = useAppSelector((store) => store.auth)
   const dispatch = useAppDispatch()
   const [muteModal, setMuteModal] = useState(false)
-  const isMyChat = selectedChat?.id === user?.id && selectedChat?.type !== Channel
+  const isMyChat = selectedChat?.id === user?.id && selectedChat?.type !== ChatType.Channel
   const { mutate: unmuteChatMutate } = mutations.useUnmuteChat()
 
   const handleMuteClick = () => {
@@ -52,7 +52,11 @@ const Mute = () => {
         toggle={() => setMuteModal(false)}
         targetId={selectedChat?.id || ''}
         targetType={
-          selectedChat?.type === Channel ? 'channel' : selectedChat?.type === DM ? 'dm' : selectedChat?.type || ''
+          selectedChat?.type === ChatType.Channel
+            ? ChatType.Channel
+            : selectedChat?.type === ChatType.DM
+              ? ChatType.DM
+              : selectedChat?.type || ''
         }
         onMuteSuccess={() => setMuteModal(false)}
       />

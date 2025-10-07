@@ -739,7 +739,7 @@ const CreateCustomFieldForm = () => {
 
                             {index === parentConditions.length - 1 && (
                               <div className="text-center mt-2">
-                                <SolidButton type="button" color="outline-bg-secondary" onClick={addCondition}>
+                                <SolidButton type="button" color="outline-bg-primary" onClick={addCondition}>
                                   + {t('specify_another_parent_value')}
                                 </SolidButton>
                               </div>

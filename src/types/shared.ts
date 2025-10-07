@@ -468,6 +468,7 @@ export interface CommonTableProps<T> {
   handleSetSearch?: any
   customDataList?: string
   hasChecks?: boolean
+  className?: string
 }
 
 export interface PerPageProps {

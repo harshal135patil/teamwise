@@ -2,23 +2,13 @@ import { format, isSameMinute, isToday, isYesterday } from 'date-fns'
 import { ImageBaseUrl, MessageType } from '../../../constants'
 import { Message } from '../../../types/common'
 import { stringify } from '../../../utils'
+import { SvgIcon } from '../../../shared/icons'
 
 export const getSectionLabel = (date: Date) => {
   if (isToday(date)) return 'Today'
   if (isYesterday(date)) return 'Yesterday'
   return format(date, 'MMMM d, yyyy')
 }
-
-// export const shouldGroupWithPrevious = (prevMessage: any, currentMessage: any) => {
-//   if (!prevMessage) return false
-//   if (prevMessage.sender_id !== currentMessage.sender_id) return false
-//   if ([MessageType.System, MessageType.Call, MessageType.Reminder].includes(currentMessage.message_type)) return false
-//   if ([MessageType.System, MessageType.Call, MessageType.Reminder].includes(prevMessage.message_type)) return false
-//   const prevTime = new Date(prevMessage.created_at)
-//   const currTime = new Date(currentMessage.created_at)
-
-//   return differenceInMinutes(currTime, prevTime) <= CHAT_CONSTANTS.GROUP_MSG_AFTER
-// }
 
 export const shouldGroupWithPrevious = (prevMessage: any, currentMessage: any) => {
   if (!prevMessage) return false
@@ -188,46 +178,77 @@ const parseRichTextContent = (content: string): string => {
   }
 }
 
-export const getFileIcon = (fileType: string = '', fileName: string = ''): string => {
+export const getFileIcon = (fileType: string = '', fileName: string = ''): any => {
   const type = fileType.toLowerCase()
   const ext = fileName.split('.').pop()?.toLowerCase() || ''
 
-  if (type.includes('image') || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext)) return '🖼️'
-  if (type.includes('video') || ['mp4', 'avi', 'mov', 'wmv', 'flv', 'webm'].includes(ext)) return '🎥'
-  if (type.includes('audio') || ['mp3', 'wav', 'flac', 'aac', 'ogg'].includes(ext)) return '🎵'
-  if (type.includes('application/pdf')) return '📄'
+  if (type.includes('image') || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext)) return (
+    <>
+      <SvgIcon iconId='image-2' className='chat-icon' />
+      <span className="chat-message">Image</span>
+    </>
+  )
+  if (type.includes('video') || ['mp4', 'avi', 'mov', 'wmv', 'flv', 'webm'].includes(ext)) return (
+    <>
+      <SvgIcon iconId='video-play' className='chat-icon' />
+      <span className="chat-message">Video</span>
+    </>
+  )
+  if (type.includes('audio') || ['mp3', 'wav', 'flac', 'aac', 'ogg'].includes(ext)) return (
+    <>
+      <SvgIcon iconId='audio' className='chat-icon' />
+      <span className="chat-message">Audio</span>
+    </>
+  )
+  if (type.includes('application/pdf')|| ('pdf')) return (
+    <>
+      <SvgIcon iconId='page' className='chat-icon' />
+      <span className="chat-message">Page</span>
+    </>
+  )
   if (['application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(type))
-    return '📝'
+    return (
+      <>
+        <SvgIcon iconId='form' className='chat-icon' />
+        <span className="chat-message">Form</span>
+      </>
+    )
   if (['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'].includes(type))
-    return '📊'
-  if (['application/ppt', 'application/pptx'].includes(type)) return '📽️'
+    return (
+      <>
+        <SvgIcon iconId='chart' className='chat-icon' />
+        <span className="chat-message">Chart</span>
+      </>
+    )
+  if (['application/ppt', 'application/pptx'].includes(type)) return (
+    <>
+      <SvgIcon iconId='video-play' className='chat-icon' />
+      <span className="chat-message">Chart</span>
+    </>
+  )
   if (
     ['application/zip', 'application/x-rar-compressed', 'application/x-7z-compressed', 'application/json'].includes(
       type,
     )
   )
-    return '📦'
-  if (['text/plain', 'text/csv', 'md'].includes(type)) return '📄'
-  return '📎'
-}
-
-export const getFileColor = (fileType: string = '', fileName: string = ''): string => {
-  const type = fileType.toLowerCase()
-  const ext = fileName.split('.').pop()?.toLowerCase() || ''
-
-  if (type.includes('image') || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext)) return '#4285f4'
-  if (type.includes('video') || ['mp4', 'avi', 'mov', 'wmv', 'flv', 'webm'].includes(ext)) return '#ea4335'
-  if (type.includes('audio') || ['mp3', 'wav', 'flac', 'aac', 'ogg'].includes(ext)) return '#34a853'
-  if (type.includes('application/pdf') || ext === 'application/pdf') return '#d93025'
-  if (['application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(type))
-    return '#1a73e8'
-  if (['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'].includes(type))
-    return '#0f9d58'
-  if (['application/ppt', 'application/pptx'].includes(type)) return '#ff6d00'
-  if (['application/zip', 'application/x-rar-compressed', 'application/x-7z-compressed'].includes(type))
-    return '#ff6d00'
-  if (['text/plain', 'text/csv', 'md'].includes(type)) return '#5f6368'
-  return '#5f6368'
+    return (
+      <>
+        <SvgIcon iconId='file' className='chat-icon' />
+        <span className="chat-message">File</span>
+      </>
+    )
+  if (['text/plain', 'text/csv', 'md'].includes(type)) return (
+    <>
+      <SvgIcon iconId='page' className='chat-icon' />
+      <span className="chat-message">Page</span>
+    </>
+  )
+  return (
+    <>
+      <SvgIcon iconId='link' className='chat-icon' />
+      <span className="chat-message">Link</span>
+    </>
+  )
 }
 
 export const formatFileSize = (bytes: number = 0): string => {
@@ -238,59 +259,135 @@ export const formatFileSize = (bytes: number = 0): string => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i]
 }
 
-export const getLastMessagePreview = (message: any): string => {
+export const getLastMessagePreview = (message: any): any => {
   if (!message) return ''
   try {
-    // Handle different message types
     switch (message.message_type) {
       case MessageType.System:
         return `${message.content}`
 
       case MessageType.Image:
-        return '🖼️ Image'
+        return (
+          <>
+            <SvgIcon iconId='image-2' className='chat-icon' />
+            <span className="chat-message">Image</span>
+          </>
+        )
 
       case MessageType.Video:
-        return '🎥 Video'
+        return (
+          <>
+            <SvgIcon iconId='video-play' className='chat-icon' />
+            <span className="chat-message">Video</span>
+          </>
+        )
 
       case MessageType.Audio:
-      case MessageType.Voice:
-        return '🎵 Audio'
+         return (
+          <>
+            <SvgIcon iconId='audio' className='chat-icon' />
+            <span className="chat-message">Audio</span>
+          </>
+        )
+      // case MessageType.Voice:
+      //   return (
+      //     <>
+      //       <SvgIcon iconId='audio' className='chat-icon' />
+      //       <span className="chat-message">Audio</span>
+      //     </>
+      //   )
 
       case MessageType.File:
+        return (
+          <>
+            <SvgIcon iconId='file' className='chat-icon' />
+            <span className="chat-message">File</span>
+          </>
+        )
       case MessageType.Document:
         const fileIcon = getFileIcon(message.file_type, message.file_name)
         const fileName = message.file_name || message.content || 'File'
         return `${fileIcon} ${fileName}`
 
       case MessageType.Poll:
-        return '📊 Poll'
+        return (
+          <>
+            <SvgIcon iconId='chart' className='chat-icon' />
+            <span className="chat-message">Chart</span>
+          </>
+        )
 
       case MessageType.Form:
-        return '📝 Form'
+        return (
+          <>
+            <SvgIcon iconId='form' className='chat-icon' />
+            <span className="chat-message">Form</span>
+          </>
+        )
 
       case MessageType.Location:
-        return '📍 Location'
+        return (
+          <>
+            <SvgIcon iconId='location' className='chat-icon' />
+            <span className="chat-message">Location</span>
+          </>
+        )
 
       case MessageType.Contact:
-        return '👤 Contact'
+        return (
+          <>
+            <SvgIcon iconId='contact' className='chat-icon' />
+            <span className="chat-message">Contact</span>
+          </>
+        )
 
       case MessageType.Sticker:
-        return '😀 Sticker'
+        return (
+          <>
+            <SvgIcon iconId='sticker' className='chat-icon' />
+            <span className="chat-message">Sticker</span>
+          </>
+        )
 
       case MessageType.Gif:
-        return '🎭 GIF'
+        return (
+          <>
+            <SvgIcon iconId='video' className='chat-icon' />
+            <span className="chat-message">GIF</span>
+          </>
+        )
 
       case MessageType.Link:
-        return '🔗 Link'
+        return (
+          <>
+            <SvgIcon iconId='link' className='chat-icon' />
+            <span className="chat-message">Link</span>
+          </>
+        )
 
       case MessageType.Call:
         const callType = getCallType(message)
         if (callType === 'audio') {
-          return '📞'
+          return (
+            <>
+              <SvgIcon iconId='call' className='chat-icon' />
+              <span className="chat-message">Audio call</span>
+            </>
+          )
         } else if (callType === 'video') {
-          return '🎥'
+          return (
+            <>
+              <SvgIcon iconId='video' className='chat-icon' />
+              <span className="chat-message">Video call</span>
+            </>
+          )
         }
-        return '📞'
+        return (
+          <>
+            <SvgIcon iconId='call' className='chat-icon' />
+            <span className="chat-message">Call</span>
+          </>
+        )
 
       case MessageType.Text:
       default:
@@ -538,45 +635,44 @@ export const formatMessagesForCopy = (messages: Message[], getUserName: (userId:
 export const formatMessagesForHTMLCopy = (messages: Message[], getUserName: (userId: string) => string): string => {
   return messages
     .map((message) => {
-      const senderName = getUserName(message.sender_id);
-      const timestamp = format(new Date(message.created_at), 'MMM d, yyyy HH:mm');
-      let messageContent = '';
+      const senderName = getUserName(message.sender_id)
+      const timestamp = format(new Date(message.created_at), 'MMM d, yyyy HH:mm')
+      let messageContent = ''
 
       switch (message.message_type) {
         case MessageType.Text:
-          messageContent = extractAsHTML(message.content);
-          break;
+          messageContent = extractAsHTML(message.content)
+          break
         case MessageType.Image:
-          messageContent = message.content ? extractAsHTML(message.content) : '[Image]';
-          break;
+          messageContent = message.content ? extractAsHTML(message.content) : '[Image]'
+          break
         case MessageType.Video:
-          messageContent = message.content ? extractAsHTML(message.content) : '[Video]';
-          break;
+          messageContent = message.content ? extractAsHTML(message.content) : '[Video]'
+          break
         case MessageType.File:
-          messageContent = message.content ? extractAsHTML(message.content) : '[File]';
-          break;
+          messageContent = message.content ? extractAsHTML(message.content) : '[File]'
+          break
         case MessageType.Audio:
-          messageContent = message.content ? extractAsHTML(message.content) : '[Audio]';
-          break;
+          messageContent = message.content ? extractAsHTML(message.content) : '[Audio]'
+          break
         case MessageType.Call:
-          messageContent = '[Call]';
-          break;
+          messageContent = '[Call]'
+          break
         case MessageType.System:
-          messageContent = extractAsHTML(message.content);
-          break;
+          messageContent = extractAsHTML(message.content)
+          break
         default:
-          messageContent = message.content || '';
+          messageContent = message.content || ''
       }
 
-      return `<div>[${timestamp}] <strong>${senderName}:</strong> ${messageContent}</div>`;
+      return `<div>[${timestamp}] <strong>${senderName}:</strong> ${messageContent}</div>`
     })
-    .join('<br>');
-};
+    .join('<br>')
+}
 
 export const getConsecutiveSystemMessages = (messages: Message[], currentIndex: number): Message[] => {
   const consecutiveMessages: Message[] = []
 
-  // Safety check for valid index and message array
   if (!messages || currentIndex < 0 || currentIndex >= messages.length) {
     return consecutiveMessages
   }
@@ -587,14 +683,12 @@ export const getConsecutiveSystemMessages = (messages: Message[], currentIndex: 
     return [currentMessage]
   }
 
-  // Look backward for consecutive system messages
   let backwardIndex = currentIndex
   while (backwardIndex >= 0 && messages[backwardIndex].message_type === MessageType.System) {
     consecutiveMessages.unshift(messages[backwardIndex])
     backwardIndex--
   }
 
-  // Look forward for consecutive system messages
   let forwardIndex = currentIndex + 1
   while (forwardIndex < messages.length && messages[forwardIndex].message_type === MessageType.System) {
     consecutiveMessages.push(messages[forwardIndex])
@@ -605,7 +699,6 @@ export const getConsecutiveSystemMessages = (messages: Message[], currentIndex: 
 }
 
 export const isFirstInSystemMessageGroup = (messages: Message[], currentIndex: number): boolean => {
-  // Safety check for valid index and message array
   if (!messages || currentIndex < 0 || currentIndex >= messages.length) {
     return false
   }

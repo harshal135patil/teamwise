@@ -7,7 +7,7 @@ import CommonTable from '../../../shared/table'
 import { Action, Channel, Column, COLUMN_TYPE, SingleCustomField, TableConfig } from '../../../types'
 import { toaster } from '../../../utils/custom-functions'
 import TableWrapper from '../../../utils/hoc/TableWrapper'
-import { useTableManager } from '../../../utils/hooks/useTablemanager'
+import { useTableManager } from '../../../utils/hooks'
 
 const ChannelTable = () => {
   const { pagination, search, params, sort } = useTableManager()

@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
-import { Channel, KEYS, URL_KEYS } from '../constants'
+import { ChatType, KEYS, URL_KEYS } from '../constants'
 import {
   AccountResponse,
   ChannelResponse,
@@ -15,9 +15,9 @@ import {
   TeamSettingResponse,
   TeamsResponse,
 } from '../types'
+import { DashboardResponse, Message } from '../types/common'
 import get from './get'
 import { useApiGet } from './hooks'
-import { DashboardResponse, Message } from '../types/common'
 
 const queries = {
   useGetTeamList: () =>
@@ -31,8 +31,6 @@ const queries = {
     }),
 
   useGetSettings: () => useApiGet<SettingsResponse>([KEYS.SETTINGS], () => get(URL_KEYS.Settings.GetSettings)),
-
-  // useGetTeamList: () => useApiGet<TeamListResponse>([KEYS.GET_TEAM], () => get(URL_KEYS.Team.TextList)),
 
   useGetTeamMembersList: (params?: Params, options?: any) =>
     useApiGet<TeamsResponse>([KEYS.ALL_USERS, params], () => get(URL_KEYS.Team.GetAllTeamsMemberList, params), {
@@ -88,8 +86,8 @@ const queries = {
       [KEYS.GET_MESSAGES, params],
       () =>
         get(URL_KEYS.Chat.GetMessages, {
-          recipient_id: params?.type != Channel ? params?.id : null,
-          channel_id: params?.type == Channel ? params?.id : null,
+          recipient_id: params?.type != ChatType.Channel ? params?.id : null,
+          channel_id: params?.type == ChatType.Channel ? params?.id : null,
         }),
       { ...options },
     ),
@@ -98,11 +96,10 @@ const queries = {
       queryKey: ['messages', chatParams?.id, chatParams?.type],
       queryFn: async ({ pageParam = 0 }) => {
         const response: any = await get(URL_KEYS.Chat.GetMessages, {
-          recipient_id: chatParams?.type !== 'channel' ? chatParams?.id : null,
-          channel_id: chatParams?.type === 'channel' ? chatParams?.id : null,
+          recipient_id: chatParams?.type !== ChatType.Channel ? chatParams?.id : null,
+          channel_id: chatParams?.type === ChatType.Channel ? chatParams?.id : null,
           limit: 50,
           offset: pageParam,
-          // me_chat: chatParams.type == 'me',
           filter: chatParams.filter || null,
         })
 
@@ -134,11 +131,10 @@ const queries = {
       queryKey: [KEYS.SPECIAL_MESSAGES, chatParams?.id, chatParams?.type],
       queryFn: async ({ pageParam = 0 }) => {
         const response: any = await get(URL_KEYS.Chat.GetMessages, {
-          recipient_id: chatParams?.type !== 'channel' ? chatParams?.id : null,
-          channel_id: chatParams?.type === 'channel' ? chatParams?.id : null,
+          recipient_id: chatParams?.type !== ChatType.Channel ? chatParams?.id : null,
+          channel_id: chatParams?.type === ChatType.Channel ? chatParams?.id : null,
           limit: 2,
           offset: pageParam,
-          // me_chat: chatParams.type == 'me',
           filter: chatParams.filter || null,
         })
 
@@ -178,9 +174,9 @@ const queries = {
       queryFn: async ({ pageParam = 0 }) => {
         const response: any = await get(URL_KEYS.Chat.SearchMessages, {
           query: searchParams?.query,
-          scope: searchParams?.scope, // "channel" or "dm"
-          channel_id: searchParams?.scope === 'channel' ? searchParams?.channel_id : null,
-          recipient_id: searchParams?.scope === 'dm' ? searchParams?.recipient_id : null,
+          scope: searchParams?.scope,
+          channel_id: searchParams?.scope === ChatType.Channel ? searchParams?.channel_id : null,
+          recipient_id: searchParams?.scope === ChatType.DM ? searchParams?.recipient_id : null,
           sender_id: searchParams?.sender_id || null,
           limit: searchParams?.limit || 20,
           offset: pageParam,
@@ -215,50 +211,6 @@ const queries = {
     })
   },
 
-  // useSearchMessages: (searchParams: any) => {
-  //   return useInfiniteQuery({
-  //     queryKey: [
-  //       KEYS.SEARCH_MESSAGES,
-  //       searchParams?.query,
-  //       searchParams?.scope,
-  //       searchParams?.channel_id,
-  //       searchParams?.recipient_id,
-  //     ],
-  //     queryFn: async ({ pageParam = 0 }) => {
-  //       const response: any = await get(URL_KEYS.Chat.SearchMessages, {
-  //         query: searchParams?.query,
-  //         scope: searchParams?.scope, // "channel" or "dm"
-  //         channel_id: searchParams?.scope === 'channel' ? searchParams?.channel_id : null,
-  //         recipient_id: searchParams?.scope === 'dm' ? searchParams?.recipient_id : null,
-  //         limit: searchParams?.limit,
-  //         offset: pageParam,
-  //       })
-
-  //       return {
-  //         messages: response?.messages || [],
-  //         nextOffset: response?.nextOffset,
-  //         hasMore: response?.hasMore,
-  //         isFirstPage: pageParam === 0,
-  //         offset: pageParam,
-  //       }
-  //     },
-  //     initialPageParam: 0,
-  //     getNextPageParam: (lastPage) => {
-  //       return lastPage.hasMore ? lastPage.nextOffset : undefined
-  //     },
-  //     enabled: !!searchParams?.query && searchParams?.query.length >= 1,
-  //     staleTime: 5 * 1000,
-  //     refetchOnMount: false,
-  //     refetchOnWindowFocus: false,
-  //     refetchOnReconnect: true,
-  //     retry: 2,
-  //     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
-  //   })
-  // },
-
-  // useSearchMessages: (params: Params, options?: any) =>
-  //   useApiGet<any>([KEYS.SEARCH_MESSAGES, params], () => get(URL_KEYS.Chat.SearchMessages, params), { ...options }),
-
   useGetReminders: () =>
     useApiGet<Reminder[]>([KEYS.GET_REMINDERS], async () => {
       const response = await get<ReminderApiResponse>(URL_KEYS.Reminders.GetReminder)
@@ -270,8 +222,8 @@ const queries = {
       [KEYS.GET_ALL_FILES, params],
       () =>
         get(URL_KEYS.Chat.GetAllFiles, {
-          recipient_id: params?.type !== 'channel' ? params?.id : null,
-          channel_id: params?.type === 'channel' ? params?.id : null,
+          recipient_id: params?.type !== ChatType.Channel ? params?.id : null,
+          channel_id: params?.type === ChatType.Channel ? params?.id : null,
           file_type: params?.file_type || null,
         }),
       { ...options },

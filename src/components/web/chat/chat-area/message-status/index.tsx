@@ -3,6 +3,7 @@ import { queries } from '../../../../../api'
 import { useAppSelector } from '../../../../../store/hooks'
 import { Message, Status } from '../../../../../types/common'
 import { MessageStatusProps } from '../../../../../types'
+import { ChatType } from '../../../../../constants'
 
 const MessageStatus: FC<MessageStatusProps> = ({ message, isLastMessage }) => {
   const { user } = useAppSelector((store) => store.auth)
@@ -10,7 +11,7 @@ const MessageStatus: FC<MessageStatusProps> = ({ message, isLastMessage }) => {
 
   const { data: channelData } = queries.useGetChannelById(
     { id: selectedChat?.id },
-    { enabled: selectedChat?.type === 'channel' && !!selectedChat?.id },
+    { enabled: selectedChat?.type === ChatType.Channel && !!selectedChat?.id },
   )
 
   const findLastMessageByStatus = useCallback(
@@ -67,7 +68,7 @@ const MessageStatus: FC<MessageStatusProps> = ({ message, isLastMessage }) => {
       if (message.sender_id !== user?.id) return null
 
       const recipientStatuses = message.statuses?.filter((s: Status) => s.user_id !== user.id) || []
-      if (selectedChat?.type === 'channel') {
+      if (selectedChat?.type === ChatType.Channel) {
         const channelMembersCount = channelData?.channel?.members?.length || 0
         const expectedRecipients = Math.max(channelMembersCount - 1, 0)
         if (expectedRecipients === 0) {

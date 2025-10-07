@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { queries } from '../../../../api'
-import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
-import { mergeAndGroupMessages, mergeMessagesFromPages } from '../../utils/custom-functions'
-import { setSelectedFavMessages } from '../../../../store/slices/chatSlice'
+import { ChatType } from '../../../../constants'
 import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
-import { Channel } from '../../../../constants'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
+import { setSelectedFavMessages } from '../../../../store/slices/chatSlice'
+import { mergeAndGroupMessages, mergeMessagesFromPages } from '../../utils/custom-functions'
 import FavMessage from './FavMessage'
 
 const Favorite = () => {
@@ -47,7 +47,7 @@ const Favorite = () => {
 
   const defaultChatOption = useMemo(() => {
     if (!selectedChat) return null
-    const isChannel = selectedChat.type === Channel
+    const isChannel = selectedChat.type === ChatType.Channel
     return {
       value: String(selectedChat.id),
       label: isChannel ? `# ${selectedChat.name}` : selectedChat.name,
