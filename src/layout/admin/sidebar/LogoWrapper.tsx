@@ -1,21 +1,21 @@
 import { Link } from 'react-router-dom'
-import { queries } from '../../../api'
 import { ROUTES } from '../../../constants'
 import SvgIcon from '../../../shared/icons/SvgIcon'
 import { Image } from '../../../shared/image'
-import { useAppDispatch } from '../../../store/hooks'
+import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import { toggleSidebar } from '../../../store/slices/admin/layoutSlice'
 
 const LogoWrapper = () => {
   const dispatch = useAppDispatch()
-  const { data } = queries.useGetSettings()
+  const { logo_light_url, logo_dark_url } = useAppSelector((state) => state.setting)
+  const { mixBackgroundLayout } = useAppSelector((store) => store.theme)
 
   return (
     <div className="logo-wrapper">
       <Link to={ROUTES.ADMIN.DASHBOARD} className="text-decoration-none">
         <SvgIcon className="favicon-logo" iconId="logo-favicon" />
-        {data?.settings?.sidebar_logo_url  ? (
-          <Image src={data?.settings?.sidebar_logo_url} alt="ChatLogo" height={35} />
+        {logo_light_url ? (
+          <Image src={mixBackgroundLayout == 'light' ? logo_light_url : logo_dark_url} alt="ChatLogo" height={35} />
         ) : (
           <SvgIcon className="full-logo" iconId="full-logo" />
         )}

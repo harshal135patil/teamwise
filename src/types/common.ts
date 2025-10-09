@@ -68,10 +68,8 @@ export interface ExtendedChatAreaProps extends ChatAreaProps {
 export interface MessageReadByModalProps {
   isOpen: boolean
   onClose: () => void
-  selectedChat: any
   channelMembers?: any[]
   message: Message
-  user: any
 }
 
 export interface SearchInputProps {

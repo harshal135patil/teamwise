@@ -4,15 +4,16 @@ import { MessageReadByModalProps, Status } from '../../../../types/common'
 import UserItem from '../widgets/UserItem'
 import { queries } from '../../../../api'
 import { ChatType } from '../../../../constants'
+import { useAppSelector } from '../../../../store/hooks'
 
 const MessageReadByModal: FC<MessageReadByModalProps> = ({
   isOpen,
   onClose,
   message,
-  selectedChat,
-  user,
 }) => {
   if (!isOpen) return null
+  const {selectedChat} = useAppSelector(store=> store.chat)
+  const { user } = useAppSelector((store) => store.auth)
 
   const { data: channelData } = queries.useGetChannelById(
     { id: selectedChat?.id },
@@ -46,7 +47,6 @@ const MessageReadByModal: FC<MessageReadByModalProps> = ({
   }
 
   const seenUsers = members.filter((m) => getStatusForUser(m.id) === 'seen')
-  console.log("🚀 ~ MessageReadByModal ~ seenUsers:", seenUsers)
   const yetToReadUsers = members.filter((m) => getStatusForUser(m.id) !== 'seen')
 
   return (

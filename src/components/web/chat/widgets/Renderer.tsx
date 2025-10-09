@@ -158,7 +158,7 @@ const Renderer = memo(({ value, mentions = [], message, hideIcon = false, findMe
       <div ref={rendererRef} className={`message-content${needsClamp && !expanded ? ' message-clamped' : ''}`}></div>
       <div className="w-100 justify-content-between timer-box">
         {needsClamp && (
-          <span style={{ cursor: 'pointer', marginRight: 8 }} onClick={() => setExpanded((e) => !e)}>
+          <span onClick={() => setExpanded((e) => !e)}>
             {expanded ? 'Read less' : 'Read more'}
           </span>
         )}
@@ -175,9 +175,9 @@ const Renderer = memo(({ value, mentions = [], message, hideIcon = false, findMe
         </div>
         {message && message?.reactions?.length > 0 && <MessageReactions message={message} findMessageById={findMessageById} />}
       </div>
-      {message && message?.reactions?.length > 0 && (
+      {/* {message && message?.reactions?.length > 0 && (
         <MessageReactions message={message} findMessageById={findMessageById} />
-      )}
+      )} */}
     </div>
   )
 })

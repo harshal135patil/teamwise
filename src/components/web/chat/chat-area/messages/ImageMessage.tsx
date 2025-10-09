@@ -116,7 +116,7 @@ const ImageMessage: FC<MessageTypeProps> = memo((props) => {
           images={galleryImages}
           initialIndex={initialImageIndex}
           onClose={handleCloseModal}
-          className="image-modal-overlay fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
+        // className="image-modal-overlay fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
         />
       )}
     </>

@@ -9,6 +9,7 @@ import { getRepliedMessagePreview, safeJsonParse } from '../../../utils/custom-f
 import TypingIndicator from './TypingIndicator'
 import RepliedMessagePreview from './RepliedMessagePreview'
 import Editor from '../text-editor'
+import { SvgIcon } from '../../../../../shared/icons'
 
 const NewMessageInput = ({
   replyingTo,
@@ -307,6 +308,41 @@ const NewMessageInput = ({
             />
           </div>
         </div>
+      </div>
+
+      <div className='mobile-menu d-md-none'>
+        <ul>
+          <li>
+            <a href="#!" className='active'>
+              <SvgIcon iconId='menuHome' />
+              <h6>Home</h6>
+            </a>
+          </li>
+          <li>
+            <a href="#!">
+              <SvgIcon iconId='searchSidebar' />
+              <h6>Search</h6>
+            </a>
+          </li>
+          <li>
+            <a href="#!">
+              <SvgIcon iconId='menuDirectory' />
+              <h6>Directory</h6>
+            </a>
+          </li>
+          <li>
+            <a href="#!">
+              <SvgIcon iconId='menuFiles' />
+              <h6>Files</h6>
+            </a>
+          </li>
+          <li>
+            <a href="#!">
+              <SvgIcon iconId='burgerMenu' />
+              <h6>Menu</h6>
+            </a>
+          </li>
+        </ul>
       </div>
     </>
   )

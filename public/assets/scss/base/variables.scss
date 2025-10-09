@@ -37,6 +37,7 @@
   --icon-header-stroke: 41, 45, 50; //#292d32
   --title-color: 51, 51, 51; //#333333
   --input-border: 204, 204, 204; //#cccccc
+  --black: 0, 0, 0; //#000000
   --white: 255, 255, 255; //#ffffff
   --tag-color: 51, 51, 51; //#333333
   --search-input-color: 238, 238, 238; // #eeeeee
@@ -164,11 +165,11 @@ $common_letter_spacing: 0.5px;
 $input-line-height: calc(22px + (32.96 - 22) * ((100vw - 320px) / (1920 - 320)));
 
 /*=========== Font Family ===========*/
-$dm-Sans-font: 'DM Sans', sans-serif;
+$dm-Sans-font: 'DM Sans',
+sans-serif;
 
 /*=========== Card Settings ===========*/
-$card-padding: calc(14px + (20 - 14) * ((100vw - 320px) / (1920 - 320)))
-  calc(20px + (25 - 20) * ((100vw - 320px) / (1920 - 320)));
+$card-padding: calc(14px + (20 - 14) * ((100vw - 320px) / (1920 - 320))) calc(20px + (25 - 20) * ((100vw - 320px) / (1920 - 320)));
 $card-border: 1px solid $light-gray;
 $card-border-radius: 10px;
 

@@ -74,7 +74,7 @@ const ChannelTable = () => {
           field: 'created_by',
           renderer: (data) => (
             <div className="team-des">
-              <Avatar data={data?.creator} name={data?.creator?.name} customClass="user-img img-50" />
+              <Avatar data={data} name={data} customClass="user-img img-50" />
               <div className="user-data">
                 <div className="common-flex flex-between-start gap-1">
                   <h5>{data?.creator?.name}</h5>

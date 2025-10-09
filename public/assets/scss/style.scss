@@ -138,6 +138,7 @@ body,
 }
 
 @keyframes deleteShake {
+
   0%,
   100% {
     transform: translateX(0);
@@ -253,6 +254,7 @@ body,
 
 /* Reduce motion for accessibility */
 @media (prefers-reduced-motion: reduce) {
+
   .message-deleting,
   .deleting-animation,
   .message-delete-shake,
@@ -301,8 +303,7 @@ body,
       color: rgba(var(--primary-color), 1);
       border: 1px solid rgba(var(--primary-color), 0.2);
       border-radius: 100px;
-      padding: calc(3px + (4 - 3) * ((100vw - 320px) / (1920 - 320)))
-        calc(10px + (12 - 10) * ((100vw - 320px) / (1920 - 320)));
+      padding: calc(3px + (4 - 3) * ((100vw - 320px) / (1920 - 320))) calc(10px + (12 - 10) * ((100vw - 320px) / (1920 - 320)));
       font-size: 12px;
       font-weight: 500;
       cursor: pointer;
@@ -374,6 +375,14 @@ body,
   border-radius: 8px;
   transition: all 0.3s ease-in-out;
   gap: 12px;
+
+  &.pointer {
+    cursor: pointer;
+  }
+
+  &.default {
+    cursor: default;
+  }
 
   &:hover {
     border-color: rgba(var(--primary-color), 1);
@@ -530,7 +539,7 @@ body,
 // Internet Connection Loading State
 .internet-connection-loading {
   background: linear-gradient(180deg, rgb(var(--primary-color), 0.2) 52%, rgb(var(--primary-color), 0.45) 100%);
-  min-height: 100vh;  
+  min-height: 100vh;
   overflow: hidden;
 
   .main-loader {
@@ -539,16 +548,19 @@ body,
     align-items: center;
     justify-content: center;
     gap: 14px;
+
     svg {
       height: 150px;
       width: 500px;
     }
+
     p {
       margin: 0;
       font-size: 24px;
       // color: rgba(var(--primary-color), 1);
     }
   }
+
   .spinner-border {
     width: 3rem;
     height: 3rem;

@@ -34,9 +34,9 @@ const FileMessage: FC<MessageTypeProps> = (props) => {
     <div className="file-aligns">
       <div className="file-message-container">
         <div
-          className="file-attachment"
+          className={`file-attachment ${message.file_url ? 'pointer' : 'default'}`}
           onClick={handleFileClick}
-          style={{ cursor: message.file_url ? 'pointer' : 'default' }}
+        // style={{ cursor: message.file_url ? 'pointer' : 'default' }}
         >
           <div className="file-icon-container">
             <span className="file-icon-emoji">{fileIcon}</span>
@@ -68,23 +68,25 @@ const FileMessage: FC<MessageTypeProps> = (props) => {
           </div>
         </div>
       </div>
-      {!hideIcon && (
-        <>
-          <div className="chat-pinned-box">
-            {message?.isPinned && (
-              <div className="chat-content-pinned">
-                <SvgIcon iconId="pin-1" className="common-svg-hw-btn" />
-              </div>
-            )}
-            {message?.isFavorite && (
-              <SvgIcon className={`common-svg-hw-btn ${message?.isFavorite ? 'star-svg' : ''}`} iconId="star" />
-            )}
-            <span className='visible-chat-time'>{message?.created_at && format(new Date(message.created_at), 'hh:mm a')}</span>
-          </div>
-          {message?.reactions?.length > 0 && <MessageReactions message={message} findMessageById={findMessageById} />}
-        </>
-      )}
-    </div>
+      {
+        !hideIcon && (
+          <>
+            <div className="chat-pinned-box">
+              {message?.isPinned && (
+                <div className="chat-content-pinned">
+                  <SvgIcon iconId="pin-1" className="common-svg-hw-btn" />
+                </div>
+              )}
+              {message?.isFavorite && (
+                <SvgIcon className={`common-svg-hw-btn ${message?.isFavorite ? 'star-svg' : ''}`} iconId="star" />
+              )}
+              <span className='visible-chat-time'>{message?.created_at && format(new Date(message.created_at), 'hh:mm a')}</span>
+            </div>
+            {message?.reactions?.length > 0 && <MessageReactions message={message} findMessageById={findMessageById} />}
+          </>
+        )
+      }
+    </div >
   )
 }
 

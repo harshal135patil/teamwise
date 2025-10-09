@@ -508,13 +508,7 @@ const MessageActions: FC<MessageActionsProps> = ({ message, onReply, onEdit, onM
         isMulti
         excludeUsers={[user.id]}
       />
-      <MessageReadByModal
-        isOpen={infoModalOpen}
-        onClose={() => setInfoModalOpen(false)}
-        message={message}
-        selectedChat={null}
-        user={user}
-      />
+      <MessageReadByModal isOpen={infoModalOpen} onClose={() => setInfoModalOpen(false)} message={message} />
     </>
   )
 }

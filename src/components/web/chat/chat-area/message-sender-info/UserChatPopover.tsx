@@ -22,14 +22,14 @@ const UserChatPopover: FC<UserChatPopoverProps> = ({ message }) => {
   const galleryImages: GalleryMedia[] = isPlaceholder
     ? []
     : [
-        {
-          src: ImageBaseUrl + avatarSrc,
-          alt: message?.sender?.name || 'User Avatar',
-          messageId: message?.sender?.id?.toString(),
-          fileName: 'profile-photo',
-          type: 'image',
-        },
-      ]
+      {
+        src: ImageBaseUrl + avatarSrc,
+        alt: message?.sender?.name || 'User Avatar',
+        messageId: message?.sender?.id?.toString(),
+        fileName: 'profile-photo',
+        type: 'image',
+      },
+    ]
 
   const isSelfMessage = message?.sender?.id === user?.id
   const isSelectedChat = selectedChat?.id === message?.sender?.id
@@ -86,7 +86,7 @@ const UserChatPopover: FC<UserChatPopoverProps> = ({ message }) => {
   return (
     <div className="user-chat-popover-content">
       <div className="popover-user-info">
-        <div className="popover-avatar-container" onClick={handleAvatarClick} style={{ cursor: 'pointer' }}>
+        <div className="popover-avatar-container" onClick={handleAvatarClick}>
           <ChatAvatar
             data={message?.sender}
             name={message?.sender}
@@ -123,7 +123,7 @@ const UserChatPopover: FC<UserChatPopoverProps> = ({ message }) => {
           images={galleryImages}
           initialIndex={0}
           onClose={handleCloseAvatarModal}
-          className="image-modal-overlay fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
+        // className="image-modal-overlay fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
         />
       )}
 
@@ -133,17 +133,7 @@ const UserChatPopover: FC<UserChatPopoverProps> = ({ message }) => {
             <button className="image-close-button" onClick={handleCloseAvatarModal}>
               ✕
             </button>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                height: '100%',
-                color: '#fff',
-                fontSize: '24px',
-                textAlign: 'center',
-              }}
-            >
+            <div>
               No profile photo
             </div>
           </div>

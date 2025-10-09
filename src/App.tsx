@@ -6,7 +6,7 @@ import { BrowserRouter, RouterProvider } from 'react-router-dom'
 import { ToastContainer } from 'react-toastify'
 import { queries } from './api'
 import ComponentNavigation from './components/ComponentNavigation'
-import { STORAGE_KEYS } from './constants'
+import { ImageBaseUrl, STORAGE_KEYS } from './constants'
 import InternetConnectionWrapper from './layout/InternetConnectionWrapper'
 import SocketProvider from './layout/web/components/SocketProvider'
 import Router from './routers'
@@ -21,6 +21,8 @@ import Store from './store/store'
 import { getStorage } from './utils'
 import { useAccountSockets } from './utils/hooks'
 import HelpSection from './components/web/help'
+import { setSetting } from './store/slices/settingSlice'
+import { useDynamicFavicon } from './utils/hooks/useDynamicFavicon'
 
 function AppContent() {
   const isAdminRoute = window.location.pathname.startsWith('/admin')
@@ -32,12 +34,18 @@ function AppContent() {
   const { team } = useAppSelector((store) => store.team)
   const { mixBackgroundLayout } = useAppSelector((store) => store.theme)
   const { toolSidebarToggle } = useAppSelector((store) => store.admin_layout)
+  const { favicon_url } = useAppSelector((state) => state.setting)
 
   const { data } = queries.useGetUserDetails({ enabled: !!team?.id })
   const { data: teamData, refetch: refetchCurrentTeam } = queries.useGetTeamDetails({
     enabled: false,
   })
+  const { data: settingData } = queries.useGetSettings()
   const { data: teamSettingData, refetch: refetchTeamSettings } = queries.useGetTeamSetting({ enabled: false })
+
+  const completeFaviconUrl = favicon_url ? `${ImageBaseUrl}${favicon_url}` : undefined
+
+  useDynamicFavicon(completeFaviconUrl)
 
   useEffect(() => {
     const storedTeam = storage.getItem(STORAGE_KEYS.Team)
@@ -66,6 +74,12 @@ function AppContent() {
       dispatch(setTeamSetting(teamSettingData?.teamSetting as any))
     }
   }, [data, teamData, teamSettingData])
+
+  useEffect(() => {
+    if (settingData) {
+      dispatch(setSetting(settingData))
+    }
+  }, [settingData])
 
   useEffect(() => {
     if (mixBackgroundLayout === 'light') {

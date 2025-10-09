@@ -103,7 +103,7 @@ const TextInput = ({
         {hasIcon && <SvgIcon {...iconProps} />}
         {inputElement}
         {isPassword && (
-          <div className="password-wrap" onClick={toggleVisibility} style={{ cursor: 'pointer' }}>
+          <div className="password-wrap cursor-pointer" onClick={toggleVisibility} style={{ cursor: 'pointer' }}>
             <SvgIcon className="icon-eye" iconId={show ? 'show-eye' : 'hide-eye'} />
           </div>
         )}

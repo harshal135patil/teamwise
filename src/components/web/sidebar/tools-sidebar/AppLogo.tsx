@@ -1,11 +1,17 @@
-import { Href } from '../../../../constants'
-import { SvgIcon } from '../../../../shared/icons'
+import { FALLBACKS, Href } from '../../../../constants'
+import { Image } from '../../../../shared/image'
+import { useAppSelector } from '../../../../store/hooks'
 
 const AppLogo = () => {
+  const { sidebar_logo_url } = useAppSelector((state) => state.setting)
+
   return (
     <div className="logo-container">
       <a href={Href}>
-        <SvgIcon iconId="logo-messenger" className="logo-messenger left-arrow-form" />
+        <Image
+          src={`${sidebar_logo_url ? sidebar_logo_url : FALLBACKS.sidebar_logo_url}`}
+          className="logo-messenger left-arrow-form"
+        />
       </a>
     </div>
   )

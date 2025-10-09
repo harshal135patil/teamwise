@@ -491,32 +491,31 @@ const DynamicPopover: FC<DynamicPopoverProps> = ({
     ref: (node: HTMLElement) => {
       triggerRef.current = node
       if (typeof (trigger as any).ref === 'function') {
-        ;(trigger as any).ref(node)
+        ; (trigger as any).ref(node)
       } else if ((trigger as any).ref) {
-        ;(trigger as any).ref.current = node
+        ; (trigger as any).ref.current = node
       }
     },
     onClick: (e: MouseEvent) => {
       if ((trigger as any).props?.onClick) {
-        ;(trigger as any).props.onClick(e)
+        ; (trigger as any).props.onClick(e)
       }
       handleTriggerClick()
     },
     onMouseEnter: (e: MouseEvent) => {
       if ((trigger as any).props?.onMouseEnter) {
-        ;(trigger as any).props.onMouseEnter(e)
+        ; (trigger as any).props.onMouseEnter(e)
       }
       handleTriggerMouseEnter()
     },
     onMouseLeave: (e: MouseEvent) => {
       if ((trigger as any).props?.onMouseLeave) {
-        ;(trigger as any).props.onMouseLeave(e)
+        ; (trigger as any).props.onMouseLeave(e)
       }
       handleTriggerMouseLeave()
     },
-    className: `${(trigger as any).props?.className || ''} ${className} ${
-      triggerType === 'click' ? 'popover-trigger-clickable' : 'popover-trigger-hoverable'
-    }`.trim(),
+    className: `${(trigger as any).props?.className || ''} ${className} ${triggerType === 'click' ? 'popover-trigger-clickable' : 'popover-trigger-hoverable'
+      }`.trim(),
   })
 
   return (
@@ -531,9 +530,9 @@ const DynamicPopover: FC<DynamicPopoverProps> = ({
           }}
           className={`popover-container ${popoverClassName}`}
           style={{
-            position: 'fixed',
-            zIndex: 9999,
-            visibility: 'hidden', // Initially hidden until positioned
+            // position: 'fixed',
+            // zIndex: 9999,
+            // visibility: 'hidden', // Initially hidden until positioned
             ...props.style,
           }}
           onMouseEnter={handlePopoverMouseEnter}
@@ -543,7 +542,7 @@ const DynamicPopover: FC<DynamicPopoverProps> = ({
           {!hideArrow && <div ref={arrowRef} className="popover-arrow" />}
           {title && <div className="popover-title">{title}</div>}
           {/* <div className="popover-content"> */}
-            {typeof children === 'function' ? children({ closePopover: () => togglePopover(false) }) : children}
+          {typeof children === 'function' ? children({ closePopover: () => togglePopover(false) }) : children}
           {/* </div> */}
         </div>
       )}

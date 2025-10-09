@@ -11,7 +11,6 @@ const useTeamPermissions = () => {
   const { isTeamAdmin } = useAppSelector((store) => store.team)
   const { user } = useAppSelector((state) => state.auth)
   const { teamSetting } = useAppSelector((state) => state.teamSetting)
-  console.log("🚀 ~ useTeamPermissions ~ teamSetting:", teamSetting)
 
   const hasPermission = (action: string): boolean => {
     if (!teamSetting || !user) return false

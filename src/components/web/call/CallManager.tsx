@@ -1,4 +1,3 @@
-// components/web/chat/call/CallManager.tsx - FIXED VERSION
 import { FC, useEffect, useState } from 'react'
 import { webrtcService } from '../../../services/webrtc.service'
 import { useAppSelector } from '../../../store/hooks'

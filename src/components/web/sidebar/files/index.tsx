@@ -2,7 +2,7 @@ import { FC, MouseEvent, useMemo, useState } from 'react'
 import { queries } from '../../../../api'
 import { ImageBaseUrl } from '../../../../constants'
 import { SvgIcon } from '../../../../shared/icons'
-import {  MediaGallery } from '../../../../shared/swiper'
+import { MediaGallery } from '../../../../shared/swiper'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setFileModalOpen } from '../../../../store/slices/admin/layoutSlice'
 import { FilesProps, GalleryMedia } from '../../../../types'
@@ -266,7 +266,7 @@ const Files: FC<FilesProps> = () => {
           initialIndex={activeMediaIndex}
           onClose={handleCloseMediaModal}
           onSlideChange={(index: number) => setActiveMediaIndex(index)}
-          className="image-modal-overlay fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
+        // className="image-modal-overlay fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
         />
       )}
     </div>

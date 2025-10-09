@@ -148,20 +148,10 @@ const SimpleModal: FC<SimpleModalProps> = ({
             {title && <h4>{title}</h4>}
 
             {subtitle && (
-              <p className="modal-subtitle text-muted mb-0 mt-1" style={{ fontSize: '0.875rem' }}>
+              <p className="modal-subtitle">
                 {displayedText}
                 {shouldTruncate && (
-                  <button
-                    onClick={() => setIsExpanded((prev) => !prev)}
-                    style={{
-                      border: 'none',
-                      background: 'none',
-                      color: '#007bff',
-                      cursor: 'pointer',
-                      fontSize: '0.875rem',
-                      padding: 0,
-                    }}
-                  >
+                  <button onClick={() => setIsExpanded((prev) => !prev)}>
                     {isExpanded ? 'View less' : 'View more'}
                   </button>
                 )}
