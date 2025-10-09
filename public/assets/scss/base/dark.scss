@@ -22,7 +22,12 @@ body {
             background: rgba(var(--darkest-color), 1);
             border: 1px solid transparent;
             backdrop-filter: blur(36px);
-            box-shadow: 0 0 30px rgba(242, 242, 242, 0.1019607843) inset, 2px 1px 1.5px -3px #b3b3b3 inset, 2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset, -2px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset, 2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+            box-shadow:
+              0 0 30px rgba(242, 242, 242, 0.1019607843) inset,
+              2px 1px 1.5px -3px #b3b3b3 inset,
+              2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
+              -2px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
+              2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
             color: rgba(var(--white), 1);
           }
         }
@@ -136,7 +141,7 @@ body {
 
             .settings {
               svg {
-                stroke: rgba(var(--white), 1) !important;
+                fill: rgba(var(--white), 1) !important;
 
                 &.user-add {
                   fill: rgba(var(--white), 1);
@@ -348,14 +353,16 @@ body {
 
                           .message-audio {
                             audio {
-
                               // .phase-ready{
                               &::-webkit-media-controls-enclosure {
                                 background: linear-gradient(rgb(29, 29, 29), #1d1d1d, rgba(255, 255, 255, 0));
                                 border: unset;
-                                border-image: linear-gradient(135deg,
+                                border-image: linear-gradient(
+                                    135deg,
                                     rgba(255, 255, 255, 0.4) 0%,
-                                    rgba(255, 255, 255, 0) 30%) 1;
+                                    rgba(255, 255, 255, 0) 30%
+                                  )
+                                  1;
                                 backdrop-filter: blur(36px);
                                 box-shadow:
                                   0 0 30px #f2f2f21a inset,
@@ -471,7 +478,7 @@ body {
                   }
                 }
 
-                ~.message-editor {
+                ~ .message-editor {
                   .editor-box {
                     .editor-controls {
                       .ql-container {
@@ -503,7 +510,7 @@ body {
                 border-top-right-radius: 16px;
 
                 &.display {
-                  ~.ql-container {
+                  ~ .ql-container {
                     border-radius: 0 0 0 0 !important;
                   }
                 }
@@ -559,7 +566,7 @@ body {
                 }
               }
 
-              ~.editor-controls .ql-container {
+              ~ .editor-controls .ql-container {
                 border-radius: 0 0 0 0 !important;
               }
             }
@@ -592,7 +599,7 @@ body {
 
                 .avatar {
                   span {
-                    color: rgba(var(--white), 1) !important;
+                    color: rgba(var(--darkest-color), 1) !important;
                   }
                 }
               }
@@ -634,7 +641,6 @@ body {
 
                 .chat-list {
                   .chat-item {
-
                     &.active,
                     &:hover {
                       background: rgba(var(--darkest-color), 1);
@@ -708,8 +714,6 @@ body {
                 .chat-item {
                   &:hover {
                     background: rgba(var(--darkest-color), 1);
-                    border: unset;
-                    border-image: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 30%) 1;
                     backdrop-filter: blur(36px);
                     box-shadow:
                       0 0 30px #f2f2f21a inset,
@@ -740,7 +744,6 @@ body {
               .tab-content {
                 .tab-pane {
                   .recent-chats {
-
                     .recent-dms-section,
                     .recent-channels-section {
                       .section-title {
@@ -775,7 +778,7 @@ body {
                         color: rgba(var(--white), 1) !important;
 
                         &::placeholder,
-                        >div {
+                        > div {
                           color: rgba(var(--white), 1);
                         }
                       }
@@ -869,7 +872,7 @@ body {
                 .reminder-header {
                   color: rgba(var(--white), 1);
 
-                  &~.reminder-item {
+                  & ~ .reminder-item {
                     .reminder-note {
                       color: rgba(var(--white), 1);
                     }
@@ -924,6 +927,12 @@ body {
                       color: rgba(var(--white), 1);
                     }
 
+                    .time-option {
+                      .time-unit {
+                        color: rgba(var(--white), 60%);
+                      }
+                    }
+
                     .react-select__control {
                       background-color: rgba(var(--darkest-color-3), 1) !important;
                       border-color: rgba(var(--white), 0.12) !important;
@@ -943,7 +952,7 @@ body {
 
                     input {
                       background-color: rgba(var(--darkest-color-3), 1) !important;
-                      border-color: rgba(var(--white), 0.3) !important;
+                      border-color: rgba(var(--white), 0.12) !important;
                       color: rgba(var(--white), 1);
 
                       &::placeholder {
@@ -1131,38 +1140,62 @@ body {
       }
     }
 
-    .react-datepicker__month--selecting-range .react-datepicker__day--in-range:not(.react-datepicker__day--in-selecting-range,
-      .react-datepicker__month-text--in-selecting-range,
-      .react-datepicker__quarter-text--in-selecting-range,
-      .react-datepicker__year-text--in-selecting-range),
-    .react-datepicker__year--selecting-range .react-datepicker__day--in-range:not(.react-datepicker__day--in-selecting-range,
-      .react-datepicker__month-text--in-selecting-range,
-      .react-datepicker__quarter-text--in-selecting-range,
-      .react-datepicker__year-text--in-selecting-range),
-    .react-datepicker__month--selecting-range .react-datepicker__month-text--in-range:not(.react-datepicker__day--in-selecting-range,
-      .react-datepicker__month-text--in-selecting-range,
-      .react-datepicker__quarter-text--in-selecting-range,
-      .react-datepicker__year-text--in-selecting-range),
-    .react-datepicker__year--selecting-range .react-datepicker__month-text--in-range:not(.react-datepicker__day--in-selecting-range,
-      .react-datepicker__month-text--in-selecting-range,
-      .react-datepicker__quarter-text--in-selecting-range,
-      .react-datepicker__year-text--in-selecting-range),
-    .react-datepicker__month--selecting-range .react-datepicker__quarter-text--in-range:not(.react-datepicker__day--in-selecting-range,
-      .react-datepicker__month-text--in-selecting-range,
-      .react-datepicker__quarter-text--in-selecting-range,
-      .react-datepicker__year-text--in-selecting-range),
-    .react-datepicker__year--selecting-range .react-datepicker__quarter-text--in-range:not(.react-datepicker__day--in-selecting-range,
-      .react-datepicker__month-text--in-selecting-range,
-      .react-datepicker__quarter-text--in-selecting-range,
-      .react-datepicker__year-text--in-selecting-range),
-    .react-datepicker__month--selecting-range .react-datepicker__year-text--in-range:not(.react-datepicker__day--in-selecting-range,
-      .react-datepicker__month-text--in-selecting-range,
-      .react-datepicker__quarter-text--in-selecting-range,
-      .react-datepicker__year-text--in-selecting-range),
-    .react-datepicker__year--selecting-range .react-datepicker__year-text--in-range:not(.react-datepicker__day--in-selecting-range,
-      .react-datepicker__month-text--in-selecting-range,
-      .react-datepicker__quarter-text--in-selecting-range,
-      .react-datepicker__year-text--in-selecting-range) {
+    .react-datepicker__month--selecting-range
+      .react-datepicker__day--in-range:not(
+        .react-datepicker__day--in-selecting-range,
+        .react-datepicker__month-text--in-selecting-range,
+        .react-datepicker__quarter-text--in-selecting-range,
+        .react-datepicker__year-text--in-selecting-range
+      ),
+    .react-datepicker__year--selecting-range
+      .react-datepicker__day--in-range:not(
+        .react-datepicker__day--in-selecting-range,
+        .react-datepicker__month-text--in-selecting-range,
+        .react-datepicker__quarter-text--in-selecting-range,
+        .react-datepicker__year-text--in-selecting-range
+      ),
+    .react-datepicker__month--selecting-range
+      .react-datepicker__month-text--in-range:not(
+        .react-datepicker__day--in-selecting-range,
+        .react-datepicker__month-text--in-selecting-range,
+        .react-datepicker__quarter-text--in-selecting-range,
+        .react-datepicker__year-text--in-selecting-range
+      ),
+    .react-datepicker__year--selecting-range
+      .react-datepicker__month-text--in-range:not(
+        .react-datepicker__day--in-selecting-range,
+        .react-datepicker__month-text--in-selecting-range,
+        .react-datepicker__quarter-text--in-selecting-range,
+        .react-datepicker__year-text--in-selecting-range
+      ),
+    .react-datepicker__month--selecting-range
+      .react-datepicker__quarter-text--in-range:not(
+        .react-datepicker__day--in-selecting-range,
+        .react-datepicker__month-text--in-selecting-range,
+        .react-datepicker__quarter-text--in-selecting-range,
+        .react-datepicker__year-text--in-selecting-range
+      ),
+    .react-datepicker__year--selecting-range
+      .react-datepicker__quarter-text--in-range:not(
+        .react-datepicker__day--in-selecting-range,
+        .react-datepicker__month-text--in-selecting-range,
+        .react-datepicker__quarter-text--in-selecting-range,
+        .react-datepicker__year-text--in-selecting-range
+      ),
+    .react-datepicker__month--selecting-range
+      .react-datepicker__year-text--in-range:not(
+        .react-datepicker__day--in-selecting-range,
+        .react-datepicker__month-text--in-selecting-range,
+        .react-datepicker__quarter-text--in-selecting-range,
+        .react-datepicker__year-text--in-selecting-range
+      ),
+    .react-datepicker__year--selecting-range
+      .react-datepicker__year-text--in-range:not(
+        .react-datepicker__day--in-selecting-range,
+        .react-datepicker__month-text--in-selecting-range,
+        .react-datepicker__quarter-text--in-selecting-range,
+        .react-datepicker__year-text--in-selecting-range
+      ) {
       background-color: rgba(var(--primary-color), 1);
     }
 
@@ -1595,8 +1628,12 @@ body {
                 border: unset;
                 border-image: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 30%) 1;
                 backdrop-filter: blur(36px);
-                box-shadow: 0 0 30px rgba(242, 242, 242, 0.1019607843) inset, 2px 1px 1.5px -3px #b3b3b3 inset, 2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset, -2px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset, 2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
-
+                box-shadow:
+                  0 0 30px rgba(242, 242, 242, 0.1019607843) inset,
+                  2px 1px 1.5px -3px #b3b3b3 inset,
+                  2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
+                  -2px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
+                  2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
 
                 small {
                   color: rgba(var(--white), 0.72) !important;
@@ -1615,7 +1652,12 @@ body {
                   border: unset;
                   border-image: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 30%) 1;
                   backdrop-filter: blur(36px);
-                  box-shadow: 0 0 30px rgba(242, 242, 242, 0.1019607843) inset, 2px 1px 1.5px -3px #b3b3b3 inset, 2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset, -2px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset, 2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset !important;
+                  box-shadow:
+                    0 0 30px rgba(242, 242, 242, 0.1019607843) inset,
+                    2px 1px 1.5px -3px #b3b3b3 inset,
+                    2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
+                    -2px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
+                    2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset !important;
                 }
               }
             }
@@ -1631,7 +1673,12 @@ body {
               border: unset;
               border-image: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 30%) 1;
               backdrop-filter: blur(36px);
-              box-shadow: 0 0 30px rgba(242, 242, 242, 0.1019607843) inset, 2px 1px 1.5px -3px #b3b3b3 inset, 2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset, -2px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset, 2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset !important;
+              box-shadow:
+                0 0 30px rgba(242, 242, 242, 0.1019607843) inset,
+                2px 1px 1.5px -3px #b3b3b3 inset,
+                2px -2px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
+                -2px 5px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
+                2px 3px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset !important;
 
               .react-select__input {
                 box-shadow: none;
@@ -1652,10 +1699,8 @@ body {
             }
 
             .react-datepicker__header__dropdown {
-
               .react-datepicker__year-dropdown-container,
               .react-datepicker__month-dropdown-container {
-
                 .react-datepicker__year-select,
                 .react-datepicker__month-select {
                   background-color: rgba(var(--darkest-color), 1);
@@ -1742,7 +1787,6 @@ body {
     }
 
     .call-message {
-
       &.missed-call,
       &.answered-call,
       &.joinable-call,
@@ -1820,7 +1864,6 @@ body {
           2px 3px 1.5px -5.25px #ffffff80 inset;
 
         .toast-body {
-
           // background-color: rgba(var(--dark-color),1);
           .call-details {
             h6 {
@@ -1941,7 +1984,7 @@ body {
         }
       }
 
-      >.fw-medium {
+      > .fw-medium {
         .pin-aligns {
           .time-aligns {
             .chat-time {
@@ -2043,7 +2086,7 @@ body {
       background-color: rgba(var(--darkest-color), 1);
 
       .Toastify__close-button {
-        >svg {
+        > svg {
           fill: rgba(var(--white), 1);
         }
       }
@@ -2123,6 +2166,7 @@ body {
 
               svg {
                 stroke: rgba(var(--white), 1) !important;
+
               }
             }
           }
@@ -2530,7 +2574,6 @@ body {
                       }
 
                       .indicators-arrow {
-
                         .filter-arrow-top,
                         .filter-arrow-bottom {
                           fill: rgba(var(--white), 1);

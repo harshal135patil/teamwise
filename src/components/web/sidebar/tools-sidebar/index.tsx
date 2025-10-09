@@ -31,7 +31,7 @@ const ToolSidebar = () => {
   const faqItem = { icon: 'confirmation', label: 'Help', key: 'help' }
 
   useEffect(() => {
-    if (location.pathname === '/faqs') {
+    if (location.pathname === '/help') {
       return
     }
 
@@ -63,12 +63,11 @@ const ToolSidebar = () => {
   )
 
   const handleClick = (item: any, e: React.MouseEvent) => {
-    if (item.key !== 'help') {
-      e.preventDefault()
-    }
     if (item.actions) {
+      e.preventDefault()
       item.actions()
-    } else {
+    } else if (item.key !== 'help') {
+      e.preventDefault()
       navigate(`?tab=${item.key}`, { replace: true })
       dispatch(setCurrentTab(item.key))
     }
@@ -79,7 +78,7 @@ const ToolSidebar = () => {
     }
   }
 
-  const isFaqsPage = location.pathname === '/faqs'
+  const isHelpPage = location.pathname === '/help'
 
   return (
     <>
@@ -107,13 +106,13 @@ const ToolSidebar = () => {
               </li>
             ))}
           </ul>
-          <ul>
+          <ul className='more-info-sidebar'>
             <li>
               <NavLink
-                to="/faqs"
+                to="/help"
                 target="_blank"
                 rel="noopener,noreferrer"
-                className={`header-action-icon ${isFaqsPage ? 'active' : ''}`}
+                className={`header-action-icon ${isHelpPage ? 'active' : ''}`}
                 onClick={(e) => handleClick(faqItem, e)}
               >
                 <div className="header-symbol btn-effect">

@@ -1,26 +1,9 @@
 import { FC } from 'react'
+import { Keyboard, Navigation, Pagination } from 'swiper/modules'
 import { Swiper, SwiperSlide } from 'swiper/react'
-import { Navigation, Pagination, Keyboard } from 'swiper/modules'
-import { Image } from '../image'
 import { ImagePath } from '../../constants'
-
-export interface GalleryMedia {
-  src: string
-  alt: string
-  messageId?: string
-  fileName?: string
-  type?: 'image' | 'video'
-  fileType?: string
-  originalFile?: any
-}
-
-export interface MediaGalleryProps {
-  media: GalleryMedia[]
-  initialIndex?: number
-  onClose: () => void
-  onSlideChange?: (index: number) => void
-  className?: string
-}
+import { GalleryMedia, MediaGalleryProps } from '../../types'
+import { Image } from '../image'
 
 const MediaGallery: FC<MediaGalleryProps> = ({ media, initialIndex = 0, onClose, onSlideChange, className = '' }) => {
   return (
@@ -183,3 +166,4 @@ const ImageGallery: FC<ImageGalleryProps> = (props) => {
 
 export default ImageGallery
 export { MediaGallery }
+

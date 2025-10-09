@@ -44,7 +44,7 @@ const TextInput = ({
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (onlyAlphabets) {
-      const regex = /^[a-zA-Z\b]+$/
+      const regex = /^[a-zA-Z\s\b]+$/
       if (!regex.test(e.key) && e.key.length === 1) {
         e.preventDefault()
       }

@@ -17,7 +17,7 @@ const Header = () => {
       <Row className="header-wrapper m-0">
         <div className="nav-right">
           <div className="toggle-sidebar">
-            <SvgIcon iconId="burger-menu" onClick={() => dispatch(toggleSidebar())} />
+            <SvgIcon iconId="burger-menu" className='responsive-toggle' onClick={() => dispatch(toggleSidebar())} />
           </div>
           <ul className="nav-menus">
             <DarkLight />

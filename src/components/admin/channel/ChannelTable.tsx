@@ -132,7 +132,7 @@ const ChannelTable = () => {
           onConfirm: async () => {
             setConfirmModal((prev) => ({ ...prev, isLoading: true }))
             deleteTeamMember(
-              { id: member.id },
+              { userId: member.id },
               {
                 onSuccess: () => {
                   toaster('success', t('member_deleted_successfully'))

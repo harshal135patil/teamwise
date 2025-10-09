@@ -2,54 +2,14 @@ import { useEffect, useState } from 'react'
 import DatePicker from 'react-datepicker'
 import { Col, Row } from 'reactstrap'
 import { queries } from '../../../../api'
-import {  ChatType } from '../../../../constants'
+import { ChatType } from '../../../../constants'
 import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
 import { SimpleModal } from '../../../../shared/modal'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setSearchModal } from '../../../../store/slices/shortCutKeySlice'
-import { ExtendedChatItem } from '../../../../types'
-import { ID } from '../../../../types/common'
+import { ExtendedChatItem, SearchMessage, SearchParams, SearchResponse } from '../../../../types'
 import { getPlainTextFromMessage } from '../../../../utils'
 import { useGlobalRedirect } from '../../../../utils/hooks/useGlobalRedirect'
-
-type SearchParams = {
-  query?: string
-  channel_id?: string | number
-  recipient_id?: string | number
-  date_from?: string
-  date_to?: string
-  sender_id?: string | number
-  scope?: ChatType.Channel | ChatType.DM | 'global'
-  limit?: number
-  offset?: number
-}
-
-type SearchMessage = {
-  id: string | number
-  content: string
-  timestamp: string
-  created_at: string
-  sender_id?: string | number
-  sender?: { id: ID; name?: string; avatar?: string }
-  recipient?: { id?: string | number; name?: string; avatar?: string }
-  channel?: { id: string | number; name: string }
-}
-
-type SearchResponse = {
-  messages: SearchMessage[]
-  pagination: {
-    total: number
-    limit: number
-    offset: number
-    hasMore: boolean
-  }
-  searchInfo: {
-    query: string
-    searchType: string
-    scope: string
-    resultsFound: number
-  }
-}
 
 const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
   const [searchTerm, setSearchTerm] = useState<string>('')
@@ -77,7 +37,6 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
   const { user } = useAppSelector((store) => store.auth)
   const { redirectToMessage } = useGlobalRedirect()
 
-  // Reset modal state when modal is closed
   useEffect(() => {
     if (!searchModal) {
       resetModalState()
@@ -86,7 +45,6 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
 
   useEffect(() => {
     if (hasSearched && searchTerm) {
-      // Debounce the search to avoid too many API calls
       const timeoutId = setTimeout(() => {
         handleSearch()
       }, 500)
@@ -95,14 +53,11 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
     }
   }, [searchedChat, selectedSender, fromDate, toDate])
 
-  // Handle search results and pagination
   useEffect(() => {
     if (searchResults && hasSearched) {
-      // Extract all messages from all pages
       const allMessagesFromPages = searchResults.pages.flatMap((page) => page.messages || [])
       setAllMessages(allMessagesFromPages)
 
-      // Get pagination info from the last page
       const lastPage = searchResults.pages[searchResults.pages.length - 1]
       if (lastPage) {
         setPagination({
@@ -231,10 +186,8 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
       }
     }
 
-    // Use the global redirect function
     redirectToMessage(String(message?.id), chat)
 
-    // Close the search modal
     dispatch(setSearchModal())
   }
 
@@ -280,7 +233,6 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
                 maxDate={maxDate}
                 placeholderText="Select start date"
                 className="form-control"
-                // isClearable
                 onCalendarOpen={() => setIsDatePickerOpen(true)}
                 onCalendarClose={() => setIsDatePickerOpen(false)}
               />

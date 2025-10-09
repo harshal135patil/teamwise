@@ -4,12 +4,11 @@ import { SvgIcon } from '../../../../../shared/icons'
 import { useAppSelector } from '../../../../../store/hooks'
 import { MessageWrapperProps } from '../../../../../types'
 import { getMetadata } from '../../../utils/custom-functions'
-import EditMessageInput from '../EditMessageInput'
 import MessageActions from '../message-actions'
-import MessageReactions from '../message-reactions'
 import { SenderName, UserChatAvatar } from '../message-sender-info'
 import MessageStatus from '../message-status'
 import RepliedMessage from './RepliedMessage'
+import EditMessageInput from '../../message-input/edit-message'
 
 const MessageWrapper: FC<MessageWrapperProps> = memo(
   ({
@@ -23,7 +22,7 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
     handleEditMessage,
     handleCancelEdit,
     redirectToParentMes,
-    findMessageById,
+    // findMessageById,
     customIcon,
     customSenderName,
     hideAvatar = false,
@@ -40,11 +39,9 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
 
     return (
       <div
-        className={`${groupWithPrevious ? 'flex-items-start' : 'common-flex-start'} ${
-          message?.isPinned ? 'message-pinned' : ''
-        } ${message?.isFavorite ? 'message-favorite' : ''} ${!groupWithPrevious ? 'message-align' : ''} msg-hover chat-item ${
-          groupWithPrevious ? 'chat-content-list' : ''
-        } ${isEditing ? 'message-editor' : ''}`}
+        className={`${groupWithPrevious ? 'flex-items-start' : 'common-flex-start'} ${message?.isPinned ? 'message-pinned' : ''
+          } ${message?.isFavorite ? 'message-favorite' : ''} ${!groupWithPrevious ? 'message-align' : ''} msg-hover chat-item ${groupWithPrevious ? 'chat-content-list' : ''
+          } ${isEditing ? 'message-editor' : ''}`}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
@@ -76,7 +73,7 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
               <div className="chat-messages-width">
                 {children}
                 {!isEditing && !hideActions && isHovered && (
-                // {!isEditing && !hideActions && (
+                  // {!isEditing && !hideActions && (
                   <MessageActions
                     onReply={onReply}
                     onEdit={handleEditMessage}
@@ -88,7 +85,7 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
             )}
 
             {!hideStatus && (
-              <div className="common-flex gap-2">
+              <div className="common-flex gap-2 dilivery-box">
                 {user?.id == message?.sender_id && user?.id !== selectedChat?.id && (
                   <MessageStatus message={message} isLastMessage={isLastMessage} />
                 )}
@@ -96,7 +93,7 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
             )}
           </div>
 
-          {message?.reactions?.length > 0 && <MessageReactions message={message} findMessageById={findMessageById} />}
+          {/* {message?.reactions?.length > 0 && <MessageReactions message={message} findMessageById={findMessageById} />} */}
         </div>
       </div>
     )

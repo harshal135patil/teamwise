@@ -11,6 +11,7 @@ const useTeamPermissions = () => {
   const { isTeamAdmin } = useAppSelector((store) => store.team)
   const { user } = useAppSelector((state) => state.auth)
   const { teamSetting } = useAppSelector((state) => state.teamSetting)
+  console.log("🚀 ~ useTeamPermissions ~ teamSetting:", teamSetting)
 
   const hasPermission = (action: string): boolean => {
     if (!teamSetting || !user) return false
@@ -105,56 +106,102 @@ const useTeamPermissions = () => {
     return { validFiles, invalidFiles }
   }
 
+  // const getAllowedFileTypes = (): string[] => {
+  //   const allowedTypes = teamSetting?.allowed_file_upload_types || []
+
+  //   if (allowedTypes.length === 0) {
+  //     return Object.values(FileTypes)
+  //       .filter((type) => !type?.extensions?.startsWith('.')) // Exclude direct extensions
+  //       .flatMap((type) => type?.mime)
+  //   }
+
+  //   const mimeTypes: Set<string> = new Set()
+
+  //   allowedTypes.forEach((type: string) => {
+  //     const normalizedType = type.toLowerCase().trim()
+
+  //     if (normalizedType.includes('/')) {
+  //       mimeTypes.add(normalizedType)
+  //       return
+  //     }
+
+  //     const fileType = FileTypes[normalizedType as FileTypeKey]
+  //     if (fileType && fileType.mime) {
+  //       fileType.mime.forEach((mime: string) => mimeTypes.add(mime))
+  //       return
+  //     }
+
+  //     if (!normalizedType.startsWith('.')) {
+  //       const category = FileTypes[normalizedType as FileTypeKey]
+  //       if (category && category.mime) {
+  //         category.mime.forEach((mime: string) => mimeTypes.add(mime))
+  //         return
+  //       }
+  //     }
+
+  //     if (normalizedType.startsWith('.')) {
+  //       Object.values(FileTypes).forEach((ft) => {
+  //         if (
+  //           ft &&
+  //           ft.extensions &&
+  //           ft.mime &&
+  //           ft.extensions.split(',').some((ext: string) => ext.trim() === normalizedType)
+  //         ) {
+  //           ft.mime.forEach((mime: string) => mimeTypes.add(mime))
+  //         }
+  //       })
+  //     }
+  //   })
+
+  //   return Array.from(mimeTypes)
+  // }
+
+  
   const getAllowedFileTypes = (): string[] => {
-    const allowedTypes = teamSetting?.allowed_file_upload_types || []
+  const allowedTypes = teamSetting?.allowed_file_upload_types || []
 
-    if (allowedTypes.length === 0) {
-      return Object.values(FileTypes)
-        .filter((type) => !type?.extensions?.startsWith('.')) // Exclude direct extensions
-        .flatMap((type) => type?.mime)
-    }
-
-    const mimeTypes: Set<string> = new Set()
-
-    allowedTypes.forEach((type: string) => {
-      const normalizedType = type.toLowerCase().trim()
-
-      if (normalizedType.includes('/')) {
-        mimeTypes.add(normalizedType)
-        return
-      }
-
-      const fileType = FileTypes[normalizedType as FileTypeKey]
-      if (fileType && fileType.mime) {
-        fileType.mime.forEach((mime: string) => mimeTypes.add(mime))
-        return
-      }
-
-      if (!normalizedType.startsWith('.')) {
-        const category = FileTypes[normalizedType as FileTypeKey]
-        if (category && category.mime) {
-          category.mime.forEach((mime: string) => mimeTypes.add(mime))
-          return
-        }
-      }
-
-      if (normalizedType.startsWith('.')) {
-        Object.values(FileTypes).forEach((ft) => {
-          if (
-            ft &&
-            ft.extensions &&
-            ft.mime &&
-            ft.extensions.split(',').some((ext: string) => ext.trim() === normalizedType)
-          ) {
-            ft.mime.forEach((mime: string) => mimeTypes.add(mime))
-          }
-        })
-      }
-    })
-
-    return Array.from(mimeTypes)
+  if (allowedTypes.length === 0) {
+    // When no specific types are allowed, return all MIME types from FileTypes
+    return Object.values(FileTypes)
+      .flatMap((type) => type?.mime || []) // Include all MIME types, including direct extensions
+      .filter((mime, index, self) => self.indexOf(mime) === index) // Remove duplicates
   }
 
+  const mimeTypes: Set<string> = new Set()
+
+  allowedTypes.forEach((type: string) => {
+    const normalizedType = type.toLowerCase().trim()
+
+    if (normalizedType.includes('/')) {
+      // Direct MIME type
+      mimeTypes.add(normalizedType)
+      return
+    }
+
+    const fileType = FileTypes[normalizedType as FileTypeKey]
+    if (fileType && fileType.mime) {
+      // Category or specific extension
+      fileType.mime.forEach((mime: string) => mimeTypes.add(mime))
+      return
+    }
+
+    if (normalizedType.startsWith('.')) {
+      // Handle direct extensions
+      Object.values(FileTypes).forEach((ft) => {
+        if (
+          ft &&
+          ft.extensions &&
+          ft.mime &&
+          ft.extensions.split(',').some((ext: string) => ext.trim() === normalizedType)
+        ) {
+          ft.mime.forEach((mime: string) => mimeTypes.add(mime))
+        }
+      })
+    }
+  })
+
+  return Array.from(mimeTypes)
+}
   const getAcceptAttribute = (): string => {
     const allowedTypes = teamSetting?.allowed_file_upload_types || []
 

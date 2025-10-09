@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { SvgIcon } from '../../../../../shared/icons'
 import { SimpleModal } from '../../../../../shared/modal'
-import JumpToDateModal from '../../modals/JumpToDateModal'
+import JumpToDateModal from '../../modals/JumpToDate'
 import { JumpToMenu } from './JumpToMenu'
 import { DateLabelProps } from '../../../../../types'
 

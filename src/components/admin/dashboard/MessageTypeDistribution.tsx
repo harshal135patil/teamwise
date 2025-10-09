@@ -45,7 +45,7 @@ const MessageTypeDistribution = ({ data }: MessageTypeDistributionProps) => {
         </CardHeader>
         <CardBody className="pt-0">
           <div className="monthly-profit">
-            <div>
+            <div className="message-type-chart">
               <Chart options={updatedOptions} series={series} type="donut" height={300} />
             </div>
           </div>

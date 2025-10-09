@@ -1,13 +1,13 @@
-import { useState } from 'react'
-import { Card, CardBody, CardHeader, Col } from "reactstrap";
-import CommonTable from '../../../shared/table';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Card, CardBody, CardHeader } from "reactstrap";
 import { mutations, queries } from '../../../api';
-import { useTableManager } from '../../../utils/hooks';
-import { Action, Column, COLUMN_TYPE, SingleTeam, TableConfig } from '../../../types';
-import { toaster } from '../../../utils/custom-functions';
 import { SolidButton } from '../../../shared/button';
 import { Avatar } from '../../../shared/image';
-import { useTranslation } from 'react-i18next';
+import CommonTable from '../../../shared/table';
+import { Action, Column, COLUMN_TYPE, SingleTeam, TableConfig } from '../../../types';
+import { toaster } from '../../../utils/custom-functions';
+import { useTableManager } from '../../../utils/hooks';
 
 const PendingRequest = () => {
     const { pagination, params } = useTableManager();
@@ -130,7 +130,6 @@ const PendingRequest = () => {
     pagination.total = data?.total || 0;
 
     return (
-        <Col>
             <Card>
                 <CardHeader className="card-no-border">
                     <div className="header-top">
@@ -145,7 +144,6 @@ const PendingRequest = () => {
                     />
                 </CardBody>
             </Card>
-        </Col>
     );
 };
 

@@ -32,7 +32,7 @@
     }
 
     .header-wrapper {
-      padding: calc(6px + (8 - 6) * ((100vw - 320px) / (1920 - 320)))
+      padding: calc(6px + (12 - 6) * ((100vw - 320px) / (1920 - 320)))
         calc(6px + (25 - 6) * ((100vw - 320px) / (1920 - 320)));
 
       .nav-right {
@@ -178,6 +178,10 @@
                 .user-img {
                   height: 40px;
                   width: 40px;
+                  min-height: 40px;
+                  min-width: 40px;
+                  max-height: 40px;
+                  max-width: 40px;
                   object-fit: cover;
                   border-radius: 100%;
                   text-align: center;
@@ -228,6 +232,12 @@
             width: 22px;
             @media (max-width: '992px') {
               display: block !important;
+              &.responsive-toggle {
+                fill: rgba(var(--icon-header-stroke), 1);
+                body.dark & {
+                  fill: rgba(var(--white), 1) !important;
+                }
+              }
             }
           }
         }

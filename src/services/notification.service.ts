@@ -1,3 +1,4 @@
+import { ImagePath } from '../constants'
 import { ExtendedChatItem } from '../types'
 
 interface ExtendedNotificationOptions extends NotificationOptions {
@@ -128,7 +129,7 @@ export class NotificationService {
           return Promise.resolve()
         },
         currentTime: 0,
-        load: () => {},
+        load: () => { },
       } as any
     } catch (e) {
       console.warn('Fallback sound creation failed:', e)
@@ -369,9 +370,9 @@ export class NotificationService {
       await this.startCallRingtone()
     }
 
-    ;['click', 'touchstart', 'keydown'].forEach((event) => {
-      document.addEventListener(event, playOnInteraction, { once: true, passive: true })
-    })
+      ;['click', 'touchstart', 'keydown'].forEach((event) => {
+        document.addEventListener(event, playOnInteraction, { once: true, passive: true })
+      })
   }
 
   private static addUserInteractionListenerForOutgoingCall() {
@@ -379,9 +380,9 @@ export class NotificationService {
       await this.startOutgoingCallRingtone()
     }
 
-    ;['click', 'touchstart', 'keydown'].forEach((event) => {
-      document.addEventListener(event, playOnInteraction, { once: true, passive: true })
-    })
+      ;['click', 'touchstart', 'keydown'].forEach((event) => {
+        document.addEventListener(event, playOnInteraction, { once: true, passive: true })
+      })
   }
 
   private static addUserInteractionListener() {
@@ -423,7 +424,7 @@ export class NotificationService {
     this.blinkInterval = setInterval(() => {
       if (showNotificationIcon) {
         this.setFavicon(this.notificationFavicon)
-        document.title = `🔔 New Message`
+        document.title = `<SvgIcon iconId='audio' /> New Message`
       } else {
         this.setFavicon(this.originalFavicon)
         document.title = this.originalTitle
@@ -486,8 +487,8 @@ export class NotificationService {
 
     try {
       const notification = new Notification(title, {
-        icon: '/assets/images/layout/1.png',
-        badge: '/assets/images/layout/1.png',
+        icon: `${ImagePath}/layout/1.png`,
+        badge: `${ImagePath}/layout/1.png`,
         requireInteraction: false,
         silent: false,
         timestamp: Date.now(),
@@ -590,7 +591,7 @@ export class NotificationService {
       isRinging: this.isRinging,
       isOutgoingRinging: this.isOutgoingRinging,
     }
-}
+  }
 }
 
-console.log(NotificationService.getStatus());
+console.log(NotificationService.getStatus())

@@ -6,13 +6,13 @@ import { SvgIcon } from '../../../../../shared/icons'
 import { useAppSelector } from '../../../../../store/hooks'
 import { MessageTypeProps } from '../../../../../types/common'
 import { format } from 'date-fns'
+import MessageReactions from '../message-reactions'
 
 const CallMessage: FC<MessageTypeProps> = (props) => {
-  const { message } = props
+  const { message, findMessageById } = props
   const { user } = useAppSelector((store) => store.auth)
   const [callState, setCallState] = useState<CallState>(webrtcService.getCallState())
   const [localMetadata, setLocalMetadata] = useState(message.metadata || {})
-
   const callKind = localMetadata.call_kind || 'audio'
   const callStatus = localMetadata.call_status || 'ended'
   const durationSec = localMetadata.duration_sec || null
@@ -284,6 +284,7 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
       <span className="visible-chat-time">
         {message?.created_at && format(new Date(message.created_at), 'hh:mm a')}
       </span>
+      {message?.reactions?.length > 0 && <MessageReactions message={message} findMessageById={findMessageById} />}
     </div>
   )
 }

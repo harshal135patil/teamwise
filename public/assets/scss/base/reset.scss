@@ -90,26 +90,25 @@
   .nav-pills {
     border-bottom: 0px;
     gap: 8px;
-
-    .nav-link.active {
-      color: rgba(var(--white), 1);
-      background-color: rgba(var(--primary-color), 1);
-
-      .common-svg-btn {
-        fill: none;
-        stroke: rgba(var(--white), 1);
-      }
-    }
+    flex-wrap: nowrap;
+    overflow: auto visible;
 
     .nav-link {
       background-color: rgba(var(--gray-light), 1);
       color: rgba(var(--svg-stroke-color), 1);
-      padding: 5px 8px;
+      padding: calc(6px + (10 - 6) * ((100vw - 320px) / (1920 - 320))) calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320)));
       cursor: pointer;
+      font-size: calc(15px + (16 - 15) * ((100vw - 320px) / (1920 - 320)));
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      margin: 0;
 
       .common-svg-btn {
         fill: none;
         stroke: rgba(var(--svg-stroke-color), 1);
+        width: calc(18px + (20 - 18) * ((100vw - 320px) / (1920 - 320)));
+        height: calc(18px + (20 - 18) * ((100vw - 320px) / (1920 - 320)));
       }
 
       &:active,
@@ -117,6 +116,16 @@
       &:focus {
         box-shadow: none !important;
         outline: none !important;
+      }
+
+      &.active {
+        color: rgba(var(--white), 1);
+        background-color: rgba(var(--primary-color), 1);
+
+        .common-svg-btn {
+          fill: none;
+          stroke: rgba(var(--white), 1);
+        }
       }
     }
 
@@ -156,7 +165,6 @@
     }
 
     .other-details-tab {
-
       .react-select__control {
         border: none;
         background-color: #f4f4f4 !important;
@@ -164,7 +172,6 @@
         input {
           padding: 0 !important;
         }
-
       }
     }
   }
@@ -182,7 +189,16 @@
     //   padding: 0px 10px !important;
     // }
 
+    @media (max-width: 575.98px) {
+      flex-direction: column;
+      // .avatar-upload-container{
+
+      // }
+    }
+
     .avatar-upload-container {
+      position: relative;
+
       .profile-avatar {
         position: relative;
 
@@ -398,8 +414,8 @@
 
 .logo-messenger {
   cursor: pointer;
-  height: 42px;
-  width: 42px;
+  height: calc(38px + (42 - 38) * ((100vw - 320px) / (1920 - 320)));
+  width: calc(38px + (42 - 38) * ((100vw - 320px) / (1920 - 320)));
 }
 
 .common-svg-hw {
@@ -983,8 +999,7 @@ input {
 
 /*======= Font-color css starts  ======= */
 
-$theme-colors: (
-  primary: variables.$primary-color,
+$theme-colors: (primary: variables.$primary-color,
   secondary: variables.$secondary-color,
   danger: variables.$danger-color,
 );
@@ -2469,6 +2484,11 @@ $btn-color in ((primary, variables.$primary-color),
         //   border-color: rgba(var(--darkest-color-3), 1) !important;
         // }
       }
+
+      &.away {
+        background: rgba(var(--warning-color), 1) !important;
+        // border: 1px solid rgba(var(--white), 1) !important;
+      }
     }
 
     .popover-container {
@@ -2916,6 +2936,40 @@ $btn-color in ((primary, variables.$primary-color),
       }
     }
   }
+
+  &.message-reactions-added {
+    .chat-item {
+      // padding-bottom: 19px !important;
+
+      .chat-content {
+        .message-sub-title {
+          .timer-box {
+            padding-bottom: 8px;
+          }
+        }
+      }
+    }
+
+    // &:has(.chat-messages .chat-messages-width .file-aligns) {
+    //   // .chat-item {
+    //   //   padding-bottom: 19px !important;
+    //   // }
+
+    //   // padding-bottom: 36px;
+
+    //   // .chat-messages {
+    //   //   .chat-messages-width {
+    //   //     .file-aligns {
+    //   //       .visible-chat-time {
+    //   //         position: absolute;
+    //   //         bottom: -37px;
+    //   //         left: 0;
+    //   //       }
+    //   //     }
+    //   //   }
+    //   // }
+    // }
+  }
 }
 
 .reminder-section {
@@ -2937,6 +2991,7 @@ $btn-color in ((primary, variables.$primary-color),
       background-color: rgba(var(--white), 1);
       border-radius: 8px;
       margin-top: 50px;
+      position: relative;
 
       .reminder-header {
         text-align: center;
@@ -2945,8 +3000,9 @@ $btn-color in ((primary, variables.$primary-color),
 
       .reminder-content {
         .reminder-icon {
-          top: 0px;
-          left: 139px;
+          top: -20px;
+          left: 50%;
+          transform: translateX(-50%);
         }
       }
     }
@@ -3669,7 +3725,7 @@ $btn-color in ((primary, variables.$primary-color),
     margin: 0;
   }
 
-  &:has(.remote-video > video[class='video-element']) {
+  &:has(.remote-video > video[class='video-element ']) {
     .call-header {
       padding: 0;
 
@@ -3707,10 +3763,11 @@ $btn-color in ((primary, variables.$primary-color),
           bottom: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
           right: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
           min-width: unset;
+          min-height: unset;
 
           .video-placeholder {
-            width: calc(132px + (180 - 132) * ((100vw - 320px) / (1920 - 320)));
-            height: calc(132px + (180 - 132) * ((100vw - 320px) / (1920 - 320)));
+            width: calc(125px + (180 - 125) * ((100vw - 320px) / (1920 - 320)));
+            height: calc(125px + (180 - 125) * ((100vw - 320px) / (1920 - 320)));
             min-height: unset;
 
             &::before {
@@ -3730,11 +3787,42 @@ $btn-color in ((primary, variables.$primary-color),
           }
         }
 
+        // .lcoal-video {
+        //   min-width: unset;
+        //   display: flex;
+        //   align-items: center;
+        //   min-height: unset;
+
+        //   .video-element {
+        //     cursor: pointer;
+        //     // height: calc(100vh - 78px);
+        //     object-fit: contain;
+        //     background-color: transparent;
+
+        //     &:hover {
+        //       filter: unset;
+        //     }
+        //   }
+
+        //   .video-overlay {
+        //     position: absolute;
+        //     bottom: 15px;
+        //     right: 15px;
+        //     background-color: #00000075;
+        //     padding: 9px 20px;
+
+        //     .participant-name {
+        //       font-size: 15px;
+        //     }
+        //   }
+        // }
+
         .remote-video {
+          height: calc(100vh - 78px);
           min-width: unset;
-          height: 100%;
           display: flex;
           align-items: center;
+          min-height: unset;
 
           .video-element {
             cursor: pointer;
@@ -3748,15 +3836,16 @@ $btn-color in ((primary, variables.$primary-color),
           }
 
           .video-overlay {
-            position: absolute;
-            bottom: 15px;
-            right: 15px;
-            background-color: #00000075;
-            padding: 9px 20px;
+            display: none;
+            // position: absolute;
+            // bottom: 15px;
+            // right: 15px;
+            // background-color: #00000075;
+            // padding: 9px 20px;
 
-            .participant-name {
-              font-size: 15px;
-            }
+            // .participant-name {
+            //   font-size: 15px;
+            // }
           }
         }
       }
@@ -3801,10 +3890,11 @@ $btn-color in ((primary, variables.$primary-color),
           bottom: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
           right: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
           min-width: unset;
+          min-height: unset;
 
           .video-placeholder {
-            width: calc(132px + (180 - 132) * ((100vw - 320px) / (1920 - 320)));
-            height: calc(132px + (180 - 132) * ((100vw - 320px) / (1920 - 320)));
+            width: calc(125px + (180 - 125) * ((100vw - 320px) / (1920 - 320)));
+            height: calc(125px + (180 - 125) * ((100vw - 320px) / (1920 - 320)));
             min-height: unset;
 
             &::before {
@@ -3824,11 +3914,42 @@ $btn-color in ((primary, variables.$primary-color),
           }
         }
 
-        .remote-video {
+        // .remote-video {
+        //   min-width: unset;
+        //   display: flex;
+        //   align-items: center;
+        //   min-height: unset;
+
+        //   .video-element {
+        //     cursor: pointer;
+        //     // height: calc(100vh - 78px);
+        //     object-fit: contain;
+        //     background-color: transparent;
+
+        //     &:hover {
+        //       filter: unset;
+        //     }
+        //   }
+
+        //   .video-overlay {
+        //     position: absolute;
+        //     bottom: 15px;
+        //     right: 15px;
+        //     background-color: #00000075;
+        //     padding: 9px 20px;
+
+        //     .participant-name {
+        //       font-size: 15px;
+        //     }
+        //   }
+        // }
+
+        .local-video {
+          height: calc(100vh - 78px);
           min-width: unset;
-          height: 100%;
           display: flex;
           align-items: center;
+          min-height: unset;
 
           .video-element {
             cursor: pointer;
@@ -3842,15 +3963,16 @@ $btn-color in ((primary, variables.$primary-color),
           }
 
           .video-overlay {
-            position: absolute;
-            bottom: 15px;
-            right: 15px;
-            background-color: #00000075;
-            padding: 9px 20px;
+            display: none;
+            // position: absolute;
+            // bottom: 15px;
+            // right: 15px;
+            // background-color: #00000075;
+            // padding: 9px 20px;
 
-            .participant-name {
-              font-size: 15px;
-            }
+            // .participant-name {
+            //   font-size: 15px;
+            // }
           }
         }
       }
@@ -3894,6 +4016,10 @@ $btn-color in ((primary, variables.$primary-color),
   color: rgba(var(--white), 1);
   font-weight: 600;
   letter-spacing: 0.5px;
+
+  body.dark & {
+    color: rgba(var(--darkest-color), 1);
+  }
 }
 
 .participants-count {
@@ -3965,6 +4091,10 @@ $btn-color in ((primary, variables.$primary-color),
 
     .avatar-placeholder {
       animation: pulse-animation 2s infinite;
+
+      body.dark & {
+        color: rgba(var(--darkest-color), 1);
+      }
     }
   }
 
@@ -3990,17 +4120,21 @@ $btn-color in ((primary, variables.$primary-color),
       right: calc(10px + (12 - 10) * ((100vw - 320px) / (1920 - 320)));
       stroke: none;
       fill: rgba(var(--white), 1);
+
+      body.dark & {
+        fill: rgba(var(--darkest-color), 1);
+      }
     }
   }
 
   .video-overlay {
     position: relative;
     inset: unset;
-    padding: 11px 0 0;
+    padding: calc(8px + (11 - 8) * ((100vw - 320px) / (1920 - 320))) 0 0;
 
     .participant-name {
       font-weight: 500;
-      font-size: 18px;
+      font-size: calc(16px + (18 - 16) * ((100vw - 320px) / (1920 - 320)));
       letter-spacing: 0.6px;
     }
   }
@@ -4030,6 +4164,18 @@ $btn-color in ((primary, variables.$primary-color),
     height: calc(48px + (60 - 48) * ((100vw - 320px) / (1920 - 320)));
     width: calc(48px + (60 - 48) * ((100vw - 320px) / (1920 - 320)));
     font-size: calc(20px + (26 - 20) * ((100vw - 320px) / (1920 - 320)));
+  }
+
+  .muted-indicator {
+    position: absolute;
+    bottom: calc(6px + (10 - 6) * ((100vw - 320px) / (1920 - 320)));
+    right: calc(6px + (10 - 6) * ((100vw - 320px) / (1920 - 320)));
+    fill: rgba(var(--white), 1);
+    background-color: rgba(var(--danger-color), 1);
+    border-radius: 100%;
+    width: calc(30px + (34 - 30) * ((100vw - 320px) / (1920 - 320)));
+    height: calc(30px + (34 - 30) * ((100vw - 320px) / (1920 - 320)));
+    padding: calc(6px + (8 - 6) * ((100vw - 320px) / (1920 - 320)));
   }
 }
 
@@ -4069,6 +4215,10 @@ $btn-color in ((primary, variables.$primary-color),
     right: 0;
     stroke: none;
     fill: rgba(var(--white), 1);
+
+    body.dark & {
+      fill: rgba(var(--darkest-color), 1);
+    }
   }
 
   svg {
@@ -4084,6 +4234,10 @@ $btn-color in ((primary, variables.$primary-color),
   font-size: 16px;
   font-weight: 600;
   color: rgba(var(--white), 1);
+
+  body.dark & {
+    color: rgba(var(--darkest-color), 1);
+  }
 }
 
 .muted-indicator {
@@ -4138,6 +4292,10 @@ $btn-color in ((primary, variables.$primary-color),
     border-radius: 24px;
     background-color: rgba(var(--primary-color), 1);
 
+    body.dark & {
+      color: rgba(var(--darkest-color), 1);
+    }
+
     img {
       width: 100%;
       height: 100%;
@@ -4167,6 +4325,10 @@ $btn-color in ((primary, variables.$primary-color),
     width: 30px;
     height: 30px;
     fill: rgba(var(--white), 1);
+
+    body.dark & {
+      fill: rgba(var(--darkest-color), 1);
+    }
   }
 }
 
@@ -4246,6 +4408,10 @@ $btn-color in ((primary, variables.$primary-color),
   width: 24px;
   height: 24px;
   fill: rgba(var(--white), 1);
+
+  body.dark & {
+    fill: rgba(var(--darkest-color), 1);
+  }
 }
 
 .control-btn:hover {
@@ -4377,6 +4543,10 @@ $btn-color in ((primary, variables.$primary-color),
 
   svg {
     fill: rgba(var(--white), 1);
+
+    body.dark & {
+      fill: rgba(var(--darkest-color), 1);
+    }
   }
 }
 
@@ -4507,7 +4677,7 @@ $btn-color in ((primary, variables.$primary-color),
         height: 22px;
         top: 50%;
         transform: translateY(-50%);
-        left: calc(-5px + (-8 - -5) * ((100vw - 320px) / (1920 - 320)));
+        left: calc(-4px + (-8 - -4) * ((100vw - 320px) / (1920 - 320)));
       }
     }
   }
@@ -4881,10 +5051,36 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 .message-reactions {
-  display: flex;
-  gap: 8px;
-  margin: 0px 2px 4px 0;
+  display: inline-flex;
+  gap: calc(5px + (8 - 5) * ((100vw - 320px) / (1920 - 320)));
+  margin: 0px 2px 0 0;
   align-items: center;
+  position: absolute;
+  bottom: -17px;
+  right: 0;
+  z-index: 1;
+
+  .reaction-emoji {
+    &.my-reaction {
+      position: relative;
+      overflow: hidden;
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        background-color: #fff;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+
+        body.dark & {
+          background-color: transparent;
+        }
+      }
+    }
+  }
 
   // position: relative;
   // // z-index: 0;
@@ -4927,6 +5123,7 @@ $btn-color in ((primary, variables.$primary-color),
   border-radius: calc(8px + (12 - 8) * ((100vw - 320px) / (1920 - 320)));
   border: 1px solid rgba(var(--border-color-tab), 1);
   background-color: rgba(var(--white), 1);
+  text-wrap: nowrap;
 
   .emoji {
     font-size: 20px;
@@ -5033,6 +5230,10 @@ $btn-color in ((primary, variables.$primary-color),
     }
   }
 
+  // .time-picker-group{
+
+  // }
+
   .time-option {
     background-color: rgba(var(--white), 1);
     border: 1px solid rgba(var(--light-border-color), 1);
@@ -5061,6 +5262,8 @@ $btn-color in ((primary, variables.$primary-color),
     }
 
     .react-select__control {
+      width: unset !important;
+
       .react-select__indicator-separator {
         background-color: rgba(var(--light-border-color), 1);
       }
@@ -5158,6 +5361,16 @@ $btn-color in ((primary, variables.$primary-color),
   }
 }
 
+.react-select__control {
+  .react-select__value-container {
+    .react-select__input-container {
+      input {
+        box-shadow: none !important;
+      }
+    }
+  }
+}
+
 .custom-date-time-container {
   .time-picker-container {
     .alarm-time-picker {
@@ -5165,10 +5378,15 @@ $btn-color in ((primary, variables.$primary-color),
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 10px;
+
+        >div {
+          width: 100%;
+        }
 
         .time-select-input {
           .react-select__control {
-            width: 90px !important;
+            width: 100% !important;
           }
         }
       }
@@ -5792,11 +6010,12 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 .chat-media-image {
-  max-width: 400px;
-  max-height: 300px;
+  // max-width: 400px;
+  // max-height: 300px;
   width: auto;
+  max-width: 100%;
   height: auto;
-  border-radius: 10px;
+  border-radius: calc(6px + (10 - 6) * ((100vw - 320px) / (1920 - 320)));
   object-fit: contain;
   cursor: pointer;
   transition: transform 0.2s ease-in-out;
@@ -5806,34 +6025,40 @@ $btn-color in ((primary, variables.$primary-color),
   }
 }
 
-.message-image {
+.message-image,
+.message-video {
   display: inline-block;
   max-width: 100%;
-  margin: 4px 0;
-  display: flex !important;
-  flex-direction: column;
+  // margin: 4px 0;
+  // display: flex !important;
+  // flex-direction: column;
+  margin: 0px;
+  background-color: rgba(var(--primary-color), 0.08);
+  padding: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320)));
+  border-radius: calc(6px + (10 - 6) * ((100vw - 320px) / (1920 - 320)));
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 
   .chat-media-image {
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    // border: 1px solid rgba(0, 0, 0, 0.1);
+    // box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 
     // Small screens
-    @media (max-width: 480px) {
-      max-width: 280px;
-      max-height: 200px;
-    }
+    // @media (max-width: 480px) {
+    //   max-width: 280px;
+    //   max-height: 200px;
+    // }
 
-    // Medium screens
-    @media (min-width: 481px) and (max-width: 768px) {
-      max-width: 350px;
-      max-height: 250px;
-    }
+    // // Medium screens
+    // @media (min-width: 481px) and (max-width: 768px) {
+    //   max-width: 350px;
+    //   max-height: 250px;
+    // }
 
-    // Large screens
-    @media (min-width: 769px) {
-      max-width: 400px;
-      max-height: 300px;
-    }
+    // // Large screens
+    // @media (min-width: 769px) {
+    //   max-width: 400px;
+    //   max-height: 300px;
+    // }
 
     // Very wide images should be constrained
     &[style*='width'] {
@@ -5856,6 +6081,25 @@ $btn-color in ((primary, variables.$primary-color),
     margin-top: 5px;
     color: rgba(var(--input-text-color), 1) !important;
   }
+
+  .chat-pinned-box {
+    .visible-chat-time {
+      margin-left: unset !important;
+      width: unset !important;
+    }
+  }
+
+  .message-reactions {
+    bottom: 0;
+  }
+
+  &:has(.message-reactions) {
+    margin-bottom: calc(14px + (19 - 14) * ((100vw - 320px) / (1920 - 320))) !important;
+
+    .chat-pinned-box {
+      margin-bottom: calc(8px + (0 - 8) * ((100vw - 320px) / (1920 - 320)));
+    }
+  }
 }
 
 // Image gallery responsive improvements
@@ -5872,14 +6116,17 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 .chat-media-video {
-  width: calc(250px + (400 - 250) * ((100vw - 320px) / (1920 - 320)));
-  height: calc(150px + (200 - 150) * ((100vw - 320px) / (1920 - 320)));
-  border-radius: 10px;
-  margin-bottom: 5px;
+  // width: calc(250px + (400 - 250) * ((100vw - 320px) / (1920 - 320)));
+  // height: calc(150px + (200 - 150) * ((100vw - 320px) / (1920 - 320)));
+  max-width: 100%;
+  height: auto;
+  border-radius: calc(6px + (10 - 6) * ((100vw - 320px) / (1920 - 320)));
+  // margin-bottom: 5px;
 }
 
 .fill-none {
   fill: none !important;
+  stroke: rgba(var(--text-title-color), 1) !important;
 }
 
 .image-close-icon {
@@ -7214,6 +7461,24 @@ $btn-color in ((primary, variables.$primary-color),
   transform: scale(1.05);
 }
 
+.ql-mention-list {
+  max-height: 160px;
+  overflow: auto;
+
+  &::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 6px variables.$light-gray;
+  }
+
+  &::-webkit-scrollbar {
+    width: 1px;
+    height: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(var(--primary-color), 0.1);
+  }
+}
+
 .ql-mention-list-container {
   width: 195px;
   padding: 0px;
@@ -7535,7 +7800,9 @@ $btn-color in ((primary, variables.$primary-color),
 .audio-recorder-interface {
   @extend .common-flex;
   flex-direction: column;
-  padding: 20px;
+  overflow: hidden;
+  position: relative;
+  padding: calc(12px + (20 - 12) * ((100vw - 320px) / (1920 - 320)));
   background-color: rgba(var(--white), 1);
   border-radius: 8px;
   gap: calc(12px + (20 - 12) * ((100vw - 320px) / (1920 - 320)));
@@ -7614,12 +7881,12 @@ $btn-color in ((primary, variables.$primary-color),
         cursor: not-allowed;
       }
 
-      .audio-icon {
-        height: 24px;
-        width: 24px;
-        stroke: rgba(var(--white), 1);
-        fill: none;
-      }
+      // .audio-icon {
+      //   height: 24px;
+      //   width: 24px;
+      //   stroke: rgba(var(--white), 1);
+      //   fill: none;
+      // }
     }
 
     .audio-pause-btn {
@@ -7642,12 +7909,12 @@ $btn-color in ((primary, variables.$primary-color),
         cursor: not-allowed;
       }
 
-      .audio-icon {
-        height: 24px;
-        width: 24px;
-        stroke: rgba(var(--white), 1);
-        fill: none;
-      }
+      // .audio-icon {
+      //   height: 24px;
+      //   width: 24px;
+      //   stroke: rgba(var(--white), 1);
+      //   fill: none;
+      // }
     }
 
     .record-btn {
@@ -7658,15 +7925,15 @@ $btn-color in ((primary, variables.$primary-color),
       background-color: rgba(var(--danger-color), 1);
       border: none;
       cursor: pointer;
-      padding: calc(5px + (7 - 5) * ((100vw - 320px) / (1920 - 320))) calc(16px + (20 - 16) * ((100vw - 320px) / (1920 - 320)));
+      padding: calc(6px + (7 - 6) * ((100vw - 320px) / (1920 - 320))) calc(15px + (20 - 15) * ((100vw - 320px) / (1920 - 320)));
       border-radius: 100px;
 
-      .audio-icon {
-        height: 24px;
-        width: 24px;
-        stroke: rgba(var(--danger-color), 1);
-        fill: none;
-      }
+      // .audio-icon {
+      //   height: 24px;
+      //   width: 24px;
+      //   stroke: rgba(var(--danger-color), 1);
+      //   fill: none;
+      // }
 
       &:hover {
         background-color: rgba(var(--danger-color), 1) !important;
@@ -7675,15 +7942,15 @@ $btn-color in ((primary, variables.$primary-color),
 
     .audio-send-btn {
       background-color: rgba(var(--success-color), 1);
-      border: none;
-      padding: calc(5px + (7 - 5) * ((100vw - 320px) / (1920 - 320))) calc(16px + (20 - 16) * ((100vw - 320px) / (1920 - 320)));
+      border-color: transparent;
+      padding: calc(6px + (7 - 6) * ((100vw - 320px) / (1920 - 320))) calc(15px + (20 - 15) * ((100vw - 320px) / (1920 - 320)));
       border-radius: 100px;
       color: rgba(var(--white), 1);
       cursor: pointer;
       transition: background-color 0.2s ease;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      // display: flex;
+      // align-items: center;
+      // gap: 8px;
 
       &:hover {
         background-color: rgba(var(--success-color), 0.8) !important;
@@ -7694,50 +7961,57 @@ $btn-color in ((primary, variables.$primary-color),
         cursor: not-allowed;
       }
 
-      .audio-icon {
-        height: 24px;
-        width: 24px;
-        stroke: rgba(var(--white), 1);
-        fill: none;
-      }
+      // .audio-icon {
+      //   height: 24px;
+      //   width: 24px;
+      //   stroke: rgba(var(--white), 1);
+      //   fill: none;
+      // }
     }
   }
 
   .audio-replay-btn {
-    padding: calc(5px + (7 - 5) * ((100vw - 320px) / (1920 - 320))) calc(16px + (20 - 16) * ((100vw - 320px) / (1920 - 320)));
+    padding: calc(6px + (7 - 6) * ((100vw - 320px) / (1920 - 320))) calc(15px + (20 - 15) * ((100vw - 320px) / (1920 - 320)));
     border-radius: 100px;
   }
 
   .audio-icon {
-    height: 24px;
-    width: 24px;
-    stroke: rgba(var(--white), 1);
-    fill: none;
+    height: calc(20px + (24 - 20) * ((100vw - 320px) / (1920 - 320)));
+    width: calc(20px + (24 - 20) * ((100vw - 320px) / (1920 - 320)));
+    fill: rgba(var(--white), 1);
+    // fill: none;
   }
 
   .audio-cancel-btn {
     background-color: transparent;
-    border: 1px solid rgba(var(--light-gray-color), 1);
-    color: rgba(var(--text-title-color), 1);
-    border-radius: 20px;
-    padding: 8px 16px;
+    color: rgba(var(--title-color), 1);
+    padding: 0;
     cursor: pointer;
     transition: all 0.2s ease;
     position: absolute;
-    right: 34px;
-    bottom: 40px;
+    right: 15px;
+    top: 15px;
+    line-height: 1;
+    border: none;
 
     &:hover {
       background-color: rgba(var(--light-gray-color), 0.2) !important;
     }
 
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+
     @media (max-width: 575.98px) {
       // top: 16px;
-      right: 24px;
-      bottom: 16px;
-      padding: 5px;
-      border-radius: 4px;
-      line-height: 1;
+      position: relative;
+      inset: unset;
+      padding: calc(6px + (7 - 6) * ((100vw - 320px) / (1920 - 320))) calc(15px + (20 - 15) * ((100vw - 320px) / (1920 - 320)));
+      background: rgba(var(--white-bg-header), 1);
+      color: rgba(var(--text-title-color), 1);
+      border-radius: 100px;
+      border: 1px solid rgba(var(--border-color-tab), 1);
 
       svg {
         font-size: 18px;
@@ -7938,6 +8212,12 @@ $btn-color in ((primary, variables.$primary-color),
       font-size: calc(15px + (17 - 15) * ((100vw - 320px) / (1920 - 320)));
       padding: 0px;
       margin: 0px;
+    }
+
+    .message-reactions {
+      right: unset;
+      left: 0;
+      margin: 0px 0 0 2px;
     }
   }
 
@@ -8277,9 +8557,9 @@ $btn-color in ((primary, variables.$primary-color),
             &:last-child {
               .chat-content {
                 &:has(.message-reactions) {
-                  .message-reactions {
-                    margin-bottom: 18px;
-                  }
+                  // .message-reactions {
+                  //   margin-bottom: 18px;
+                  // }
 
                   .common-flex.gap-2 {
                     position: absolute;
@@ -8307,6 +8587,8 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   &.received {
+    // background-color: red;
+
     .grouped-messages {
       padding-left: calc(37px + (65 - 37) * ((100vw - 320px) / (1920 - 320))) !important;
 
@@ -8412,6 +8694,25 @@ $btn-color in ((primary, variables.$primary-color),
         }
       }
     }
+
+    // .chat-item-data {
+    //   .chat-content {
+    //     .chat-messages {
+    //       .chat-messages-width {
+    //         .message-video {
+    //           .message-sub-title {
+    //             background-color: transparent !important;
+    //             padding: calc(6px + 4 * (100vw - 320px) / 1600) 0 0 !important;
+
+    //             &:has(.message-reactions) {
+    //               margin-bottom: 0;
+    //             }
+    //           }
+    //         }
+    //       }
+    //     }
+    //   }
+    // }
   }
 }
 
@@ -8452,7 +8753,12 @@ $btn-color in ((primary, variables.$primary-color),
 
   // max-width: 47.875rem;
   .call-message {
-    width: calc(200px + (230 - 200) * ((100vw - 320px) / (1920 - 320)));
+    width: calc(185px + (230 - 185) * ((100vw - 320px) / (1920 - 320)));
+
+    ~.message-reactions {
+      position: relative;
+      inset: unset;
+    }
   }
 }
 
@@ -8680,9 +8986,26 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 .file-aligns {
+  display: inline-block;
+  max-width: 100%;
+  // margin: 4px 0;
+  margin: 0px;
+  background-color: rgba(var(--primary-color), 0.08);
+  padding: 16px;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+
   .visible-chat-time {
     margin-top: 5px;
     color: rgba(var(--input-text-color), 1) !important;
+  }
+
+  .message-reactions {
+    bottom: 0;
+  }
+
+  &:has(.message-reactions) {
+    margin-bottom: calc(14px + (19 - 14) * ((100vw - 320px) / (1920 - 320)));
   }
 }
 
@@ -8753,7 +9076,7 @@ $btn-color in ((primary, variables.$primary-color),
     backdrop-filter: blur(1.5px);
     opacity: 0;
     visibility: hidden;
-    transition: all 0.3s ease-in-out;
+    // transition: all 0.3s ease-in-out;
 
     &.show {
       opacity: 0.4;
@@ -8872,11 +9195,12 @@ $btn-color in ((primary, variables.$primary-color),
     &.unmute {
       fill: none;
       stroke: rgba(var(--sidebar-text-color), 1);
+      margin-left: auto;
       height: 16px;
       width: 16px;
 
       body.dark & {
-        stroke: rgba(var(--white), 1);
+        stroke: rgba(var(--white), 0.6);
       }
     }
   }
@@ -9147,18 +9471,26 @@ $btn-color in ((primary, variables.$primary-color),
     align-items: center;
     justify-content: center;
     background: #6c757d;
-    color: white;
+    color: rgba(var(--white), 1);
     font-weight: 500;
+
+    body.dark & {
+      color: rgba(var(--darkest-color), 1);
+    }
   }
 
   .participant-name {
     font-size: 12px;
-    color: white;
+    color: rgba(var(--white), 1);
     text-align: center;
     max-width: 80px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+
+    body.dark & {
+      color: rgba(var(--darkest-color), 1);
+    }
   }
 }
 
@@ -9182,6 +9514,10 @@ $btn-color in ((primary, variables.$primary-color),
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  body.dark & {
+    color: rgba(var(--darkest-color), 1);
+  }
 }
 
 .call-width {
@@ -9190,7 +9526,7 @@ $btn-color in ((primary, variables.$primary-color),
 
 .team-dropdown {
   width: 230px;
-  padding: unset;
+  padding: 10px 0;
 
   .my-profile {
     padding: 10px 16px;
@@ -9227,6 +9563,10 @@ $btn-color in ((primary, variables.$primary-color),
         background-color: rgba(var(--primary-color), 1);
         color: rgba(var(--white), 1);
         transition: all 0.2s ease-in-out;
+
+        body.dark & {
+          color: rgba(var(--darkest-color), 1);
+        }
       }
 
       .user-data {
@@ -9272,6 +9612,32 @@ $btn-color in ((primary, variables.$primary-color),
       }
     }
   }
+
+  .profile-info {
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+
+    .user-info {
+      height: 35px !important;
+      width: 35px !important;
+      justify-content: center;
+      background-color: rgba(var(--primary-color), 0.1);
+      border-radius: 8px !important;
+      color: rgba(var(--white), 1);
+      border-color: rgba(var(--primary-color), 1);
+
+      span {
+        color: rgba(var(--white), 1) !important;
+      }
+    }
+
+    .name {
+      color: rgba(var(--primary-color), 1) !important;
+    }
+  }
 }
 
 .donotdisturb {
@@ -9293,7 +9659,8 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   svg {
-    fill: rgba(var(--danger-color, 1));
+    stroke: rgba(var(--danger-color, 1));
+    fill: none;
     height: 18px;
     width: 18px;
   }
@@ -9380,10 +9747,9 @@ $btn-color in ((primary, variables.$primary-color),
   position: relative;
 
   &::before {
-    content: "";
+    content: '';
     width: 100%;
     height: 100%;
-    // border-radius: 50%;
     background: rgba(23, 194, 0, 0.13);
     position: absolute;
     z-index: 0;
@@ -9444,7 +9810,31 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 .reply-media-type {
-  margin-left: 10px;
+  border: 1px solid rgba(95, 99, 104, 0.19);
+  display: flex;
+  align-items: center;
+  gap: calc(8px + (11 - 8) * ((100vw - 320px) / (1920 - 320)));
+  font-size: calc(15px + (16 - 15) * ((100vw - 320px) / (1920 - 320)));
+  color: rgba(var(--title-color), 1);
+  font-weight: 500;
+  padding: calc(5px + (7 - 5) * ((100vw - 320px) / (1920 - 320)));
+  border-radius: calc(8px + (11 - 8) * ((100vw - 320px) / (1920 - 320)));
+
+  svg {
+    width: calc(34px + (40 - 34) * ((100vw - 320px) / (1920 - 320)));
+    height: calc(34px + (40 - 34) * ((100vw - 320px) / (1920 - 320)));
+    border-radius: calc(6px + (8 - 6) * ((100vw - 320px) / (1920 - 320)));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(6px + (8 - 6) * ((100vw - 320px) / (1920 - 320)));
+    background-color: rgba(95, 99, 104, 0.082);
+    border: 1px solid rgba(95, 99, 104, 0.19);
+  }
+
+  span {
+    margin-right: calc(8px + (12 - 8) * ((100vw - 320px) / (1920 - 320)));
+  }
 }
 
 .header-top {
@@ -9601,8 +9991,8 @@ $btn-color in ((primary, variables.$primary-color),
 
 //faqs
 .home-section {
-  background-image: url('/assets/images/dashboard/card-bg.png');
-  height: 45vh;
+  background-image: url("/assets/images/bg-mobile.jpg");
+  height: 42vh;
   background-position: bottom;
   display: flex;
   align-items: center;
@@ -9656,16 +10046,325 @@ $btn-color in ((primary, variables.$primary-color),
       display: inline-block;
     }
   }
+
+  .bottom-header {
+    position: absolute;
+    bottom: 0px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+
+    .nav-tabs .nav-item .nav-link {
+      color: rgb(255, 255, 255);
+      font-size: calc(10px + (40 - 30) * ((100vw - 320px) / (1920 - 320)));
+      cursor: pointer;
+    }
+
+    .nav-tabs .nav-item .nav-link.active {
+      color: #4c60a7;
+      font-size: calc(10px + (40 - 30) * ((100vw - 320px) / (1920 - 320)));
+      cursor: pointer;
+    }
+  }
 }
 
 .main-menu {
   display: flex;
   align-items: center;
   width: 100%;
+  padding: 15px 0;
+
+  .d-flex {
+    align-items: center;
+    gap: 10px;
+
+    p {
+      margin-bottom: 0;
+      padding-left: 10px;
+      border-left: 1px solid rgba(255, 255, 255, 0.5);
+    }
+  }
 
   .navbar-brand {
     @media (max-width: 335px) {
       margin-right: 6px;
     }
   }
+}
+
+.navbar {
+  padding: 0;
+  width: 100%;
+  position: absolute;
+  left: 0;
+  top: 0;
+
+  .row {
+    align-items: center;
+  }
+
+  .nav-right {
+    padding-left: 0;
+    list-style: none;
+    margin-bottom: 0;
+    margin-left: auto;
+
+    li {
+      display: inline-block;
+
+      &+li {
+        margin-left: 20px;
+      }
+    }
+
+    svg {
+      stroke: rgba(var(--white), 1) !important;
+      fill: none;
+
+      &.for-light {
+        fill: rgba(var(--white), 1) !important;
+        stroke: none;
+      }
+    }
+  }
+}
+
+
+@media (max-width: 1200px) {
+  .dashboardadmin .row {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  /* Set order for all columns after the stat widgets */
+  .dashboardadmin .row>*:nth-child(9) {
+    /* ActiveUsers */
+    order: 1;
+  }
+
+  .dashboardadmin .row>*:nth-child(10) {
+    /* RecentJoinedMember */
+    order: 2;
+  }
+
+  .dashboardadmin .row>*:nth-child(11) {
+    /* MessageTypeDistribution */
+    order: 3;
+  }
+
+  .location-wise-users-col {
+    /* LocationWiseUsers */
+    order: 4;
+  }
+
+  .invited-members-col {
+    /* InvitedMembers */
+    order: 5;
+  }
+
+  .dashboardadmin .row>*:nth-child(14) {
+    /* PendingRequest */
+    order: 6;
+  }
+
+  .dashboardadmin .row>*:nth-child(15) {
+    /* GrowthMemberOption */
+    order: 7;
+  }
+}
+
+.messenger-box {
+  &.sidebar-toggle {
+    &:has(.messenger-left-sidebar .recent-default .favmsg, .pin-message .fw-medium .image-modal-overlay) {
+      .messenger-right {
+        display: none !important;
+      }
+    }
+  }
+}
+
+.image-modal-overlay {
+  .gallery-container {
+    button {
+      width: auto;
+      display: unset;
+      margin-top: unset;
+    }
+  }
+}
+
+.navbar-brand {
+  img {
+    width: 150px;
+
+    + {
+      img {
+        display: none;
+      }
+    }
+  }
+}
+
+.pages-section {
+  max-width: 1000px;
+  margin: auto;
+  margin-top: 40px;
+  padding-bottom: 20px;
+
+  
+  .card {
+    background-color: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    margin-bottom: 0 !important;
+    &.pages-title{
+      margin-bottom: 20px !important;
+    }
+  }
+}
+
+
+.navbar-toggler {
+  padding-right: 0;
+  padding-left: 0;
+
+  @media (max-width: 335px) {
+    padding: 21px 0px;
+  }
+
+  &:focus {
+    box-shadow: none;
+  }
+}
+
+.document-area {
+  // padding-bottom: 110px;
+  z-index: 0;
+
+  .overlay_bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    background: #1d2746;
+    opacity: 0;
+    z-index: 1;
+    visibility: hidden;
+    transition: all 0.4s linear;
+  }
+
+  .shortcode_title {
+    margin-bottom: 40px;
+
+    h1 {
+      font-size: 30px;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    h4 {
+      margin-bottom: 15px;
+    }
+
+    p {
+      span {
+        font-weight: 500;
+      }
+    }
+
+    .s_title {
+      margin-bottom: 10px;
+    }
+
+    + {
+      ul {
+        margin-top: -0.8rem;
+      }
+    }
+  }
+}
+
+.home-search {
+  position: relative;
+  width: fit-content;
+  margin: auto;
+
+  input {
+    background-color: transparent;
+    border: 2px solid rgba(var(--white), 0.2);
+    padding: 8px 12px 8px 50px;
+    border-radius: 8px;
+    color: rgba(var(--white), 1);
+    width: 100%;
+
+    &::placeholder {
+      color: rgba(var(--white), 0.4);
+    }
+  }
+
+  i {
+    position: absolute;
+    top: 50%;
+    left: 15px;
+    transform: translateY(-50%);
+    padding-right: 10px;
+    border-right: 1px solid rgba(var(--white), 0.4);
+  }
+}
+
+.faq-section {
+  max-width: 1000px;
+  margin: 0 auto;
+  transition: all 0.3s ease;
+
+  .faq-item {
+    border: none;
+    margin-bottom: 0.8rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    transition: all 0.25s ease;
+
+    &.active {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .accordion-header {
+      background: #fff;
+      border: none;
+
+      .faq-header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 1.25rem;
+        font-weight: 500;
+        color: var(--bs-dark);
+        cursor: pointer;
+        transition: color 0.2s ease;
+
+        &:hover {
+          color: var(--bs-secondary);
+        }
+      }
+    }
+
+    .accordion-body {
+      background: #fafafa;
+      padding: 1rem 1.25rem;
+      border-top: 1px solid #eee;
+
+      .faq-answer {
+        margin: 0;
+        color: #555;
+        line-height: 1.6;
+        font-size: 0.95rem;
+      }
+    }
+  }
+}
+
+.main-help {
+  background-color: #F8F8F8;
 }

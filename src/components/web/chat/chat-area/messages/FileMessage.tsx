@@ -2,9 +2,11 @@ import { format } from 'date-fns'
 import { FC, MouseEvent } from 'react'
 import { MessageTypeProps } from '../../../../../types/common'
 import { downloadFile, formatFileSize, getFileIcon, getMetadata } from '../../../utils/custom-functions'
+import { SvgIcon } from '../../../../../shared/icons'
+import MessageReactions from '../message-reactions'
 
 const FileMessage: FC<MessageTypeProps> = (props) => {
-  const { message, hideIcon } = props
+  const { message, hideIcon, findMessageById } = props
   let fileName = message.file_name || message.content || 'Download file'
 
   if (message.metadata) {
@@ -67,9 +69,20 @@ const FileMessage: FC<MessageTypeProps> = (props) => {
         </div>
       </div>
       {!hideIcon && (
-        <span className="visible-chat-time">
-          {message?.created_at && format(new Date(message.created_at), 'hh:mm a')}
-        </span>
+        <>
+          <div className="chat-pinned-box">
+            {message?.isPinned && (
+              <div className="chat-content-pinned">
+                <SvgIcon iconId="pin-1" className="common-svg-hw-btn" />
+              </div>
+            )}
+            {message?.isFavorite && (
+              <SvgIcon className={`common-svg-hw-btn ${message?.isFavorite ? 'star-svg' : ''}`} iconId="star" />
+            )}
+            <span className='visible-chat-time'>{message?.created_at && format(new Date(message.created_at), 'hh:mm a')}</span>
+          </div>
+          {message?.reactions?.length > 0 && <MessageReactions message={message} findMessageById={findMessageById} />}
+        </>
       )}
     </div>
   )

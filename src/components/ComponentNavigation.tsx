@@ -6,23 +6,22 @@ import { useAppSelector } from '../store/hooks'
 import { setScreen } from '../store/slices/screenSlice'
 import { Screen } from '../types'
 import { getStorage } from '../utils'
-import Email from './authentication/auth-pages/email'
-import ForgotPassword from './authentication/auth-pages/forgot-password'
-import NewPassword from './authentication/auth-pages/new-password'
-import OtpVerification from './authentication/auth-pages/otp-verification'
-import Password from './authentication/auth-pages/password'
-import ChannelBanner from './authentication/channel-pages/channel-banner'
-import CreateChannel from './authentication/channel-pages/create-channel'
-import InviteMembers from './authentication/channel-pages/invite-channel'
-import CreateTeam from './authentication/team-pages/create-team'
-import CustomFields from './authentication/team-pages/custom-fields'
-import DiscoverTeam from './authentication/team-pages/discover-team'
-import InviteTeam from './authentication/team-pages/invite-team'
-import JoinTeam from './authentication/team-pages/join-team'
-import ReturningUser from './authentication/team-pages/returning-user'
-import SetupProfile from './authentication/team-pages/setup-profile'
-import TermReview from './authentication/team-pages/term-review'
-import WelcomeTeam from './authentication/team-pages/welcome-team'
+import Email from './onboarding/auth/email'
+import ForgotPassword from './onboarding/auth/forgot-password'
+import NewPassword from './onboarding/auth/new-password'
+import OtpVerification from './onboarding/auth/otp-verification'
+import Password from './onboarding/auth/password'
+import ChannelBanner from './onboarding/channel/channel-banner'
+import CreateChannel from './onboarding/channel/create-channel'
+import ScreenLoad from './onboarding/screen-load'
+import CreateTeam from './onboarding/team/create-team'
+import CustomFields from './onboarding/team/custom-fields'
+import DiscoverTeam from './onboarding/team/discover-team'
+import InviteTeam from './onboarding/team/invite-team'
+import JoinTeam from './onboarding/team/join-team'
+import SetupProfile from './onboarding/team/setup-profile'
+import WelcomeTeam from './onboarding/team/welcome-team'
+import TermReview from './onboarding/term-review'
 
 const authScreens: Screen[] = ['email', 'password', 'forgotPassword', 'otp', 'resetPassword']
 
@@ -49,7 +48,6 @@ const ComponentNavigation = () => {
       'webScreen',
       'termsAndConditions',
       'inviteTeam',
-      'inviteChannel',
       'channelBanner',
       'customFields',
       'createChannel',
@@ -76,7 +74,7 @@ const ComponentNavigation = () => {
 
     setIsScreenLoaded(true)
   }, [dispatch])
-  
+
   useEffect(() => {
     if (screen && screen !== 'redirectScreen') {
       storage.setItem('currentScreen', screen)
@@ -98,13 +96,11 @@ const ComponentNavigation = () => {
       {screen === 'discoverTeam' && <DiscoverTeam />}
       {screen === 'welcome' && <WelcomeTeam />}
       {screen === 'termsAndConditions' && <TermReview />}
-      {screen === 'redirectScreen' && <ReturningUser />}
+      {screen === 'redirectScreen' && <ScreenLoad />}
       {screen === 'webScreen' && <WebLayout />}
-      {/* {screen === 'customFields' && <TeamInfo />} */}
       {screen === 'customFields' && <CustomFields />}
       {screen === 'channelBanner' && <ChannelBanner />}
       {screen === 'createChannel' && <CreateChannel />}
-      {screen === 'inviteChannel' && <InviteMembers />}
       {screen === 'inviteTeam' && <InviteTeam />}
       {screen === 'Error403' && <Error403 />}
     </>

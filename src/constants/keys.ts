@@ -34,6 +34,8 @@ export const KEYS = {
   EXPORT_CSV: 'export-csv',
   CUSTOM_FIELDS: 'custom-fields',
   LEAVE_TEAM: 'team/leave',
+  ALL_FAQS: 'all-faqs',
+  ALL_PAGES: 'all-pages',
   // chat
   GET_CONVERSATIONS: 'get-conversations',
   GET_MESSAGES: '/message',

@@ -7,9 +7,10 @@ import { MessageTypeProps } from '../../../../../types/common'
 import { downloadFile } from '../../../utils/custom-functions'
 import Renderer from '../../widgets/Renderer'
 import { format } from 'date-fns'
+import MessageReactions from '../message-reactions'
 
 const ImageMessage: FC<MessageTypeProps> = memo((props) => {
-  const { message, allChatMessages, hideIcon } = props
+  const { message, allChatMessages, hideIcon, findMessageById } = props
   const [showModal, setShowModal] = useState(false)
   const [showDownload, setShowDownload] = useState(false)
 
@@ -70,37 +71,42 @@ const ImageMessage: FC<MessageTypeProps> = memo((props) => {
     <>
       <div
         className="message-image"
-        style={{
-          position: 'relative',
-          display: 'inline-block',
-          maxWidth: '100%',
-        }}
         onMouseEnter={() => setShowDownload(true)}
         onMouseLeave={() => setShowDownload(false)}
       >
-        <Image
-          src={ImageBaseUrl + message.file_url}
-          alt={message.file_name || 'image'}
-          className="chat-media-image"
-          onClick={handleImageClick}
-          onError={handleImageError}
-          loading="lazy"
-          style={{
-            maxWidth: '400px',
-            maxHeight: '300px',
-            width: 'auto',
-            height: 'auto',
-            objectFit: 'contain',
-          }}
-        />
-        {showDownload && <SvgIcon iconId="download-icon" onClick={handleDownload} className="image-download-icon" />}
+        <div className="position-relative">
+          <Image
+            src={ImageBaseUrl + message.file_url}
+            alt={message.file_name || 'image'}
+            className="chat-media-image"
+            onClick={handleImageClick}
+            onError={handleImageError}
+            loading="lazy"
+          />
+          {showDownload && <SvgIcon iconId="download-icon" onClick={handleDownload} className="image-download-icon" />}
+        </div>
         {message.content ? (
-          <Renderer value={message.content} message={message} hideIcon={hideIcon} />
+          <Renderer value={message.content} message={message} hideIcon={hideIcon} findMessageById={findMessageById} />
         ) : (
           !hideIcon && (
-            <span className="visible-chat-time">
-              {message?.created_at && format(new Date(message.created_at), 'hh:mm a')}
-            </span>
+            <>
+              <div className="chat-pinned-box">
+                {message?.isPinned && (
+                  <div className="chat-content-pinned">
+                    <SvgIcon iconId="pin-1" className="common-svg-hw-btn" />
+                  </div>
+                )}
+                {message?.isFavorite && (
+                  <SvgIcon className={`common-svg-hw-btn ${message?.isFavorite ? 'star-svg' : ''}`} iconId="star" />
+                )}
+                <span className="visible-chat-time">
+                  {message?.created_at && format(new Date(message.created_at), 'hh:mm a')}
+                </span>
+              </div>
+              {message?.reactions?.length > 0 && (
+                <MessageReactions message={message} findMessageById={findMessageById} />
+              )}
+            </>
           )
         )}
       </div>

@@ -6,7 +6,6 @@ i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    // we init with resources
     resources: {
       en: {
         translations: {
@@ -361,8 +360,6 @@ i18n
           request_approved_successfully: 'Request Approved Successfully',
           request_rejected_successfully: 'Request Rejected Successfully',
           something_went_wrong: 'Something went wrong',
-
-          // Chat Header i18n variables
           muted: 'Muted',
           online: 'Online',
           away: 'Away',
@@ -372,20 +369,14 @@ i18n
           me: 'ME',
           channel: 'Channel',
           image: 'image',
-
-          // Search component i18n variables
           search_anything: 'Search anything ..',
           searching: 'Searching...',
           no_messages_found: 'No messages found.',
           loading: 'Loading...',
           load_more: 'Load More',
           you: 'You',
-
-          // Mute component i18n variables
           unmute_chat: 'Unmute chat',
           mute_chat: 'Mute chat',
-
-          // Calling component i18n variables
           start_video_call: 'Start video call',
           start_audio_call: 'Start audio call',
           video_calls: 'Video Calls',
@@ -393,7 +384,7 @@ i18n
           call_screen_sharing: 'Call Screen Sharing',
           maximum_message_length: 'Maximum Message Length',
           audio_messages: 'Audio Messages',
-          // Message Actions i18n variables
+          // Message Actions
           pin: 'Pin',
           unpin: 'Unpin',
           favorite: 'Favorite',
@@ -569,8 +560,6 @@ i18n
           want_to_pick_up_where_you_left_off: '是否想从上次停下的地方继续？',
           webhooks: 'Webhooks',
           yes: '是',
-
-          // Chat Header i18n variables - Chinese
           muted: '已静音',
           online: '在线',
           away: '离开',
@@ -581,7 +570,7 @@ i18n
           channel: '频道',
           image: '图片',
 
-          // Search component i18n variables - Chinese
+          // Search component 
           search_anything: '搜索任何内容 ..',
           searching: '搜索中...',
           no_messages_found: '未找到消息。',
@@ -589,15 +578,15 @@ i18n
           load_more: '加载更多',
           you: '您',
 
-          // Mute component i18n variables - Chinese
+          // Mute component 
           unmute_chat: '取消静音',
           mute_chat: '静音',
 
-          // Calling component i18n variables - Chinese
+          // Calling component 
           start_video_call: '开始视频通话',
           start_audio_call: '开始语音通话',
 
-          // Message Actions i18n variables - Chinese
+          // Message Actions 
           pin: '置顶',
           unpin: '取消置顶',
           favorite: '收藏',

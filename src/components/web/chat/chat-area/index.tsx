@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { queries } from '../../../../api'
-import { ChatType, SOCKET } from '../../../../constants'
+import { ChatType, MessageType, SOCKET } from '../../../../constants'
 import { socket } from '../../../../services/socket-setup'
 import { SvgIcon } from '../../../../shared/icons'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
@@ -461,7 +461,7 @@ const ChatArea = ({
       <li
         key={`message-${message.id}-${sectionLabel}-${msgIndex}`}
         data-message-id={message.id}
-        className={`chat-item-data flex-items-end msg-hover ${message.reactions.length ? 'message-reactions-added' : ''} ${isMyMessage ? 'sent' : 'received'} ${message.message_type == 'reminder' ? 'reminder-message' : ''} ${message.isPinned ? 'message-pinned' : ''} chat-content-list`}
+        className={`chat-item-data flex-items-end msg-hover ${message.reactions.length ? 'message-reactions-added' : ''} ${isMyMessage ? 'sent' : 'received'} ${message.message_type == MessageType.Reminder ? 'reminder-message' : ''} ${message.isPinned ? 'message-pinned' : ''} chat-content-list`}
       >
         {messageContent}
         {children.length > 0 && (

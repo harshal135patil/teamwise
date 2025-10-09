@@ -10,8 +10,6 @@ import { CHAT_CONSTANTS } from './web'
 export const Href: string = '#Javascript'
 export const ImagePath: string = '/assets/images'
 export const ImageBaseUrl = import.meta.env.VITE_STORAGE_URL
-export const Channel = 'channel'
-export const DM = 'dm'
 
 export enum ChatType {
   Channel = 'channel',
@@ -71,4 +69,3 @@ export enum MessageType {
 }
 
 export { CHAT_CONSTANTS, FALLBACKS, HTTP_STATUS, KEYS, ROUTES, SOCKET, STORAGE_KEYS, URL_KEYS }
-

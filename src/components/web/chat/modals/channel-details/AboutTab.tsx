@@ -58,13 +58,6 @@ const AboutTab = ({ detailsModal, setDetailModal, handleLeaveChannel }: any) => 
     }
   }, [detailsModal, currentChannel, setPreviewUrl])
 
-  // useEffect(() => {
-  //   if (channelData?.channel) {
-  //     dispatch(setCurrentChannel(channelData?.channel))
-  //     dispatch(setCurrentUserRoleInChannel({ userId: userData.id }))
-  //   }
-  // }, [channelData, selectedChat, dispatch])
-
   useEffect(() => {
     if (currentChannel) {
       setEditedName(currentChannel?.name || '')

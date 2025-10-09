@@ -1,11 +1,11 @@
-import { Card, CardBody, CardHeader, Col } from 'reactstrap'
-import CommonTable from '../../../shared/table'
-import { queries } from '../../../api'
-import { useTableManager } from '../../../utils/hooks'
-import { Column, COLUMN_TYPE, SingleTeam, TableConfig } from '../../../types'
-import { Avatar } from '../../../shared/image'
 import { useTranslation } from 'react-i18next'
+import { Card, CardBody, CardHeader } from 'reactstrap'
+import { queries } from '../../../api'
 import { countryCodes } from '../../../data'
+import { Avatar } from '../../../shared/image'
+import CommonTable from '../../../shared/table'
+import { Column, COLUMN_TYPE, SingleTeam, TableConfig } from '../../../types'
+import { useTableManager } from '../../../utils/hooks'
 
 const RecentJoinedMember = () => {
   const { pagination, params } = useTableManager()
@@ -128,7 +128,6 @@ const RecentJoinedMember = () => {
   pagination.total = Math.min(data?.total || 0, 4)
 
   return (
-    <Col>
       <Card>
         <CardHeader className="card-no-border">
           <div className="header-top">
@@ -139,7 +138,6 @@ const RecentJoinedMember = () => {
           <CommonTable className="recent-joined-table" isRefetching={isRefetching} tableConfiguration={config} />
         </CardBody>
       </Card>
-    </Col>
   )
 }
 

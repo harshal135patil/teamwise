@@ -38,7 +38,6 @@ const Dashboard = () => {
               ))}
             </Col>
           ))}
-
           <Col xs={12} xl={6}>
             <ActiveUsers data={data} />
           </Col>
@@ -48,10 +47,10 @@ const Dashboard = () => {
           <Col xs={12} md={6} xl={4}>
             <MessageTypeDistribution data={data} />
           </Col>
-          <Col xs={12} xl={4}>
+          <Col xs={12} xl={4} className="invited-members-col">
             <InvitedMembers />
           </Col>
-          <Col xs={12} md={6} xl={4}>
+          <Col xs={12} md={6} xl={4} className="location-wise-users-col">
             <LocationWiseUsers />
           </Col>
           <Col xs={12} xl={6}>

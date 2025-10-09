@@ -43,7 +43,7 @@ const MessageReactions: FC<MessageReactionProps> = ({ message, findMessageById }
 
   const handleEmojiReaction = useCallback(
     (messageId: string, emoji: string) => {
-      const message = findMessageById(messageId)
+      const message = findMessageById?.(messageId)
       if (!message) return
       const reaction = message.reactions?.find((r) => r.emoji === emoji)
       const userReacted = reaction?.users?.some((u) => String(u) === String(user.id)) || false

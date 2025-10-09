@@ -19,7 +19,6 @@ const excludeScreen = [
   'customFields',
   'channelBanner',
   'createChannel',
-  'inviteChannel',
   'inviteTeam',
 ]
 const storage = getStorage()

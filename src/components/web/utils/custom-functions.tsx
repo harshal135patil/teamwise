@@ -1,6 +1,6 @@
 import { format, isSameMinute, isToday, isYesterday } from 'date-fns'
 import { ImageBaseUrl, MessageType } from '../../../constants'
-import { Message } from '../../../types/common'
+import { Message, ReplyMessage } from '../../../types/common'
 import { stringify } from '../../../utils'
 import { SvgIcon } from '../../../shared/icons'
 
@@ -129,7 +129,7 @@ export const downloadFile = async (fileUrl: string, fileName: string, fileType?:
   }
 }
 
-const parseRichTextContent = (content: string): string => {
+export const parseRichTextContent = (content: string): string => {
   try {
     const parsed = safeJsonParse(content)
 
@@ -182,50 +182,55 @@ export const getFileIcon = (fileType: string = '', fileName: string = ''): any =
   const type = fileType.toLowerCase()
   const ext = fileName.split('.').pop()?.toLowerCase() || ''
 
-  if (type.includes('image') || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext)) return (
-    <>
-      <SvgIcon iconId='image-2' className='chat-icon' />
-      <span className="chat-message">Image</span>
-    </>
-  )
-  if (type.includes('video') || ['mp4', 'avi', 'mov', 'wmv', 'flv', 'webm'].includes(ext)) return (
-    <>
-      <SvgIcon iconId='video-play' className='chat-icon' />
-      <span className="chat-message">Video</span>
-    </>
-  )
-  if (type.includes('audio') || ['mp3', 'wav', 'flac', 'aac', 'ogg'].includes(ext)) return (
-    <>
-      <SvgIcon iconId='audio' className='chat-icon' />
-      <span className="chat-message">Audio</span>
-    </>
-  )
-  if (type.includes('application/pdf')|| ('pdf')) return (
-    <>
-      <SvgIcon iconId='page' className='chat-icon' />
-      <span className="chat-message">Page</span>
-    </>
-  )
+  if (type.includes('image') || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext))
+    return (
+      <>
+        <SvgIcon iconId="image-2" className="chat-icon" />
+        <span className="chat-message">Image</span>
+      </>
+    )
+  if (type.includes('video') || ['mp4', 'avi', 'mov', 'wmv', 'flv', 'webm'].includes(ext))
+    return (
+      <>
+        <SvgIcon iconId="video-play" className="chat-icon" />
+        <span className="chat-message">Video</span>
+      </>
+    )
+  if (type.includes('audio') || ['mp3', 'wav', 'flac', 'aac', 'ogg'].includes(ext))
+    return (
+      <>
+        <SvgIcon iconId="audio" className="chat-icon" />
+        <span className="chat-message">Audio</span>
+      </>
+    )
+  if (type.includes('application/pdf') || 'pdf')
+    return (
+      <>
+        <SvgIcon iconId="page" className="chat-icon" />
+        <span className="chat-message">Page</span>
+      </>
+    )
   if (['application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(type))
     return (
       <>
-        <SvgIcon iconId='form' className='chat-icon' />
+        <SvgIcon iconId="form" className="chat-icon" />
         <span className="chat-message">Form</span>
       </>
     )
   if (['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'].includes(type))
     return (
       <>
-        <SvgIcon iconId='chart' className='chat-icon' />
+        <SvgIcon iconId="chart" className="chat-icon" />
         <span className="chat-message">Chart</span>
       </>
     )
-  if (['application/ppt', 'application/pptx'].includes(type)) return (
-    <>
-      <SvgIcon iconId='video-play' className='chat-icon' />
-      <span className="chat-message">Chart</span>
-    </>
-  )
+  if (['application/ppt', 'application/pptx'].includes(type))
+    return (
+      <>
+        <SvgIcon iconId="video-play" className="chat-icon" />
+        <span className="chat-message">Chart</span>
+      </>
+    )
   if (
     ['application/zip', 'application/x-rar-compressed', 'application/x-7z-compressed', 'application/json'].includes(
       type,
@@ -233,19 +238,20 @@ export const getFileIcon = (fileType: string = '', fileName: string = ''): any =
   )
     return (
       <>
-        <SvgIcon iconId='file' className='chat-icon' />
+        <SvgIcon iconId="file" className="chat-icon" />
         <span className="chat-message">File</span>
       </>
     )
-  if (['text/plain', 'text/csv', 'md'].includes(type)) return (
-    <>
-      <SvgIcon iconId='page' className='chat-icon' />
-      <span className="chat-message">Page</span>
-    </>
-  )
+  if (['text/plain', 'text/csv', 'md'].includes(type))
+    return (
+      <>
+        <SvgIcon iconId="page" className="chat-icon" />
+        <span className="chat-message">Page</span>
+      </>
+    )
   return (
     <>
-      <SvgIcon iconId='link' className='chat-icon' />
+      <SvgIcon iconId="link" className="chat-icon" />
       <span className="chat-message">Link</span>
     </>
   )
@@ -269,7 +275,7 @@ export const getLastMessagePreview = (message: any): any => {
       case MessageType.Image:
         return (
           <>
-            <SvgIcon iconId='image-2' className='chat-icon' />
+            <SvgIcon iconId="image-2" className="chat-icon" />
             <span className="chat-message">Image</span>
           </>
         )
@@ -277,30 +283,23 @@ export const getLastMessagePreview = (message: any): any => {
       case MessageType.Video:
         return (
           <>
-            <SvgIcon iconId='video-play' className='chat-icon' />
+            <SvgIcon iconId="video-play" className="chat-icon" />
             <span className="chat-message">Video</span>
           </>
         )
 
       case MessageType.Audio:
-         return (
+        return (
           <>
-            <SvgIcon iconId='audio' className='chat-icon' />
+            <SvgIcon iconId="audio" className="chat-icon" />
             <span className="chat-message">Audio</span>
           </>
         )
-      // case MessageType.Voice:
-      //   return (
-      //     <>
-      //       <SvgIcon iconId='audio' className='chat-icon' />
-      //       <span className="chat-message">Audio</span>
-      //     </>
-      //   )
 
       case MessageType.File:
         return (
           <>
-            <SvgIcon iconId='file' className='chat-icon' />
+            <SvgIcon iconId="file" className="chat-icon" />
             <span className="chat-message">File</span>
           </>
         )
@@ -312,7 +311,7 @@ export const getLastMessagePreview = (message: any): any => {
       case MessageType.Poll:
         return (
           <>
-            <SvgIcon iconId='chart' className='chat-icon' />
+            <SvgIcon iconId="chart" className="chat-icon" />
             <span className="chat-message">Chart</span>
           </>
         )
@@ -320,7 +319,7 @@ export const getLastMessagePreview = (message: any): any => {
       case MessageType.Form:
         return (
           <>
-            <SvgIcon iconId='form' className='chat-icon' />
+            <SvgIcon iconId="form" className="chat-icon" />
             <span className="chat-message">Form</span>
           </>
         )
@@ -328,7 +327,7 @@ export const getLastMessagePreview = (message: any): any => {
       case MessageType.Location:
         return (
           <>
-            <SvgIcon iconId='location' className='chat-icon' />
+            <SvgIcon iconId="location" className="chat-icon" />
             <span className="chat-message">Location</span>
           </>
         )
@@ -336,7 +335,7 @@ export const getLastMessagePreview = (message: any): any => {
       case MessageType.Contact:
         return (
           <>
-            <SvgIcon iconId='contact' className='chat-icon' />
+            <SvgIcon iconId="contact" className="chat-icon" />
             <span className="chat-message">Contact</span>
           </>
         )
@@ -344,7 +343,7 @@ export const getLastMessagePreview = (message: any): any => {
       case MessageType.Sticker:
         return (
           <>
-            <SvgIcon iconId='sticker' className='chat-icon' />
+            <SvgIcon iconId="sticker" className="chat-icon" />
             <span className="chat-message">Sticker</span>
           </>
         )
@@ -352,7 +351,7 @@ export const getLastMessagePreview = (message: any): any => {
       case MessageType.Gif:
         return (
           <>
-            <SvgIcon iconId='video' className='chat-icon' />
+            <SvgIcon iconId="video" className="chat-icon" />
             <span className="chat-message">GIF</span>
           </>
         )
@@ -360,7 +359,7 @@ export const getLastMessagePreview = (message: any): any => {
       case MessageType.Link:
         return (
           <>
-            <SvgIcon iconId='link' className='chat-icon' />
+            <SvgIcon iconId="link" className="chat-icon" />
             <span className="chat-message">Link</span>
           </>
         )
@@ -370,21 +369,21 @@ export const getLastMessagePreview = (message: any): any => {
         if (callType === 'audio') {
           return (
             <>
-              <SvgIcon iconId='call' className='chat-icon' />
+              <SvgIcon iconId="call" className="chat-icon" />
               <span className="chat-message">Audio call</span>
             </>
           )
         } else if (callType === 'video') {
           return (
             <>
-              <SvgIcon iconId='video' className='chat-icon' />
+              <SvgIcon iconId="video" className="chat-icon" />
               <span className="chat-message">Video call</span>
             </>
           )
         }
         return (
           <>
-            <SvgIcon iconId='call' className='chat-icon' />
+            <SvgIcon iconId="call" className="chat-icon" />
             <span className="chat-message">Call</span>
           </>
         )
@@ -713,3 +712,51 @@ export const isFirstInSystemMessageGroup = (messages: Message[], currentIndex: n
   const prevMessage = messages[currentIndex - 1]
   return !prevMessage || prevMessage.message_type !== MessageType.System
 }
+
+
+ export const getRepliedMessagePreview = (message: ReplyMessage | null,plainText:string) => {
+    if (!message) return null
+
+    switch (message.message_type) {
+      case MessageType.Image:
+        return {
+          type: MessageType.Image,
+          content: message.file_url ? `${ImageBaseUrl}${message.file_url}` : null,
+          alt: message.file_name || 'Image',
+          text: plainText,
+        }
+      case MessageType.Video:
+        return {
+          type: MessageType.Video,
+          content: message.file_url ? `${ImageBaseUrl}${message.file_url}` : null,
+          alt: message.file_name || 'Video',
+          text: plainText,
+        }
+      case MessageType.Audio:
+        return {
+          type: MessageType.Audio,
+          content: message.file_url ? `${ImageBaseUrl}${message.file_url}` : null,
+          alt: message.file_name || 'Audio',
+          text: plainText,
+        }
+      case MessageType.File:
+        return {
+          type: MessageType.File,
+          content: message.file_url ? `${ImageBaseUrl}${message.file_url}` : null,
+          alt: message.file_name || 'File',
+          text: plainText,
+        }
+      case MessageType.Call:
+        return {
+          type: MessageType.Call,
+          text: plainText,
+        }
+      default:
+        return {
+          type: MessageType.Text,
+          content: null,
+          alt: null,
+          text: plainText,
+        }
+    }
+  }

@@ -80,6 +80,20 @@ const URL = {
     DeleteChannel: 'channel',
     AddMemberToChannel: 'channel/members/add',
   },
+  FAQ: {
+    GetAllFaqs: 'faq',
+    CreateFaq: 'faq/create',
+    UpdateFaq: 'faq/update/:id',
+    UpdateFaqStatus: 'faq/status/:id',
+    DeleteFaq: 'faq/delete',
+  },
+  Page: {
+    GetAllPages: 'page',
+    CreatePage: 'page/create',
+    UpdatePage: 'page/update/:id',
+    UpdatePageStatus: 'page/status/:id',
+    DeletePage: 'page/delete',
+  },
 } as const
 
 // Construct the URL object

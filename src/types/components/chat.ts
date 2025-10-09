@@ -3,6 +3,7 @@ import { ChangeEvent, ReactNode, RefObject } from 'react'
 import { BaseMessageProps, ID, Message, ReplyMessage, Section } from '../common'
 import { EditProfileFormValues, UpdatePasswordFormValues } from './profile'
 import { ChatType } from '../../constants'
+import { OptionType } from '../shared'
 
 export interface LastMessage {
   id: number
@@ -43,7 +44,7 @@ export interface EditorProps {
   defaultValue?: Delta | Op[]
   innerRef?: RefObject<Quill | null>
   variant?: 'create' | 'update'
-  maxLength?:  any
+  maxLength?: any
   // Draft functionality props
   draftKey?: string // Unique key for this chat/conversation (e.g., userId, channelId)
   enableDraft?: boolean
@@ -85,6 +86,7 @@ export interface RendererProps {
   mentions?: string[]
   hideTime?: boolean
   hideIcon?: boolean
+  findMessageById?: (messageId: string | number) => Message | null
 }
 
 export interface CreateChannelProps {
@@ -109,7 +111,6 @@ export type Screen =
   | 'customFields'
   | 'channelBanner'
   | 'createChannel'
-  | 'inviteChannel'
   | 'inviteTeam'
   | 'Error403'
 
@@ -152,7 +153,7 @@ export interface DateLabelProps {
 
 export interface MessageReactionProps {
   message: Message
-  findMessageById: (id: ID) => Message | null
+  findMessageById?: (messageId: string | number) => Message | null
 }
 
 export interface SenderNameProps {
@@ -217,7 +218,7 @@ export interface FilePreviewProps {
   setFiles: (files: File[]) => void
 }
 
-export interface FileUploadDropdownProps {
+export interface UploadAttachmentsProps {
   onFilesSelected: (files: File[]) => void
   disabled?: boolean
 }
@@ -318,4 +319,127 @@ export interface MentionUser {
   avatar?: string
   special?: boolean
   className?: string
+}
+
+export interface FavMessageProps {
+  message: Message
+  selectedFavMessages?: Message[]
+}
+
+export interface PinMessageProps {
+  message: Message
+  selectedPinMessages: Message[]
+}
+
+export interface AlarmTimePickerProps {
+  selectedHour: OptionType | null
+  selectedMinute: OptionType | null
+  selectedPeriod: OptionType | null
+  onHourChange: (hour: OptionType | null) => void
+  onMinuteChange: (minute: OptionType | null) => void
+  onPeriodChange: (period: OptionType | null) => void
+}
+
+export interface CustomDatePickerProps {
+  customDate: Date | null
+  onDateChange: (date: Date | null) => void
+}
+
+export interface ReminderForData {
+  type: string
+  id: string
+  [key: string]: any
+}
+
+export interface OptionTypeWithData extends OptionType {
+  data: ReminderForData
+}
+export interface TimeOption {
+  value: string
+  label: string
+  unit: string
+}
+
+export interface QuickTimeOptionsProps {
+  selectedTime: string
+  selectedTimeUnit: string
+  onTimeSelection: (value: string, unit: string) => void
+}
+
+export interface RepeatSelectorProps {
+  repeatOption: OptionType | null
+  onRepeatChange: (option: OptionType | null) => void
+}
+
+export interface TimePreviewProps {
+  previewText: string
+}
+
+export interface SearchParams {
+  query?: string
+  channel_id?: string | number
+  recipient_id?: string | number
+  date_from?: string
+  date_to?: string
+  sender_id?: string | number
+  scope?: ChatType.Channel | ChatType.DM | 'global'
+  limit?: number
+  offset?: number
+}
+
+export interface SearchMessage {
+  id: string | number
+  content: string
+  timestamp: string
+  created_at: string
+  sender_id?: string | number
+  sender?: { id: ID; name?: string; avatar?: string }
+  recipient?: { id?: string | number; name?: string; avatar?: string }
+  channel?: { id: string | number; name: string }
+}
+
+export interface SearchResponse {
+  messages: SearchMessage[]
+  pagination: {
+    total: number
+    limit: number
+    offset: number
+    hasMore: boolean
+  }
+  searchInfo: {
+    query: string
+    searchType: string
+    scope: string
+    resultsFound: number
+  }
+}
+
+export interface InviteMembersModalProps {
+  isOpen: boolean
+  toggle: () => void
+}
+
+export interface SearchBoxProps  {
+  value: string
+  onChange: (value: string) => void
+}
+export interface FilesProps {
+  selectedChatId?: string
+}
+
+interface DirectoryTabItem {
+  id: string
+  label: string
+}
+
+export interface DirectoryTabsProps {
+  activeTab: string
+  onTabChange: (tabId: string) => void
+  tabItems: DirectoryTabItem[]
+}
+
+export interface RecentChatsTabProps {
+  recentDMs: ChatItem[]
+  recentChannels: ChatItem[]
+  onChatSelect: (chat: ChatItem) => void
 }

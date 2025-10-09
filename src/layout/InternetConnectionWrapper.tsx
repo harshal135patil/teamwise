@@ -1,6 +1,8 @@
 import { ReactNode } from 'react'
 import NoInternetPage from '../pages/NoInternetPage'
 import { useInternetConnection } from '../utils/hooks'
+import { SvgIcon } from '../shared/icons'
+import { queries } from '../api'
 
 interface InternetConnectionWrapperProps {
   children: ReactNode
@@ -8,14 +10,15 @@ interface InternetConnectionWrapperProps {
 
 const InternetConnectionWrapper = ({ children }: InternetConnectionWrapperProps) => {
   const { isOnline, isChecking, retry } = useInternetConnection()
-  // const { isLoading } = queries.useGetConversations()
+  const { isLoading } = queries.useGetConversations()
 
-  if (isChecking) {
+  if (isChecking && isLoading) {
     return (
-      <div className="internet-connection-loading flex-center min-vh-100">
+      <div className="internet-connection-loading flex-center ">
         <div className="text-center">
-          <div className="spinner-border text-primary mb-3" role="status">
-            <span className="visually-hidden">Loading...</span>
+          <div className="main-loader">
+            <SvgIcon iconId="full-logo" />
+            <p>Simple, secure messaging for fast moving teams...!</p>
           </div>
         </div>
       </div>

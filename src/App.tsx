@@ -15,7 +15,7 @@ import { useAppSelector } from './store/hooks'
 import { setSidebarToggle, setToolSidebarToggle, toggleSidebar } from './store/slices/admin/layoutSlice'
 import { logout, setUserData } from './store/slices/authSlice'
 import { setSearchInput, setSearchModal } from './store/slices/shortCutKeySlice'
-import { hidePermissionModal } from './store/slices/teamSettingSlice'
+import { hidePermissionModal, setTeamSetting } from './store/slices/teamSettingSlice'
 import { setTeam, setUserTeamData } from './store/slices/teamSlice'
 import Store from './store/store'
 import { getStorage } from './utils'
@@ -24,7 +24,7 @@ import HelpSection from './components/web/help'
 
 function AppContent() {
   const isAdminRoute = window.location.pathname.startsWith('/admin')
-  const isFaqsRoute = window.location.pathname === '/faqs'
+  const isHelpsRoute = window.location.pathname === '/help'
   const dispatch = useDispatch()
   const storage = getStorage()
   const { permissionModal } = useAppSelector((state) => state.teamSetting)
@@ -34,10 +34,10 @@ function AppContent() {
   const { toolSidebarToggle } = useAppSelector((store) => store.admin_layout)
 
   const { data } = queries.useGetUserDetails({ enabled: !!team?.id })
-  // const { data: settings } = queries.useGetSettings()
   const { data: teamData, refetch: refetchCurrentTeam } = queries.useGetTeamDetails({
     enabled: false,
   })
+  const { data: teamSettingData, refetch: refetchTeamSettings } = queries.useGetTeamSetting({ enabled: false })
 
   useEffect(() => {
     const storedTeam = storage.getItem(STORAGE_KEYS.Team)
@@ -58,11 +58,14 @@ function AppContent() {
     }
     if (teamData?.team) {
       dispatch(setTeam(teamData.team))
+      refetchTeamSettings()
     } else if (teamData && !teamData.team) {
-      console.warn('No team associated with user. Logging out.')
       dispatch(logout())
     }
-  }, [data, teamData])
+    if (teamData?.team && teamSettingData) {
+      dispatch(setTeamSetting(teamSettingData?.teamSetting as any))
+    }
+  }, [data, teamData, teamSettingData])
 
   useEffect(() => {
     if (mixBackgroundLayout === 'light') {
@@ -122,14 +125,7 @@ function AppContent() {
         {isAdminRoute ? (
           <RouterProvider router={Router} />
         ) : (
-          <BrowserRouter>
-            {isFaqsRoute ? (
-              <HelpSection />
-            ) : (
-              // Render normal web navigation
-              <ComponentNavigation />
-            )}
-          </BrowserRouter>
+          <BrowserRouter>{isHelpsRoute ? <HelpSection /> : <ComponentNavigation />}</BrowserRouter>
         )}
         <ToastContainer />
         <AcknowledgementModal

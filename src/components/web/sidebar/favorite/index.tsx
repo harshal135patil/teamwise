@@ -95,7 +95,7 @@ const Favorite = () => {
       ) : (
         <>
           {selectedFavMessages.map((item: any, index) =>
-            item.messages.map((message: any, i: number) => <FavMessage key={`${index}-${i}`} message={message} />),
+            item.messages.map((message: any, i: number) => <FavMessage key={`${index}-${i}`} message={message} selectedFavMessages={selectedFavMessages} />),
           )}
           {hasNextPage && (
             <button className="border-1 rounded-2 fs-7" onClick={() => fetchNextPage()}>

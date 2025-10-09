@@ -27,7 +27,6 @@ const Pin = () => {
     isFetchingNextPage,
     isLoading,
   } = queries.useGetSpecialMessagesInfinite({ ...chatParams, filter: 'pin' })
-  console.log('🚀 ~ Pin ~ messagesData:', messagesData)
 
   // Component ready state
   useEffect(() => {
@@ -96,7 +95,7 @@ const Pin = () => {
       ) : (
         <>
           {selectedPinMessages.map((item: any, index) =>
-            item.messages.map((message: any, i: number) => <PinMessage key={`${index}-${i}`} message={message} />),
+            item.messages.map((message: any, i: number) => <PinMessage selectedPinMessages={selectedPinMessages} key={`${index}-${i}`} message={message} />),
           )}
           {hasNextPage && (
             <button className="border-1 rounded-2 fs-7" onClick={() => fetchNextPage()}>

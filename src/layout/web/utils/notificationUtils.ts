@@ -1,5 +1,5 @@
 import Quill from 'quill'
-import { ImageBaseUrl } from '../../../constants'
+import { ImageBaseUrl, ImagePath } from '../../../constants'
 import { getInitials } from '../../../utils'
 
 export interface DeletedMessagePayload {
@@ -44,7 +44,7 @@ export const generateInitialsIcon = (sender: any): string => {
   const ctx = canvas.getContext('2d')
 
   if (!ctx) {
-    return '/assets/images/layout/1.png'
+    return `${ImagePath}/layout/1.png`
   }
 
   canvas.width = 64

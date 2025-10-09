@@ -2,16 +2,13 @@ import { FC, MouseEvent, useMemo, useState } from 'react'
 import { queries } from '../../../../api'
 import { ImageBaseUrl } from '../../../../constants'
 import { SvgIcon } from '../../../../shared/icons'
-import { GalleryMedia, MediaGallery } from '../../../../shared/swiper'
+import {  MediaGallery } from '../../../../shared/swiper'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setFileModalOpen } from '../../../../store/slices/admin/layoutSlice'
+import { FilesProps, GalleryMedia } from '../../../../types'
 import { ChatParams, FileItem } from '../../../../types/common'
 import Renderer from '../../chat/widgets/Renderer'
 import { downloadFile, getFileIcon } from '../../utils/custom-functions'
-
-interface FilesProps {
-  selectedChatId?: string
-}
 
 const Files: FC<FilesProps> = () => {
   const { selectedChat } = useAppSelector((store) => store.chat)
@@ -19,7 +16,6 @@ const Files: FC<FilesProps> = () => {
   const [expandedSection, setExpandedSection] = useState<string | null>()
   const [showMediaModal, setShowMediaModal] = useState(false)
   const [activeMediaIndex, setActiveMediaIndex] = useState(0)
-
   const chatParams: ChatParams = selectedChat ? { id: selectedChat.id, type: selectedChat.type } : { id: '', type: '' }
 
   const { data: filesData, isLoading: filesLoading, error: filesError } = queries.useGetAllFiles(chatParams)
@@ -136,7 +132,8 @@ const Files: FC<FilesProps> = () => {
               if (file.type === 'image' || file.type === 'video') {
                 handleMediaClick(file)
               }
-3            }}
+              3
+            }}
           >
             <div className="file-preview">
               {file.type === 'image' ? (

@@ -49,7 +49,6 @@ const PinFavRenderer: FC<PinFavRendererProps> = memo(
           return <LinkMessage {...props} hideIcon={true} />
 
         default:
-          console.warn('Unknown message type:', message.message_type, message)
           return (
             <li className="unknown-message-container">
               <div className="message-unknown">
@@ -59,10 +58,9 @@ const PinFavRenderer: FC<PinFavRendererProps> = memo(
           )
       }
     } catch (error) {
-      console.error('Error rendering message:', error, message)
       return (
         <li className="error-message-container">
-          <div className="error-message">⚠️ Error displaying message</div>
+          <div className="error-message"> Error displaying message</div>
         </li>
       )
     }

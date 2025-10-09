@@ -94,14 +94,10 @@
 
 /*======= Button-color css ends  ======= */
 @each $btn-name,
-  $btn-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$btn-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .btn-#{$btn-name} {
     border-color: $btn-color;
     color: rgba(var(--white), 1);
@@ -133,14 +129,10 @@
 /*=======  outline buttons ======= */
 
 @each $btn-name,
-  $btn-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$btn-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .btn-outline-#{$btn-name} {
     border-color: $btn-color;
     color: $btn-color;
@@ -165,14 +157,10 @@
 
 /*======= Badge-color css starts  ======= */
 @each $badge-name,
-  $badge-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$badge-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .badge-outline-lg-#{$badge-name} {
     color: $badge-color;
     border: 1px solid $badge-color;
@@ -188,14 +176,10 @@
 
 /*======= Badge-color Sm Scss starts  ======= */
 @each $badge-name,
-  $badge-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$badge-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .badge-outline-sm-#{$badge-name} {
     color: rgba(var(--white), 1);
     border: 1px solid $badge-color;
@@ -216,14 +200,10 @@
 
 /*======= Badge-color Md Scss starts  ======= */
 @each $badge-name,
-  $badge-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$badge-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .btn-outline-md-#{$badge-name} {
     color: $badge-color;
     border: 1px solid $badge-color;
@@ -244,14 +224,10 @@
 
 /*======= Badge-color css starts  ======= */
 @each $badge-name,
-  $badge-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$badge-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .badge-#{$badge-name} {
     color: $badge-color;
     background-color: rgba($badge-color, 0.9);
@@ -260,14 +236,10 @@
 
 /*======= Button opacity css ends  ======= */
 @each $btn-name,
-  $btn-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
+$btn-color in ((primary, variables.$primary-color),
+  (secondary, variables.$secondary-color),
+  (danger, variables.$danger-color),
+  (success, variables.$success-color)) {
   .btn-bg-#{$btn-name} {
     color: $btn-color;
     background-color: rgba($btn-color, 0.07);
@@ -293,13 +265,13 @@
 
 /*======  common pagination ======*/
 
-$page-colors: (
-  primary: variables.$primary-color,
+$page-colors: (primary: variables.$primary-color,
   secondary: variables.$secondary-color,
   danger: variables.$danger-color,
 );
 
-@each $name, $color in $page-colors {
+@each $name,
+$color in $page-colors {
   .pagination-#{$name} {
     .page-item {
       .page-link {
@@ -503,8 +475,7 @@ $page-colors: (
 
         th {
           background-color: variables.$input-bg;
-          padding: calc(10px + (18 - 10) * ((100vw - 320px) / (1920 - 320)))
-            calc(10px + (25 - 10) * ((100vw - 320px) / (1920 - 320)));
+          padding: calc(10px + (18 - 10) * ((100vw - 320px) / (1920 - 320))) calc(10px + (25 - 10) * ((100vw - 320px) / (1920 - 320)));
           font-weight: 500;
           font-size: 16px;
           position: relative;
@@ -614,8 +585,7 @@ $page-colors: (
         }
 
         td {
-          padding: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320)))
-            calc(10px + (25 - 10) * ((100vw - 320px) / (1920 - 320)));
+          padding: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) calc(10px + (25 - 10) * ((100vw - 320px) / (1920 - 320)));
           vertical-align: middle;
 
           &:first-child {
@@ -629,6 +599,7 @@ $page-colors: (
 
           .user-action {
             .btn-outline-danger {
+
               &:focus,
               &:focus-visible,
               &:active {
@@ -639,6 +610,7 @@ $page-colors: (
             }
 
             .btn-bg-secondary {
+
               &:active,
               &:focus,
               &:focus-visible,
@@ -721,10 +693,10 @@ $page-colors: (
               margin-top: 9px;
 
               button {
-                padding: calc(3px + (6 - 3) * ((100vw - 320px) / (1920 - 320)))
-                  calc(6px + (12 - 6) * ((100vw - 320px) / (1920 - 320)));
+                padding: calc(3px + (6 - 3) * ((100vw - 320px) / (1920 - 320))) calc(6px + (12 - 6) * ((100vw - 320px) / (1920 - 320)));
                 font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
               }
+
               .btn-bg-primary {
                 .common-svg-hw {
                   fill: none;
@@ -782,32 +754,38 @@ $page-colors: (
       }
     }
   }
+
   .table-responsive {
     table {
       &.invited-members-table {
-        min-height: 295px;
+        min-height: 300px;
         overflow: auto;
-        tbody{
-          tr{
-            &:first-child{
-              td{
+
+        tbody {
+          tr {
+            &:first-child {
+              td {
                 padding-top: 0 !important;
               }
             }
-            td{
-              &:first-child{
+
+            td {
+              &:first-child {
                 min-width: 80px;
                 width: 80px;
               }
-              &:nth-child(2){
-                h6{
+
+              &:nth-child(2) {
+                h6 {
                   font-size: 14px;
                 }
               }
-              &:nth-child(3){
+
+              &:nth-child(3) {
                 min-width: 160px;
                 width: 160px;
-                span{
+
+                span {
                   font-size: 14px;
                   line-height: unset;
                 }
@@ -816,23 +794,27 @@ $page-colors: (
           }
         }
       }
+
       &.pending-request-table {
         min-height: 368px;
         overflow: auto;
-        tbody{
-          tr{
-            td{
-              &:nth-child(2){
+
+        tbody {
+          tr {
+            td {
+              &:nth-child(2) {
                 min-width: 136px;
                 width: 136px;
               }
-              &:nth-child(3){
-                h6{
+
+              &:nth-child(3) {
+                h6 {
                   font-size: 14px;
                 }
               }
-              &:nth-child(4){
-                span{
+
+              &:nth-child(4) {
+                span {
                   font-size: 14px;
                   line-height: unset;
                 }
@@ -841,6 +823,7 @@ $page-colors: (
           }
         }
       }
+
       &.recent-joined-table {
         thead {
           tr {
@@ -850,29 +833,76 @@ $page-colors: (
                 max-width: 100px;
                 width: 100px;
               }
+
               &:nth-child(6) {
                 min-width: 250px;
               }
             }
           }
         }
+
         tbody {
           tr {
             td {
+
+              // span{
+              //   body.dark & {
+              //     color: rgba(var(--white), 0.7) !important;
+              //   }
+              //   &.text-success{
+              //     body.dark & {
+              //       color: rgba(var(--bs-success-rgb),var(--bs-text-opacity))!important ;
+              //     }
+              //   }
+              //   &.text-danger{
+              //     body.dark & {
+              //       color: rgba(var(--bs-danger-rgb),var(--bs-text-opacity))!important ;
+              //     }
+              //   }
+              //   &.text-warning{
+              //     body.dark & {
+              //       color: rgba(var(--bs-warning-rgb),var(--bs-text-opacity))!important ;
+              //     }
+              //   }
+              // }
               &:nth-child(2) {
                 min-width: 80px;
                 max-width: 100px;
                 width: 100px;
               }
+
               &:nth-child(3) {
                 h6 {
                   font-size: 14px;
+
+                  body.dark & {
+                    color: rgba(var(--white), 1);
+                  }
+                }
+
+                small {
+                  body.dark & {
+                    color: rgba(var(--white), 0.7) !important;
+                  }
                 }
               }
+
               &:nth-child(4) {
                 span {
                   line-height: unset !important;
                   font-size: 14px;
+
+                  body.dark & {
+                    color: rgba(var(--white), 0.7) !important;
+                  }
+                }
+              }
+
+              &:nth-child(6) {
+                span {
+                  body.dark & {
+                    color: rgba(var(--white), 0.7) !important;
+                  }
                 }
               }
             }
@@ -885,7 +915,7 @@ $page-colors: (
 
 .card {
   .card-header {
-    > .d-flex {
+    >.d-flex {
       flex-direction: column !important;
       align-items: start !important;
     }
@@ -924,7 +954,7 @@ $page-colors: (
     height: 0;
 
     &:checked {
-      ~ .slider {
+      ~.slider {
         &::before {
           left: 11px;
         }
@@ -957,7 +987,7 @@ $page-colors: (
     }
   }
 
-  input:checked + .slider {
+  input:checked+.slider {
     background-color: rgba(var(--primary-color), 1);
     border-color: rgba(var(--primary-color), 1);
 
@@ -1241,6 +1271,7 @@ $page-colors: (
       }
     }
   }
+
   .user-info {
     &.img-50 {
       height: calc(35px + (50 - 35) * ((100vw - 320px) / (1920 - 320))) !important;
@@ -1260,11 +1291,12 @@ $page-colors: (
         }
       }
     }
-    tbody{
-      tr{
-        td{
-          &:nth-child(2){
-            h5{
+
+    tbody {
+      tr {
+        td {
+          &:nth-child(2) {
+            h5 {
               max-width: 650px;
               text-wrap: wrap;
             }
@@ -1275,6 +1307,7 @@ $page-colors: (
   }
 
   .btn-outline-primary {
+
     &:hover,
     &:focus {
       .editor-svg-hw {
@@ -1608,7 +1641,7 @@ li {
     .modal-body {
       padding: 16px;
 
-      > div {
+      >div {
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -1652,8 +1685,7 @@ li {
 
     input {
       width: calc(220px + (336 - 220) * ((100vw - 320px) / (1920 - 320))) !important;
-      padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320)))
-        calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
+      padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320))) calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
     }
 
     .form-icon {
@@ -1715,6 +1747,7 @@ li {
 }
 
 .login-form {
+
   .login-input,
   .position-relative {
     position: relative;
@@ -1872,7 +1905,7 @@ li {
 
     &::before {
       font-family: variables.$dm-Sans-font;
-      font-size: 16px;
+      font-size: calc(15px + (16 - 15) * ((100vw - 320px) / (1920 - 320)));
       font-style: normal;
       color: rgba(var(--subtitle-color), 1);
     }
@@ -2661,6 +2694,7 @@ li {
   }
 
   .react-datepicker__dropdown-container {
+
     .react-datepicker__month-dropdown,
     .react-datepicker__year-dropdown {
       max-height: 150px;
@@ -2709,9 +2743,9 @@ li {
 
 .form-actions {
   margin-top: calc(20px + (32 - 20) * ((100vw - 320px) / (1920 - 320)));
+
   button {
-    padding: calc(3px + (6 - 3) * ((100vw - 320px) / (1920 - 320)))
-      calc(12px + (24 - 12) * ((100vw - 320px) / (1920 - 320)));
+    padding: calc(3px + (6 - 3) * ((100vw - 320px) / (1920 - 320))) calc(12px + (24 - 12) * ((100vw - 320px) / (1920 - 320)));
   }
 
   .set-reminder-btn {
@@ -2825,8 +2859,8 @@ li {
 }
 
 .end-call-btn {
-  width: 50px;
-  height: 50px;
+  width: calc(45px + (50 - 45) * ((100vw - 320px) / (1920 - 320)));
+  height: calc(45px + (50 - 45) * ((100vw - 320px) / (1920 - 320)));
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -2915,7 +2949,7 @@ li {
       transition: all 0.4s ease-in-out;
 
       body.dark & {
-        border: none;
+        border: 1px solid transparent;
       }
 
       &:hover {
@@ -2957,6 +2991,7 @@ li {
     transition: 0.15s ease-in-out;
     vertical-align: middle;
     cursor: pointer;
+    filter: unset;
 
     &::before {
       content: '';

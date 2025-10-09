@@ -47,7 +47,7 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
         {({ values, errors, touched, submitForm }) => (
           <Form>
             <div className="profile-avatar-section d-flex align-items-start mt-3">
-              <div className="avatar-upload-container position-relative me-3">
+              <div className="avatar-upload-container me-sm-3 me-0 mb-sm-0 mb-3">
                 <div className="profile-avatar">
                   {hasAvatar ? (
                     <Image src={avatarPreview!} alt="Profile" className="rounded-circle" />

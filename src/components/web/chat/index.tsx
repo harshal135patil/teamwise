@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { queries, mutations } from '../../../api'
+import { mutations, queries } from '../../../api'
+import { SvgIcon } from '../../../shared/icons'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import {
   clearTargetMessageId,
@@ -11,12 +12,11 @@ import { updateDndState } from '../../../store/slices/teamSlice'
 import { Message, ReplyMessage } from '../../../types/common'
 import { mergeAndGroupMessages, mergeMessagesFromPages } from '../utils/custom-functions'
 import ChatArea from './chat-area'
+import NoSelectedChat from './chat-area/NoSelectedChat'
 import ChatHeader from './chat-header'
-import MessageInput from './message-input'
+import NewMessageInput from './message-input/new-message'
 import DragDropWrapper from './widgets/DragDropWrapper'
-import NoSelectedChat from './widgets/NoSelectedChat'
 import RestrictChatWrapper from './widgets/RestrictChatWrapper'
-import { SvgIcon } from '../../../shared/icons'
 
 const ChatSection = () => {
   const { data: conversationsData } = queries.useGetConversations()
@@ -136,13 +136,15 @@ const ChatSection = () => {
     <div
       className={`messenger-right ${!sidebarToggle ? 'close-sidebar-messenger' : 'open-sidebar-messenger'} ${isFileModalOpen ? 'modal-open' : ''}`}
     >
-      {userTeamData?.do_not_disturb && <div className='donotdisturb'>
-        <SvgIcon className='common-svg-hw' iconId='dnd'/>
-        <span>
-        You are on DND 
-          </span>
-          <button type="button" className="btn btn-outline-danger" onClick={handleTurnOffDnd}>turn off</button>
-          </div>}
+      {userTeamData?.do_not_disturb && (
+        <div className="donotdisturb">
+          <SvgIcon className="common-svg-hw" iconId="dnd" />
+          <span>You are on DND</span>
+          <button type="button" className="btn btn-outline-danger" onClick={handleTurnOffDnd}>
+            turn off
+          </button>
+        </div>
+      )}
       <ChatHeader />
       <ChatArea
         onEdit={handleEdit}
@@ -157,7 +159,7 @@ const ChatSection = () => {
         scrollToBottomRef={scrollToBottomRef}
       />
       <RestrictChatWrapper selectedChat={selectedChat}>
-        <MessageInput
+        <NewMessageInput
           editingMessage={editingMessage}
           onCancelEdit={handleCancelEdit}
           replyingTo={replyingTo}

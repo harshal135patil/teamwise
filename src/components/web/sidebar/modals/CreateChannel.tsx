@@ -87,7 +87,6 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
             <Form className="row g-3">
               <Col xs={12}>
                 <TextInput
-                  // formGroupClass="margin-b-15"
                   layout="vertical"
                   label="Channel Name"
                   name="name"
@@ -99,7 +98,6 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
 
               <Col xs={12}>
                 <TextInput
-                  // formGroupClass="margin-b-30"
                   layout="vertical"
                   label="Description"
                   name="description"
@@ -120,16 +118,12 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
                   includeChannels={false}
                   excludeIds={[authUserId]}
                   value={values.members}
-                  // value={memberOptions.filter((opt) =>
-                  //   values.members?.includes(Number(opt.value))
-                  // )}
                   onSelectionChange={(selectedOptions) => {
                     const selectedMembers = Array.isArray(selectedOptions) ? selectedOptions : []
                     setFieldValue('members', selectedMembers)
                   }}
                   touched={touched.members}
                   error={errors.members}
-                  // formGroupClass="margin-b-30"
                   noWrapper={false}
                 />
               </Col>

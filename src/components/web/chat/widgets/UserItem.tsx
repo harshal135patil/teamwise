@@ -8,7 +8,6 @@ const UserItem = memo(
   ({
     chat,
     onSelect,
-    // last_active,
     hideDot,
   }: {
     chat: ChatItem

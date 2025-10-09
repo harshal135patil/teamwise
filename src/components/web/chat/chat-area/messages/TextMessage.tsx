@@ -3,11 +3,9 @@ import { MessageTypeProps } from '../../../../../types/common'
 import Renderer from '../../widgets/Renderer'
 
 const TextMessage: FC<MessageTypeProps> = memo((props) => {
-  const { message, hideIcon } = props
+  const { message, hideIcon, findMessageById } = props
 
-  return (
-    <Renderer value={message.content} message={message} hideIcon={hideIcon} />
-  )
+  return <Renderer value={message.content} message={message} hideIcon={hideIcon} findMessageById={findMessageById} />
 })
 
 export default TextMessage

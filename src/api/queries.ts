@@ -4,8 +4,10 @@ import {
   AccountResponse,
   ChannelResponse,
   CustomFieldListResponse,
+  FAQListResponse,
   FindChannelResponse,
   FindTeamResponse,
+  PageListResponse,
   Params,
   Reminder,
   ReminderApiResponse,
@@ -20,6 +22,10 @@ import get from './get'
 import { useApiGet } from './hooks'
 
 const queries = {
+  useGetFaqs: (params: Params) =>
+    useApiGet<FAQListResponse>([KEYS.ALL_FAQS, params], () => get(URL_KEYS.FAQ.GetAllFaqs, params)),
+  useGetPages: (params: Params) =>
+    useApiGet<PageListResponse>([KEYS.ALL_PAGES, params], () => get(URL_KEYS.Page.GetAllPages, params)),
   useGetTeamList: () =>
     useApiGet<TeamListResponse>([KEYS.GET_TEAM], () => get(URL_KEYS.Team.TeamList), { enabled: false }),
 
@@ -182,7 +188,6 @@ const queries = {
           offset: pageParam,
         })
 
-        // Extract pagination data from the backend response
         const pagination = response?.pagination || {}
         const currentOffset = pagination.offset || pageParam
         const limit = pagination.limit || searchParams?.limit || 20

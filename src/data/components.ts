@@ -149,7 +149,7 @@ export const populateStats = (data: DashboardResponse['data'] | undefined): Stat
       {
         icon: '../assets/svg/widget-5.svg',
         count: data.counts.totalOnlineUsers || 0,
-        label: ' Online Users.........',
+        label: ' Online Users..',
         trendValue: data.counts.totalOnlineUsersGrowth ? parseFloat(data.counts.totalOnlineUsersGrowth) : 0,
         isIncrease: data.counts.totalOnlineUsersGrowth ? parseFloat(data.counts.totalOnlineUsersGrowth) >= 0 : false,
       },
@@ -158,7 +158,7 @@ export const populateStats = (data: DashboardResponse['data'] | undefined): Stat
       {
         icon: '../assets/svg/widget-6.svg',
         count: data.counts.totalChats || 0,
-        label: 'Total Chats+++++++++',
+        label: 'Total Chats++',
         trendValue: data.counts.totalChatsGrowth ? parseFloat(data.counts.totalChatsGrowth) : 0,
         isIncrease: data.counts.totalChatsGrowth ? parseFloat(data.counts.totalChatsGrowth) >= 0 : false,
       },
@@ -213,7 +213,7 @@ export const messageTypeDistributionOptions: ApexOptions = {
             fontFamily: 'Rubik, sans-serif',
             fontWeight: 500,
             color: '#495057',
-            formatter: () => '0', // Default value, will be updated dynamically
+            formatter: () => '0', 
             label: 'Total',
           },
         },
@@ -236,30 +236,85 @@ export const messageTypeDistributionOptions: ApexOptions = {
   colors: ['#547df4', '#f7a85d', '#1cae7f', '#ff6384', '#36a2eb', '#ffcd56', '#4bc0c0', '#9966ff'],
   responsive: [
     {
-      breakpoint: 1425,
-      options: {
-        chart: {
-          height: 270,
-        },
-      },
-    },
-    {
       breakpoint: 1400,
       options: {
         chart: {
-          height: 320,
+          height: 280,
         },
       },
     },
     {
-      breakpoint: 480,
+      breakpoint: 1200,
       options: {
         chart: {
-          height: 250,
+          height: 260,
         },
       },
     },
-  ],
+    {
+      breakpoint: 992,
+      options: {
+        chart: {
+          height: 240,
+        },
+        plotOptions: {
+          pie: {
+            donut: {
+              size: '60%',
+            },
+          },
+        },
+      },
+    },
+    {
+      breakpoint: 768,
+      options: {
+        chart: {
+          height: 220,
+        },
+        legend: {
+          fontSize: '12px',
+        },
+        plotOptions: {
+          pie: {
+            donut: {
+              size: '58%',
+            },
+          },
+        },
+      },
+    },
+    {
+      breakpoint: 576,
+      options: {
+        chart: {
+          height: 200,
+        },
+        plotOptions: {
+          pie: {
+            donut: {
+              size: '55%',
+            },
+          },
+        },
+      },
+    },
+    {
+      breakpoint: 400,
+      options: {
+        chart: {
+          height: 180,
+        },
+        plotOptions: {
+          pie: {
+            donut: {
+              size: '50%',
+            },
+          },
+        },
+      },
+    },
+  ],  
 }
 
 export const monthlyTargetData: ApexOptions = {
@@ -440,6 +495,63 @@ export const getActiveUsersChartOptions = (categories: string[], values: number[
         },
       },
     },
+    responsive: [
+      {
+        breakpoint: 1200,
+        options: {
+          chart: {
+            height: 320,
+          },
+        },
+      },
+      {
+        breakpoint: 992,
+        options: {
+          chart: {
+            height: 300,
+          },
+          plotOptions: {
+            bar: {
+              columnWidth: '55%',
+            },
+          },
+        },
+      },
+      {
+        breakpoint: 768,
+        options: {
+          chart: {
+            height: 260,
+          },
+          plotOptions: {
+            bar: {
+              columnWidth: '60%',
+            },
+          },
+          xaxis: {
+            labels: {
+              style: {
+                fontSize: '10px',
+              },
+            },
+          },
+        },
+      },
+      {
+        breakpoint: 576,
+        options: {
+          chart: {
+            height: 220,
+          },
+          plotOptions: {
+            bar: {
+              columnWidth: '65%',
+            },
+          },
+        },
+      },
+    ],
+    
   }
 }
 
@@ -513,11 +625,113 @@ export const getGrowthMemberChartOptions = (categories: string[], values: number
         },
       },
     },
+    responsive: [
+      {
+        breakpoint: 1200,
+        options: {
+          chart: {
+            height: 280,
+          },
+        },
+      },
+      {
+        breakpoint: 992,
+        options: {
+          chart: {
+            height: 260,
+          },
+          stroke: {
+            width: 2.5,
+          },
+        },
+      },
+      {
+        breakpoint: 768,
+        options: {
+          chart: {
+            height: 230,
+          },
+          xaxis: {
+            labels: {
+              style: {
+                fontSize: '10px',
+              },
+            },
+          },
+        },
+      },
+      {
+        breakpoint: 576,
+        options: {
+          chart: {
+            height: 200,
+          },
+          stroke: {
+            width: 2,
+          },
+        },
+      },
+    ],
+    
   }
 }
 
 export const allMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
+
+// export const FileTypes = {
+//   image: {
+//     mime: ['image/'],
+//     extensions: 'image/*',
+//   },
+//   video: {
+//     mime: ['video/'],
+//     extensions: 'video/*',
+//   },
+//   audio: {
+//     mime: ['audio/'],
+//     extensions: 'audio/*',
+//   },
+//   pdf: {
+//     mime: ['application/pdf'],
+//     extensions: '.pdf',
+//   },
+//   document: {
+//     mime: [
+//       'application/msword',
+//       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+//       'text/plain',
+//     ],
+//     extensions: '.doc,.docx,.txt',
+//   },
+//   spreadsheet: {
+//     mime: ['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv'],
+//     extensions: '.xls,.xlsx,.csv',
+//   },
+//   presentation: {
+//     mime: [
+//       'application/vnd.ms-powerpoint',
+//       'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+//     ],
+//     extensions: '.ppt,.pptx',
+//   },
+//   json: {
+//     mime: ['application/json'],
+//     extensions: '.json',
+//   },
+//   // direct extensions mapping
+//   '.png': { mime: ['image/png'], extensions: '.png' },
+//   '.jpg': { mime: ['image/jpeg'], extensions: '.jpg' },
+//   '.jpeg': { mime: ['image/jpeg'], extensions: '.jpeg' },
+//   '.gif': { mime: ['image/gif'], extensions: '.gif' },
+//   '.svg': { mime: ['image/svg+xml'], extensions: '.svg' },
+//   '.webp': { mime: ['image/webp'], extensions: '.webp' },
+//   '.bmp': { mime: ['image/bmp'], extensions: '.bmp' },
+//   '.csv': { mime: ['text/csv'], extensions: '.csv' },
+//   '.zip': { mime: ['application/zip', 'application/x-zip-compressed'], extensions: '.zip' },
+//   '.mp4': { mime: ['video/mp4'], extensions: '.mp4' },
+//   '.mp3': { mime: ['audio/mpeg'], extensions: '.mp3' },
+// }
 
 export const FileTypes = {
   image: {
@@ -533,7 +747,7 @@ export const FileTypes = {
     extensions: 'audio/*',
   },
   pdf: {
-    mime: ['application/pdf'],
+    mime: ['application/pdf', 'application/x-pdf'],
     extensions: '.pdf',
   },
   document: {
@@ -545,7 +759,11 @@ export const FileTypes = {
     extensions: '.doc,.docx,.txt',
   },
   spreadsheet: {
-    mime: ['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv'],
+    mime: [
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'text/csv',
+    ],
     extensions: '.xls,.xlsx,.csv',
   },
   presentation: {
@@ -559,7 +777,17 @@ export const FileTypes = {
     mime: ['application/json'],
     extensions: '.json',
   },
-  // direct extensions mapping
+  archive: {
+    mime: [
+      'application/zip',
+      'application/x-zip-compressed',
+      'application/x-rar-compressed',
+      'application/x-7z-compressed',
+    ],
+    extensions: '.zip,.rar,.7z',
+  },
+
+  // Direct extensions mapping
   '.png': { mime: ['image/png'], extensions: '.png' },
   '.jpg': { mime: ['image/jpeg'], extensions: '.jpg' },
   '.jpeg': { mime: ['image/jpeg'], extensions: '.jpeg' },
@@ -568,7 +796,21 @@ export const FileTypes = {
   '.webp': { mime: ['image/webp'], extensions: '.webp' },
   '.bmp': { mime: ['image/bmp'], extensions: '.bmp' },
   '.csv': { mime: ['text/csv'], extensions: '.csv' },
+
   '.zip': { mime: ['application/zip', 'application/x-zip-compressed'], extensions: '.zip' },
+  '.rar': { mime: ['application/x-rar-compressed'], extensions: '.rar' },
+  '.7z': { mime: ['application/x-7z-compressed'], extensions: '.7z' },
+
   '.mp4': { mime: ['video/mp4'], extensions: '.mp4' },
-  '.mp3': { mime: ['audio/mpeg'], extensions: '.mp3' },
+  '.webm': { mime: ['video/webm', 'audio/webm'], extensions: '.webm' },
+  '.avi': { mime: ['video/avi'], extensions: '.avi' },
+  '.mov': { mime: ['video/mov'], extensions: '.mov' },
+  '.wmv': { mime: ['video/wmv'], extensions: '.wmv' },
+  '.mkv': { mime: ['video/mkv'], extensions: '.mkv' },
+
+  '.mp3': { mime: ['audio/mpeg', 'audio/mp3'], extensions: '.mp3' },
+  '.wav': { mime: ['audio/wav'], extensions: '.wav' },
+  '.ogg': { mime: ['audio/ogg'], extensions: '.ogg' },
+  '.m4a': { mime: ['audio/m4a'], extensions: '.m4a' },
 }
+

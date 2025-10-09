@@ -35,7 +35,6 @@ const MessageRenderer: FC<MessageRendererProps> = memo(
           )
 
         case MessageType.System:
-          // Handle system message grouping
           if (sectionMessages) {
             const isFirstInGroup = isFirstInSystemMessageGroup(sectionMessages, msgIndex)
             const consecutiveMessages = getConsecutiveSystemMessages(sectionMessages, msgIndex)
@@ -52,7 +51,6 @@ const MessageRenderer: FC<MessageRendererProps> = memo(
             )
           }
 
-          // Fallback to single system message
           return <SystemMessage message={message} />
 
         case MessageType.Reminder:
@@ -105,7 +103,6 @@ const MessageRenderer: FC<MessageRendererProps> = memo(
           )
 
         default:
-          console.warn('Unknown message type:', message.message_type, message)
           return (
             <li className="unknown-message-container">
               <div className="message-unknown">
@@ -118,7 +115,7 @@ const MessageRenderer: FC<MessageRendererProps> = memo(
       console.error('Error rendering message:', error, message)
       return (
         <li className="error-message-container">
-          <div className="error-message">⚠️ Error displaying message</div>
+          <div className="error-message">Error displaying message</div>
         </li>
       )
     }

@@ -11,13 +11,6 @@ const Shortcuts = () => {
     { keys: 'Ctrl + e', label: 'Focus On Message Editor' },
     { keys: 'Ctrl + f', label: 'Search In Chat Messages' },
     { keys: 'Ctrl + Shift + F', label: 'Global Message Search' },
-    // { keys: 'Alt + ↓', label: 'Cycle through open chat tabs (downward)' },
-    // { keys: 'Ctrl + D', label: 'Recent Chats and Directory' },
-    // { keys: 'Ctrl + .', label: 'Toggle Right Sidebar' },
-    // { keys: 'Esc', label: 'Close current chat tab' },
-    // { keys: 'Shift + Esc', label: 'Reopen last closed chat tab' },
-    // { keys: 'Ctrl + E', label: 'Move focus to message editor' },
-    // { keys: 'Ctrl + /', label: 'Show this list' },
   ]
 
   return (

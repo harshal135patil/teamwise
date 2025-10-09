@@ -4,7 +4,7 @@ import { mutations, queries } from '../../../../api'
 import { SolidButton } from '../../../../shared/button'
 import { SvgIcon } from '../../../../shared/icons'
 import { ConfirmModal } from '../../../../shared/modal'
-import CreateReminder from './CreateReminder'
+import CreateReminder from './create-reminder'
 
 const Reminders = () => {
   const [reminderState, setReminderState] = useState('reminder')
@@ -75,7 +75,6 @@ const Reminders = () => {
       return `User ${reminder.recipient_id}`
     }
 
-    // Fallback for self-reminders or unknown type
     return 'Remind Me'
   }
 

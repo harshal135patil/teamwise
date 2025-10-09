@@ -150,7 +150,7 @@ const ChatInformation = ({ setDetailModal }: any) => {
           triggerType="click"
           placement="bottom"
           trigger={
-            <div className="user-info avatar-container clickable">
+            <div className="user-info avatar-container">
               <div className="user-profile">
                 <div className="position-relative">
                   <ChatAvatar data={selectedChat} name={selectedChat} customClass="avatar" />

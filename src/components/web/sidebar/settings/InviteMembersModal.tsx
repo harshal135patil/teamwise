@@ -5,16 +5,11 @@ import { FormGroup, InputGroup } from 'reactstrap'
 import * as Yup from 'yup'
 import { mutations } from '../../../../api'
 import { strictMailSchema } from '../../../../utils/validation-schemas'
-import { InviteTeamFormValues } from '../../../../types'
+import { InviteMembersModalProps, InviteTeamFormValues } from '../../../../types'
 import { SimpleModal } from '../../../../shared/modal'
 import { TextInput } from '../../../../shared/form-fields'
 import { SolidButton } from '../../../../shared/button'
 import { SvgIcon } from '../../../../shared/icons'
-
-interface InviteMembersModalProps {
-  isOpen: boolean
-  toggle: () => void
-}
 
 const InviteMembersModal = ({ isOpen, toggle }: InviteMembersModalProps) => {
   const { mutate, isPending } = mutations.useInviteTeamMembers()

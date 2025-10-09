@@ -65,7 +65,7 @@ export interface ExtendedChatAreaProps extends ChatAreaProps {
   scrollToBottomRef?: RefObject<() => void>
 }
 
-export interface MessageInfoModalProps {
+export interface MessageReadByModalProps {
   isOpen: boolean
   onClose: () => void
   selectedChat: any
@@ -111,6 +111,7 @@ export interface MessageTypeProps {
   allMessages?: Message[]
   hideIcon?: boolean
   allChatMessages?: any[]
+  findMessageById?: (messageId: string | number) => Message | null
 }
 
 export interface DeletedChannelPayload {
@@ -175,7 +176,9 @@ export interface DashboardResponse {
       totalChatsGrowth?: string
       fileSharedGrowth?: string
       mediaSharedGrowth?: string
-      mediaShared?: string
+      mediaShared?: number
+      totalCalls?: number
+      totalCallsGrowth: string
     }
   }
 }

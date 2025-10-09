@@ -1,15 +1,5 @@
 import { Nav, NavItem, NavLink } from 'reactstrap'
-
-interface TabItem {
-  id: string
-  label: string
-}
-
-interface DirectoryTabsProps {
-  activeTab: string
-  onTabChange: (tabId: string) => void
-  tabItems: TabItem[]
-}
+import { DirectoryTabsProps } from '../../../../types'
 
 const DirectoryTabs = ({ activeTab, onTabChange, tabItems }: DirectoryTabsProps) => {
   return (

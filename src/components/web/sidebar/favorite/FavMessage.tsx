@@ -2,16 +2,12 @@ import { format } from 'date-fns'
 import { FC } from 'react'
 import { mutations } from '../../../../api'
 import { SvgIcon } from '../../../../shared/icons'
-import { Message } from '../../../../types/common'
+import ChatAvatar from '../../../../shared/image/ChatAvatar'
+import { FavMessageProps } from '../../../../types'
 import { SenderName } from '../../chat/chat-area/message-sender-info'
 import PinFavRenderer from '../../chat/chat-area/messages/PinFavRenderer'
-import ChatAvatar from '../../../../shared/image/ChatAvatar'
 
-interface FavMessageProps {
-  message: Message
-}
-
-const FavMessage: FC<FavMessageProps> = ({ message }) => {
+const FavMessage: FC<FavMessageProps> = ({ selectedFavMessages, message }) => {
   const { mutate: favoriteMessage } = mutations.useFavoriteMessage()
   const { mutate: unfavoriteMessage } = mutations.useUnfavoriteMessage()
 
@@ -27,12 +23,12 @@ const FavMessage: FC<FavMessageProps> = ({ message }) => {
 
   return (
     <div className="fw-medium">
-      <div className='fav-aligns'>
-        <div className='profile-aligns'>
+      <div className="fav-aligns">
+        <div className="profile-aligns">
           <ChatAvatar data={message?.sender} name={message?.sender} customClass="avtar-md" />
           <SenderName message={message} />
         </div>
-        <div className='time-aligns'>
+        <div className="time-aligns">
           <span className="chat-time">{format(new Date(message?.created_at), 'HH:mm')}</span>
           <SvgIcon
             className={`common-svg-hw-btn ${message?.isFavorite ? 'star-svg' : ''}`}
@@ -41,7 +37,7 @@ const FavMessage: FC<FavMessageProps> = ({ message }) => {
           />
         </div>
       </div>
-      <PinFavRenderer message={message} />
+      <PinFavRenderer message={message} allChatMessages={selectedFavMessages} />
     </div>
   )
 }

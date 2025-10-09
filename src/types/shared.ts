@@ -729,3 +729,21 @@ export interface TagInputProps {
   formGroupClass?: string
   labelClass?: string
 }
+
+export interface GalleryMedia {
+  src: string
+  alt: string
+  messageId?: string
+  fileName?: string
+  type?: 'image' | 'video'
+  fileType?: string
+  originalFile?: any
+}
+
+export interface MediaGalleryProps {
+  media: GalleryMedia[]
+  initialIndex?: number
+  onClose: () => void
+  onSlideChange?: (index: number) => void
+  className?: string
+}

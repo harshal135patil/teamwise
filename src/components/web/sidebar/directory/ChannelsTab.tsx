@@ -30,8 +30,6 @@ const ChannelsTab = ({
     }
   }
 
-  console.log('filteredChannels ::', filteredChannels)
-
   return (
     <div className="channels">
       <div className="input-aligns">

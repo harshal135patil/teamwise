@@ -3,10 +3,10 @@ import { FC, useState } from 'react'
 import { ChatType, ImageBaseUrl, ImagePath, UserAvailabilityStatus } from '../../../../../constants'
 import { SolidButton } from '../../../../../shared/button/SolidButton'
 import ChatAvatar from '../../../../../shared/image/ChatAvatar'
-import { GalleryMedia, ImageGallery } from '../../../../../shared/swiper'
+import { ImageGallery } from '../../../../../shared/swiper'
 import { useAppDispatch, useAppSelector } from '../../../../../store/hooks'
 import { addNewChat, selectChat } from '../../../../../store/slices/chatSlice'
-import { ExtendedChatItem, UserChatPopoverProps } from '../../../../../types'
+import { ExtendedChatItem, GalleryMedia, UserChatPopoverProps } from '../../../../../types'
 
 const UserChatPopover: FC<UserChatPopoverProps> = ({ message }) => {
   const { userStatus } = useAppSelector((store) => store.userStatus)

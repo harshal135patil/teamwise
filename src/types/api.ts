@@ -48,6 +48,48 @@ export interface CustomField {
   updated_at: string
 }
 
+export type PageStatus = 'active' | 'deactive'
+
+export interface SingleFAQ {
+  id: number
+  question: string
+  answer: string
+  status: PageStatus
+  created_at: string
+  updated_at: string
+}
+
+export interface FAQListResponse {
+  message: string
+  data: {
+    total: number
+    page: number
+    limit: number
+    faqs: SingleFAQ[]
+  }
+}
+
+export interface SinglePage {
+  id: number
+  title: string
+  slug: string
+  content: string
+  status: PageStatus
+  created_at: string
+  updated_at: string
+  created_by: number
+}
+
+export interface PageListResponse {
+  message: string
+  data: {
+    total: number
+    page: number
+    limit: number
+    pages: SinglePage[]
+  }
+}
+
 export interface TeamListResponse {
   teams: Team[]
 }
@@ -330,7 +372,7 @@ export interface MessagePayload {
   channel_id: number | null
   recipient_id: number | null
   content: string
-  message_type: 'text' | 'image' | 'video' | 'file' | string 
+  message_type: 'text' | 'image' | 'video' | 'file' | string
   file_url: string | null
   file_type: string | null
   metadata: Record<string, any> | null

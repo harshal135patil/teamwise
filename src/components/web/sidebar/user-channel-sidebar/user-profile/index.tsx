@@ -74,25 +74,25 @@ const UserProfile = () => {
               <SvgIcon iconId="logo-messenger" className="menu-icon" />
             </div>
             <div className="position-relative d-md-block d-none">
-              <ChatAvatar data={team} name={team} customClass="avatar" />
-              <span className="status-dot online" />
+              <div className="my-profile">
+                <div className="position-relative d-md-block d-none">
+                  <ChatAvatar data={user} name={user} customClass="avatar" />
+                  <span className="status-dot online" />
+                </div>
+              </div>
             </div>
             <Dropdown isOpen={dropdownOpen} toggle={toggle} className="text-group">
               <DropdownToggle tag="div">
                 <div className="name">
-                  {team?.name}
+                  {user?.name}
                   <SvgIcon iconId="drop-down-menu" className="dropdown-icon" />
                 </div>
               </DropdownToggle>
               <DropdownMenu className="team-dropdown">
-                <div className="my-profile">
-                  <div className="position-relative d-md-block d-none">
-                    <ChatAvatar data={user} name={user} customClass="avatar" />
-                    <span className="status-dot online" />
-                  </div>
-                  <div className="profile-info">
-                    <div className="name">{user?.name}</div>
-                  </div>
+                <span className="team-divider">Current Team: </span>
+                <div className="profile-info">
+                <ChatAvatar data={team} name={team} customClass="avatar" /> 
+                  <div className="name">{team?.name}</div>
                 </div>
                 <span className="team-divider">All Teams: </span>
                 {data?.teams?.map((team: Team) => (

@@ -5,7 +5,7 @@ import {  ChatType } from '../../../../constants'
 import { SvgIcon } from '../../../../shared/icons'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { unmuteChat } from '../../../../store/slices/chatSlice'
-import MuteChatModal from '../modals/MuteChatModal'
+import MuteChatModal from '../modals/MuteChat'
 
 const Mute = () => {
   const { t } = useTranslation()
@@ -44,7 +44,7 @@ const Mute = () => {
           onClick={selectedChat.is_muted ? handleUnmuteClick : handleMuteClick}
           title={selectedChat.is_muted ? t('unmute_chat') : t('mute_chat')}
         >
-          <SvgIcon className="fill-none" iconId={selectedChat.is_muted ? 'unmute' : 'mute-chat'} />
+          <SvgIcon className={selectedChat.is_muted ? 'fill-none' : ''} iconId={selectedChat.is_muted ? 'unmute' : 'mute-chat'} />
         </button>
       )}
       <MuteChatModal

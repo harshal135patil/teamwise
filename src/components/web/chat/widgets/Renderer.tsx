@@ -5,8 +5,9 @@ import { MessageType } from '../../../../constants'
 import { useAppSelector } from '../../../../store/hooks'
 import { RendererProps } from '../../../../types'
 import { SvgIcon } from '../../../../shared/icons'
+import MessageReactions from '../chat-area/message-reactions'
 
-const Renderer = memo(({ value, mentions = [], message, hideIcon = false }: RendererProps) => {
+const Renderer = memo(({ value, mentions = [], message, hideIcon = false, findMessageById }: RendererProps) => {
   const [isEmpty, setIsEmpty] = useState(false)
   const [isEmojiOnly, setIsEmojiOnly] = useState(false)
   const rendererRef = useRef<HTMLDivElement>(null)
@@ -25,17 +26,14 @@ const Renderer = memo(({ value, mentions = [], message, hideIcon = false }: Rend
     [message?.isEdited, message?.created_at, message?.updated_at],
   )
 
-  // Helper: Return true if the value is exactly one emoji grapheme
   const isSingleEmoji = useCallback((text: string): boolean => {
     if (!text || text.trim().length === 0) return false
     const cleanText = text.replace(/\s+/g, '')
 
-    // Robust emoji regex, limited to emoji blocks
     const emojiRegex =
       /^([\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F1E0}-\u{1F1FF}\u{1F900}-\u{1F9FF}\u{1F018}-\u{1F270}\u{238C}\u{2194}-\u{2199}\u{21A9}-\u{21AA}\u{231A}-\u{231B}\u{2328}\u{23CF}\u{23E9}-\u{23F3}\u{23F8}-\u{23FA}\u{24C2}\u{25AA}-\u{25AB}\u{25B6}\u{25C0}\u{25FB}-\u{25FE}\u{2934}-\u{2935}\u{2B05}-\u{2B07}\u{2B1B}-\u{2B1C}\u{2B50}\u{2B55}\u{3030}\u{303D}\u{3297}\u{3299}\u{FE0F}\u{200D}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F004}\u{1F0CF}\u{1F170}-\u{1F251}\u{1F1E6}-\u{1F1FF}\u{1FA70}-\u{1FAFF}\u{1F780}-\u{1F7FF}\u{1F3FB}-\u{1F3FF}]+)$/u
     if (!emojiRegex.test(cleanText)) return false
 
-    // Use grapheme segmentation for accuracy
     let graphemes: string[] = []
     // @ts-ignore
     if (typeof Intl?.Segmenter === 'function') {
@@ -79,7 +77,6 @@ const Renderer = memo(({ value, mentions = [], message, hideIcon = false }: Rend
         if (textContent.length > 0 || hasMentions) {
           let html = quill.root.innerHTML
 
-          // Enhanced URL detection and formatting
           html = formatUrls(html)
 
           if (user?.id) {
@@ -159,13 +156,13 @@ const Renderer = memo(({ value, mentions = [], message, hideIcon = false }: Rend
   return (
     <div className={`message-sub-title ${isEmojiOnly ? 'emoji-only-message' : ''}`}>
       <div ref={rendererRef} className={`message-content${needsClamp && !expanded ? ' message-clamped' : ''}`}></div>
-      <div className="w-100 justify-content-between">
+      <div className="w-100 justify-content-between timer-box">
         {needsClamp && (
           <span style={{ cursor: 'pointer', marginRight: 8 }} onClick={() => setExpanded((e) => !e)}>
             {expanded ? 'Read less' : 'Read more'}
           </span>
         )}
-        <div className='chat-pinned-box'>
+        <div className="chat-pinned-box">
           {message?.isPinned && !hideIcon && (
             <div className="chat-content-pinned">
               <SvgIcon iconId="pin-1" className="common-svg-hw-btn" />
@@ -176,12 +173,15 @@ const Renderer = memo(({ value, mentions = [], message, hideIcon = false }: Rend
           )}
           {!hideIcon && <span className="visible-chat-time">{msgTime}</span>}
         </div>
+        {message && message?.reactions?.length > 0 && <MessageReactions message={message} findMessageById={findMessageById} />}
       </div>
+      {message && message?.reactions?.length > 0 && (
+        <MessageReactions message={message} findMessageById={findMessageById} />
+      )}
     </div>
   )
 })
 
-// Add this helper function
 const formatUrls = (html: string): string => {
   const urlRegex = /(https?:\/\/[^\s<>"]+)/gi
   return html.replace(urlRegex, (url) => {
