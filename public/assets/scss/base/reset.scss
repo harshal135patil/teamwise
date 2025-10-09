@@ -999,7 +999,8 @@ input {
 
 /*======= Font-color css starts  ======= */
 
-$theme-colors: (primary: variables.$primary-color,
+$theme-colors: (
+  primary: variables.$primary-color,
   secondary: variables.$secondary-color,
   danger: variables.$danger-color,
 );
@@ -10065,6 +10066,40 @@ $btn-color in ((primary, variables.$primary-color),
       font-size: calc(10px + (40 - 30) * ((100vw - 320px) / (1920 - 320)));
       cursor: pointer;
     }
+
+    .dropdown {
+      display: flex;
+      align-items: center;
+
+      .common-svg-hw-btn {
+        height: 18px;
+        width: 18px;
+        fill: rgba(var(--white), 1);
+      }
+
+      .dropdown-toggle::after {
+        display: none; // hide caret if you want only the icon
+      }
+
+      .dropdown-menu {
+        min-width: 180px;
+        padding: 0px;
+
+        .dropdown-item {
+          padding-block: 8px;
+
+          &.dropdown-item.active {
+            background-color: rgba(var(--primary-color), 0.1) !important;
+            color: #4c60a7 !important;
+          }
+
+          &.dropdown-item:hover {
+            background-color: rgba(var(--primary-color), 0.1) !important;
+            color: #4c60a7 !important;
+          }
+        }
+      }
+    }
   }
 }
 
@@ -10211,12 +10246,13 @@ $btn-color in ((primary, variables.$primary-color),
   margin-top: 40px;
   padding-bottom: 20px;
 
-  
+
   .card {
     background-color: white;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
     margin-bottom: 0 !important;
-    &.pages-title{
+
+    &.pages-title {
       margin-bottom: 20px !important;
     }
   }

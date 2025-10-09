@@ -11,7 +11,7 @@ const HelpSection = () => {
   const [activeTab, setActiveTab] = useState('1')
   const { params } = useTableManager()
   const { data, isLoading, isRefetching } = queries.useGetPages(params)
-  const baseItem = [{ id: '1', label: 'FAQs' }]
+  const baseItem = [{ id: '1', label: 'FAQs',slug:'faqs' }]
   const otherArray =
     data?.data?.pages
       .filter((faq: any) => faq.status === 'active')
