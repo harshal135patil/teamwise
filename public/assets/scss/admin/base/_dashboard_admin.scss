@@ -11,6 +11,9 @@
     background-position: center;
     transition: 0.5s;
 
+    body.dark & {
+      box-shadow: unset !important;
+    }
     &:hover {
       transform: translateY(-5px);
       transition: 0.5s;

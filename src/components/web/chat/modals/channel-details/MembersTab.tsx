@@ -34,7 +34,7 @@ const MembersTab = ({ handleLeaveChannel }: any) => {
     const isSelfRemoval = memberToRemove?.id === userData?.id
 
     removeMemberMutate(
-      { channel_id: selectedChat?.id, user_id: memberToRemove?.id },
+      { channel_id: selectedChat.id, user_id: memberToRemove.id.toString() },
       {
         onSuccess: () => {
           dispatch(removeChannelMember(memberToRemove?.id))
@@ -67,7 +67,7 @@ const MembersTab = ({ handleLeaveChannel }: any) => {
     const newRole = isAdmin ? ChannelRole.Member : ChannelRole.Admin
 
     updateRoleMutate(
-      { channel_id: selectedChat?.id, user_id: user?.user_id, new_role: newRole },
+      { channel_id: selectedChat?.id, user_id: user.user_id.toString(), new_role: newRole },
       {
         onSuccess: () => {
           if (isAdmin) {

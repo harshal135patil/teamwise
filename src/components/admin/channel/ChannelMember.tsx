@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 import { Col, Container, Row } from 'reactstrap'
 import { mutations, queries } from '../../../api'
-import { TeamRole } from '../../../constants'
 import { CardWrapper } from '../../../shared/card'
 import { Avatar } from '../../../shared/image'
 import { ConfirmModal } from '../../../shared/modal'
@@ -15,17 +14,28 @@ import { useTableManager } from '../../../utils/hooks'
 
 const ChannelMembers = () => {
   const { id } = useParams<{ id: any }>()
-  const { pagination, search, params, sort } = useTableManager()
-  const { data, refetch, isRefetching } = queries.useGetChannelMembers({ ...params, channel_id: id }, { enabled: !!id })
-  const { t } = useTranslation()
-  const { mutateAsync: updateStatus } = mutations.useTeamStatusUpdate()
-  const { mutate: deleteTeamMember } = mutations.useDeleteTeamMember()
+  const { pagination: basePagination, search, params, sort } = useTableManager()
 
-  // Simplified confirmation state
+  if (!id) {
+    console.error("channel id is missing");
+    return null;
+  }
+
+  const { data, refetch, isRefetching, isLoading } = queries.useGetChannelMembers({ ...params, channel_id: id }, { enabled: !!id })
+  const { t } = useTranslation()
+  const [tableKey, setTableKey] = useState(0);
+  const { mutate: updateRoleMutate } = mutations.useUpdateChannelMemberRole()
+  const { mutate: deleteChannelMember } = mutations.useRemoveMemberFromChannel()
+
+  const pagination = {
+    ...basePagination,
+    total: data?.total || 0,
+  };
+
   const [confirmModal, setConfirmModal] = useState({
     isOpen: false,
     isLoading: false,
-    onConfirm: () => {},
+    onConfirm: () => { },
     title: '',
     subtitle: '',
     confirmText: 'confirm',
@@ -64,7 +74,7 @@ const ChannelMembers = () => {
                 <div className="user-data">
                   <div className="common-flex flex-between-start gap-1">
                     <h5>{data?.user?.name}</h5>
-                    {data?.role === TeamRole.Admin && (
+                    {data?.role === 'admin' && (
                       <button className="badge-outline-sm-primary">{t('admin')}</button>
                     )}
                   </div>
@@ -99,12 +109,16 @@ const ChannelMembers = () => {
     actionToPerform,
     data,
   }: {
-    actionToPerform: string
-    data: (SingleCustomField & { action: string; user_id?: string }) | { action: string; user_id?: string }
+    actionToPerform: string;
+    data: SingleCustomField;
   }) => {
     try {
       if (actionToPerform === 'delete') {
-        const member = data as SingleCustomField
+        if (!data.user) {
+          toaster('error', t('user_data_missing'));
+          return;
+        }
+        const user = data.user;
         showConfirmModal({
           variant: 'danger',
           iconId: 'table-delete',
@@ -112,64 +126,144 @@ const ChannelMembers = () => {
           subtitle: `${t('delete_member_description')}`,
           confirmText: t('delete'),
           onConfirm: async () => {
-            setConfirmModal((prev) => ({ ...prev, isLoading: true }))
-            deleteTeamMember(
-              { userId: member.id },
+            setConfirmModal((prev) => ({ ...prev, isLoading: true }));
+            deleteChannelMember(
+              { channel_id: id, user_id: user.id.toString() },
               {
                 onSuccess: () => {
-                  toaster('success', t('member_deleted_successfully'))
-                  hideConfirmModal()
-                  refetch()
+                  toaster('success', t('member_deleted_successfully'));
+                  hideConfirmModal();
+                  setTableKey((prev) => prev + 1);
+                  refetch();
                 },
                 onError: () => {
-                  setConfirmModal((prev) => ({ ...prev, isLoading: false }))
+                  setConfirmModal((prev) => ({ ...prev, isLoading: false }));
                 },
-              },
-            )
+              }
+            );
           },
-        })
-        return
+        });
+        return;
       }
 
       if (actionToPerform === 'make_admin') {
-        const member = data as SingleCustomField
-        if (member.team_role === TeamRole.Admin) {
-          toaster('error', t('already_an_admin'))
-          return
+        if (!data.user) {
+          toaster('error', t('user_data_missing'));
+          return;
         }
+
+        if (data.role === 'admin') {
+          toaster('error', t('already_an_admin'));
+          return;
+        }
+
         showConfirmModal({
           variant: 'info',
           iconId: 'admin',
           confirmText: 'confirm',
           title: t('promote_to_admin_title'),
-          subtitle: `${t('promote_to_admin_description')} ${member.name}`,
+          subtitle: `${t('promote_to_admin_description')} ${data.user.name}`,
           onConfirm: async () => {
-            setConfirmModal((prev) => ({ ...prev, isLoading: true }))
-            await updateStatus(
-              { user_id: member.id, action: 'make_admin' },
+            setConfirmModal((prev) => ({ ...prev, isLoading: true }));
+            updateRoleMutate(
+              {
+                channel_id: id,
+                user_id: data.user.id.toString(),
+                new_role: 'admin',
+              },
               {
                 onSuccess: () => {
-                  toaster('success', t('admin_promoted_successfully'))
-                  hideConfirmModal()
-                  refetch()
+                  toaster('success', t('admin_promoted_successfully'));
+                  hideConfirmModal();
+                  refetch();
                 },
                 onError: () => {
-                  setConfirmModal((prev) => ({ ...prev, isLoading: false }))
+                  setConfirmModal((prev) => ({ ...prev, isLoading: false }));
                 },
-              },
-            )
+              }
+            );
           },
-        })
-        return
+        });
+        return;
+      }
+
+      if (actionToPerform === 'disable_rights') {
+        if (!data.user) {
+          toaster('error', t('user_data_missing'));
+          return;
+        }
+
+        if (data.role !== 'admin') {
+          toaster('error', t('user_not_admin'));
+          return;
+        }
+
+        showConfirmModal({
+          variant: 'warning',
+          iconId: 'admin',
+          confirmText: 'confirm',
+          title: t('demote_admin_title'),
+          subtitle: `${t('demote_admin_description')} ${data.user.name}`, // Safe because we checked above
+          onConfirm: async () => {
+            setConfirmModal((prev) => ({ ...prev, isLoading: true }));
+            updateRoleMutate(
+              {
+                channel_id: id,
+                user_id: data.user.id.toString(),
+                new_role: 'member',
+              },
+              {
+                onSuccess: () => {
+                  toaster('success', t('admin_demoted_successfully'));
+                  hideConfirmModal();
+                  refetch();
+                },
+                onError: (error: any) => {
+                  const errorMessage = error?.response?.data?.message || t('action_failed');
+                  toaster('error', errorMessage);
+                  setConfirmModal((prev) => ({ ...prev, isLoading: false }));
+                },
+              }
+            );
+          },
+        });
+        return;
       }
     } catch (error) {
-      throw error
+      console.error('Action error:', error);
+      toaster('error', t('action_failed'));
     }
-  }
+  };
 
-  const handleBulkActions = (action: string, data: any) => {
-    console.log('Bulk delete triggered', action, data)
-  }
+  const handleBulkActions = (action: string, selectedMembers: SingleCustomField[]) => {
+    if (action === 'delete' && selectedMembers.length > 0) {
+      showConfirmModal({
+        variant: 'danger',
+        iconId: 'table-delete',
+        title: t('delete_user_title'),
+        subtitle: `${t('delete_multiple_users_description', { count: selectedMembers.length })}`,
+        confirmText: t('delete'),
+        onConfirm: () => {
+          setConfirmModal((prev) => ({ ...prev, isLoading: true }));
+          deleteChannelMember(
+            { channel_id: id, user_ids: selectedMembers.map(member => member.user?.id.toString()).filter(Boolean) as string[] },
+            {
+              onSuccess: () => {
+                toaster('success', t('users_deleted_successfully', { count: selectedMembers.length }));
+                hideConfirmModal();
+                refetch();
+              },
+              onError: (error) => {
+                console.error('Delete error:', error);
+                toaster('error', t('failed_to_delete_user'));
+                setConfirmModal((prev) => ({ ...prev, isLoading: false }));
+              },
+            }
+          );
+        },
+      });
+    }
+  };
 
   const config: TableConfig<SingleCustomField> = {
     columns,
@@ -199,6 +293,8 @@ const ChannelMembers = () => {
               showDelete={true}
             >
               <CommonTable
+                key={tableKey}
+                isLoading={isLoading}
                 isRefetching={isRefetching}
                 tableConfiguration={config}
                 onActionPerform={handleActionPerform}

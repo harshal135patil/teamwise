@@ -125,6 +125,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
         id: idStr,
         type: isChannel ? ChatType.Channel : 'user',
         avatar: item.avatar || null,
+        profile_color: item.profile_color,
         email: !isChannel ? item.email : undefined,
       },
     }
@@ -236,7 +237,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
       <div className="d-flex align-items-center">
         <div className="me-2">
           <div
-            className="rounded-circle text-white flex-center"
+            className="rounded-circle flex-center"
             style={{
               width: 'calc(24px + (28 - 24) * ((100vw - 320px) / (1920 - 320)))',
               minWidth: 'calc(24px + (28 - 24) * ((100vw - 320px) / (1920 - 320)))',

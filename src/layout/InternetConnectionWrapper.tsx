@@ -17,7 +17,7 @@ const InternetConnectionWrapper = ({ children }: InternetConnectionWrapperProps)
       <div className="internet-connection-loading flex-center ">
         <div className="text-center">
           <div className="main-loader">
-            <SvgIcon iconId="full-logo" />
+            <SvgIcon iconId="light-full-logo" />
             <p>Simple, secure messaging for fast moving teams...!</p>
           </div>
         </div>

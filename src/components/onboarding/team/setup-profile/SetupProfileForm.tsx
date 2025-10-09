@@ -55,6 +55,8 @@ const SetupProfileForm = () => {
             name: fullName,
             team_name: teamName,
             password: values.password,
+            country_code: values.countryCode,
+            phone: values.phoneNumber
           },
           {
             onSuccess: (response) => {

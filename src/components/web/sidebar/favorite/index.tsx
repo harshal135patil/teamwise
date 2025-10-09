@@ -56,6 +56,7 @@ const Favorite = () => {
         id: String(selectedChat.id),
         type: isChannel ? 'channel' : 'user',
         avatar: selectedChat.avatar,
+        profile_color: selectedChat.profile_color,
         email: !isChannel ? selectedChat.email : undefined,
       },
     }
@@ -95,7 +96,9 @@ const Favorite = () => {
       ) : (
         <>
           {selectedFavMessages.map((item: any, index) =>
-            item.messages.map((message: any, i: number) => <FavMessage key={`${index}-${i}`} message={message} selectedFavMessages={selectedFavMessages} />),
+            item.messages.map((message: any, i: number) => (
+              <FavMessage key={`${index}-${i}`} message={message} selectedFavMessages={selectedFavMessages} />
+            )),
           )}
           {hasNextPage && (
             <button className="border-1 rounded-2 fs-7" onClick={() => fetchNextPage()}>

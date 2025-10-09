@@ -66,7 +66,7 @@ const teamSettingSlice = createSlice({
       }
     },
     hidePermissionModal: (state) => {
-      state.permissionModal = { isOpen: false, title: '', content: '', variant: 'info' }
+      state.permissionModal.isOpen = false
     },
   },
 })

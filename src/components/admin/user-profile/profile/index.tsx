@@ -43,7 +43,7 @@ const Profile = () => {
               <div className="user-image">
                 <div className="avatar position-relative mb-4">
                   <Image
-                    src={previewImage || ImageBaseUrl + user?.avatar}
+                    src={previewImage || ImageBaseUrl + '/'+ user?.avatar}
                     alt={t('user_avatar')}
                     className="img-fluid"
                     onError={() => setImageError(true)}

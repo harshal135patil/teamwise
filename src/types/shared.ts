@@ -304,6 +304,11 @@ export type Column<T> = {
   hidden?: boolean
 }
 
+export interface ViewConfig<T> {
+  redirectUrl: (data: T) => string
+  icon?: string
+  className?: string
+}
 export interface Action<T = any> {
   label: string
   actionToPerform?: string
@@ -312,6 +317,7 @@ export interface Action<T = any> {
   getNavigateUrl?: (data: T) => string
   className?: string
   renderer?: (row: any) => ReactNode
+  viewConfig?: ViewConfig<T>
 }
 
 export interface Conditional<T> {

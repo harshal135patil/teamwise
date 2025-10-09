@@ -39,6 +39,7 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
               name: channel?.name || `Channel ${channel?.id}`,
               email: null,
               avatar: channel?.avatar || null,
+              profile_color: channel.profile_color,
               latest_message_at: channel.created_at || new Date().toISOString(),
               pinned: false,
               last_message: null,

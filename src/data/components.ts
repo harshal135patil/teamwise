@@ -148,19 +148,19 @@ export const populateStats = (data: DashboardResponse['data'] | undefined): Stat
     [
       {
         icon: '../assets/svg/widget-5.svg',
-        count: data.counts.totalOnlineUsers || 0,
-        label: ' Online Users..',
-        trendValue: data.counts.totalOnlineUsersGrowth ? parseFloat(data.counts.totalOnlineUsersGrowth) : 0,
-        isIncrease: data.counts.totalOnlineUsersGrowth ? parseFloat(data.counts.totalOnlineUsersGrowth) >= 0 : false,
+        count: data.counts.mediaShared || 0,
+        label: 'Media Shared',
+        trendValue: data.counts.mediaSharedGrowth ? parseFloat(data.counts.mediaSharedGrowth) : 0,
+        isIncrease: data.counts.mediaSharedGrowth ? parseFloat(data.counts.mediaSharedGrowth) >= 0 : false,
       },
     ],
     [
       {
         icon: '../assets/svg/widget-6.svg',
-        count: data.counts.totalChats || 0,
-        label: 'Total Chats++',
-        trendValue: data.counts.totalChatsGrowth ? parseFloat(data.counts.totalChatsGrowth) : 0,
-        isIncrease: data.counts.totalChatsGrowth ? parseFloat(data.counts.totalChatsGrowth) >= 0 : false,
+        count: data.counts.totalCalls || 0,
+        label: 'Total Calls',
+        trendValue: data.counts.totalCallsGrowth ? parseFloat(data?.counts?.totalCallsGrowth) : 0,
+        isIncrease: data.counts.totalCallsGrowth ? parseFloat(data.counts.totalCallsGrowth) >= 0 : false,
       },
     ],
   ]

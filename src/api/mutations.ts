@@ -46,7 +46,7 @@ const mutations = {
 
   // TEAM
   useTeamCreate: () =>
-    useApiPost<{ email: string; name: string; team_name: string; password: string }, TeamCreateResponse>(
+    useApiPost<{ email: string; name: string; team_name: string; password: string, country_code: string, phone: string }, TeamCreateResponse>(
       [KEYS.CREATE_TEAM],
       (input) => post(URL_KEYS.Team.CreateTeam, input),
     ),
@@ -168,7 +168,7 @@ const mutations = {
   // Channel
   useRemoveMemberFromChannel: () =>
     useApiPost<RemoveChannelMemberPayload, void>([KEYS.REMOVE_CHANNEL_MEMBER], (input) =>
-      post(URL_KEYS.Channel.RemoveChannelMember, input),
+      del(URL_KEYS.Channel.RemoveChannelMember, input),
     ),
   useUpdateChannelMemberRole: () =>
     useApiPost<RemoveChannelMemberPayload, void>([KEYS.UPDATE_CHANNEL_ROLE], (input) =>
@@ -196,7 +196,9 @@ const mutations = {
     }),
 
   useDeleteChannel: () =>
-    useApiPost<{ id: ID }, void>([KEYS.DELETE_CHANNEL], ({ id }) => del(`${URL_KEYS.Channel.DeleteChannel}/${id}`)),
+    useApiPost([KEYS.DELETE_CHANNEL],(input: { ids: number[] }) => 
+      del(URL_KEYS.Channel.DeleteChannel, input),
+    ),
 
   // Reminders
   useSetReminder: () =>

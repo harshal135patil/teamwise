@@ -37,14 +37,14 @@ export const processActions = <T extends Record<string, any>>(
                 <SvgIcon className="common-svg-hw" iconId="show-eye" />
               </SolidButton>
             ),
-            
           }
         case 'make_admin':
           return {
             label: t('Make Admin'),
             actionToPerform: 'make_admin',
-            renderer: (row: T) =>
-              row.team_role === TeamRole.Admin ? (
+            renderer: (row: T) => {
+              const isAdmin = row.role === 'admin' || row.team_role === TeamRole.Admin;
+              return isAdmin ? (
                 <SolidButton
                   className="btn-outline-danger"
                   onClick={() =>
@@ -68,7 +68,8 @@ export const processActions = <T extends Record<string, any>>(
                 >
                   {t('Make Admin')}
                 </SolidButton>
-              ),
+              );
+            },
           }
         case 'delete':
           return {

@@ -1,4 +1,4 @@
-import { useEffect, useState, Children, cloneElement, ReactElement } from 'react'
+import { useEffect, useState, Children, cloneElement, ReactElement, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FormGroup, Input } from 'reactstrap'
 import { SolidButton } from '../../shared/button'
@@ -10,7 +10,6 @@ import { TableWrapperProps } from '../../types'
 
 const TableWrapper = ({
   children,
-  // Table State Management
   pagination,
   search = {
     term: '',
@@ -18,7 +17,6 @@ const TableWrapper = ({
     placeholder: 'Search...',
     debounceTime: 500,
   },
-  // Import/Export
   importExportConfig,
   activeTab,
   refetch,
@@ -51,11 +49,11 @@ const TableWrapper = ({
     return () => clearTimeout(timer)
   }, [searchText, search.debounceTime])
 
-  const handleSelectionChange = (data: any[]) => {
+  const handleSelectionChange = useCallback((data: any[]) => {
     setSelectedRowsData(data)
     setSelectedRowsCount(data.length)
     onSelectionChange?.(data)
-  }
+  }, [onSelectionChange])
 
   const hasData = pagination.total > 0
   const startItem = hasData ? (pagination.page - 1) * pagination.size + 1 : 0
@@ -90,7 +88,6 @@ const TableWrapper = ({
                 exportButton={importExportConfig.exportButton !== false}
               />
             )}
-
             {customTopControls}
           </div>
         </div>

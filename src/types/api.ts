@@ -248,6 +248,16 @@ export interface SetupProfileResponse {
   teamId?: number
 }
 
+export interface User {
+  id: number
+  name: string
+  email: string
+  avatar?: string
+  phone?: string
+  country?: string
+  country_code?: string
+}
+
 export interface SingleCustomField {
   id: number
   name: string
@@ -258,10 +268,12 @@ export interface SingleCustomField {
   joined_at?: string
   created_by: CustomField
   team_role: string
+  role?: string
   status: string
   fields: CustomField[]
   channel_name?: string
   channel_id?: number
+  user: User
 }
 
 export interface CustomFieldListResponse {
@@ -399,12 +411,14 @@ export interface AddToChannelPayload {
 
 export interface RemoveChannelMemberPayload {
   channel_id: number | string
-  user_id: number | string
+  user_id?: string
   new_role?: string
+  user_ids?: string[]
+  role?: string
 }
 
 export interface Channel {
-  id: string | number
+  id: number
   name: string
   members: ChannelMember[]
   description: string

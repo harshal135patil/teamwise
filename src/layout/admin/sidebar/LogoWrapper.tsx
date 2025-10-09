@@ -17,7 +17,10 @@ const LogoWrapper = () => {
         {logo_light_url ? (
           <Image src={mixBackgroundLayout == 'light' ? logo_light_url : logo_dark_url} alt="ChatLogo" height={35} />
         ) : (
-          <SvgIcon className="full-logo" iconId="full-logo" />
+          <SvgIcon
+            className={`full-logo ${mixBackgroundLayout === 'dark' ? 'dark' : 'light'}`}
+            iconId={`${mixBackgroundLayout === 'dark' ? 'dark-full-logo' : 'light-full-logo'}`}
+          />
         )}
       </Link>
       <div className="toggle-sidebar" onClick={() => dispatch(toggleSidebar())}>

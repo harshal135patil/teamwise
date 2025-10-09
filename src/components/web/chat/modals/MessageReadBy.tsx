@@ -6,13 +6,9 @@ import { queries } from '../../../../api'
 import { ChatType } from '../../../../constants'
 import { useAppSelector } from '../../../../store/hooks'
 
-const MessageReadByModal: FC<MessageReadByModalProps> = ({
-  isOpen,
-  onClose,
-  message,
-}) => {
+const MessageReadByModal: FC<MessageReadByModalProps> = ({ isOpen, onClose, message }) => {
   if (!isOpen) return null
-  const {selectedChat} = useAppSelector(store=> store.chat)
+  const { selectedChat } = useAppSelector((store) => store.chat)
   const { user } = useAppSelector((store) => store.auth)
 
   const { data: channelData } = queries.useGetChannelById(
@@ -33,6 +29,7 @@ const MessageReadByModal: FC<MessageReadByModalProps> = ({
         id: m.user_id,
         name: m.User.name,
         avatar: m.User.avatar || '/default-avatar.png',
+        profile_color: m.User.profile_color || null,
         last_active: m.User.last_active,
       }))
   } else if (selectedChat?.type === ChatType.DM) {
@@ -73,6 +70,7 @@ const MessageReadByModal: FC<MessageReadByModalProps> = ({
                     id: u.id,
                     name: u.name,
                     avatar: u.avatar,
+                    profile_color: u.profile_color,
                     latest_message_at: null,
                     pinned: false,
                   }}
@@ -97,6 +95,7 @@ const MessageReadByModal: FC<MessageReadByModalProps> = ({
                     id: u.id,
                     name: u.name,
                     avatar: u.avatar,
+                    profile_color: u.profile_color,
                     latest_message_at: null,
                     pinned: false,
                   }}
@@ -121,6 +120,7 @@ const MessageReadByModal: FC<MessageReadByModalProps> = ({
                   id: u.id,
                   name: u.name,
                   avatar: u.avatar,
+                  profile_color: u.profile_color,
                   latest_message_at: null,
                   pinned: false,
                 }}

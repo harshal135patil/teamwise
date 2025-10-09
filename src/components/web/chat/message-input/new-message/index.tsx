@@ -19,6 +19,7 @@ const NewMessageInput = ({
   onDragDropFilesCleared,
 }: MessageInputProps) => {
   const { user } = useAppSelector((store) => store.auth)
+  console.log("🚀 ~ NewMessageInput ~ user:", user)
   const { mutate } = mutations.useStartConversation()
   const { selectedChat } = useAppSelector((store) => store.chat)
   const editorRef = useRef<EditorRef>(null)

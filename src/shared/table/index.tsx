@@ -11,12 +11,14 @@ export const CommonTable = <T extends Record<string, any>>({
   onActionPerform,
   sort,
   setSelectedRowsCount,
+  onSelectionChange,
   showHeader = true,
   hasChecks = true,
   className,
 }: CommonTableProps<T> & {
   setSelectedRowsCount?: (count: number) => void
   showHeader?: boolean
+  onSelectionChange?: (selectedData: T[]) => void
 }) => {
   const { t } = useTranslation()
   const [activeSort, setActiveSort] = useState<{
@@ -43,7 +45,8 @@ export const CommonTable = <T extends Record<string, any>>({
 
   useEffect(() => {
     setSelectedRowsCount?.(selectedRows.size)
-  }, [selectedRows.size, selectedData, setSelectedRowsCount])
+    onSelectionChange?.(selectedData)
+  }, [selectedRows.size, selectedData, setSelectedRowsCount, onSelectionChange])
 
   const toggleSort = (col: Column<T>) => {
     if (!col.sortField) return

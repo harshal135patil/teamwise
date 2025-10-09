@@ -2,7 +2,6 @@ import { Row } from 'reactstrap'
 import { useAppSelector } from '../../../store/hooks'
 import DarkLight from './DarkLight'
 import FullScreen from './FullScreen'
-import HeaderNotifications from './Notifications'
 import UserProfile from './UserProfile'
 import { SvgIcon } from '../../../shared/icons'
 import { useDispatch } from 'react-redux'
@@ -22,7 +21,7 @@ const Header = () => {
           <ul className="nav-menus">
             <DarkLight />
             <FullScreen />
-            <HeaderNotifications />
+            {/* <HeaderNotifications /> */}
             <UserProfile />
           </ul>
         </div>

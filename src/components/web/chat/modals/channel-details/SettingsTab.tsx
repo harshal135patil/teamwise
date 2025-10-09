@@ -27,7 +27,7 @@ const SettingsTab = ({ setDetailModal }: any) => {
     if (!selectedChat?.id) return
 
     deleteChannelMutate(
-      { id: selectedChat.id },
+      { ids: [selectedChat.id] },
       {
         onSuccess: () => {
           dispatch(removeChannelFromChats({ channelId: selectedChat.id }))

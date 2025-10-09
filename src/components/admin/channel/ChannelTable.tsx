@@ -12,10 +12,9 @@ import { useTableManager } from '../../../utils/hooks'
 const ChannelTable = () => {
   const { pagination, search, params, sort } = useTableManager()
   const { t } = useTranslation()
-
-  const { data, refetch, isRefetching } = queries.useGetChannelsByTeam({ ...params })
-  const { mutate: deleteTeamMember } = mutations.useDeleteTeamMember()
-
+  const { data, refetch, isRefetching, isLoading } = queries.useGetChannelsByTeam({ ...params })
+  const { mutate: deleteChannel } = mutations.useDeleteChannel()
+  const [tableKey, setTableKey] = useState(0)
   // Simplified confirmation state
   const [confirmModal, setConfirmModal] = useState({
     isOpen: false,
@@ -74,7 +73,7 @@ const ChannelTable = () => {
           field: 'created_by',
           renderer: (data) => (
             <div className="team-des">
-              <Avatar data={data} name={data} customClass="user-img img-50" />
+              <Avatar data={data?.creator} name={data?.creator} customClass="user-img img-50" />
               <div className="user-data">
                 <div className="common-flex flex-between-start gap-1">
                   <h5>{data?.creator?.name}</h5>
@@ -126,20 +125,22 @@ const ChannelTable = () => {
         showConfirmModal({
           variant: 'danger',
           iconId: 'table-delete',
-          title: t('delete_member_title'),
-          subtitle: `${t('delete_member_description')}`,
+          title: t('delete_channel_title'),
+          subtitle: `${t('delete_channel_description')}`,
           confirmText: t('delete'),
           onConfirm: async () => {
             setConfirmModal((prev) => ({ ...prev, isLoading: true }))
-            deleteTeamMember(
-              { userId: member.id },
+            deleteChannel(
+              { ids: [member.id] },
               {
                 onSuccess: () => {
-                  toaster('success', t('member_deleted_successfully'))
+                  toaster('success', t('channel_deleted_successfully'))
                   hideConfirmModal()
+                  setTableKey(prev => prev + 1)
                   refetch()
                 },
                 onError: () => {
+                  toaster('error', t('failed_to_delete_channel'))
                   setConfirmModal((prev) => ({ ...prev, isLoading: false }))
                 },
               },
@@ -157,8 +158,34 @@ const ChannelTable = () => {
     }
   }
 
-  const handleBulkActions = (action: string, data: any) => {
-    console.log('Bulk delete triggered', action, data)
+  const handleBulkActions = (action: string, selectedChannels: Channel[]) => {
+    if (action === 'delete' && selectedChannels.length > 0) {
+      showConfirmModal({
+        variant: 'danger',
+        iconId: 'table-delete',
+        title: t('delete_channel_title'),
+        subtitle: `${t('delete_multiple_channels_description', { count: selectedChannels.length })}`,
+        confirmText: t('delete'),
+        onConfirm: () => {
+          setConfirmModal((prev) => ({ ...prev, isLoading: true }))
+          deleteChannel(
+            { ids: selectedChannels.map(user => user.id) },
+            {
+              onSuccess: () => {
+                toaster('success', t('channel_deleted_successfully', { count: selectedChannels.length }))
+                hideConfirmModal()
+                refetch()
+              },
+              onError: (error) => {
+                console.error('Delete error:', error)
+                toaster('error', t('failed_to_delete_channel'))
+                setConfirmModal((prev) => ({ ...prev, isLoading: false }))
+              },
+            }
+          )
+        },
+      })
+    }
   }
 
   const config: TableConfig<SingleCustomField> = {
@@ -174,6 +201,8 @@ const ChannelTable = () => {
     <>
       <TableWrapper pagination={pagination} search={search} handleBulkActions={handleBulkActions} showDelete={true}>
         <CommonTable
+          key={tableKey}
+          isLoading={isLoading}
           isRefetching={isRefetching}
           tableConfiguration={config}
           onActionPerform={handleActionPerform}

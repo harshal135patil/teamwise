@@ -162,6 +162,7 @@ const chatSlice = createSlice({
             chat.id === newMessage.sender_id && {
               name: newMessage.sender?.name || chat.name,
               avatar: newMessage.sender?.avatar || chat.avatar,
+              profile_color: newMessage.sender?.profiler_color || chat.profile_color,
             }),
         }
 
@@ -175,6 +176,7 @@ const chatSlice = createSlice({
             name: newMessage.channel?.name || `Channel ${newMessage.channel_id}`,
             email: null,
             avatar: newMessage.channel?.avatar || null,
+            profile_color: newMessage.channel?.profiler_color || null,
             latest_message_at: newMessage.created_at || new Date().toISOString(),
             pinned: false,
             last_message: newMessage,
@@ -194,6 +196,7 @@ const chatSlice = createSlice({
               : newMessage.sender?.name || `User ${newMessage.sender_id}`,
             email: isFromCurrentUser ? newMessage.recipient?.email || null : newMessage.sender?.email || null,
             avatar: isFromCurrentUser ? newMessage.recipient?.avatar || null : newMessage.sender?.avatar || null,
+            profiler_color: isFromCurrentUser ? newMessage.recipient?.profiler_color || null : newMessage.sender?.profiler_color || null,
             latest_message_at: newMessage.created_at || new Date().toISOString(),
             pinned: false,
             last_message: newMessage,
