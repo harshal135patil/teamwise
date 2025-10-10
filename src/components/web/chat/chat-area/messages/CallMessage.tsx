@@ -12,7 +12,34 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
   const { message, findMessageById } = props
   const { user } = useAppSelector((store) => store.auth)
   const [callState, setCallState] = useState<CallState>(webrtcService.getCallState())
-  const [localMetadata, setLocalMetadata] = useState(message.metadata || {})
+
+  const fixMetadata = (meta: any) => {
+    if (typeof meta === 'string') {
+      try {
+        meta = JSON.parse(meta);
+      } catch {
+        return {};
+      }
+    }
+    const numericKeys = Object.keys(meta).filter(k => !isNaN(parseFloat(k))).map(Number).sort((a, b) => a - b);
+    if (numericKeys.length > 0 && numericKeys[0] === 0 && numericKeys[numericKeys.length - 1] === numericKeys.length - 1) {
+      const originalStr = numericKeys.map(k => meta[k]).join('');
+      try {
+        const originalMeta = JSON.parse(originalStr);
+        const nonNumeric = Object.keys(meta).filter(k => isNaN(parseFloat(k)));
+        nonNumeric.forEach(k => {
+          originalMeta[k] = meta[k];
+        });
+        return originalMeta;
+      } catch (e) {
+        console.error('Failed to reconstruct metadata', e);
+        return meta;
+      }
+    }
+    return meta;
+  };
+
+  const [localMetadata, setLocalMetadata] = useState(fixMetadata(message.metadata) || {})
   const callKind = localMetadata.call_kind || 'audio'
   const callStatus = localMetadata.call_status || 'ended'
   const durationSec = localMetadata.duration_sec || null
@@ -91,7 +118,7 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
   useEffect(() => {
     const handleCallUpdate = (updatedMessage: any) => {
       if (updatedMessage.id === message.id) {
-        setLocalMetadata(updatedMessage.metadata || {})
+        setLocalMetadata(fixMetadata(updatedMessage.metadata) || {})
       }
     }
 

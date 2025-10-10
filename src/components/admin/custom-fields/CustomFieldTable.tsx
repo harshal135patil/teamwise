@@ -12,7 +12,6 @@ import DeleteModal from '../widgets/DeleteModal'
 
 const CustomFieldTable = () => {
   const { pagination, search, params } = useTableManager()
-
   const { data, isLoading, isRefetching } = queries.useGetCustomFieldList(params)
   pagination.total = data?.total || 0
   const { mutate: deleteCustomField, isPending } = mutations.useDeleteCustomField()
@@ -96,7 +95,7 @@ const CustomFieldTable = () => {
   const config: TableConfig<SingleCustomField> = {
     columns,
     data: (data?.fields ?? [])?.map((field) => ({
-      id: field.id,
+      id: field?.id,
       name: field.field_name,
       field_name: field.field_name,
       description: field.description,

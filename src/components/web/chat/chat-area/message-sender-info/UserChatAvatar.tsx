@@ -7,7 +7,6 @@ import UserChatPopover from './UserChatPopover'
 import { UserChatAvatarProps } from '../../../../../types'
 
 const UserChatAvatar: FC<UserChatAvatarProps> = ({ message, customIcon, onMessageUser }) => {
-  console.log("🚀 ~ UserChatAvatar ~ message:", message)
   const { user } = useAppSelector((store) => store.auth)
   const handleMessageUser = () => {
     onMessageUser?.()

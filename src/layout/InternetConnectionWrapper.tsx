@@ -11,8 +11,9 @@ interface InternetConnectionWrapperProps {
 const InternetConnectionWrapper = ({ children }: InternetConnectionWrapperProps) => {
   const { isOnline, isChecking, retry } = useInternetConnection()
   const { isLoading } = queries.useGetConversations()
+  const { isLoading:isSettingsLoading } = queries.useGetSettings()
 
-  if (isChecking && isLoading) {
+  if (isChecking && isLoading && isSettingsLoading) {
     return (
       <div className="internet-connection-loading flex-center ">
         <div className="text-center">

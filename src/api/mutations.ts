@@ -101,8 +101,8 @@ const mutations = {
       del(`${URL_KEYS.Team.DeleteCustomField}/${id}`),
     ),
   useDeleteTeamMember: () =>
-    useApiPost<{ userId: number | string }, void>([KEYS.DELETE_TEAM_MEMBER], ({ userId }) =>
-      del(`${URL_KEYS.Team.DeleteTeamMember}/${userId}`),
+    useApiPost([KEYS.DELETE_TEAM_MEMBER], (input: { ids: number[] }) =>
+      del(URL_KEYS.Team.DeleteTeamMember, input),
     ),
   useCustomFieldUpdate: () =>
     useApiPost<{ id: number; [key: string]: any }, void>([KEYS.CUSTOM_FIELD_UPDATE], (input) =>

@@ -26,6 +26,7 @@ const TeamsTable = () => {
     deactivated: 0,
   })
 
+  const [tableKey, setTableKey] = useState(0);
   const [activeTab, setActiveTab] = useState('1')
   const [loadingStates, setLoadingStates] = useState<Record<string, boolean>>({})
   const [isInviteModalOpen, setInviteModalOpen] = useState(false)
@@ -194,7 +195,7 @@ const TeamsTable = () => {
     data: (SingleTeam & { action: string; user_id?: string }) | { action: string; user_id?: string }
   }) => {
     const rowId = (data as SingleTeam)?.id
-    const loadingKey = `${actionToPerform}-${rowId}-${data.action}`
+    const loadingKey = `${actionToPerform}-${rowId}`
 
     try {
       setLoadingStates((prev) => ({ ...prev, [loadingKey]: true }))
@@ -210,11 +211,12 @@ const TeamsTable = () => {
           onConfirm: async () => {
             setConfirmModal((prev) => ({ ...prev, isLoading: true }))
             deleteTeamMember(
-              { userId: member.id },
+              { ids: [member.id] },
               {
                 onSuccess: () => {
                   toaster('success', t('member_deleted_successfully'))
                   hideConfirmModal()
+                  setTableKey(prev => prev + 1)
                   refetch()
                 },
                 onError: () => {
@@ -341,9 +343,35 @@ const TeamsTable = () => {
     }
   }
 
-  const handleBulkActions = (action: string, data: any) => {
-    console.log('Bulk delete triggered', action, data)
-  }
+  const handleBulkActions = (action: string, selectedMembers: SingleTeam[]) => {
+    if (action === 'delete' && selectedMembers.length > 0) {
+      showConfirmModal({
+        variant: 'danger',
+        iconId: 'table-delete',
+        title: t('delete_user_title'),
+        subtitle: `${t('delete_multiple_users_description', { count: selectedMembers.length })}`,
+        confirmText: t('delete'),
+        onConfirm: () => {
+          setConfirmModal((prev) => ({ ...prev, isLoading: true }));
+          deleteTeamMember(
+            { ids: selectedMembers.map(user => user.id) },
+            {
+              onSuccess: () => {
+                toaster('success', t('users_deleted_successfully', { count: selectedMembers.length }));
+                hideConfirmModal();
+                refetch();
+              },
+              onError: (error) => {
+                console.error('Delete error:', error);
+                toaster('error', t('failed_to_delete_user'));
+                setConfirmModal((prev) => ({ ...prev, isLoading: false }));
+              },
+            },
+          );
+        },
+      });
+    }
+  };
 
   useEffect(() => {
     switch (activeTab) {
@@ -402,6 +430,7 @@ const TeamsTable = () => {
         showDelete={true}
       >
         <CommonTable
+          key={tableKey}
           isRefetching={isRefetching}
           tableConfiguration={config}
           onActionPerform={handleActionPerform}

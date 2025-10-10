@@ -82,7 +82,6 @@ const SetupProfileForm = () => {
           },
           {
             onSuccess: (res) => {
-              console.log('🚀 ~ handleSetupProfile ~ res:', res)
               if (res.token) {
                 // dispatch(setTeam(res))
                 // dispatch(setTeamRole(res.teamMemberRole))

@@ -36,7 +36,6 @@ const NotificationProvider = ({ children }: NotificationProviderProps) => {
       const customEvent = event as CustomEvent<{ currentSelectedChat: ExtendedChatItem }>
       const chat = customEvent.detail.currentSelectedChat
       if (chat) {
-        console.log('Received selectChat event with chat:', chat) // Debug log
         dispatch(selectChat(chat))
         // Stop highlighting when user selects a chat
         NotificationService.stopTabHighlight()

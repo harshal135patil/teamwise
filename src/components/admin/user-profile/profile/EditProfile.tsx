@@ -12,7 +12,7 @@ import { useAppSelector } from '../../../../store/hooks'
 
 const EditProfileForm: FC<EditProfileProps> = ({ profileImageFile }) => {
   const { mutate: updateProfile, isPending } = mutations.useUpdateProfile()
-  const { data, refetch } = queries.useGetUserDetails()
+  const { refetch } = queries.useGetUserDetails()
   const { user } = useAppSelector((store) => store.auth)
   const { t } = useTranslation()
 

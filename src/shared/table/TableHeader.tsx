@@ -24,7 +24,7 @@ export const TableHeader = <T extends Record<string, any>>({
   return (
     <thead>
       <tr>{hasChecks && (
-        <th className="checkbox-secondary">
+        <th className="checkbox-primary">
           <label className="custom-checkbox-wrapper">
             <input type="checkbox" checked={isAllSelected} onChange={toggleAll} />
             <span className="custom-checkbox"></span>

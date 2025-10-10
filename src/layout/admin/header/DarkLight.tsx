@@ -6,7 +6,6 @@ const DarkLight = () => {
   const dispatch = useAppDispatch()
   const darkModeHandler = (data: string) => dispatch(addSideBarBackGround(data))
   const { mixBackgroundLayout } = useAppSelector((store) => store.theme)
-  console.log("🚀 ~ DarkLight ~ mixBackgroundLayout:", mixBackgroundLayout)
 
   return (
     <li className="nav-menu-li" onClick={() => darkModeHandler(mixBackgroundLayout !== 'light' ? 'light' : 'dark')}>

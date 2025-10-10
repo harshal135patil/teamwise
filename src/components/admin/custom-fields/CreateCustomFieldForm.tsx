@@ -379,7 +379,6 @@ const CreateCustomFieldForm = () => {
   const customFieldData = location.state?.customField
   const isEdit = !!customFieldData?.id
   const { userTeamData } = useAppSelector((store) => store.team)
-  console.log('🚀 ~ CreateCustomFieldForm ~ userTeamData:', userTeamData)
   const { data } = queries.useGetCustomFieldList()
   const { mutate: createCustomField, isPending } = mutations.useCreateCustomField()
   const { mutate: updateCustomField } = mutations.useCustomFieldUpdate()

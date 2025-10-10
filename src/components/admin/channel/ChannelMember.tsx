@@ -168,7 +168,7 @@ const ChannelMembers = () => {
             updateRoleMutate(
               {
                 channel_id: id,
-                user_id: data.user.id.toString(),
+                user_id: data?.user?.id.toString(),
                 new_role: 'admin',
               },
               {
@@ -209,7 +209,7 @@ const ChannelMembers = () => {
             updateRoleMutate(
               {
                 channel_id: id,
-                user_id: data.user.id.toString(),
+                user_id: data?.user?.id.toString(),
                 new_role: 'member',
               },
               {

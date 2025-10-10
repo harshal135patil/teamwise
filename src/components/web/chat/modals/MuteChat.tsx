@@ -21,7 +21,6 @@ const MuteChatModal = ({ isOpen, toggle, targetId, targetType, onMuteSuccess }: 
   ]
 
   const handleMute = () => {
-    console.log('🔇 Muting chat:', { targetId, targetType, selectedDuration })
     muteChatMutate(
       {
         target_id: targetId,

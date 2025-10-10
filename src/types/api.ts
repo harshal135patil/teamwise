@@ -273,7 +273,7 @@ export interface SingleCustomField {
   fields: CustomField[]
   channel_name?: string
   channel_id?: number
-  user: User
+  user?: User
 }
 
 export interface CustomFieldListResponse {
