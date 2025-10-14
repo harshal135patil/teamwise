@@ -144,13 +144,13 @@ const CreateReminder: FC<{ onBack: () => void }> = ({ onBack }) => {
 
     // Try parsing different time formats
     const formats = [
-      'h:mmaaa', // 2:30pm
-      'h:mm aaa', // 2:30 pm
-      'h:mmaaa', // 2:30PM
-      'H:mm', // 14:30 (24-hour)
-      'h aaa', // 2pm
-      'h aa', // 2pm
-      'H', // 14 (24-hour)
+      'h:mmaaa',
+      'h:mm aaa',
+      'h:mmaaa',
+      'H:mm',
+      'h aaa',
+      'h aa',
+      'H',
     ]
 
     for (const formatStr of formats) {

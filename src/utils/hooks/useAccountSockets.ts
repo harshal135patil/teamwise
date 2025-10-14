@@ -43,6 +43,9 @@ const useAccountSockets = () => {
     const handleAdminDeletion = () => {
       Store.dispatch(logout())
     }
+    const handleTeamDeletion = () => {
+      Store.dispatch(logout())
+    }
     const handlePasswordUpdate = (data: { token: string }) => {
       if (data?.token.split(' ')[1] != token) {
         Store.dispatch(logout())
@@ -53,6 +56,7 @@ const useAccountSockets = () => {
     socket.on(SOCKET.Listeners.Admin_Deactivation, handleAdminDeactivation)
     socket.on(SOCKET.Listeners.Admin_Deletion, handleAdminDeletion)
     socket.on(SOCKET.Listeners.Password_Updated, handlePasswordUpdate)
+    socket.on(SOCKET.Listeners.Team_Deletion, handleTeamDeletion)
     socket.on(SOCKET.Listeners.Admin_Settings_Updated, handleAdminSettingUpdate)
 
     return () => {
@@ -60,6 +64,7 @@ const useAccountSockets = () => {
       socket.off(SOCKET.Listeners.Admin_Deactivation, handleAdminDeactivation)
       socket.off(SOCKET.Listeners.Admin_Deletion, handleAdminDeletion)
       socket.off(SOCKET.Listeners.Password_Updated, handlePasswordUpdate)
+      socket.off(SOCKET.Listeners.Team_Deletion, handleTeamDeletion)
       socket.off(SOCKET.Listeners.Admin_Settings_Updated, handleAdminSettingUpdate)
     }
   }, [dispatch, user, selectedChatMessages, selectedChat, queryClient])

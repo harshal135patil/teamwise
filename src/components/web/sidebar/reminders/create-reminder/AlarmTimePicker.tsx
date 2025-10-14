@@ -45,7 +45,6 @@ const AlarmTimePicker: FC<AlarmTimePickerProps> = ({
               className="time-select-input"
             />
           </div>
-          {/* <span className="time-separator">:</span> */}
           <div>
             <SearchableSelectInput
               name="minute"

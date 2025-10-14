@@ -1,3 +1,4 @@
+import { SvgIcon } from '../../../../shared/icons'
 import { RecentChatsTabProps } from '../../../../types'
 import UserItem from '../../chat/widgets/UserItem'
 
@@ -13,7 +14,12 @@ const RecentChatsTab = ({ recentDMs, recentChannels, onChatSelect }: RecentChats
             ))}
           </ul>
         ) : (
-          <div className="no-data">No recent direct messages</div>
+          <div className="no-data">
+            <div className="no-data-found-svg mt-2">
+              <SvgIcon iconId="no-data-available" />
+              <span> No recent direct messages</span>
+            </div>
+          </div>
         )}
       </div>
       <div className="recent-channels-section">
@@ -30,7 +36,12 @@ const RecentChatsTab = ({ recentDMs, recentChannels, onChatSelect }: RecentChats
             ))}
           </ul>
         ) : (
-          <div className="no-data">No recent channels</div>
+          <div className="no-data">
+            <div className="no-data-found-svg mt-2">
+              <SvgIcon iconId="no-data-available" />
+              <span>No recent channels</span>
+            </div>
+          </div>
         )}
       </div>
     </div>

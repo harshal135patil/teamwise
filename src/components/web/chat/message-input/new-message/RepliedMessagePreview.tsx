@@ -77,7 +77,6 @@ const RepliedMessagePreview = ({
               </div>
             )}
 
-            {/* Text Content */}
             {messagePreview.text && (
               <span className="reply-preview-text">
                 {messagePreview.text.length > CHAT_CONSTANTS.Trim_Reply_Length
@@ -86,7 +85,6 @@ const RepliedMessagePreview = ({
               </span>
             )}
 
-            {/* Fallback for messages without text or media */}
             {!messagePreview.text && !messagePreview.content && !messagePreview.type && (
               <span className="reply-preview-text">
                 {messagePreview.type === 'text' ? 'Empty message' : `${messagePreview.type} message`}

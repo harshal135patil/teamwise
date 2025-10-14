@@ -59,9 +59,6 @@ const UserProfile = () => {
             <a> {t('Logout')}</a>
           </li>
           <li onClick={backToChat}>
-            {/* <div className="profile-icon">
-              <SvgIcon iconId="login" className="common-svg-md" />
-            </div> */}
             <a> {t('Back to Chat')}</a>
           </li>
         </ul>

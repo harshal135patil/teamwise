@@ -5,8 +5,8 @@ import { mutations, queries } from '../../../api'
 import { FALLBACKS, TeamRole } from '../../../constants'
 import { SolidButton } from '../../../shared/button'
 import { CardWrapper } from '../../../shared/card'
+import { TeamSettingFormValues } from '../../../types'
 import { toaster } from '../../../utils/custom-functions'
-import AutoAddUsers from './AutoAddUsers'
 import ChannelManagement from './ChannelManagement'
 import FileSharingTab from './FileSharingTab'
 import GeneralTab from './GeneralTab'
@@ -14,7 +14,6 @@ import InviteMembers from './InviteMembers'
 import NotificationAndMessageTab from './NotificationAndMessageTab'
 import PermissionsTab from './PermissionsTab'
 import TeamSignUp from './TeamSignUp'
-import { TeamSettingFormValues } from '../../../types'
 
 const TeamSetting = () => {
   const [open, setOpen] = useState<string>('1')
@@ -53,6 +52,7 @@ const TeamSetting = () => {
         channel_creation_limit_per_user: data?.teamSetting?.channel_creation_limit_per_user || 20,
         members_can_create_channels: data?.teamSetting?.members_can_create_channels || false,
         display_full_names: data?.teamSetting?.display_full_names || false,
+        auto_joined_channel: data?.teamSetting?.auto_joined_channel || null,
         // Messages tab
         email_notifications_enabled: data?.teamSetting?.email_notifications_enabled || true,
         message_retention_days: data?.teamSetting?.message_retention_days || 90,
@@ -102,29 +102,22 @@ const TeamSetting = () => {
                         </AccordionItem>
 
                         <AccordionItem>
-                          <AccordionHeader targetId="3">Automatically add users to the team</AccordionHeader>
-                          <AccordionBody accordionId="3">
-                            <AutoAddUsers />
-                          </AccordionBody>
-                        </AccordionItem>
-
-                        <AccordionItem>
                           <AccordionHeader targetId="4">Channel Management</AccordionHeader>
                           <AccordionBody accordionId="4">
                             <ChannelManagement />
                           </AccordionBody>
                         </AccordionItem>
-                      </Accordion>
-                    </Col>
-                    <Col xl="6">
-                      <Accordion open={open} toggle={toggle}>
+
                         <AccordionItem>
                           <AccordionHeader targetId="5">Permissions</AccordionHeader>
                           <AccordionBody accordionId="5">
                             <PermissionsTab />
                           </AccordionBody>
                         </AccordionItem>
-
+                      </Accordion>
+                    </Col>
+                    <Col xl="6">
+                      <Accordion open={open} toggle={toggle}>
                         <AccordionItem>
                           <AccordionHeader targetId="6">File sharing permissions</AccordionHeader>
                           <AccordionBody accordionId="6">

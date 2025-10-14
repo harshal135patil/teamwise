@@ -228,7 +228,6 @@ export const useSocketHandlers = () => {
             currentSelectedChat: chat,
           })
         } else {
-          // Tab is visible but user might be in different tab - still highlight
           if (document.hidden) {
             NotificationService.startTabHighlight()
           }
@@ -427,9 +426,7 @@ export const useSocketHandlers = () => {
       do_not_disturb: boolean
       do_not_disturb_until: string | null
     }) => {
-      // Update current user's team data if relevant
       dispatch(updateDndState({ userId, teamId, do_not_disturb, do_not_disturb_until }))
-      // Update DM chat entry and selected chat if the updated user is someone we chat with
       dispatch(updateChatDndState({ userId, teamId, do_not_disturb, do_not_disturb_until }))
     }
 
@@ -443,12 +440,10 @@ export const useSocketHandlers = () => {
       status?: string
       role?: string
     }) => {
-      // If this update concerns the current user, update local team role
       if (role && user?.id && String(user.id) === String(user_id)) {
         dispatch(updateMemberRoleLocal({ userId: user_id, role: role as any }))
       }
 
-      // Reflect the updated status/role in DM chats and selected chat
       dispatch(
         updateMemberStatusInChats({
           user_id,

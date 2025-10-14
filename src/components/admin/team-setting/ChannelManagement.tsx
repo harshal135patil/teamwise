@@ -1,24 +1,60 @@
 import { useField, useFormikContext } from 'formik'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Container } from 'reactstrap'
 import { queries } from '../../../api'
 import { TeamRole } from '../../../constants'
 import { SearchableSelectInput, TextInput } from '../../../shared/form-fields'
 import { OptionType, SingleTeam } from '../../../types'
-import SpecifiedMembersModal from './SpecifiedMembersModal'
 import { TeamSettingsFormValues } from '../../../types/common'
+import SpecifiedMembersModal from './SpecifiedMembersModal'
 
 const ChannelManagement = () => {
   const { t } = useTranslation()
   const { values, setFieldValue, touched, errors } = useFormikContext<TeamSettingsFormValues>()
   const { data: memberData } = queries.useGetTeamMembersList()
   const members: SingleTeam[] = memberData?.members || []
+  const [selectedChannels, setSelectedChannels] = useState<OptionType[]>([])
+  const { data } = queries.useGetChannelsByTeam()
 
   const [publicField] = useField('public_channel_creation_permission')
   const [privateField] = useField('private_channel_creation_permission')
 
   const [modalType, setModalType] = useState<'public' | 'private' | null>(null)
+
+  const channelOptions: OptionType[] =
+    data?.channels?.map((item) => ({
+      label: item.name,
+      value: item.id,
+    })) || []
+
+  useEffect(() => {
+    if (values.auto_joined_channel && channelOptions.length > 0) {
+      let channelIds: (string | number)[] = []
+
+      if (typeof values.auto_joined_channel === 'string') {
+        try {
+          channelIds = JSON.parse(values.auto_joined_channel)
+        } catch {
+          channelIds = []
+        }
+      } else if (Array.isArray(values.auto_joined_channel)) {
+        channelIds = values.auto_joined_channel
+      }
+
+      const selected = channelOptions.filter((option) => channelIds.some((id) => String(id) === String(option.value)))
+
+      if (selected.length > 0) {
+        setSelectedChannels(selected)
+      }
+    }
+  }, [values.auto_joined_channel, channelOptions.length])
+
+  const handleChannelChange = (selected: OptionType[]) => {
+    setSelectedChannels(selected)
+    const channelIds = selected.map((channel) => channel.value)
+    setFieldValue('auto_joined_channel', channelIds)
+  }
 
   const permissionOptions: OptionType[] = [
     { value: 'all', label: 'Anyone' },
@@ -64,8 +100,8 @@ const ChannelManagement = () => {
 
     if (fieldValue !== 'specified_members') return null
 
-    const matchedMembers = selectedIds.filter((id: string | number) => 
-      members.some((member: SingleTeam) => member.id === id)
+    const matchedMembers = selectedIds.filter((id: string | number) =>
+      members.some((member: SingleTeam) => member.id === id),
     )
     const count = matchedMembers.length
 
@@ -86,7 +122,6 @@ const ChannelManagement = () => {
       </p>
     )
   }
-  
   return (
     <Container fluid>
       <SearchableSelectInput
@@ -106,22 +141,6 @@ const ChannelManagement = () => {
       />
       {renderManageMembers('public')}
 
-      <SearchableSelectInput
-        helperText="private_channel_creation_helper"
-        formGroupClass="margin-b-20"
-        label={t('private_channel_permission')}
-        name="private_channel_creation_permission"
-        options={permissionOptions}
-        value={permissionOptions.find((opt) => opt.value === privateField.value) || null}
-        onOptionChange={(opt) => {
-          if (!Array.isArray(opt)) handlePermissionChange('private', opt)
-        }}
-        error={errors.private_channel_creation_permission as string}
-        touched={touched.private_channel_creation_permission as boolean}
-        isClearable={false}
-        isMulti={false}
-      />
-      {renderManageMembers('private')}
       <SpecifiedMembersModal
         isOpen={modalType !== null}
         toggle={() => setModalType(null)}
@@ -137,6 +156,21 @@ const ChannelManagement = () => {
         label={t('channel_creation_limit_per_user')}
         min={1}
         placeholder={t('enter_limit')}
+      />
+
+      <SearchableSelectInput
+        name="auto_joined_channel"
+        label={t('auto_joined_channel')}
+        placeholder="Select channel..."
+        isMulti={true}
+        closeMenuOnSelect={false}
+        options={channelOptions}
+        value={selectedChannels}
+        onOptionChange={(selected) => {
+          if (Array.isArray(selected)) {
+            handleChannelChange(selected as OptionType[])
+          }
+        }}
       />
     </Container>
   )

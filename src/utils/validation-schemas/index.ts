@@ -1,5 +1,4 @@
 import * as Yup from 'yup'
-// export const yupObject = (schemaObject) => Yup.object().shape(schemaObject);
 
 export const yupObject = <T extends Record<string, Yup.AnySchema>>(schemaObject: T) => {
   return Yup.object().shape(schemaObject)

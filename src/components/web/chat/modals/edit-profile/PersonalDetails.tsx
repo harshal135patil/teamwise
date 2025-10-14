@@ -57,15 +57,17 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                     </div>
                   )}
                 </div>
-                <Input type="file" id="avatar-upload" accept="image/*" className="d-none" onChange={onAvatarChange} />
-                <label htmlFor="avatar-upload" className="avatar-upload-btn">
-                  <SvgIcon iconId="camera" className="common-svg-hw" />
-                </label>
-                {hasAvatar && (
-                  <button type="button" className="avatar-remove-btn " onClick={onRemoveAvatar} title="Remove image">
-                    <RiCloseLargeLine />
-                  </button>
-                )}
+                <div className='position-relative'>
+                  <Input type="file" id="avatar-upload" accept="image/*" className="d-none" onChange={onAvatarChange} />
+                  <label htmlFor="avatar-upload" className="avatar-upload-btn">
+                    <SvgIcon iconId="camera" className="common-svg-hw" />
+                  </label>
+                  {hasAvatar && (
+                    <button type="button" className="avatar-remove-btn" onClick={onRemoveAvatar} title="Remove image">
+                      <RiCloseLargeLine />
+                    </button>
+                  )}
+                </div>
               </div>
               <div className="flex-grow-1">
                 <Row className="g-3">

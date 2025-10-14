@@ -300,8 +300,8 @@ i18n
           remove: 'Remove',
           delete_member_title: 'Delete Member?',
           delete_member_description: 'Are you sure you want to delete this user? This action cannot be undone.',
+          auto_joined_channel: 'Auto Joined Channel',
 
-          // delete_member_description: 'This member will be deleted permanently. You can’t undo this action.',
           remove_admin_rights_title: 'Remove Admin Rights?',
           remove_admin_rights_description: 'Are you sure you want to remove admin rights from',
           member_deleted_successfully: 'Member deleted successfully',
@@ -324,7 +324,8 @@ i18n
           general_settings: 'General Settings',
           team_setting_updated_successfully: 'Team setting updated successfully!',
           custom_field_description: "Here's how you can set up your fields for an organization:",
-          custom_field_department_example: 'Department, in which the values may include "Sales," "Engineering," "Human Resources," or "Operations."',
+          custom_field_department_example:
+            'Department, in which the values may include "Sales," "Engineering," "Human Resources," or "Operations."',
           manage_custom_fields: 'Manage Custom Fields',
           created_at: 'Created At',
           joined_at: 'Joined At',
@@ -430,11 +431,10 @@ i18n
           this_period: 'This period',
           no_profile_photo: 'No profile photo',
           local_time: 'Local time',
-          click_to_download:'Click to download',
-          invalid_message:'Invalid message',
-          error_displaying_message:'Error displaying message',
-          forwarded:'Forwarded',
-          
+          click_to_download: 'Click to download',
+          invalid_message: 'Invalid message',
+          error_displaying_message: 'Error displaying message',
+          forwarded: 'Forwarded',
         },
       },
       cn: {

@@ -22,7 +22,8 @@ const initialState: AppSettings = {
   contact_email: '',
   contact_phone: '',
   company_address: '',
-  support_email:'',
+  support_email: '',
+  otp_digits: 6,
 }
 
 const settingSlice = createSlice({
@@ -51,6 +52,7 @@ const settingSlice = createSlice({
       state.contact_phone = action.payload.settings.contact_phone
       state.company_address = action.payload.settings.company_address
       state.support_email = action.payload.settings.support_email
+      state.otp_digits = action.payload.settings.otp_digits
     },
   },
 })

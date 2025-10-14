@@ -44,7 +44,7 @@ const CallControls = ({ callState, onClose }: { callState: CallState; onClose: (
             <SvgIcon iconId="phone" />
           </Button>
           <Button color="danger" size="lg" onClick={handleDeclineCall} className="control-btn decline-btn">
-            <SvgIcon iconId="phone-off" />
+            <SvgIcon iconId="end-call-vc" className='common-svg-hw' />
           </Button>
         </div>
       ) : (
@@ -83,7 +83,7 @@ const CallControls = ({ callState, onClose }: { callState: CallState; onClose: (
               </Button>
             )}
           <Button color="danger" onClick={handleEndCall} className="control-btn end-call-btn" title="End call">
-            <SvgIcon iconId="phone-off" />
+            <SvgIcon iconId="end-call-vc" className='common-svg-hw' />
           </Button>
         </div>
       )}

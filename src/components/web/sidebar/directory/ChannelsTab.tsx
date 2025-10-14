@@ -14,7 +14,6 @@ const ChannelsTab = ({
   onChannelSelect,
   onResetPagination,
 }: ChannelsTabProps) => {
-  
   const { checkPermission } = useTeamPermissions()
   const { t } = useTranslation()
   const [createChannelModal, setCreateChannelModal] = useState(false)
@@ -53,14 +52,24 @@ const ChannelsTab = ({
               key={`channel_${channel.id}`}
               chat={channel}
               onSelect={() => onChannelSelect(channel)}
-              hideDot={true} 
+              hideDot={true}
             />
           ))}
         </ul>
       ) : searchTerm ? (
-        <div className="no-data">No channels found matching "{searchTerm}"</div>
+        <div className="no-data">
+          <div className="no-data-found-svg mt-2">
+            <SvgIcon iconId="no-data-available" />
+            <span>No channels found matching "{searchTerm}"</span>
+          </div>
+        </div>
       ) : (
-        <div className="no-data">No channels found</div>
+        <div className="no-data">
+          <div className="no-data-found-svg mt-2">
+            <SvgIcon iconId="no-data-available" />
+            <span>No channels found</span>
+          </div>
+        </div>
       )}
     </div>
   )

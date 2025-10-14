@@ -175,9 +175,6 @@ const Renderer = memo(({ value, mentions = [], message, hideIcon = false, findMe
         </div>
         {message && message?.reactions?.length > 0 && <MessageReactions message={message} findMessageById={findMessageById} />}
       </div>
-      {/* {message && message?.reactions?.length > 0 && (
-        <MessageReactions message={message} findMessageById={findMessageById} />
-      )} */}
     </div>
   )
 })

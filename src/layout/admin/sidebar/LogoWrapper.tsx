@@ -8,7 +8,6 @@ import { toggleSidebar } from '../../../store/slices/admin/layoutSlice'
 const LogoWrapper = () => {
   const dispatch = useAppDispatch()
   const { logo_light_url, logo_dark_url } = useAppSelector((state) => state.setting)
-  console.log('🚀 ~ LogoWrapper ~ logo_light_url:', logo_light_url)
   const { mixBackgroundLayout } = useAppSelector((store) => store.theme)
 
   return (

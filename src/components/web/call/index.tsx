@@ -29,7 +29,7 @@ const CallManager = () => {
       } else {
         setShowCallModal(false)
         setShowNotification(false)
-        setIsCallMinimized(false) // Reset minimize state when call ends
+        setIsCallMinimized(false)
       }
     })
 
@@ -79,7 +79,6 @@ const CallManager = () => {
       const success = await webrtcService.acceptWaitingCall(user)
       if (success) {
         setShowNotification(false)
-        // Call modal should already be shown since user is now in the new call
       }
     }
   }

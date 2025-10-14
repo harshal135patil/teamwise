@@ -15,6 +15,7 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
   const [participants, setParticipants] = useState<Map<string, CallParticipant>>(new Map())
   const [callDuration, setCallDuration] = useState<string>('00:00')
   const [isMaximized, setIsMaximized] = useState<boolean>(false)
+  const [isManuallyMaximized, setIsManuallyMaximized] = useState<boolean>(false);
   const { user } = useAppSelector((store) => store.auth)
 
   const localVideoRef = useRef<HTMLVideoElement>(null)
@@ -200,10 +201,12 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
 
   const handleMaximizeScreen = () => {
     setIsMaximized(true)
+    setIsManuallyMaximized(true);
   }
 
   const handleRestoreScreen = () => {
     setIsMaximized(false)
+    setIsManuallyMaximized(false);
   }
 
   useEffect(() => {
@@ -228,11 +231,11 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
     if (isAnyoneScreenSharing && !autoOpenedScreenShareRef.current) {
       setIsMaximized(true)
       autoOpenedScreenShareRef.current = true
-    } else if (!isAnyoneScreenSharing) {
+    } else if (!isAnyoneScreenSharing && !isManuallyMaximized) {
       autoOpenedScreenShareRef.current = false
       setIsMaximized(false)
     }
-  }, [callState.isScreenSharing, callState.screenShareStream, participants, user?.id])
+  }, [callState.isScreenSharing, callState.screenShareStream, participants, user?.id, isManuallyMaximized])
 
   const getCallStatusText = () => {
     switch (callState.callStatus) {
@@ -289,7 +292,7 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
               <SvgIcon iconId="expand" />
             </Button>
             <Button color="danger" size="sm" onClick={handleEndCall} className="end-call-btns">
-              <SvgIcon iconId="phone-off" />
+              <SvgIcon iconId="end-call-vc" />
             </Button>
           </div>
         </div>
@@ -323,7 +326,6 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
     >
       <ModalBody className="p-0">
         <div className="call-container">
-          {/* Call Header */}
           <div className="call-header">
             <div className="name-aligns">
               <span className="call-duration">{getCallStatusText()}</span>
@@ -342,28 +344,28 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
                       <SvgIcon iconId="minimize" />
                     </Button>
                   ) : (
-                    <>
-                      <Button
-                        color="link"
-                        size="sm"
-                        onClick={handleMaximizeScreen}
-                        className="expand-btn btn-button-glass"
-                        title="Maximize"
-                      >
-                        <SvgIcon iconId="expand" />
-                      </Button>
-                      <Button
-                        color="link"
-                        size="sm"
-                        onClick={onMinimize}
-                        className="minimize-btn btn-button-glass"
-                        title="Minimize"
-                      >
-                        <SvgIcon iconId="minimize" />
-                      </Button>
-                    </>
+                    <Button
+                      color="link"
+                      size="sm"
+                      onClick={handleMaximizeScreen}
+                      className="expand-btn btn-button-glass"
+                      title="Maximize"
+                    >
+                      <SvgIcon iconId="expand" />
+                    </Button>
                   )}
                 </>
+              )}
+              {(callState.callType === 'audio' || !isMaximized) && (
+                <Button
+                  color="link"
+                  size="sm"
+                  onClick={onMinimize}
+                  className="minimize-btn btn-button-glass"
+                  title="Minimize"
+                >
+                  <SvgIcon iconId="minimize" />
+                </Button>
               )}
             </div>
           </div>
@@ -372,17 +374,22 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
             {callState.callType === 'video' ? (
               <div
                 className={`video-grid custom-scrollbar ${
-                  callState.isVideoEnabled || remoteParticipants.some((p) => p.isVideoEnabled) ? 'any-video-on' : ''
+                  callState.isVideoEnabled || remoteParticipants.some((p) => p.isVideoEnabled) ? 'both-videos-on' : ''
                 }`}
               >
-                <div className="video-container local-video">
+                {/* Local Video */}
+                <div
+                  className={`video-container local-video ${
+                    callState.isScreenSharing ? 'shared-screen' : 'no-screen-shared'
+                  }`}
+                >
                   {callState.isScreenSharing && callState.screenShareStream ? (
                     <video
                       ref={localVideoRef}
                       autoPlay
                       muted
                       playsInline
-                      className={`video-element cursor-pointer ${callState.isScreenSharing ? 'screen-shared' : ''}`}
+                      className="video-element cursor-pointer"
                     />
                   ) : callState.localStream && callState.localStream.getVideoTracks().length > 0 ? (
                     <video
@@ -408,8 +415,14 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
                   </div>
                 </div>
 
+                {/* Remote Videos */}
                 {remoteParticipants.map((participant) => (
-                  <div key={participant.userId} className="video-container remote-video">
+                  <div
+                    key={participant.userId}
+                    className={`video-container remote-video-${participant.userId} ${
+                      participant.isScreenSharing ? 'shared-screen' : 'no-screen-shared'
+                    }`}
+                  >
                     {participant.stream && participant.stream.getVideoTracks().length > 0 ? (
                       <video
                         ref={(el) => {
@@ -419,7 +432,7 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
                         }}
                         autoPlay
                         playsInline
-                        className={`video-element${!participant.isVideoEnabled ? ' video-disabled' : ''} ${participant.isScreenSharing ? 'screen-shared' : ''}`}
+                        className={`video-element${!participant.isVideoEnabled ? ' video-disabled' : ''}`}
                         style={{ cursor: participant.isVideoEnabled ? 'pointer' : 'default' }}
                       />
                     ) : null}
@@ -435,7 +448,7 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
                     <div className="video-overlay" style={{ display: 'block' }}>
                       <span className="participant-name">
                         {participant.name} {participant.isScreenSharing ? '(Screen Sharing)' : ''}
-                        {!callState.isAudioEnabled && (callState.isVideoEnabled || callState.isScreenSharing) && (
+                        {!participant.isAudioEnabled && (participant.isVideoEnabled || participant.isScreenSharing) && (
                           <SvgIcon iconId="mic-off" className="muted-indicator" />
                         )}
                       </span>
@@ -456,7 +469,7 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
                     <div key={participant.userId} className="participant-avatar remote">
                       <div className="avatar-circle">
                         {participant.avatar ? (
-                          <img src={participant.avatar} alt={participant.name} />
+                          <img src={participant?.avatar} alt={participant.name} />
                         ) : (
                           participant.name.charAt(0)
                         )}
@@ -479,7 +492,7 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
               </div>
             )}
           </div>
-
+          
           <CallControls callState={callState} onClose={onClose} />
         </div>
       </ModalBody>

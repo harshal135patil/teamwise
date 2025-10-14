@@ -17,6 +17,7 @@ const URL = {
   },
   Settings: {
     GetSettings: 'setting',
+    GetPublicSettings: 'setting/public',
   },
   Team: {
     Dashboard: 'team/dashboard',

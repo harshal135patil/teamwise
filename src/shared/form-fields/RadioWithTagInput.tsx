@@ -74,7 +74,6 @@ const RadioWithTagInput: FC<RadioWithTagInputProps> = ({
       id={name}
       layout={layout}
       helperText={helperText}
-      // labelClass={labelClass}
       formGroupClass={formGroupClass}
       error={meta.error}
       touched={meta.touched}

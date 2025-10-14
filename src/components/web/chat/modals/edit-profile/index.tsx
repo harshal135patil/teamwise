@@ -189,7 +189,6 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
       <SimpleModal
         isOpen={isOpen}
         onClose={toggle}
-        // bodyClassName='custom-form-modal-input'
         title="Preferences"
         size="lg"
         className="edit-profile-modal custom-form-modal-input"
@@ -226,15 +225,6 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
             </TabPane>
           )}
         </TabContent>
-
-        {/* <div className="account-section">
-        <div className="account-info"> 
-          <div>
-            <small className="text-muted">Logged in as -</small>
-            <p className="mb-1">{user?.email}</p>
-          </div>
-        </div>
-      </div> */}
       </SimpleModal>
       <ConfirmModal
         isOpen={confirmRemoveMemberOpen}

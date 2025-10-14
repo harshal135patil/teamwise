@@ -20,9 +20,9 @@ const ImageMessage: FC<MessageTypeProps> = memo((props) => {
   const galleryImages = useMemo(() => {
     if (!allChatMessages) return []
 
-    const images: GalleryMedia[] = []  // Now properly typed
+    const images: GalleryMedia[] = []
 
-    allChatMessages.forEach((section) => {  // TypeScript now knows section has messages property
+    allChatMessages.forEach((section) => {
       section.messages?.forEach((msg:any) => {
         if (msg.message_type === MessageType.Image && msg.file_url) {
           const imageSrc = ImageBaseUrl + msg.file_url

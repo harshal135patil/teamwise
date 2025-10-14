@@ -11,6 +11,7 @@ import { useClickOutside, useDebounce } from '../../../../utils/hooks'
 import ChatListItem from './ChatListItem'
 import SearchBox from './search/SearchBox'
 import SearchResultItem from './search/SearchResultItem'
+import { SvgIcon } from '../../../../shared/icons'
 
 const UserChannelSidebar = () => {
   const { allChats, selectedChat, unreadCounts } = useAppSelector((store) => store.chat)
@@ -142,7 +143,6 @@ const UserChannelSidebar = () => {
       return
     }
 
-    // Filter team members that aren't already in chats (only check DM chats to avoid ID collisions with channels)
     const newMembers = (allTeamMembers?.members || []).filter(
       (member) => !allChats?.some((chat) => chat.id === member.id && chat.type === ChatType.DM),
     )
@@ -156,14 +156,11 @@ const UserChannelSidebar = () => {
   }, [selectedChat?.id])
 
   useEffect(() => {
-    // Only run when allChats changes from empty to having data
     if (!allChats || allChats.length === 0) return
 
     const savedChat = storage.getItem(STORAGE_KEYS.SELECTED_CHAT)
 
-    // If no saved chat, or if current selectedChat is valid, don't interfere
     if (!savedChat) {
-      // If no chat is selected and we have chats, select the first one
       if (!selectedChat && allChats.length > 0) {
         const firstChat = allChats.find((chat) => chat.pinned) || allChats[0]
         dispatch(selectChat(firstChat))
@@ -173,11 +170,9 @@ const UserChannelSidebar = () => {
     }
 
     try {
-      // Check if the saved chat still exists in allChats
       const existingSavedChat = allChats.find((chat) => chat.id === savedChat.id && chat.type === savedChat.type)
 
       if (existingSavedChat) {
-        // Only dispatch if it's different from current selected chat
         if (
           !selectedChat ||
           selectedChat?.id !== existingSavedChat.id ||
@@ -186,7 +181,6 @@ const UserChannelSidebar = () => {
           dispatch(selectChat(existingSavedChat))
         }
       } else {
-        // Saved chat no longer exists, clear it and select first available
         storage.removeItem(STORAGE_KEYS.SELECTED_CHAT)
         if (allChats.length > 0) {
           const firstChat = allChats.find((chat) => chat.pinned) || allChats[0]
@@ -198,17 +192,14 @@ const UserChannelSidebar = () => {
       console.error('Failed to parse saved chat', e)
       storage.removeItem(STORAGE_KEYS.SELECTED_CHAT)
     }
-  }, [allChats, dispatch, storage]) // Removed selectedChat from dependencies
+  }, [allChats, dispatch, storage])
 
-  // Handle automatic chat selection when the current selected chat is removed
   useEffect(() => {
     if (!selectedChat || !allChats) return
 
-    // Check if selected chat still exists
     const chatExists = allChats.some((chat) => chat?.id === selectedChat?.id && chat?.type === selectedChat?.type)
 
     if (!chatExists && allChats.length > 0) {
-      // Find the first available chat to select
       const newSelectedChat = allChats.find((chat) => chat.pinned) || allChats[0]
 
       dispatch(selectChat(newSelectedChat))
@@ -235,12 +226,10 @@ const UserChannelSidebar = () => {
       <div className="chat-sidebar" ref={sidebarRef}>
         <SearchBox ref={searchRef} value={search} onChange={setSearch} />
         <div className="custom-scrollbar chat-sidebar-menu">
-          {/* Pinned Chats Section */}
           {filteredPinned.length > 0 && (
             <>
               <div className="sidebar-header">
                 <span>Pinned Channel and Chat</span>
-                {/* <SvgIcon iconId="vertical-dots" className="vertical-dots-icon" /> */}
               </div>
               <ul className="chat-list custom-scrollbar">
                 {filteredPinned.map((chat, i) => (
@@ -256,12 +245,10 @@ const UserChannelSidebar = () => {
             </>
           )}
 
-          {/* All Chats Section */}
           {filteredUnpinned.length > 0 && (
             <>
               <div className="sidebar-header">
                 <span>Explore Chats & Channels</span>
-                {/* <SvgIcon iconId="vertical-dots" className="vertical-dots-icon" /> */}
               </div>
               <ul className="chat-list custom-scrollbar">
                 {filteredUnpinned.map((chat, i) => (
@@ -277,7 +264,6 @@ const UserChannelSidebar = () => {
             </>
           )}
 
-          {/* New team members to chat with */}
           {searchResults.length > 0 && (
             <>
               <div className="sidebar-header">Connect with new team members </div>
@@ -289,9 +275,13 @@ const UserChannelSidebar = () => {
             </>
           )}
 
-          {/* No results message if nothing matches (only after search settles) */}
           {search.trim() && debouncedSearch === search && totalFiltered === 0 && searchResults.length === 0 && (
-            <div className="sidebar-header">No Results found</div>
+            <div className="sidebar-header">
+              <div className="no-data-found-svg">
+                <SvgIcon iconId="no-data-available" />
+                <span>No Results found</span>
+              </div>
+            </div>
           )}
         </div>
       </div>

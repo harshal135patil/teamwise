@@ -20,7 +20,7 @@ const AboutTab = ({ detailsModal, setDetailModal, handleLeaveChannel }: ChannelA
   const [editedName, setEditedName] = useState('')
   const [editedDescription, setEditedDescription] = useState('')
   const { refetch: refetchChannel } = queries.useGetChannelById(
-    { id: selectedChat?.id || '' }, 
+    { id: selectedChat?.id || '' },
     { enabled: false }
   )
   const { mutate: updateChannelMutate } = mutations.useUpdateChannel()
@@ -168,31 +168,35 @@ const AboutTab = ({ detailsModal, setDetailModal, handleLeaveChannel }: ChannelA
             {hasAvatar ? (
               <Image src={avatarPreview!} alt="Profile" className="rounded-circle" />
             ) : (
-              <div className="profile-placeholder rounded-circle d-flex align-items-center justify-content-center">#</div>
+              <div className="profile-placeholder rounded-circle d-flex align-items-center justify-content-center">
+                <SvgIcon iconId='administration' className='common-svg-hw' />
+              </div>
             )}
           </div>
           {isEditingChannelInfo && (
             <>
-              <Input
-                type="file"
-                id="avatar-upload"
-                accept="image/*"
-                className='d-none'
-                onChange={handleAvatarChange}
-              />
               <label htmlFor="avatar-upload" className="avatar-upload-btn">
                 <SvgIcon iconId="camera" className="common-svg-hw" />
               </label>
-              {hasAvatar && (
-                <button
-                  type="button"
-                  className="avatar-remove-btn position-absolute"
-                  onClick={handleRemoveAvatar}
-                  title="Remove image"
-                >
-                  <RiCloseLargeLine />
-                </button>
-              )}
+              <div className='position-relative'>
+                <Input
+                  type="file"
+                  id="avatar-upload"
+                  accept="image/*"
+                  className='d-none'
+                  onChange={handleAvatarChange}
+                />
+                {hasAvatar && (
+                  <button
+                    type="button"
+                    className="avatar-remove-btn position-absolute"
+                    onClick={handleRemoveAvatar}
+                    title="Remove image"
+                  >
+                    <RiCloseLargeLine />
+                  </button>
+                )}
+              </div>
             </>
           )}
         </div>

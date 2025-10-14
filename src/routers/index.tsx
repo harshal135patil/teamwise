@@ -54,7 +54,7 @@ const Router = createBrowserRouter([
               <Suspense fallback={<LoadingSpinner />}>
                 <Error403 />
               </Suspense>
-            ), // Renders outside AdminLayout
+            ),
           },
         ],
   },

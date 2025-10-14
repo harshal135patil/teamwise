@@ -3,7 +3,7 @@ import { mutations, queries } from '../../../../../api'
 import { CHAT_CONSTANTS, ChatType, MessageType, SOCKET } from '../../../../../constants'
 import { socket } from '../../../../../services/socket-setup'
 import { useAppSelector } from '../../../../../store/hooks'
-import { EditorRef, MessageInputProps } from '../../../../../types'
+import { EditorRef, MessageInputProps, MessageMetadata, MessagePayload, User } from '../../../../../types'
 import { extractMentionIds, extractTextWithMentions } from '../../../../../utils'
 import { getRepliedMessagePreview, safeJsonParse } from '../../../utils/custom-functions'
 import Editor from '../text-editor'
@@ -29,9 +29,9 @@ const NewMessageInput = ({
 
   const { data: channelData } = queries.useGetChannelById(
     { id: selectedChat?.id },
-
     { enabled: selectedChat?.type === ChatType.Channel && !!selectedChat?.id },
   )
+
   const draftKey = useMemo(() => {
     if (selectedChat?.id) {
       return `draft_chat_${selectedChat?.id}`
@@ -45,7 +45,6 @@ const NewMessageInput = ({
     }
   }, [replyingTo])
 
-  // Handle drag drop files
   useEffect(() => {
     if (dragDropFiles && dragDropFiles.length > 0 && editorRef.current) {
       editorRef.current.setDragDropFiles?.(dragDropFiles)
@@ -87,10 +86,9 @@ const NewMessageInput = ({
 
     try {
       let mentionIds: string[] = []
-      let messageType = MessageType.Text // Default to text
-      let metadata: any = null
+      let messageType = MessageType.Text
+      let metadata: MessageMetadata | null = null
 
-      // Detect URLs in the body
       const urlRegex = /(https?:\/\/[^\s]+)/g
       const urls = hasTextContent ? body.match(urlRegex) : null
 
@@ -99,15 +97,13 @@ const NewMessageInput = ({
         const members = channelData?.channel?.members || []
         mentionIds = extractMentionIds(deltaContent, members)
 
-        // If URLs are found and no files are attached, set message type to 'link'
         if (urls && urls.length > 0 && !hasFiles) {
-          messageType = MessageType.Link // Assuming MessageType.Link exists
-          metadata = { urls } // Optionally include URLs in metadata
+          messageType = MessageType.Link
+          metadata = { urls }
         }
       }
 
       if (hasFiles) {
-        // Determine message_type based on files
         messageType = MessageType.File
         if (files.length === 1) {
           const file = files[0]
@@ -143,7 +139,7 @@ const NewMessageInput = ({
           mentionIds.forEach((id) => formData.append('mentions', id))
         }
 
-        mutate(formData as any, {
+        mutate(formData as unknown as MessagePayload, {
           onSuccess: () => {
             if (editorRef.current) {
               editorRef.current.clearContent()
@@ -162,18 +158,17 @@ const NewMessageInput = ({
           },
         })
       } else {
-        // Handle text or link messages
-        const payload: any = {
+        const payload: MessagePayload = {
           channel_id: selectedChat?.type === ChatType.Channel ? selectedChat?.id : null,
           recipient_id: selectedChat?.type !== ChatType.Channel ? selectedChat?.id : null,
           content: body,
-          message_type: messageType, // Use dynamically determined messageType
+          message_type: messageType,
           file_url: null,
           file_type: null,
-          metadata: metadata, // Include metadata if needed
+          metadata: metadata,
           parent_id: replyingTo?.id || null,
-          sender: user,
-          sender_id: user?.id,
+          sender: user as User,
+          sender_id: user?.id || '',
           statuses: [],
           mentions: mentionIds,
         }
@@ -206,7 +201,6 @@ const NewMessageInput = ({
     if (!selectedChat?.id || !user?.id) return
 
     if (!isTyping) {
-      // Send start typing indicator
       if (selectedChat.type === ChatType.Channel) {
         socket.emit(SOCKET.Emitters.Typing, {
           channelId: selectedChat.id,
@@ -226,12 +220,10 @@ const NewMessageInput = ({
       setIsTyping(true)
     }
 
-    // Clear existing timeout
     if (typingTimeoutRef.current) {
       clearTimeout(typingTimeoutRef.current)
     }
 
-    // Set new timeout to stop typing indicator
     typingTimeoutRef.current = setTimeout(() => {
       if (selectedChat.type === ChatType.Channel) {
         socket.emit(SOCKET.Emitters.Typing, {
@@ -260,7 +252,6 @@ const NewMessageInput = ({
         clearTimeout(typingTimeoutRef.current)
       }
       if (isTyping && selectedChat?.id && user?.id) {
-        // Send stop typing when leaving
         if (selectedChat.type === ChatType.Channel) {
           socket.emit(SOCKET.Emitters.Typing, {
             channelId: selectedChat.id,

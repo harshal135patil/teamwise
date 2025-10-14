@@ -2522,6 +2522,10 @@ body {
                       color: rgba(var(--white), 1) !important;
                       border-color: rgba(var(--white), 0.2);
 
+                      input{
+                        background-color: rgba(var(--darkest-color-3), 1);
+                      }
+
                       span {
                         color: rgba(var(--white), 1) !important;
                       }
@@ -2551,6 +2555,14 @@ body {
                     td {
                       background-color: rgba(var(--darkest-color-3), 1) !important;
                       border-color: rgba(var(--white), 0.12);
+
+                      span , h1, h2 , h3, h4, h5, h6 , small , p {
+                        color: rgba(var(--white), 1) !important;
+                      }
+
+                       input{
+                        background-color: rgba(var(--darkest-color-3), 1);
+                      }
 
                       .custom-checkbox {
                         &::before {

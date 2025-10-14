@@ -58,7 +58,7 @@ const DynamicPopover: FC<DynamicPopoverProps> = ({
     if (!triggerRef.current || !popoverRef.current) return
 
     computePosition(triggerRef.current, popoverRef.current, {
-      placement, // Use the prop directly
+      placement,
       middleware: getMiddleware(),
       strategy: 'fixed',
     }).then(({ x, y, middlewareData, placement: computedPlacement }) => {

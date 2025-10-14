@@ -198,7 +198,7 @@ export interface SingleTeam {
   created_by: TeamUser
   total_members: number
   team_role: string
-  status: 'active' | 'pending' | 'blocked' | 'deactivated' | string 
+  status: 'active' | 'pending' | 'blocked' | 'deactivated' | string
   display_name: string
   admins: TeamUser[]
   latest_message_at?: string | null
@@ -220,7 +220,7 @@ export interface TeamsResponse {
   limit: number
   counts: TeamCount
   members: SingleTeam[]
-  data?:SingleTeam[]
+  data?: SingleTeam[]
 }
 
 export interface TeamResponse {
@@ -270,6 +270,11 @@ export interface SetupProfileResponse {
   }
   showTeamsScreen?: boolean
   teamId?: number
+}
+
+export interface MessageMetadata {
+  urls?: string[]
+  [key: string]: unknown
 }
 
 export interface User {
@@ -329,6 +334,7 @@ export interface TeamSettingField {
   require_approval_to_join: boolean
   team_file_upload_limit_mb: number
   display_full_names: boolean
+  auto_joined_channel: number[] | null
   timezone: string
   visibility: string
   allowed_public_channel_creator_ids: string | (string | number)[]
@@ -391,9 +397,11 @@ export interface MessagePayload {
   file_url: string | null
   file_type: string | null
   metadata: Record<string, any> | null
-  parent_id: number | null
+  parent_id: string | number | null
   sender_id?: string | number | null
   statuses?: Status[]
+  sender?: User
+  mentions?: string[]
 }
 
 export interface PinConversationPayload {
@@ -464,7 +472,6 @@ export interface ChannelMember {
   User: ChatItem
 }
 
-// Or if you want to keep the interface flexible, you can create a separate type for updates
 export interface ChannelUpdateData {
   id: string | number
   name: string
@@ -580,7 +587,7 @@ export interface AppSettings {
   settings: AppSettingsResponse | null
 }
 
-export interface settings { }
+export interface settings {}
 
 export interface TeamData {
   teamId?: string
@@ -658,7 +665,7 @@ export interface SearchMessagesParams {
   recipient_id?: string | number | null
   sender_id?: string | number | null
   limit?: number
-  offset?: number,
+  offset?: number
   // _timestamp: string |number
 }
 
@@ -681,15 +688,15 @@ export interface SearchMessagesPageResponse {
   total: number
 }
 
-export interface GetConversationsResponse extends Array<ExtendedChatItem> { }
+export interface GetConversationsResponse extends Array<ExtendedChatItem> {}
 
 export type ActionData =
   | SingleCustomField
   | {
-    user_id: number
-    action: string
-    fields: CustomField[]
-  }
+      user_id: number
+      action: string
+      fields: CustomField[]
+    }
 
 export interface UpdateTeamResponse {
   message: string
@@ -708,9 +715,9 @@ export interface CreateChannelResponse {
     name: string
     type: string
     id: ID
-    created_at: string,
-    profile_color: string,
-    avatar: string,
+    created_at: string
+    profile_color: string
+    avatar: string
     members: string[]
   }
 }

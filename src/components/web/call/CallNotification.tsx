@@ -73,7 +73,7 @@ const CallNotification: FC<CallNotificationProps> = ({ isVisible, onAccept, onDe
                     </Button>
                   </div>
                   <Button color="danger" size="sm" onClick={onDecline} title="Decline incoming call">
-                    <SvgIcon iconId="phone-off" />
+                    <SvgIcon iconId="end-call-vc" />
                   </Button>
                 </>
               ) : (
@@ -82,7 +82,7 @@ const CallNotification: FC<CallNotificationProps> = ({ isVisible, onAccept, onDe
                     <SvgIcon iconId="phone" />
                   </Button>
                   <Button color="danger" size="sm" onClick={onDecline}>
-                    <SvgIcon iconId="phone-off" />
+                    <SvgIcon iconId="end-call-vc" />
                   </Button>
                 </>
               )}

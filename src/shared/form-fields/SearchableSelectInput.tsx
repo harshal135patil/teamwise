@@ -117,13 +117,11 @@ const SearchableSelectInput: FC<
       id={inputId}
       layout={layout}
       helperText={helperText}
-      // labelClass={labelClass}
       formGroupClass={formGroupClass}
       error={error}
       touched={touched}
     >
       <Select {...selectProps} />
-      {/* {hasError && <FormFeedback className="d-block">{error}</FormFeedback>} */}
     </FormFieldWrapper>
   )
 }

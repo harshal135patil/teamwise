@@ -145,13 +145,11 @@ const chatSlice = createSlice({
       )
 
       if (chatIndex !== -1) {
-        // Chat exists - update it
         const chat = state.allChats[chatIndex]
         const updatedChat = {
           ...chat,
           last_message: newMessage,
           latest_message_at: newMessage.created_at || new Date().toISOString(),
-          // Update name and avatar for DM if sender is the chat partner
           ...(!isChannel &&
             chat.id === newMessage.sender_id && {
               name: newMessage.sender?.name || chat.name,

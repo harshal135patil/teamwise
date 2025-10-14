@@ -21,7 +21,6 @@ export const shouldGroupWithPrevious = (prevMessage: Message, currentMessage: Me
   const prevTime = new Date(prevMessage.created_at)
   const currTime = new Date(currentMessage.created_at)
 
-  // group only if they are in the SAME minute
   return isSameMinute(currTime, prevTime)
 }
 
@@ -434,16 +433,13 @@ export const extractFormattedText = (content: string): string => {
         .map((op: any) => {
           let text = ''
 
-          // Handle different types of inserts
           if (typeof op.insert === 'string') {
             text = op.insert
           } else if (op.insert && typeof op.insert === 'object') {
-            // Handle special inserts like mentions, embeds, etc.
             if (op.insert.mention) {
               const mention = op.insert.mention
               let mentionValue = ''
 
-              // Check value first, then id, with proper undefined checks
               if (mention.value !== undefined && mention.value !== null && mention.value !== '') {
                 mentionValue = mention.value
               } else if (mention.id !== undefined && mention.id !== null && mention.id !== '') {
@@ -562,11 +558,9 @@ export const extractAsHTML = (content: string): string => {
 export const getMetadata = (message: Message): Record<string, unknown> | null => {
   try {
     if (message.metadata) {
-      // If metadata is already an object, return it as is
       if (typeof message.metadata === 'object') {
         return message.metadata
       }
-      // If it's a string, parse it
       if (typeof message.metadata === 'string') {
         return safeJsonParse(message.metadata) as Record<string, unknown>
       }

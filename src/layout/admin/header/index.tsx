@@ -21,7 +21,6 @@ const Header = () => {
           <ul className="nav-menus">
             <DarkLight />
             <FullScreen />
-            {/* <HeaderNotifications /> */}
             <UserProfile />
           </ul>
         </div>

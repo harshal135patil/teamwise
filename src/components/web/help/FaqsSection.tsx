@@ -26,7 +26,7 @@ const FaqsSection = () => {
   if (faqs.length === 0) {
     return (
       <div className="text-muted text-center d-flex no-faq-found">
-        <SvgIcon iconId="no-data-available" />
+        <SvgIcon iconId="no-faqs-found" />
         <span>No active FAQs available.</span>
       </div>
     )

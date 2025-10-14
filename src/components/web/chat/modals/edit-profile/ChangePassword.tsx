@@ -12,10 +12,6 @@ const ChangePassword: FC<ChangePasswordProps> = ({ onSubmit, isPending }) => {
 
   return (
     <div className="password-section">
-      {/* <div className="section-header d-flex align-items-center justify-content-between">
-       <h6 className="mb-0">{t('change_password')}</h6> 
-      </div>*/}
-
       <Formik
         initialValues={{
           new_password: '',

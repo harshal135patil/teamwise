@@ -211,7 +211,6 @@ const AudioRecorder: React.FC<AudioRecorderProps> = ({ onDirectSend, onCancel, d
           title="Cancel Recording"
         >
           <RiCloseLine />
-          {/* <span className='d-sm-block d-none'>Cancel</span> */}
         </Button>
         {showRecordButton && (
           <Button className="record-btn" onClick={startRecording} size="lg" disabled={disabled} title="Start Recording">
@@ -252,10 +251,6 @@ const AudioRecorder: React.FC<AudioRecorderProps> = ({ onDirectSend, onCancel, d
             >
               <SvgIcon className="audio-icon" iconId="send-btn" />
             </Button>
-
-            {/* <Button className="audio-delete-btn" onClick={deleteAudio} size="sm" title="Delete Recording">
-              <SvgIcon className="audio-icon" iconId="delete" />
-            </Button> */}
           </>
         )}
 
@@ -270,11 +265,6 @@ const AudioRecorder: React.FC<AudioRecorderProps> = ({ onDirectSend, onCancel, d
             >
               <SvgIcon className="audio-icon" iconId={isPlaying ? 'pause' : 'play'} />
             </Button>
-
-            {/* <Button className="audio-delete-btn" onClick={deleteAudio} size="sm" title="Delete Recording">
-              <SvgIcon className="audio-icon" iconId="delete" />
-            </Button> */}
-
             <Button
               className="audio-send-btn"
               onClick={handleSend}

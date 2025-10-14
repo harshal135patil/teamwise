@@ -15,7 +15,6 @@ const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
 
   // Utility to detect only file drags
   const isFileDrag = (e: DragEvent) => {
-    // Defensive: check for null
     if (!e.dataTransfer) return false
     return Array.from(e.dataTransfer.types).includes('Files')
   }
@@ -190,7 +189,6 @@ const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
 
   return (
     <>
-      {/* Drag overlay */}
       {isDragOver && (
         <div className='file-upload-box'>
           <div className='text-center text-white'>

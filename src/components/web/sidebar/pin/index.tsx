@@ -57,7 +57,7 @@ const Pin = () => {
         id: String(selectedChat.id),
         type: isChannel ? 'channel' : 'user',
         avatar: selectedChat.avatar ? selectedChat.avatar : null,
-        profile_color: selectedChat.profile_color ? selectedChat.profile_color : null,
+        profile_color: selectedChat.profile_color,
         email: !isChannel ? selectedChat.email : undefined,
       },
     }

@@ -15,10 +15,6 @@ const CustomFields = () => {
             showAddNew={{
               redirectUrl: ROUTES.ADMIN.CREATE_CUSTOM_FIELD,
             }}
-            headerActions={{
-              showExport: true,
-              showImport: true,
-            }}
             className="custom-card-header"
           >
             <CustomFieldTable />

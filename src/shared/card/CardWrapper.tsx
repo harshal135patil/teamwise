@@ -52,13 +52,10 @@ const CardWrapper: FC<CardWrapperProps> = ({
   }
 
   return (
-    <Card
-      {...cardProps}
-      className={`${backBtn ? 'managechannel' : ''} ${cardClassName ? cardClassName : ''}`} //card-height-equal
-    >
+    <Card {...cardProps} className={`${backBtn ? 'managechannel' : ''} ${cardClassName ? cardClassName : ''}`}>
       {(heading?.title || heading?.subtitle || heading?.headerChildren) && (
         <CardHeader className={`flex-between ${className ? className : ''}`} {...headerProps}>
-          <div className="d-flex flex-column">
+          <div className={`d-flex flex-column ${backBtn ? 'header-info' : ''}`}>
             {backBtn && (
               <div className="admin-back-btn-badge me-3" onClick={handleBack}>
                 <SvgIcon iconId="back-arrow-icon" />
@@ -83,6 +80,7 @@ const CardWrapper: FC<CardWrapperProps> = ({
             {showAddNew && (
               <SolidButton
                 color="primary"
+                className="btn-outline-primary"
                 onClick={() =>
                   showAddNew?.redirectUrl
                     ? navigate(ROUTES.ADMIN.CREATE_CUSTOM_FIELD)

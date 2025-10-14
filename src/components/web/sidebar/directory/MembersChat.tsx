@@ -1,3 +1,4 @@
+import { SvgIcon } from '../../../../shared/icons'
 import { ChatItem, MembersTabProps } from '../../../../types'
 import UserItem from '../../chat/widgets/UserItem'
 import SearchInput from './SearchInput'
@@ -10,7 +11,6 @@ const MembersTab = ({
   onMemberSelect,
   onResetPagination,
 }: MembersTabProps) => {
-
   return (
     <div className="team-members">
       <SearchInput
@@ -36,9 +36,19 @@ const MembersTab = ({
             ))}
         </ul>
       ) : searchTerm ? (
-        <div className="no-data">No members found matching "{searchTerm}"</div>
+        <div className="no-data">
+          <div className="no-data-found-svg mt-2">
+            <SvgIcon iconId="no-data-available" />
+            <span>No members found matching "{searchTerm}"</span>
+          </div>
+        </div>
       ) : (
-        <div className="no-data">No team members found</div>
+        <div className="no-data">
+          <div className="no-data-found-svg mt-2">
+            <SvgIcon iconId="no-data-available" />
+            <span>No team members found</span>
+          </div>
+        </div>
       )}
     </div>
   )

@@ -91,7 +91,7 @@ const UserProfile = () => {
               <DropdownMenu className="team-dropdown">
                 <span className="team-divider">Current Team: </span>
                 <div className="profile-info">
-                <ChatAvatar data={team} name={team} customClass="avatar" /> 
+                  <ChatAvatar data={team} name={team} customClass="avatar" />
                   <div className="name">{team?.name}</div>
                 </div>
                 <span className="team-divider">All Teams: </span>

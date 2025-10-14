@@ -9,7 +9,6 @@ const FormFieldWrapper: FC<FormFieldWrapperProps> = ({
   id,
   name,
   error,
-  // touched,
   helperText,
   layout = 'horizontal',
   children,
@@ -20,7 +19,6 @@ const FormFieldWrapper: FC<FormFieldWrapperProps> = ({
   const { t } = useTranslation()
   const inputId = id || name
   const hasError = !!error
-  // Sanitize inputId for tooltip to handle spaces and special characters
   const sanitizedInputId = inputId?.replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-_]/g, '')
   const tooltipId = `${sanitizedInputId}-info-icon`
   const [tooltipOpen, setTooltipOpen] = useState(false)

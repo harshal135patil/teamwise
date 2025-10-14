@@ -172,7 +172,11 @@ const Search = () => {
                         </div>
                       ))
                     ) : (
-                      <div className="no-results">{t('no_messages_found')}</div>
+                      <div className="no-results">
+                        <SvgIcon iconId="no-data-available" />
+
+                        <span>{t('no_messages_found')}</span>
+                      </div>
                     )}
                   </Fragment>
                 ))}

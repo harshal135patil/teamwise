@@ -52,6 +52,7 @@ const queries = {
     }),
 
   useGetSettings: () => useApiGet<SettingsResponse>([KEYS.SETTINGS], () => get(URL_KEYS.Settings.GetSettings)),
+  useGetPublicSettings: () => useApiGet<SettingsResponse>([KEYS.PUBLIC_SETTINGS], () => get(URL_KEYS.Settings.GetPublicSettings)),
 
   useGetTeamMembersList: (
     params?: Params,

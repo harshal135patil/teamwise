@@ -1,7 +1,7 @@
 import { FC, useCallback, useEffect, useRef, useState } from 'react'
 import { Button, Modal, ModalBody, ModalFooter, ModalHeader, Spinner } from 'reactstrap'
 import { ModalAction, SimpleModalProps } from '../../types'
-import { SolidButton } from '../button' // Import your custom button
+import { SolidButton } from '../button'
 import { RiCloseLine } from 'react-icons/ri'
 
 const SimpleModal: FC<SimpleModalProps> = ({

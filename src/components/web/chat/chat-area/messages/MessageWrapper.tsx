@@ -77,7 +77,6 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
             ) : (
               <div className="chat-messages-width">
                 {children}
-                {/* {!isEditing && !hideActions && isHovered && ( */}
                   {!isEditing && !hideActions && (
                   <MessageActions
                     onReply={onReply}

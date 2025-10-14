@@ -39,6 +39,11 @@
           border: 3px solid rgba(var(--white), 1);
           background-color: variables.$light-bg-color;
 
+          svg{
+            height: 24px;
+            width: 24px; 
+          }
+
           .profile-placeholder-text {
             font-weight: 600;
             font-size: variables.$heading_1;

@@ -23,6 +23,7 @@ export const SOCKET = {
     Account_Deactivated: 'account-deactivated',
     Admin_Deactivation: 'admin-deactivation',
     Admin_Deletion: 'admin-deletion',
+    Team_Deletion: 'team-deleted',
     Admin_Settings_Updated: 'admin-settings-updated',
 
     Password_Updated: 'password-updated',

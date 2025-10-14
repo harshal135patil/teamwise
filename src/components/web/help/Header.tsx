@@ -74,7 +74,7 @@ const Header = ({ activeTab, setActiveTab, tabArray }: HelpHeaderProps) => {
                       Contact
                     </DropdownToggle>
                     <DropdownMenu>
-                      <DropdownItem href="#" className="faq-deopdown-item">
+                      <DropdownItem href="#" className="faq-dropdown-item">
                         <ul className="faq-dropdown">
                           <li>
                             <SvgIcon className="common-svg-hw" iconId="faq-address" />

@@ -51,7 +51,7 @@ const PhoneInput = ({
                 ) : (
                   <span className="flag">{option.flag}</span>
                 )}
-                <span>{option.displayCode}</span> {/* Show with + */}
+                <span>{option.displayCode}</span>
               </div>
             )}
           />

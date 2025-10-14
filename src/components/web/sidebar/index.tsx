@@ -101,9 +101,6 @@ const ChatSidebar = () => {
     <>
       <ToolSidebar />
       <aside className={`messenger-left-sidebar`}>
-        {/* <div className="apps-toggle-icon toolsidebar-toggle" onClick={onToolSidebarToggle}>
-          <SvgIcon iconId="arrow-right" className="apps-menu-icon" />
-        </div> */}
         <div
           className={`recent-default dynemic-sidebar custom-scrollbar ${!sidebarToggle ? 'close-sidebar' : 'open-sidebar'}`}
         >

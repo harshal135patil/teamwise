@@ -213,6 +213,7 @@ export interface AvatarProps {
   noPrevClass?: boolean
   nameWithRound?: boolean
   type?: string
+  adminProfileColor?:string | null
 }
 
 export type ImageProps = ImgHTMLAttributes<HTMLImageElement> & {

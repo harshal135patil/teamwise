@@ -214,19 +214,7 @@ const EmojiWrapper: FC<EmojiWrapperProps> = ({
       isOpen={popoverOpen}
       toggle={() => togglePopover()}
     >
-      {/* <Popover
-        className={`${reactionPicker ? 'custom-emoji-warraper' : ''}`}
-        placement="top"
-        isOpen={popoverOpen}
-        target={id}
-        toggle={togglePopover}
-        trigger="legacy"
-        
-      >
-        <PopoverBody> */}
       <div ref={pickerContainerRef}>{popoverOpen && !pickerReady && <div>Loading emojis...</div>}</div>
-      {/* </PopoverBody> */}
-      {/* </Popover> */}
     </DynamicPopover>
   )
 }

@@ -253,6 +253,7 @@ export interface TeamSettingsFormValues {
   approved_domains: string[]
   block_all_other_domains: boolean
   channel_creation_limit_per_user: number
+  auto_joined_channel:number[] | null
 
   // Messages tab
   email_notifications_enabled: boolean

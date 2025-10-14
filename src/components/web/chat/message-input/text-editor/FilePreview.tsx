@@ -107,7 +107,6 @@ const FilePreview: FC<FilePreviewProps> = ({ files, onRemoveFile, setFiles }) =>
           initialIndex={activeMediaIndex}
           onClose={handleCloseModal}
           onSlideChange={(index: number) => setActiveMediaIndex(index)}
-        // className="image-modal-overlay fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
         />
       )}
     </div>

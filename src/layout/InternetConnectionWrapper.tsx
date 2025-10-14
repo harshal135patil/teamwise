@@ -1,10 +1,12 @@
-import { ReactNode } from 'react'
-import NoInternetPage from '../pages/NoInternetPage'
-import { useInternetConnection } from '../utils/hooks'
-import { SvgIcon } from '../shared/icons'
+import { ReactNode, useEffect } from 'react'
 import { queries } from '../api'
-import { useAppSelector } from '../store/hooks'
+import NoInternetPage from '../pages/NoInternetPage'
+import { SvgIcon } from '../shared/icons'
 import { Image } from '../shared/image'
+import { useAppSelector } from '../store/hooks'
+import { useInternetConnection } from '../utils/hooks'
+import { useDispatch } from 'react-redux'
+import { setSetting } from '../store/slices/settingSlice'
 
 interface InternetConnectionWrapperProps {
   children: ReactNode
@@ -12,12 +14,18 @@ interface InternetConnectionWrapperProps {
 
 const InternetConnectionWrapper = ({ children }: InternetConnectionWrapperProps) => {
   const { isOnline, isChecking, retry } = useInternetConnection()
-  const { isLoading } = queries.useGetConversations()
-  const { isLoading: isSettingsLoading } = queries.useGetSettings()
+  const { data } = queries.useGetPublicSettings()
   const { mixBackgroundLayout } = useAppSelector((store) => store.theme)
   const { logo_light_url, logo_dark_url } = useAppSelector((state) => state.setting)
+  const dispatch = useDispatch()
 
-  if (isChecking && isLoading && isSettingsLoading) {
+  useEffect(() => {
+    if (data) {
+      dispatch(setSetting(data))
+    }
+  }, [data])
+
+  if (isChecking) {
     return (
       <div className="internet-connection-loading flex-center ">
         <div className="text-center">

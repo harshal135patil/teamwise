@@ -16,11 +16,6 @@ const FileSharingTab = () => {
   const { data: memberData } = queries.useGetTeamMembersList()
   const members = memberData?.members || []
 
-  const fileScopeOptions: OptionType[] = [
-    { value: 'all', label: t('anyone') },
-    { value: 'specified_types', label: t('specified_types') },
-  ]
-
   const permissionOptions: OptionType[] = [
     { value: 'all', label: t('anyone') },
     { value: TeamRole.Admin, label: t('only_admins') },
@@ -100,42 +95,12 @@ const FileSharingTab = () => {
       />
       {renderManageMembers()}
 
-      <SearchableSelectInput
-        formGroupClass="margin-b-20"
-        helperText="file_sharing_scope_helper"
-        label={t('file_sharing_scope')}
-        name="file_sharing_type_scope"
-        options={fileScopeOptions}
-        value={fileScopeOptions.find((opt) => opt.value === values?.file_sharing_type_scope) || null}
-        onOptionChange={(selected) => {
-          if (!selected || Array.isArray(selected)) {
-            setFieldValue('file_sharing_type_scope', '')
-          } else {
-            setFieldValue('file_sharing_type_scope', selected.value)
-          }
-        }}
-        error={errors.file_sharing_type_scope as string}
-        touched={touched.file_sharing_type_scope as boolean}
-        isClearable={false}
-      />
-
       <TagInput
         formGroupClass="margin-b-20"
         helperText="allowed_file_types_helper"
         name="allowed_file_upload_types"
         placeholder={t('upload_types_placeholder')}
         label="allowed_file_upload_types"
-      />
-
-      <TextInput
-        formGroupClass="margin-b-20"
-        type="number"
-        name="team_file_upload_limit_mb"
-        label={t('team_file_upload_limit')}
-        placeholder={t('team_file_upload_limit_placeholder')}
-        min={0}
-        error={errors.team_file_upload_limit_mb as string}
-        touched={touched.team_file_upload_limit_mb as boolean}
       />
 
       <TextInput

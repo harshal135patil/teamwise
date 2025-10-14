@@ -62,7 +62,6 @@ const ImportExport = ({ importExport, refetch, moduleName, exportButton = true }
         <ImportModal open={modal} onClose={() => setModal(false)} title={t('import')}>
           <Formik
             initialValues={{ [moduleName?.toLowerCase()]: '' }}
-            // validationSchema={yupObject({ [moduleName?.toLowerCase()]: requiredSchema })}
             onSubmit={(values) => {
               const formData = new FormData()
               Object.values(values[moduleName.toLowerCase()]).forEach((el) => {

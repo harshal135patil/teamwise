@@ -5,6 +5,7 @@ import ChatAvatar from '../../../../shared/image/ChatAvatar'
 import { useAppSelector } from '../../../../store/hooks'
 import { ChatItem } from '../../../../types'
 import { getLastMessagePreview } from '../../utils/custom-functions'
+import { queries } from '../../../../api'
 
 const ChatListItem = memo(
   ({
@@ -27,6 +28,13 @@ const ChatListItem = memo(
     const chatKey = `${chat.type}_${chat.id}`
     const hasUnreadMention = hasUnreadMentions[chatKey] || false
     const shouldShowMentionBadge = (chat.unread_count ?? 0) > 0 && hasUnreadMention
+    const { data } = queries.useGetChannelById(
+      { id: chat?.id },
+      { enabled: chat?.type === ChatType.Channel && !!chat?.id },
+    )
+    const adminWithColor = data?.channel.members.find((item) => item.role === 'admin' && item.User?.profile_color)
+
+    const adminProfileColor = adminWithColor?.User?.profile_color || null
     const callHighLightChannel = useMemo(() => {
       if (!currentCallStatus || currentCallStatus === 'idle') {
         return false
@@ -35,10 +43,7 @@ const ChatListItem = memo(
         return chat.type === ChatType.Channel && callParticipants.channelId === chat.id
       }
       if (callParticipants.chatType === ChatType.DM) {
-        return (
-          chat.type === ChatType.DM &&
-          callParticipants.participants.includes(chat?.id)
-        )
+        return chat.type === ChatType.DM && callParticipants.participants.includes(chat?.id)
       }
       return false
     }, [currentCallStatus, callParticipants, chat.type, chat.id])
@@ -55,7 +60,7 @@ const ChatListItem = memo(
             </div>
           ) : (
             <>
-              <ChatAvatar data={chat} name={chat} customClass="avtar-sm" />
+              <ChatAvatar data={chat} name={chat} adminProfileColor={adminProfileColor} customClass="avtar-sm" />
               {chat.type !== ChatType.Channel && !isMe && <span className={`status-dot ${status || 'offline'}`} />}
             </>
           )}

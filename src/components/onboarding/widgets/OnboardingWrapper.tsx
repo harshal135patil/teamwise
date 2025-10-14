@@ -1,6 +1,7 @@
-import { Container, Row, Col } from 'reactstrap'
-import { ImagePath } from '../../../constants'
+import { Col, Container, Row } from 'reactstrap'
 import { SvgIcon } from '../../../shared/icons'
+import { Image } from '../../../shared/image'
+import { useAppSelector } from '../../../store/hooks'
 import { OnboardingWrapperProps } from '../../../types'
 
 const OnboardingWrapper = ({
@@ -9,7 +10,9 @@ const OnboardingWrapper = ({
   onBackClick = () => {},
   wrapperClass = '',
 }: OnboardingWrapperProps) => {
-  
+  const { logo_light_url, logo_dark_url } = useAppSelector((state) => state.setting)
+  const { mixBackgroundLayout } = useAppSelector((store) => store.theme)
+
   return (
     <Container fluid className={`login-wrapper auth-background welcome-card  ${wrapperClass}`}>
       <Row className="g-0 min-vh-100">
@@ -22,7 +25,18 @@ const OnboardingWrapper = ({
                 </div>
               )}
               <div className="logo">
-                <img src={`${ImagePath}/logo/logo.png`} alt="ChatLogo" />
+                {logo_light_url ? (
+                  <Image
+                    src={mixBackgroundLayout == 'light' ? logo_light_url : logo_dark_url}
+                    alt="ChatLogo"
+                    height={35}
+                  />
+                ) : (
+                  <SvgIcon
+                    className={`full-logo ${mixBackgroundLayout === 'dark' ? 'dark' : 'light'}`}
+                    iconId={`${mixBackgroundLayout === 'dark' ? 'dark-full-logo' : 'light-full-logo'}`}
+                  />
+                )}
               </div>
               {children}
             </div>

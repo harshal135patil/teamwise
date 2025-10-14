@@ -21,6 +21,7 @@ export const KEYS = {
   RESEND_OTP: 'resend-otp',
   SEND_PASSWORD_EMAIL: 'send-password-email',
   SETTINGS: 'settings',
+  PUBLIC_SETTINGS: 'public-settings',
   SETUP_PROFILE: 'setup-profile',
   TEAM_STATUS: 'team-status',
   TEAM_UPDATE: 'team-update',

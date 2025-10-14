@@ -5,7 +5,7 @@ import { mutations } from '../../../../api'
 import { STORAGE_KEYS } from '../../../../constants'
 import { SolidButton } from '../../../../shared/button'
 import { OtpInput } from '../../../../shared/form-fields'
-import { useAppDispatch } from '../../../../store/hooks'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setScreen } from '../../../../store/slices/screenSlice'
 import { OtpPayload } from '../../../../types'
 import { getStorage } from '../../../../utils'
@@ -14,7 +14,8 @@ import { otpSchema } from '../../../../utils/validation-schemas'
 
 const VerifyOtpForm = () => {
   const coolDownSeconds = 60
-  const [otpValues, setOtpValues] = useState<string[]>(Array(6).fill(''))
+  const { otp_digits } = useAppSelector((state) => state.setting)
+  const [otpValues, setOtpValues] = useState<string[]>(Array(otp_digits).fill(''))
   const [resendDisabled, setResendDisabled] = useState(false)
   const [coolDown, setCoolDown] = useState(0)
   const dispatch = useAppDispatch()

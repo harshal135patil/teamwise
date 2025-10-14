@@ -114,6 +114,7 @@ const SetupProfileForm = () => {
       })}
       onSubmit={handleSetupProfile}
       validateOnBlur={false}
+      validateOnChange={false}
     >
       {() => (
         <Form className="login-form">
