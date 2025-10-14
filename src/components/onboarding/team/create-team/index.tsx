@@ -7,8 +7,9 @@ import { setScreen } from '../../../../store/slices/screenSlice'
 const CreateTeam = () => {
   const { t } = useTranslation()
   const dispatch = useAppDispatch()
+  
   return (
-    <AuthWrapper bg='create-team'>
+    <AuthWrapper bg="create-team">
       <div className="content-title">
         <h1>{t('create_your_team')}</h1>
       </div>

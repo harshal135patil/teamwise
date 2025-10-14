@@ -36,7 +36,6 @@ const useInternetConnection = (): UseInternetConnectionReturn => {
           success = true
           break
         } catch (e) {
-          console.log(`❌ Failed to connect via ${endpoint}:`, e)
           continue
         }
       }
@@ -47,11 +46,9 @@ const useInternetConnection = (): UseInternetConnectionReturn => {
         setIsOnline(true)
       } else {
         setIsOnline(false)
-        console.log('❌ All connection attempts failed')
       }
     } catch (error) {
       setIsOnline(false)
-      console.log('❌ No internet connection:', error)
     } finally {
       setIsChecking(false)
     }

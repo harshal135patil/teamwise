@@ -25,7 +25,6 @@ const ChangePassword: FC<ChangePasswordProps> = ({ onSubmit, isPending }) => {
         validationSchema={updatePasswordSchema}
         onSubmit={onSubmit}
         validateOnBlur={false}
-        validateOnChange={false}
       >
         {({ submitForm }) => (
           <div className="mt-3">

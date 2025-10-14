@@ -1,9 +1,10 @@
-import { FC, useState, useEffect } from 'react'
-import { SolidButton } from '../../../../shared/button'
-import { SimpleModal } from '../../../../shared/modal'
-import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
-import { UserSelectionModalProps } from '../../../../types'
+import { FC, useEffect, useState } from 'react'
 import { ChatType } from '../../../../constants'
+import { SolidButton } from '../../../../shared/button'
+import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
+import { SimpleModal } from '../../../../shared/modal'
+import { SelectedUserItem, UserSelectionModalProps } from '../../../../types'
+
 
 const UserSelectionModal: FC<UserSelectionModalProps> = ({
   isOpen,
@@ -14,24 +15,30 @@ const UserSelectionModal: FC<UserSelectionModalProps> = ({
   isMulti = true,
   excludeUsers = [],
 }) => {
-  const [selectedItems, setSelectedItems] = useState<any[]>([])
+  const [selectedItems, setSelectedItems] = useState<SelectedUserItem[]>([])
 
-  const handleSelectionChange = (selected: any) => {
-    setSelectedItems(selected || [])
+  const handleSelectionChange = (selected: SelectedUserItem | SelectedUserItem[] | null) => {
+    if (Array.isArray(selected)) {
+      setSelectedItems(selected)
+    } else if (selected) {
+      setSelectedItems([selected])
+    } else {
+      setSelectedItems([])
+    }
   }
 
   const handleSubmit = () => {
     const allSelected: { id: string; type: ChatType.DM | ChatType.Channel }[] = [
       ...(selectedItems
-        ?.filter((item: any) => item.data.type === ChatType.Channel)
-        .map((channel: any) => ({
-          id: channel.data.id,
+        ?.filter((item) => item.data.type === ChatType.Channel)
+        .map((channel) => ({
+          id: String(channel.data.id),
           type: ChatType.Channel as const,
         })) || []),
       ...(selectedItems
-        ?.filter((item: any) => item.data.type === 'user')
-        .map((user: any) => ({
-          id: user.data.id,
+        ?.filter((item) => item.data.type === 'user')
+        .map((user) => ({
+          id: String(user.data.id),
           type: ChatType.DM as const,
         })) || []),
     ]

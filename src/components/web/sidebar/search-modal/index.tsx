@@ -22,7 +22,7 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
   const [hasSearched, setHasSearched] = useState(false)
   const [allMessages, setAllMessages] = useState<SearchMessage[]>([])
   const [pagination, setPagination] = useState<SearchResponse['pagination'] | null>(null)
-  const [searchTimestamp, setSearchTimestamp] = useState<number>(0)
+  const [searchTimestamp, setSearchTimestamp] = useState<string |number>(0)
   const dispatch = useAppDispatch()
   const maxDate = new Date()
 

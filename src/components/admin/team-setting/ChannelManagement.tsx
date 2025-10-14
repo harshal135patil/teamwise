@@ -5,14 +5,15 @@ import { Container } from 'reactstrap'
 import { queries } from '../../../api'
 import { TeamRole } from '../../../constants'
 import { SearchableSelectInput, TextInput } from '../../../shared/form-fields'
-import { OptionType } from '../../../types'
+import { OptionType, SingleTeam } from '../../../types'
 import SpecifiedMembersModal from './SpecifiedMembersModal'
+import { TeamSettingsFormValues } from '../../../types/common'
 
 const ChannelManagement = () => {
   const { t } = useTranslation()
-  const { values, setFieldValue, touched, errors } = useFormikContext<any>()
+  const { values, setFieldValue, touched, errors } = useFormikContext<TeamSettingsFormValues>()
   const { data: memberData } = queries.useGetTeamMembersList()
-  const members = memberData?.members || []
+  const members: SingleTeam[] = memberData?.members || []
 
   const [publicField] = useField('public_channel_creation_permission')
   const [privateField] = useField('private_channel_creation_permission')
@@ -46,8 +47,8 @@ const ChannelManagement = () => {
 
   const renderManageMembers = (type: 'public' | 'private') => {
     const fieldValue = type === 'public' ? publicField.value : privateField.value
-    let selectedIds =
-      type === 'public' ? values?.allowed_public_channel_creator_ids : values?.allowed_private_channel_creator_ids
+    let selectedIds: (string | number)[] =
+      type === 'public' ? values.allowed_public_channel_creator_ids : values.allowed_private_channel_creator_ids
 
     if (typeof selectedIds === 'string') {
       try {
@@ -63,7 +64,9 @@ const ChannelManagement = () => {
 
     if (fieldValue !== 'specified_members') return null
 
-    const matchedMembers = selectedIds.filter((id: string | number) => members.some((member: any) => member.id === id))
+    const matchedMembers = selectedIds.filter((id: string | number) => 
+      members.some((member: SingleTeam) => member.id === id)
+    )
     const count = matchedMembers.length
 
     return (
@@ -83,6 +86,7 @@ const ChannelManagement = () => {
       </p>
     )
   }
+  
   return (
     <Container fluid>
       <SearchableSelectInput

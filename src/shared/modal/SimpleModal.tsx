@@ -37,19 +37,12 @@ const SimpleModal: FC<SimpleModalProps> = ({
 }) => {
   const [actionLoadingStates, setActionLoadingStates] = useState<Record<number, boolean>>({})
   const modalRef = useRef<HTMLDivElement>(null)
-
   const [isExpanded, setIsExpanded] = useState(false)
-
   const maxLength = 150
-
-  // Check if subtitle is a string
   const isStringSubtitle = typeof subtitle === 'string'
-
   const shouldTruncate = isStringSubtitle && subtitle.length > maxLength
-
   const displayedText = shouldTruncate && !isExpanded ? (subtitle as string).slice(0, maxLength) + '...' : subtitle
 
-  // Handle escape key
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
       if (event.key === 'Escape' && closeOnEscape && closable && isOpen) {
@@ -72,9 +65,7 @@ const SimpleModal: FC<SimpleModalProps> = ({
     }
   }, [isOpen, handleKeyDown, onOpened, onClosed])
 
-  // Enhanced action handler with loading state and confirmation
   const handleActionClick = async (action: ModalAction, index: number) => {
-    // Handle confirmation if required
     if (action.confirmRequired) {
       const confirmText = action.confirmText || `Are you sure you want to continue ?`
       if (!window.confirm(confirmText)) {
@@ -83,7 +74,6 @@ const SimpleModal: FC<SimpleModalProps> = ({
     }
 
     try {
-      // Set loading state for this specific action
       setActionLoadingStates((prev) => ({ ...prev, [index]: true }))
 
       // Execute action (might be async)
@@ -96,7 +86,6 @@ const SimpleModal: FC<SimpleModalProps> = ({
       }
     } catch (error) {
       console.error('Modal action error:', error)
-      // You could add error handling here (toast notification, etc.)
     } finally {
       setActionLoadingStates((prev) => ({ ...prev, [index]: false }))
     }
@@ -135,11 +124,10 @@ const SimpleModal: FC<SimpleModalProps> = ({
     >
       {(title || subtitle) && (
         <ModalHeader
-          // toggle={closable ? onClose : undefined}
           className={headerClassName}
-          tag="div" // Override the default h5 tag
+          tag="div"
           close={
-            <Button color='transparent' className="btn btn-close" onClick={closable ? onClose : undefined}>
+            <Button color="transparent" className="btn btn-close" onClick={closable ? onClose : undefined}>
               <RiCloseLine />
             </Button>
           }

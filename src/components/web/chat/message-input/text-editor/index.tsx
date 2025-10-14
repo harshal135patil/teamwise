@@ -17,7 +17,7 @@ import { ChatType } from '../../../../../constants'
 import { SvgIcon } from '../../../../../shared/icons'
 import { Hint } from '../../../../../shared/tooltip'
 import { useAppSelector } from '../../../../../store/hooks'
-import { EditorProps, EditorRef, MentionUser } from '../../../../../types'
+import { DeltaOperation, EditorProps, EditorRef, EmojiData, MentionUser, MesageInputChannelMember } from '../../../../../types'
 import { stringify } from '../../../../../utils'
 import FilePreview from './FilePreview'
 import UploadAttachments from './UploadAttachments'
@@ -25,6 +25,7 @@ import AudioRecorder from './AudioRecorder'
 import EmojiWrapper from './EmojiWrapper'
 
 Quill.register({ 'blots/mention': MentionBlot, 'modules/mention': Mention })
+
 
 class DraftManager {
   private static drafts = new Map<string, Delta>()
@@ -251,7 +252,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       }
     }
 
-    const onEmojiSelect = (emojiData: any) => {
+    const onEmojiSelect = (emojiData: EmojiData) => {
       const quill = quillRef.current
       if (quill) {
         const selection = quill.getSelection(true)
@@ -307,11 +308,11 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       const deltaContent = quillRef.current.getContents()
       const textContent = quillRef.current.getText().trim()
 
-      const hasRealContent = deltaContent.ops?.some((op: any) => {
+      const hasRealContent = deltaContent.ops?.some((op: DeltaOperation) => {
         if (typeof op.insert === 'string') {
           return op.insert.trim().length > 0
         }
-        if (typeof op.insert === 'object') {
+        if (typeof op.insert === 'object' && op.insert !== null) {
           return op.insert.mention || op.insert.image || op.insert.video
         }
         return false
@@ -355,14 +356,14 @@ const Editor = forwardRef<EditorRef, EditorProps>(
 
     const getMentionUsers = useCallback((): MentionUser[] => {
       if (selectedChat?.type === ChatType.Channel && channelData?.channel?.members) {
-        const members = channelData.channel.members
-          .filter((member: any) => member.user_id !== user?.id)
-          .map((member: any) => ({
+        const members = (channelData.channel.members as MesageInputChannelMember[])
+          .filter((member) => member.user_id !== user?.id)
+          .map((member) => ({
             id: String(member.user_id),
             value: member.User.name,
             name: member.User.name,
             email: member.User.email,
-            avatar: member.User.avatar || null,
+            avatar: member.User.avatar || undefined,
           }))
 
         return [
@@ -492,11 +493,11 @@ const Editor = forwardRef<EditorRef, EditorProps>(
                   const deltaContent = quillRef.current.getContents()
                   const hasFiles = selectedFiles.length > 0
 
-                  const hasRealContent = deltaContent.ops?.some((op: any) => {
+                  const hasRealContent = deltaContent.ops?.some((op: DeltaOperation) => {
                     if (typeof op.insert === 'string') {
                       return op.insert.trim().length > 0
                     }
-                    if (typeof op.insert === 'object') {
+                    if (typeof op.insert === 'object' && op.insert !== null) {
                       return op.insert.mention || op.insert.image || op.insert.video || op.insert.embed
                     }
                     return false
@@ -546,7 +547,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
         innerRef.current = quill
       }
 
-      quill.setContents(defaultValueRef.current as any)
+      quill.setContents(defaultValueRef.current)
       setText(quill.getText())
 
       // Enhanced text change handler with draft saving
@@ -602,12 +603,11 @@ const Editor = forwardRef<EditorRef, EditorProps>(
 
       const deltaContent = quillRef.current.getContents()
 
-      // Check if there's any meaningful content (text or mentions/embeds)
-      const hasContent = deltaContent.ops?.some((op: any) => {
+      const hasContent = deltaContent.ops?.some((op: DeltaOperation) => {
         if (typeof op.insert === 'string') {
           return op.insert.trim().length > 0
         }
-        if (typeof op.insert === 'object') {
+        if (typeof op.insert === 'object' && op.insert !== null) {
           return op.insert.mention || op.insert.image || op.insert.video || op.insert.embed
         }
         return false
@@ -699,10 +699,8 @@ const Editor = forwardRef<EditorRef, EditorProps>(
                     send
                     {isSubmitting ? (
                       <div className="spinner" />
-                    ) : (
-                      <></>
-                      // <SvgIcon className="common-svg-hw" iconId="send-btn" />
-                    )}
+                    ) : null
+                    }
                   </Button>
                 )}
               </div>

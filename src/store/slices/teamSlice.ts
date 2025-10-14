@@ -57,7 +57,6 @@ const teamSlice = createSlice({
       },
     ) => {
       const { userId, do_not_disturb, do_not_disturb_until } = action.payload
-      // If this update is for the current logged-in user team data, update it locally
       if (state.userTeamData && String(state.userTeamData.user_id) === String(userId)) {
         state.userTeamData = {
           ...state.userTeamData,

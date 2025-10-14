@@ -1,4 +1,4 @@
-import { FileTypes } from "../data";
+import { fileTypes } from "../data";
 
 export const CHAT_CONSTANTS = {
   Typing_Interval: 1500, // typing indicator will update after 1.5 sec
@@ -8,7 +8,7 @@ export const CHAT_CONSTANTS = {
   MESSAGE_MAX_LENGTH: 20000, // allowed per text message length
   MARK_USER_AWAY: 600000, // after 10 min current user status will become away
   USER_STATUS_HEARTBEAT: 180000,
-  FILE_TYPE_ALLOWANCE: Object.values(FileTypes)
+  FILE_TYPE_ALLOWANCE: Object.values(fileTypes)
     .map((t) => t.extensions)
     .join(','),
 }

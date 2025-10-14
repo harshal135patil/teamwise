@@ -1,6 +1,13 @@
 import Quill from 'quill'
 import { ImageBaseUrl, ImagePath } from '../../../constants'
+import { Message } from '../../../types/common'
 import { getInitials } from '../../../utils'
+
+interface SenderData {
+  name?: string
+  first_name?: string
+  avatar?: string | null
+}
 
 export interface DeletedMessagePayload {
   id: string | number
@@ -9,11 +16,11 @@ export interface DeletedMessagePayload {
   channel_id?: string | number
   created_at: string
   mentions?: string[]
-  newPrevMessage?: any
+  newPrevMessage?: Message | null
   hasUnreadMentions?: boolean
   currentUserId?: string | number
   messageId?: string | number
-  deletedMessage?: any
+  deletedMessage?: Message | null
   wasUnread?: boolean
 }
 
@@ -35,7 +42,7 @@ export interface FavoriteMessagePayload {
   isFavorite: boolean
 }
 
-export const generateInitialsIcon = (sender: any): string => {
+export const generateInitialsIcon = (sender: SenderData | null | undefined): string => {
   const name = sender?.name || sender?.first_name || 'Unknown'
   const initials = getInitials(name)
   const firstLetter = initials || name.charAt(0).toUpperCase()
@@ -64,7 +71,7 @@ export const generateInitialsIcon = (sender: any): string => {
   return canvas.toDataURL()
 }
 
-export const getNotificationIcon = (sender: any): string => {
+export const getNotificationIcon = (sender: SenderData | null | undefined): string => {
   const imageSrc = typeof sender?.avatar === 'string' ? sender.avatar : sender?.avatar || ''
 
   if (imageSrc) {

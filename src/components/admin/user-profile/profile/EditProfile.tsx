@@ -1,36 +1,67 @@
 import { Form, Formik } from 'formik'
 import { FC } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Col, Row } from 'reactstrap'
 import { mutations, queries } from '../../../../api'
 import { SolidButton } from '../../../../shared/button/SolidButton'
 import { PhoneInput, TextInput } from '../../../../shared/form-fields'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
+import { setUserData } from '../../../../store/slices/authSlice'
 import { EditProfileFormValues, EditProfileProps } from '../../../../types'
 import { toaster } from '../../../../utils/custom-functions'
+import { useCountry } from '../../../../utils/hooks/useCountry'
 import { nameSchema, phoneSchema, yupObject } from '../../../../utils/validation-schemas'
-import { useTranslation } from 'react-i18next'
-import { useAppSelector } from '../../../../store/hooks'
 
-const EditProfileForm: FC<EditProfileProps> = ({ profileImageFile }) => {
+const EditProfileForm: FC<EditProfileProps> = ({
+  profileImageFile,
+  removeAvatar = false,
+  setProfileImageFile,
+  setRemoveAvatar,
+  setPreviewImage,
+}) => {
   const { mutate: updateProfile, isPending } = mutations.useUpdateProfile()
   const { refetch } = queries.useGetUserDetails()
   const { user } = useAppSelector((store) => store.auth)
   const { t } = useTranslation()
+  const dispatch = useAppDispatch()
+  const { getCountryNameByCode } = useCountry()
 
   const handleSubmit = async (values: EditProfileFormValues) => {
     const formData = new FormData()
+    const countryName = getCountryNameByCode(values.country_code)
     formData.append('name', `${values.first_name} ${values.last_name}`)
     formData.append('country_code', values.country_code)
     formData.append('phone', values.phone)
 
-    if (profileImageFile instanceof File) {
+    if (removeAvatar) {
+      formData.append('remove_avatar', 'true')
+    } else if (profileImageFile instanceof File) {
       formData.append('avatar', profileImageFile)
     }
 
     updateProfile(formData, {
-      onSuccess: (response: any) => {
+      onSuccess: (response) => {
         const message = response?.message || t('profile_updated_successfully')
         toaster('success', message)
-        refetch
+        dispatch(
+          setUserData({
+            ...user,
+            avatar: response.user?.avatar || null,
+            name: response.user?.name,
+            country_code: values.country_code,
+            phone: values.phone,
+            country: countryName,
+          }),
+        )
+        setProfileImageFile?.(null)
+        setRemoveAvatar?.(false)
+        setPreviewImage?.(null)
+        refetch()
+      },
+      onError: () => {
+        setProfileImageFile?.(null)
+        setRemoveAvatar?.(false)
+        setPreviewImage?.(null)
       },
     })
   }
@@ -52,7 +83,6 @@ const EditProfileForm: FC<EditProfileProps> = ({ profileImageFile }) => {
       enableReinitialize
       onSubmit={handleSubmit}
       validateOnBlur={false}
-      validateOnChange={false}
     >
       {() => (
         <Form className="login-form">
@@ -87,4 +117,5 @@ const EditProfileForm: FC<EditProfileProps> = ({ profileImageFile }) => {
     </Formik>
   )
 }
+
 export default EditProfileForm

@@ -7,29 +7,30 @@ import { ImageGallery } from '../../../../../shared/swiper'
 import { useAppDispatch, useAppSelector } from '../../../../../store/hooks'
 import { addNewChat, selectChat } from '../../../../../store/slices/chatSlice'
 import { ExtendedChatItem, GalleryMedia, UserChatPopoverProps } from '../../../../../types'
+import { useTranslation } from 'react-i18next'
 
 const UserChatPopover: FC<UserChatPopoverProps> = ({ message }) => {
+  const [showAvatarModal, setShowAvatarModal] = useState(false)
   const { userStatus } = useAppSelector((store) => store.userStatus)
   const { allChats, selectedChat } = useAppSelector((store) => store.chat)
   const { user } = useAppSelector((store) => store.auth)
   const dispatch = useAppDispatch()
   const userStatusData = message?.sender_id ? userStatus[message?.sender_id] : { status: 'offline', lastSeen: null }
-  const [showAvatarModal, setShowAvatarModal] = useState(false)
-
   const avatarSrc = message?.sender?.avatar || `${ImagePath}/user/placeholder.png`
   const isPlaceholder = avatarSrc === `${ImagePath}/user/placeholder.png`
+  const {t} = useTranslation()
 
   const galleryImages: GalleryMedia[] = isPlaceholder
     ? []
     : [
-      {
-        src: ImageBaseUrl + avatarSrc,
-        alt: message?.sender?.name || 'User Avatar',
-        messageId: message?.sender?.id?.toString(),
-        fileName: 'profile-photo',
-        type: 'image',
-      },
-    ]
+        {
+          src: ImageBaseUrl + avatarSrc,
+          alt: message?.sender?.name || 'User Avatar',
+          messageId: message?.sender?.id?.toString(),
+          fileName: 'profile-photo',
+          type: 'image',
+        },
+      ]
 
   const isSelfMessage = message?.sender?.id === user?.id
   const isSelectedChat = selectedChat?.id === message?.sender?.id
@@ -102,7 +103,7 @@ const UserChatPopover: FC<UserChatPopoverProps> = ({ message }) => {
             {getStatusDisplay()}
           </p>
           <p className="user-time">
-            Local time:{' '}
+            {t("local_time")}:{' '}
             {new Date().toLocaleTimeString([], {
               hour: '2-digit',
               minute: '2-digit',
@@ -123,7 +124,6 @@ const UserChatPopover: FC<UserChatPopoverProps> = ({ message }) => {
           images={galleryImages}
           initialIndex={0}
           onClose={handleCloseAvatarModal}
-        // className="image-modal-overlay fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
         />
       )}
 
@@ -133,9 +133,7 @@ const UserChatPopover: FC<UserChatPopoverProps> = ({ message }) => {
             <button className="image-close-button" onClick={handleCloseAvatarModal}>
               ✕
             </button>
-            <div>
-              No profile photo
-            </div>
+            <div>{t("no_profile_photo")}</div>
           </div>
         </div>
       )}

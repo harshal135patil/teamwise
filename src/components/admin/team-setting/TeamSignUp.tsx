@@ -2,12 +2,14 @@ import { useFormikContext } from 'formik'
 import { useTranslation } from 'react-i18next'
 import { Container } from 'reactstrap'
 import { SearchableSelectInput, SwitchInput, TagInput } from '../../../shared/form-fields'
+import { TeamSettingsFormValues } from '../../../types/common'
+import { OptionType } from '../../../types'
 
 const TeamSignUp = () => {
   const { t } = useTranslation()
-  const { values, setFieldValue, touched, errors } = useFormikContext<any>()
+  const { values, setFieldValue, touched, errors } = useFormikContext<TeamSettingsFormValues>()
 
-  const visibilityOptions: any[] = [
+  const visibilityOptions: OptionType[] = [
     { label: t('team_visibility_private'), value: 'private' },
     { label: t('team_visibility_public'), value: 'public' },
   ]
@@ -50,7 +52,6 @@ const TeamSignUp = () => {
             label={t('Block other domains')}
             onToggle={(checked) => setFieldValue('block_all_other_domains', checked)}
             checked={values?.block_all_other_domains}
-            // disabled={isSubmitting}
             labelClass="mb-0"
           />
         </>
@@ -63,7 +64,6 @@ const TeamSignUp = () => {
         label={t('require_join_approval')}
         onToggle={(checked) => setFieldValue('require_approval_to_join', checked)}
         checked={values?.require_approval_to_join}
-        // disabled={isSubmitting}
         labelClass="mb-0"
       />
     </Container>

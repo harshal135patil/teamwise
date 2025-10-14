@@ -13,6 +13,7 @@ const TermReview = () => {
     dispatch(removeTeamName())
     dispatch(setScreen('createTeam'))
   }
+  
   return (
     <OnboardingWrapper>
       <div className="content-title">

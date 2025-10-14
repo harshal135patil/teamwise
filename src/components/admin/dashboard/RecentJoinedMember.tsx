@@ -1,15 +1,14 @@
-import { useTranslation } from 'react-i18next'
 import { Card, CardBody, CardHeader } from 'reactstrap'
 import { queries } from '../../../api'
 import { countryCodes } from '../../../data'
 import { Avatar } from '../../../shared/image'
 import CommonTable from '../../../shared/table'
-import { Column, COLUMN_TYPE, SingleTeam, TableConfig } from '../../../types'
+import { Column, SingleTeam, TableConfig } from '../../../types'
 import { useTableManager } from '../../../utils/hooks'
+import { ColumnType } from '../../../constants'
 
 const RecentJoinedMember = () => {
   const { pagination, params } = useTableManager()
-  const { t } = useTranslation()
   const { data, isRefetching } = queries.useGetTeamMembersList({
     ...params,
     limit: 4,
@@ -26,7 +25,7 @@ const RecentJoinedMember = () => {
 
   const columns: Column<SingleTeam>[] = [
     {
-      title: t('id'),
+      title: 'id',
       sortable: false,
       sortField: 'id',
       class: 'col-width',
@@ -38,7 +37,7 @@ const RecentJoinedMember = () => {
       ],
     },
     {
-      title: t('name'),
+      title: 'name',
       sortable: false,
       sortField: 'name',
       dataField: [
@@ -57,18 +56,18 @@ const RecentJoinedMember = () => {
       ],
     },
     {
-      title: t('join_date'),
+      title: 'join_date',
       sortable: false,
       sortField: 'created_at',
       dataField: [
         {
           field: 'created_at',
-          type: COLUMN_TYPE.DateTime,
+          type: ColumnType.DateTime,
         },
       ],
     },
     {
-      title: t('status'),
+      title: 'status',
       sortable: false,
       sortField: 'status',
       dataField: [
@@ -82,7 +81,7 @@ const RecentJoinedMember = () => {
       ],
     },
     {
-      title: t('country'),
+      title: 'country',
       sortable: false,
       sortField: 'country_code',
       dataField: [
@@ -99,12 +98,7 @@ const RecentJoinedMember = () => {
               <div className="d-flex align-items-center gap-2">
                 {country ? (
                   <>
-                    <img
-                      src={country.flag}
-                      alt={country.name}
-                      style={{ width: '24px', height: '24px' }}
-                      className="rounded"
-                    />
+                    <img src={country.flag} alt={country.name} className="rounded w-24" />
                     <span className="text-muted">{country.name}</span>
                   </>
                 ) : (
@@ -128,16 +122,16 @@ const RecentJoinedMember = () => {
   pagination.total = Math.min(data?.total || 0, 4)
 
   return (
-      <Card>
-        <CardHeader className="card-no-border">
-          <div className="header-top">
-            <h5>Recent Joined Member</h5>
-          </div>
-        </CardHeader>
-        <CardBody>
-          <CommonTable className="recent-joined-table" isRefetching={isRefetching} tableConfiguration={config} />
-        </CardBody>
-      </Card>
+    <Card>
+      <CardHeader className="card-no-border">
+        <div className="header-top">
+          <h5>Recent Joined Member</h5>
+        </div>
+      </CardHeader>
+      <CardBody>
+        <CommonTable className="recent-joined-table" isRefetching={isRefetching} tableConfiguration={config} />
+      </CardBody>
+    </Card>
   )
 }
 

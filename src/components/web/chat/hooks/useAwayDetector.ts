@@ -10,7 +10,6 @@ const useAwayDetector = (userId: string | null) => {
     if (!userId) return
 
     const resetTimer = () => {
-      // Clear existing timeout
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current)
       }

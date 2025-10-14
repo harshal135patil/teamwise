@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Accordion, AccordionBody, AccordionHeader, AccordionItem } from 'reactstrap'
 import { queries } from '../../../api'
 import { useTableManager } from '../../../utils/hooks'
+import { SvgIcon } from '../../../shared/icons'
+import { SingleFAQ } from '../../../types/api'
 
 const FaqsSection = () => {
   const { params } = useTableManager()
@@ -9,11 +11,11 @@ const FaqsSection = () => {
   const [open, setOpen] = useState<string | null>(null)
 
   const toggle = (id: string) => setOpen(open === id ? null : id)
-  const faqs = data?.data?.faqs?.filter((faq: any) => faq.status === 'active') || []
+  const faqs = data?.data?.faqs?.filter((faq: SingleFAQ) => faq.status === 'active') || []
 
   if (isLoading || isRefetching) {
     return (
-      <div className="faq-section d-flex justify-content-center align-items-center" style={{ minHeight: '200px' }}>
+      <div className="faq-section d-flex justify-content-center align-items-center">
         <div className="custom-loader-chat">
           <span className="loader-main-chat"></span>
         </div>
@@ -22,7 +24,12 @@ const FaqsSection = () => {
   }
 
   if (faqs.length === 0) {
-    return <p className="text-muted text-center mt-4">No active FAQs available.</p>
+    return (
+      <div className="text-muted text-center d-flex no-faq-found">
+        <SvgIcon iconId="no-data-available" />
+        <span>No active FAQs available.</span>
+      </div>
+    )
   }
 
   return (

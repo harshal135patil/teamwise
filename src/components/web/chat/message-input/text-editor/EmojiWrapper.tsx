@@ -223,7 +223,7 @@ const EmojiWrapper: FC<EmojiWrapperProps> = ({
         trigger="legacy"
         
       >
-        <PopoverBody style={{ padding: 0 }}> */}
+        <PopoverBody> */}
       <div ref={pickerContainerRef}>{popoverOpen && !pickerReady && <div>Loading emojis...</div>}</div>
       {/* </PopoverBody> */}
       {/* </Popover> */}

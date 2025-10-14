@@ -1,15 +1,11 @@
-// utils/hooks/useDynamicFavicon.ts
 import { useEffect } from 'react'
 
 export const useDynamicFavicon = (faviconUrl?: string) => {
   useEffect(() => {
     if (faviconUrl) {
-      console.log('Setting favicon:', faviconUrl)
-
       const existingFavicons = document.querySelectorAll("link[rel*='icon']")
       existingFavicons.forEach((link) => link.remove())
 
-      // Auto-detect MIME type from URL
       const getImageType = (url: string) => {
         const lowerUrl = url.toLowerCase()
         if (lowerUrl.includes('.png')) return 'image/png'
@@ -24,12 +20,9 @@ export const useDynamicFavicon = (faviconUrl?: string) => {
       const link = document.createElement('link')
       link.rel = 'icon'
       link.type = getImageType(faviconUrl)
-      // Add cache buster to force browser to reload
       link.href = `${faviconUrl}?v=${Date.now()}`
 
       document.head.appendChild(link)
-
-      console.log('Favicon applied successfully')
     }
   }, [faviconUrl])
 }

@@ -30,7 +30,6 @@ const URL = {
     DoNotDisturb: 'team/update/do-not-disturb',
     InviteTeamMembers: 'team/invite/member',
     CreateChannel: 'channel/create',
-    AddToChannel: 'channel/members/add',
     GetAllTeams: 'team/all',
     GetAllTeamsMemberList: 'team/members',
     GetAllTeamSetting: 'team-setting',

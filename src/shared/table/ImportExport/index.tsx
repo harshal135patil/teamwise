@@ -71,7 +71,6 @@ const ImportExport = ({ importExport, refetch, moduleName, exportButton = true }
               handleImport(formData)
             }}
             validateOnBlur={false}
-            validateOnChange={false}
           >
             {({ values, setFieldValue, errors, handleSubmit }) => (
               <form className="theme-form" onSubmit={handleSubmit}>

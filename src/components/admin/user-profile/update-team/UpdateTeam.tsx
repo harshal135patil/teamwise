@@ -7,11 +7,17 @@ import { SolidButton } from '../../../../shared/button/SolidButton'
 import { TextInput } from '../../../../shared/form-fields'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setTeam } from '../../../../store/slices/teamSlice'
-import { EditProfileProps } from '../../../../types'
 import { toaster } from '../../../../utils/custom-functions'
 import { nameSchema, yupObject } from '../../../../utils/validation-schemas'
+import { EditProfileProps } from '../../../../types'
 
-const UpdateTeamForm: FC<EditProfileProps> = ({ profileImageFile }) => {
+const UpdateTeamForm: FC<EditProfileProps> = ({
+  profileImageFile,
+  removeAvatar = false,
+  setProfileImageFile,
+  setRemoveAvatar,
+  setPreviewImage,
+}) => {
   const { mutate: updateTeamProfile, isPending } = mutations.useUpdateTeam()
   const { team } = useAppSelector((store) => store.team)
   const { t } = useTranslation()
@@ -21,15 +27,31 @@ const UpdateTeamForm: FC<EditProfileProps> = ({ profileImageFile }) => {
     const formData = new FormData()
     formData.append('team_name', values.team_name)
 
-    if (profileImageFile instanceof File) {
+    if (removeAvatar) {
+      formData.append('remove_avatar', 'true')
+    } else if (profileImageFile instanceof File) {
       formData.append('team_avatar', profileImageFile)
     }
 
     updateTeamProfile(formData, {
-      onSuccess: (response: any) => {
+      onSuccess: (response) => {
         const message = response?.message || t('team_profile_updated_successfully')
         toaster('success', message)
-        dispatch(setTeam({ ...team, avatar: response.team?.avatar, name: response.team?.name }))
+        dispatch(
+          setTeam({
+            ...team,
+            avatar: response.team?.avatar || null,
+            name: response.team?.name,
+          }),
+        )
+        setProfileImageFile?.(null)
+        setRemoveAvatar?.(false)
+        setPreviewImage?.(null)
+      },
+      onError: () => {
+        setProfileImageFile?.(null)
+        setRemoveAvatar?.(false)
+        setPreviewImage?.(null)
       },
     })
   }
@@ -45,7 +67,6 @@ const UpdateTeamForm: FC<EditProfileProps> = ({ profileImageFile }) => {
       enableReinitialize
       onSubmit={handleSubmit}
       validateOnBlur={false}
-      validateOnChange={false}
     >
       {() => (
         <Form className="login-form">
@@ -69,4 +90,5 @@ const UpdateTeamForm: FC<EditProfileProps> = ({ profileImageFile }) => {
     </Formik>
   )
 }
+
 export default UpdateTeamForm

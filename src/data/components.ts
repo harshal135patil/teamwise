@@ -1,5 +1,6 @@
-import { DashboardResponse, ProgressBarProps, Stats } from '../types/common'
 import { ApexOptions } from 'apexcharts'
+import { ProgressBarProps, Stats } from '../types/common'
+import { DashboardResponse } from '../types/components/dashboard'
 
 export const channelBannerData = [
   { svg: 'rocket', heading: 'Current Project / Initiative', example: 'i.e: Mobile app development, marketing' },
@@ -147,7 +148,7 @@ export const populateStats = (data: DashboardResponse['data'] | undefined): Stat
     ],
     [
       {
-        icon: '../assets/svg/widget-5.svg',
+        icon: '../assets/svg/widget-7.svg',
         count: data.counts.mediaShared || 0,
         label: 'Media Shared',
         trendValue: data.counts.mediaSharedGrowth ? parseFloat(data.counts.mediaSharedGrowth) : 0,
@@ -156,7 +157,7 @@ export const populateStats = (data: DashboardResponse['data'] | undefined): Stat
     ],
     [
       {
-        icon: '../assets/svg/widget-6.svg',
+        icon: '../assets/svg/widget-8.svg',
         count: data.counts.totalCalls || 0,
         label: 'Total Calls',
         trendValue: data.counts.totalCallsGrowth ? parseFloat(data?.counts?.totalCallsGrowth) : 0,
@@ -678,62 +679,7 @@ export const getGrowthMemberChartOptions = (categories: string[], values: number
 
 export const allMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-
-// export const FileTypes = {
-//   image: {
-//     mime: ['image/'],
-//     extensions: 'image/*',
-//   },
-//   video: {
-//     mime: ['video/'],
-//     extensions: 'video/*',
-//   },
-//   audio: {
-//     mime: ['audio/'],
-//     extensions: 'audio/*',
-//   },
-//   pdf: {
-//     mime: ['application/pdf'],
-//     extensions: '.pdf',
-//   },
-//   document: {
-//     mime: [
-//       'application/msword',
-//       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-//       'text/plain',
-//     ],
-//     extensions: '.doc,.docx,.txt',
-//   },
-//   spreadsheet: {
-//     mime: ['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv'],
-//     extensions: '.xls,.xlsx,.csv',
-//   },
-//   presentation: {
-//     mime: [
-//       'application/vnd.ms-powerpoint',
-//       'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-//     ],
-//     extensions: '.ppt,.pptx',
-//   },
-//   json: {
-//     mime: ['application/json'],
-//     extensions: '.json',
-//   },
-//   // direct extensions mapping
-//   '.png': { mime: ['image/png'], extensions: '.png' },
-//   '.jpg': { mime: ['image/jpeg'], extensions: '.jpg' },
-//   '.jpeg': { mime: ['image/jpeg'], extensions: '.jpeg' },
-//   '.gif': { mime: ['image/gif'], extensions: '.gif' },
-//   '.svg': { mime: ['image/svg+xml'], extensions: '.svg' },
-//   '.webp': { mime: ['image/webp'], extensions: '.webp' },
-//   '.bmp': { mime: ['image/bmp'], extensions: '.bmp' },
-//   '.csv': { mime: ['text/csv'], extensions: '.csv' },
-//   '.zip': { mime: ['application/zip', 'application/x-zip-compressed'], extensions: '.zip' },
-//   '.mp4': { mime: ['video/mp4'], extensions: '.mp4' },
-//   '.mp3': { mime: ['audio/mpeg'], extensions: '.mp3' },
-// }
-
-export const FileTypes = {
+export const fileTypes = {
   image: {
     mime: ['image/'],
     extensions: 'image/*',
@@ -814,3 +760,4 @@ export const FileTypes = {
   '.m4a': { mime: ['audio/m4a'], extensions: '.m4a' },
 }
 
+export const colors: string[] = ['#547df4', '#f7a85d', '#727272', '#1cae7f', '#9b59b6']

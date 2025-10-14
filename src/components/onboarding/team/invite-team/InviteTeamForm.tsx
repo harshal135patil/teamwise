@@ -49,8 +49,7 @@ const InviteTeamForm = () => {
       initialValues={{ emails: [''] }}
       validationSchema={validationSchema}
       onSubmit={handleSubmit}
-      validateOnBlur={false}
-      validateOnChange={false}
+      validateOnBlur={true}
     >
       {({ values, setFieldTouched, validateForm }) => (
         <Form className="login-form">
@@ -58,33 +57,35 @@ const InviteTeamForm = () => {
             {({ remove, push }) => (
               <>
                 <label className="margin-b-12 d-flex">{t('team_members_email')}</label>
-                {values.emails.map((_, index) => (
-                  <FormGroup key={index}>
-                    <InputGroup className="gap-2 w-100 flex-nowrap">
-                      <TextInput
-                        autoFocus
-                        layout="vertical"
-                        name={`emails.${index}`}
-                        placeholder="enter_member_email"
-                        containerClass="flex-grow-1 custom-input"
-                        innerRef={setRef(index) as RefCallback<HTMLInputElement>}
-                      />
-                      {values.emails.length > 1 && (
-                        <SolidButton
-                          className="btn-bg-danger btn-delete"
-                          onClick={() => {
-                            remove(index)
-                            if (values.emails.length === 1) {
-                              setTimeout(() => push(''), 0)
-                            }
-                          }}
-                        >
-                          <SvgIcon iconId="table-delete" className="danger-fill-stroke common-svg-hw" />
-                        </SolidButton>
-                      )}
-                    </InputGroup>
-                  </FormGroup>
-                ))}
+                <div className="invite-members-height custom-scrollbar">
+                  {values.emails.map((_, index) => (
+                    <FormGroup key={index}>
+                      <InputGroup className="gap-2 w-100 flex-nowrap">
+                        <TextInput
+                          autoFocus
+                          layout="vertical"
+                          name={`emails.${index}`}
+                          placeholder="enter_member_email"
+                          containerClass="flex-grow-1 custom-input"
+                          innerRef={setRef(index) as RefCallback<HTMLInputElement>}
+                        />
+                        {values.emails.length > 1 && (
+                          <SolidButton
+                            className="btn-bg-danger"
+                            onClick={() => {
+                              remove(index)
+                              if (values.emails.length === 1) {
+                                setTimeout(() => push(''), 0)
+                              }
+                            }}
+                          >
+                            <SvgIcon iconId="table-delete" className="danger-fill-stroke common-svg-hw" />
+                          </SolidButton>
+                        )}
+                      </InputGroup>
+                    </FormGroup>
+                  ))}
+                </div>
 
                 <SolidButton
                   type="button"

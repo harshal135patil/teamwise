@@ -1,6 +1,7 @@
 import { subDays } from 'date-fns'
 import { useAppSelector } from '../../../../../store/hooks'
 import { JumpToMenuProps } from '../../../../../types'
+import { useTranslation } from 'react-i18next'
 
 export const JumpToMenu = ({
   sectionLabel,
@@ -8,7 +9,8 @@ export const JumpToMenu = ({
   scrollToBottom,
   onClose,
   onOpenDateModal,
-}: JumpToMenuProps & { onOpenDateModal: () => void }) => {
+}: JumpToMenuProps) => {
+  const { t } = useTranslation()
   const { selectedChatMessages: chatSections } = useAppSelector((store) => store.chat)
   const jumpToBeginning = () => {
     chatContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
@@ -42,14 +44,13 @@ export const JumpToMenu = ({
 
   return (
     <ul>
-      <li onClick={jumpToBeginning}>Very beginning</li>
-      <li onClick={jumpToLastWeek}>Last week</li>
-      <li onClick={jumpToToday}>Today</li>
-      <li onClick={() => jumpToSection(sectionLabel)}>This period</li>
+      <li onClick={jumpToBeginning}>{t('very_beginning')}</li>
+      <li onClick={jumpToLastWeek}>{t('last_week')}</li>
+      <li onClick={jumpToToday}>{t('today')}</li>
+      <li onClick={() => jumpToSection(sectionLabel)}>{t('this_period')}</li>
       <li onClick={onOpenDateModal} className="calendar-section">
-        Specific date...
+        {t('specific_date')}
       </li>
     </ul>
-
   )
 }

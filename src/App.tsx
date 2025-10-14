@@ -6,23 +6,25 @@ import { BrowserRouter, RouterProvider } from 'react-router-dom'
 import { ToastContainer } from 'react-toastify'
 import { queries } from './api'
 import ComponentNavigation from './components/ComponentNavigation'
+import HelpSection from './components/web/help'
 import { ImageBaseUrl, STORAGE_KEYS } from './constants'
 import InternetConnectionWrapper from './layout/InternetConnectionWrapper'
 import SocketProvider from './layout/web/components/SocketProvider'
+import MaintenancePage from './pages/Maintenance'
 import Router from './routers'
 import { AcknowledgementModal } from './shared/modal'
 import { useAppSelector } from './store/hooks'
 import { setSidebarToggle, setToolSidebarToggle, toggleSidebar } from './store/slices/admin/layoutSlice'
 import { logout, setUserData } from './store/slices/authSlice'
+import { setSetting } from './store/slices/settingSlice'
 import { setSearchInput, setSearchModal } from './store/slices/shortCutKeySlice'
 import { hidePermissionModal, setTeamSetting } from './store/slices/teamSettingSlice'
 import { setTeam, setUserTeamData } from './store/slices/teamSlice'
 import Store from './store/store'
 import { getStorage } from './utils'
 import { useAccountSockets } from './utils/hooks'
-import HelpSection from './components/web/help'
-import { setSetting } from './store/slices/settingSlice'
 import { useDynamicFavicon } from './utils/hooks/useDynamicFavicon'
+import { useDynamicMeta } from './utils/hooks/useDynamicMeta'
 
 function AppContent() {
   const isAdminRoute = window.location.pathname.startsWith('/admin')
@@ -34,7 +36,7 @@ function AppContent() {
   const { team } = useAppSelector((store) => store.team)
   const { mixBackgroundLayout } = useAppSelector((store) => store.theme)
   const { toolSidebarToggle } = useAppSelector((store) => store.admin_layout)
-  const { favicon_url } = useAppSelector((state) => state.setting)
+  const { favicon_url, maintenance_mode, site_name, site_description } = useAppSelector((state) => state.setting)
 
   const { data } = queries.useGetUserDetails({ enabled: !!team?.id })
   const { data: teamData, refetch: refetchCurrentTeam } = queries.useGetTeamDetails({
@@ -46,6 +48,7 @@ function AppContent() {
   const completeFaviconUrl = favicon_url ? `${ImageBaseUrl}${favicon_url}` : undefined
 
   useDynamicFavicon(completeFaviconUrl)
+  useDynamicMeta({ title: site_name, description: site_description })
 
   useEffect(() => {
     const storedTeam = storage.getItem(STORAGE_KEYS.Team)
@@ -71,7 +74,7 @@ function AppContent() {
       dispatch(logout())
     }
     if (teamData?.team && teamSettingData) {
-      dispatch(setTeamSetting(teamSettingData?.teamSetting as any))
+      dispatch(setTeamSetting(teamSettingData?.teamSetting))
     }
   }, [data, teamData, teamSettingData])
 
@@ -128,6 +131,17 @@ function AppContent() {
 
   const onToolSidebarToggle = () => {
     dispatch(setToolSidebarToggle(!toolSidebarToggle))
+  }
+
+  if (maintenance_mode && !isHelpsRoute) {
+    return (
+      <InternetConnectionWrapper>
+        <SocketProvider>
+          <MaintenancePage />
+          <ToastContainer />
+        </SocketProvider>
+      </InternetConnectionWrapper>
+    )
   }
 
   return (

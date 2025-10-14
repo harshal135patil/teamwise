@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { STORAGE_KEYS } from '../../../../constants'
+import { SvgIcon } from '../../../../shared/icons'
 import { useAppDispatch } from '../../../../store/hooks'
 import { setScreen } from '../../../../store/slices/screenSlice'
 import { getStorage } from '../../../../utils'
 import AuthWrapper from '../../widgets/AuthWrapper'
 import PasswordCheckForm from './PasswordForm'
-import { SvgIcon } from '../../../../shared/icons'
 
 const Password = () => {
   const dispatch = useAppDispatch()
@@ -18,19 +18,14 @@ const Password = () => {
   }
 
   return (
-    <AuthWrapper bg='new-password'>
+    <AuthWrapper bg="new-password">
       <div className="content-title">
-        <div className='back-btn-badge' onClick={handleEditMail}>
+        <div className="back-btn-badge" onClick={handleEditMail}>
           <SvgIcon className="back-btn-icon" iconId="back-arrow-icon" />
         </div>
         <h1>{t('enter_your_password')}</h1>
       </div>
-      <p>
-        {checkEmail}{' '}
-        {/* <span className="team-link-text recover-ease" onClick={handleEditMail}>
-          {t('edit')}
-        </span> */}
-      </p>
+      <p>{checkEmail}</p>
       <PasswordCheckForm />
     </AuthWrapper>
   )

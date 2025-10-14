@@ -4,10 +4,11 @@ import { Container } from 'reactstrap'
 import { TeamRole } from '../../../constants'
 import { SearchableSelectInput } from '../../../shared/form-fields'
 import { OptionType } from '../../../types'
+import { TeamSettingsFormValues } from '../../../types/common'
 
 const InviteMembers = () => {
   const { t } = useTranslation()
-  const { values, setFieldValue, touched, errors } = useFormikContext<any>()
+  const { values, setFieldValue, touched, errors } = useFormikContext<TeamSettingsFormValues>()
 
   const notificationOptions: OptionType[] = [
     { label: t('Only Admins'), value: TeamRole.Admin },
@@ -33,7 +34,7 @@ const InviteMembers = () => {
           }
         }}
         error={typeof errors.invitation_permission === 'string' ? errors.invitation_permission : undefined}
-        touched={!!touched.themeChoice}
+        touched={!!touched.invitation_permission}
         isSearchable={false}
         isClearable={false} 
       />

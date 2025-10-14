@@ -1,14 +1,17 @@
-import { FC, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { webrtcService } from '../../../services/webrtc.service'
 import { useAppSelector } from '../../../store/hooks'
 import CallModal from './call-modal'
 import CallNotification from './CallNotification'
+import { setCurrentCallStatus } from '../../../store/slices/chatSlice'
+import { useDispatch } from 'react-redux'
 
-const CallManager: FC = () => {
+const CallManager = () => {
   const [showCallModal, setShowCallModal] = useState(false)
   const [showNotification, setShowNotification] = useState(false)
   const [isCallMinimized, setIsCallMinimized] = useState(false)
   const { user } = useAppSelector((store) => store.auth)
+  const dispatch = useDispatch()
 
   useEffect(() => {
     const unsubscribe = webrtcService.onStateChange((callState) => {
@@ -20,12 +23,10 @@ const CallManager: FC = () => {
         } else {
           setShowNotification(false)
         }
-      }
-      else if (callState.callStatus === 'ringing' && !callState.isInitiator) {
+      } else if (callState.callStatus === 'ringing' && !callState.isInitiator) {
         setShowNotification(true)
         setShowCallModal(false)
-      }
-      else {
+      } else {
         setShowCallModal(false)
         setShowNotification(false)
         setIsCallMinimized(false) // Reset minimize state when call ends
@@ -46,11 +47,6 @@ const CallManager: FC = () => {
   const handleMaximize = () => {
     setIsCallMinimized(false)
   }
-
-  // const handleCloseModal = () => {
-  //   setShowCallModal(false)
-  //   setIsCallMinimized(false)
-  // }
 
   const handleAcceptCall = async () => {
     if (user) {
@@ -75,6 +71,7 @@ const CallManager: FC = () => {
     }
 
     setShowNotification(false)
+    dispatch(setCurrentCallStatus('idle'))
   }
 
   const handleEndAndAcceptCall = async () => {

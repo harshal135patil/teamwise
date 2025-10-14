@@ -2,7 +2,7 @@ import { ReactNode } from 'react'
 
 export interface AuthWrapperProps {
   children: ReactNode
-  bg?:string
+  bg?: string
 }
 
 export interface OnboardingWrapperProps {
@@ -21,9 +21,9 @@ export interface LoginResponse {
   token: string
   showTeamsScreen: boolean
   teamId: number | null
-  teamMemberRole: string | null,
-  teamCustomField:  any,
-  isProfileUpdated:boolean
+  teamMemberRole: string | null
+  teamCustomField: string | null
+  isProfileUpdated: boolean
   user?: {
     id: number
     name: string
@@ -50,7 +50,7 @@ export interface ResetPasswordFormValues {
 export interface CreateChannelFormValues {
   name: string
   description: string
-  type: 'public' | 'private',
+  type: 'public' | 'private'
   members?: number[]
 }
 
@@ -58,12 +58,10 @@ export interface AuthWrapperProps {
   children: ReactNode
 }
 
-// Define form values interface
 export interface EmailFormValues {
   email: string
 }
 
-// Define API response type
 export interface EmailCheckResponse {
   userExists: boolean
   emailVerified: boolean
@@ -82,3 +80,9 @@ export interface CreateTeamResponse {
   }
   token: string
 }
+
+export interface CustomFieldFormProps {
+  onSubmit: (values: Record<string, string | string[]>) => void
+}
+
+export type CustomFieldFormValues = Record<string, string>

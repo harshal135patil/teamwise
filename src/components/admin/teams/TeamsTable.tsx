@@ -7,18 +7,16 @@ import { Avatar } from '../../../shared/image'
 import { ConfirmModal } from '../../../shared/modal'
 import TabHeader from '../../../shared/tab/TabHeader'
 import CommonTable from '../../../shared/table'
-import { Action, Column, COLUMN_TYPE, SingleTeam, TableConfig } from '../../../types'
+import { Action, Column, SingleTeam, TableConfig } from '../../../types'
 import { toaster } from '../../../utils/custom-functions'
 import TableWrapper from '../../../utils/hoc/TableWrapper'
 import { useTableManager } from '../../../utils/hooks'
 import InviteTeamMemberForm from './InviteTeamMemberForm'
+import { ColumnType } from '../../../constants'
 
 const TeamsTable = () => {
   const { pagination, search, params, sort } = useTableManager()
-  const [tabFilters, setTabFilters] = useState({
-    role: '',
-    status: '',
-  })
+  const [tabFilters, setTabFilters] = useState({ role: '', status: '' })
   const [tabCounts, setTabCounts] = useState({
     total: 0,
     admins: 0,
@@ -26,17 +24,15 @@ const TeamsTable = () => {
     deactivated: 0,
   })
 
-  const [tableKey, setTableKey] = useState(0);
+  const [tableKey, setTableKey] = useState(0)
   const [activeTab, setActiveTab] = useState('1')
   const [loadingStates, setLoadingStates] = useState<Record<string, boolean>>({})
   const [isInviteModalOpen, setInviteModalOpen] = useState(false)
   const { t } = useTranslation()
-
   const { data, refetch, isRefetching } = queries.useGetTeamMembersList({ ...params, ...tabFilters })
   const { mutateAsync: updateStatus } = mutations.useTeamStatusUpdate()
   const { mutate: deleteTeamMember } = mutations.useDeleteTeamMember()
 
-  // Simplified confirmation state
   const [confirmModal, setConfirmModal] = useState({
     isOpen: false,
     isLoading: false,
@@ -119,7 +115,7 @@ const TeamsTable = () => {
       dataField: [
         {
           field: 'created_at',
-          type: COLUMN_TYPE.Date,
+          type: ColumnType.Date,
         },
       ],
     },
@@ -129,8 +125,8 @@ const TeamsTable = () => {
     title: t('status'),
     dataField: [
       {
-        field: 'status' as keyof SingleTeam, // Cast to keyof SingleTeam
-        type: COLUMN_TYPE.StatusSwitch,
+        field: 'status' as keyof SingleTeam,
+        type: ColumnType.StatusSwitch,
         formatOptions: {
           statusSwitch: {
             actionMap: {
@@ -216,7 +212,7 @@ const TeamsTable = () => {
                 onSuccess: () => {
                   toaster('success', t('member_deleted_successfully'))
                   hideConfirmModal()
-                  setTableKey(prev => prev + 1)
+                  setTableKey((prev) => prev + 1)
                   refetch()
                 },
                 onError: () => {
@@ -316,9 +312,9 @@ const TeamsTable = () => {
       }
 
       if (actionToPerform === 'request') {
-        const { id, action } = data as SingleTeam & { action: string }
+        const { user_id, action } = data as SingleTeam & { action: string }
         await updateStatus(
-          { user_id: id, action },
+          { user_id: user_id, action },
           {
             onSuccess: () => {
               setTabCounts((prev) => {
@@ -352,26 +348,26 @@ const TeamsTable = () => {
         subtitle: `${t('delete_multiple_users_description', { count: selectedMembers.length })}`,
         confirmText: t('delete'),
         onConfirm: () => {
-          setConfirmModal((prev) => ({ ...prev, isLoading: true }));
+          setConfirmModal((prev) => ({ ...prev, isLoading: true }))
           deleteTeamMember(
-            { ids: selectedMembers.map(user => user.id) },
+            { ids: selectedMembers.map((user) => user.id) },
             {
               onSuccess: () => {
-                toaster('success', t('users_deleted_successfully', { count: selectedMembers.length }));
-                hideConfirmModal();
-                refetch();
+                toaster('success', t('users_deleted_successfully', { count: selectedMembers.length }))
+                hideConfirmModal()
+                refetch()
               },
               onError: (error) => {
-                console.error('Delete error:', error);
-                toaster('error', t('failed_to_delete_user'));
-                setConfirmModal((prev) => ({ ...prev, isLoading: false }));
+                console.error('Delete error:', error)
+                toaster('error', t('failed_to_delete_user'))
+                setConfirmModal((prev) => ({ ...prev, isLoading: false }))
               },
             },
-          );
+          )
         },
-      });
+      })
     }
-  };
+  }
 
   useEffect(() => {
     switch (activeTab) {

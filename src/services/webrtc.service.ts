@@ -34,7 +34,7 @@ export interface CallState {
   isScreenSharing: boolean
   callStartTime: Date | null
   individualJoinTime?: Date | null
-  callStatus: 'idle' | 'calling' | 'ringing' | 'connected' | 'ended'
+  callStatus: 'idle' | 'calling' | 'ringing' | 'connected' | 'ended' | 'ongoing' | 'missed' | 'no_answer'
   targetBusy: boolean
   waitingIncoming: {
     callId: string
@@ -100,9 +100,11 @@ class WebRTCService {
   private ringingTimer?: NodeJS.Timeout
   private callingTimer?: NodeJS.Timeout
   private mediaPromise?: Promise<MediaStream | null>
+  private checkConnectionInterval?: NodeJS.Timeout
 
   constructor() {
     this.setupSocketListeners()
+    this.checkConnectionInterval = setInterval(() => this.checkPeerConnections(), 5000)
   }
 
   // Public API
@@ -215,6 +217,9 @@ class WebRTCService {
             isVideoEnabled: actualVideoEnabled,
           },
         })
+      }
+      if (this.localStream) {
+      this.localStream.getTracks().forEach(track => track.enabled = true)
       }
 
       NotificationService.startOutgoingCallRingtone()
@@ -396,6 +401,7 @@ class WebRTCService {
     if (!this.callState.waitingIncoming) return false
     const incoming = this.callState.waitingIncoming
     this.callState.waitingIncoming = null
+    NotificationService.stopWaitingCallNotification()
     this.notifyStateChange()
     await this.endCall()
     this.callState = {
@@ -485,45 +491,67 @@ class WebRTCService {
     }
   }
 
-  async endCall(): Promise<void> {
-    if (this.callingTimer) {
-      clearTimeout(this.callingTimer)
-      this.callingTimer = undefined
-    }
-    if (this.ringingTimer) {
-      clearTimeout(this.ringingTimer)
-      this.ringingTimer = undefined
-    }
-    NotificationService.stopCallSound()
-    NotificationService.stopOutgoingCallRingtone()
-    if (this.callState.callId) {
-      socket.emit(SOCKET.Emitters.End_Call, {
-        callId: this.callState.callId,
-        isInitiator: this.callState.isInitiator,
-        chatType: this.callState.chatType,
-      })
-    }
-
-    await this.cleanupPeerConnections()
-
-    if (this.mediaPromise) {
-      this.mediaPromise
-        .then((stream) => {
-          if (stream) {
-            stream.getTracks().forEach((track) => track.stop())
-          }
-        })
-        .catch(() => {})
-      this.mediaPromise = undefined
-    }
-
-    await this.cleanupMediaDevices()
-    localStorage.removeItem('activeCall')
-
-    this.callState = { ...initialCallState }
-    this.notifyStateChange()
-    this.notifyParticipantUpdate()
+  private checkPeerConnections() {
+    this.peerConnections.forEach((pc, userId) => {
+      if (pc.connectionState === 'disconnected') {
+        console.warn(`Reconnecting peer ${userId}`)
+        pc.restartIce()
+      }
+    })
   }
+
+  async endCall(): Promise<void> {
+  if (this.callingTimer) {
+    clearTimeout(this.callingTimer)
+    this.callingTimer = undefined
+  }
+  if (this.ringingTimer) {
+    clearTimeout(this.ringingTimer)
+    this.ringingTimer = undefined
+  }
+  NotificationService.stopCallSound()
+  NotificationService.stopOutgoingCallRingtone()
+
+  if (this.callState.callId) {
+    let duration = 0;
+    if (this.callState.callStartTime) {
+      duration = Math.floor((new Date().getTime() - this.callState.callStartTime.getTime()) / 1000);
+    }
+    const endedCalls = JSON.parse(localStorage.getItem('endedCalls') || '{}');
+    endedCalls[this.callState.callId] = duration;
+    localStorage.setItem('endedCalls', JSON.stringify(endedCalls));
+
+    socket.emit(SOCKET.Emitters.End_Call, {
+      callId: this.callState.callId,
+      isInitiator: this.callState.isInitiator,
+      chatType: this.callState.chatType,
+    })
+  }
+
+  await this.cleanupPeerConnections()
+
+  if (this.mediaPromise) {
+    this.mediaPromise
+      .then((stream) => {
+        if (stream) {
+          stream.getTracks().forEach((track) => track.stop())
+        }
+      })
+      .catch(() => {})
+    this.mediaPromise = undefined
+  }
+
+  if (this.checkConnectionInterval) {
+    clearInterval(this.checkConnectionInterval)
+  }
+
+  await this.cleanupMediaDevices()
+  localStorage.removeItem('activeCall')
+
+  this.callState = { ...initialCallState }
+  this.notifyStateChange()
+  this.notifyParticipantUpdate()
+}
 
   async declineCall(callId: string): Promise<void> {
     if (this.ringingTimer) {
@@ -609,6 +637,9 @@ class WebRTCService {
       const videoTrack = screenStream.getVideoTracks()[0]
 
       if (videoTrack) {
+        videoTrack.onended = () => {
+          this.stopScreenShare(this.localStream).catch(error => console.error('Screen share end error:', error))
+        }
         const trackPromises = Array.from(this.peerConnections.entries()).map(async ([userId, pc]) => {
           try {
             const videoSender = pc.getSenders().find((s) => s.track && s.track.kind === 'video')
@@ -754,6 +785,8 @@ class WebRTCService {
         })
       }
 
+      await new Promise(resolve => setTimeout(resolve, 200))
+
       this.notifyStateChange()
       this.notifyParticipantUpdate()
     } catch (error) {
@@ -860,6 +893,17 @@ class WebRTCService {
           pc.restartIce()
         } catch (e) {
           console.warn('restartIce failed', e)
+        }
+      }
+
+      if (state === 'disconnected' || state === 'failed') {
+        console.warn(`Peer ${userId} ${state}, attempting restart`)
+        try {
+          pc.restartIce()
+        } catch (e) {
+          console.error('ICE restart failed:', e)
+          pc.close()
+          this.createPeerConnection(userId)
         }
       }
 
@@ -1029,6 +1073,11 @@ class WebRTCService {
             avatar: initiator.avatar,
           },
         }
+        NotificationService.playWaitingCallNotification()
+    
+        NotificationService.showBrowserNotification(`${initiator.name} - Call Waiting`, {
+          body: `${initiator.name} is trying to reach you`,
+        })
         this.notifyStateChange()
       } else {
         this.callState = {
@@ -1093,7 +1142,8 @@ class WebRTCService {
     socket.on('call-accepted', async (data) => {
       const { userId, user } = data
       const currentUserId = socket.id
-
+      NotificationService.stopCallSound()
+      
       this.callState.callStatus = 'connected'
 
       if (this.callState.isInitiator) {
@@ -1152,22 +1202,25 @@ class WebRTCService {
 
     socket.on('call-declined', (data) => {
       const { callId, userId } = data
-      if (this.callState.callId === callId && this.callState.chatType === ChatType.Channel) {
-        const participant = this.callState.participants.get(userId)
-        if (participant) {
-          const key = `${callId}-${userId}`
-          if (!this.declineNotifications.has(key)) {
-            toaster('info', `${participant.name} declined the call.`)
-            this.declineNotifications.add(key)
-            setTimeout(() => this.declineNotifications.delete(key), 20000)
-          }
-        }
-      } else if (this.callState.callId === callId) {
+      if (this.callState.callId === callId) {
         if (this.callState.isInitiator) {
           NotificationService.stopOutgoingCallRingtone()
+          if (this.callState.chatType === ChatType.DM) {
+            const participant = this.callState.participants.get(userId)
+            const key = `${callId}-${userId}`
+            if (!this.declineNotifications.has(key)) {
+              const displayName = participant ? participant.name : this.callState.chatName || 'Unknown user'
+              toaster('info', `${displayName} declined the call.`)
+              this.declineNotifications.add(key)
+              setTimeout(() => this.declineNotifications.delete(key), 20000)
+            }
+          }
         }
         if (this.callState.chatType === ChatType.DM) {
           this.endCall()
+        } else if (this.callState.chatType === ChatType.Channel) {
+          this.notifyParticipantUpdate()
+          this.notifyStateChange()
         }
       }
     })
@@ -1338,7 +1391,6 @@ class WebRTCService {
       const { callId } = data
 
       if (this.callState.callId === callId && this.callState.isScreenSharing) {
-        console.log('Stopping screen share - another user started sharing')
         await this.stopScreenShare(this.callState.localStream)
         toaster('info', 'Another participant started screen sharing')
       }
@@ -1350,7 +1402,6 @@ class WebRTCService {
       if (this.callState.callId === callId) {
         const participant = this.callState.participants.get(userId)
         if (participant) {
-          console.log(`${participant.name} started screen sharing`)
           participant.isScreenSharing = true
           this.callState.participants.set(userId, participant)
         }
@@ -1363,7 +1414,6 @@ class WebRTCService {
       if (this.callState.callId === callId) {
         const participant = this.callState.participants.get(userId)
         if (participant) {
-          console.log(`${participant.name} stopped screen sharing`)
           participant.isScreenSharing = false
           this.callState.participants.set(userId, participant)
         }

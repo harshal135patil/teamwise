@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { Nav, NavItem, NavLink } from 'reactstrap'
-import { ChannelRole, RoleType } from '../../../../../constants'
+import { ChannelRole } from '../../../../../constants'
 import { SvgIcon } from '../../../../../shared/icons'
 import { useAppSelector } from '../../../../../store/hooks'
 
@@ -29,7 +29,7 @@ const TabNavigation = ({ setAddMembersModal, activeTab, setActiveTab }: any) => 
   return (
     <div className="tab-section">
       <div className="tabs-wrapper d-flex align-items-center justify-content-between">
-        <Nav tabs className="mb-1" role="tablist">
+        <Nav tabs role="tablist">
           {tabItems.map((tab) => (
             <NavItem className="nav-item" role="presentation" key={tab.id}>
               <NavLink
@@ -44,16 +44,8 @@ const TabNavigation = ({ setAddMembersModal, activeTab, setActiveTab }: any) => 
             </NavItem>
           ))}
         </Nav>
-        {currentUserRole === RoleType.Admin && (
+        {currentUserRole === ChannelRole.Admin && (
           <div className="channel-actions d-flex gap-2">
-            {/* <Hint label={selectedChat?.pinned ? 'Unpin chat' : 'Pin chat'}>
-                  <SvgIcon
-                    onClick={(e) => handlePinUnpinChat(e, selectedChat)}
-                    iconId={selectedChat?.pinned ? 'pinned' : 'pin'}
-                    className="common-svg-hw"
-                  />
-                </Hint> */}
-            {/* <Hint label="Add members"> */}
             <SvgIcon iconId="user-add" className="common-svg-hw" onClick={() => setAddMembersModal(true)} />
           </div>
         )}

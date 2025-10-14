@@ -12,21 +12,21 @@ import {
   setCurrentChannel,
 } from '../../../../../store/slices/channelSlice'
 import { removeChannelFromChats, selectChat } from '../../../../../store/slices/chatSlice'
-import { ExtendedChatItem } from '../../../../../types'
+import { ChannelDetailsModalProps, ExtendedChatItem } from '../../../../../types'
+import { Channel } from '../../../../../types/api'
 import AddChannelMember from '../AddChannelMember'
 import AboutTab from './AboutTab'
 import MembersTab from './MembersTab'
 import SettingsTab from './SettingsTab'
 import TabNavigation from './TabNavigation'
 
-const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, setAddMembersModal }: any) => {
+const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, setAddMembersModal }: ChannelDetailsModalProps) => {
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { currentChannel, currentUserRole } = useAppSelector((store) => store.channel)
-  const [activeTab, setActiveTab] = useState('1') // Default to "About" tab
+  const [activeTab, setActiveTab] = useState('1')
   const { user: userData } = useAppSelector((store) => store.auth)
   const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false)
   const { mutate: leaveChannel } = mutations.useLeaveChannel()
-  const { mutate: addMembersToChannelMutate, isPending: isAddingMembers } = mutations.useAddMembersToChannel()
   const dispatch = useAppDispatch()
 
   useEffect(() => {
@@ -38,7 +38,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
     }: {
       channelId: string
       userIds?: string[]
-      channel?: any
+      channel?: Partial<Channel>
     }) => {
       if (channelId === selectedChat.id && channel?.members && currentChannel?.id) {
         const updatedChannel = {
@@ -81,15 +81,12 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
       }
     }
 
-    // Add a new handler for when the current user leaves a channel
     const handleChannelLeft = ({ channelId, userId }: { channelId: string; userId: string }) => {
       if (userId === userData?.id && channelId === selectedChat?.id) {
-        // Close the modal when current user leaves
         setDetailModal(false)
       }
     }
 
-    // Listen to socket events
     socket.on(SOCKET.Listeners.Member_Added_To_Channel, handleMemberAddedToChannel)
     socket.on(SOCKET.Listeners.Member_Removed_From_Channel, handleMemberRemovedFromChannel)
     socket.on(SOCKET.Listeners.Member_Role_Updated, handleMemberRoleUpdated)
@@ -105,41 +102,6 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
       socket.off(SOCKET.Listeners.Channel_Left, handleChannelLeft)
     }
   }, [selectedChat?.id, currentChannel, dispatch])
-
-  // const handlePinUnpinChat = useCallback(
-  //   (e: MouseEvent, chat: ChatItem) => {
-  //     e.stopPropagation()
-  //     const updatedPinStatus = !chat.pinned
-  //     dispatch(
-  //       togglePinChat({
-  //         id: chat.id,
-  //         type: chat.type,
-  //         pinned: updatedPinStatus,
-  //       }),
-  //     )
-
-  //     pinUnpinChat(
-  //       {
-  //         type: chat.type,
-  //         target_id: chat.id,
-  //         pin: updatedPinStatus,
-  //       },
-  //       {
-  //         onError: (error) => {
-  //           dispatch(
-  //             togglePinChat({
-  //               id: chat.id,
-  //               type: chat.type,
-  //               pinned: !updatedPinStatus,
-  //             }),
-  //           )
-  //           console.error('Failed to update pin status:', error)
-  //         },
-  //       },
-  //     )
-  //   },
-  //   [dispatch, pinUnpinChat],
-  // )
 
   const handleLeaveChannel = () => {
     setConfirmLeaveOpen(true)
@@ -173,7 +135,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
       <SimpleModal
         isOpen={detailsModal}
         onClose={() => setDetailModal(false)}
-        title={`${currentChannel?.name || selectedChat?.name || 'Channel'}`} // Use currentChannel first
+        title={`${currentChannel?.name || selectedChat?.name || 'Channel'}`}
         size="lg"
         className="channel-details-modal"
         actions={modalActions}
@@ -211,9 +173,6 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
       >
         <AddChannelMember
           setAddMembersModal={setAddMembersModal}
-          addMembersToChannelMutate={addMembersToChannelMutate}
-          isAddingMembers={isAddingMembers}
-          channelId={selectedChat?.id}
         />
       </SimpleModal>
       <ConfirmModal

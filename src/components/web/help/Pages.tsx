@@ -1,10 +1,11 @@
 import { Card, CardBody } from 'reactstrap'
 import Renderer from '../chat/widgets/Renderer'
+import { PagesProps } from '../../../types'
 
-const Pages = ({ data, isLoading, isRefetching }: any) => {
+const Pages = ({ data, isLoading, isRefetching }: PagesProps) => {
   if (isLoading || isRefetching) {
     return (
-      <div className="faq-section d-flex justify-content-center align-items-center" style={{ minHeight: '200px' }}>
+      <div className="faq-section d-flex justify-content-center align-items-center">
         <div className="custom-loader-chat">
           <span className="loader-main-chat"></span>
         </div>

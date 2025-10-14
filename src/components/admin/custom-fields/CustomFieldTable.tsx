@@ -1,13 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { mutations, queries } from '../../../api'
-import { ROUTES } from '../../../constants'
+import { ColumnType, ROUTES } from '../../../constants'
 import CommonTable from '../../../shared/table'
-import { Action, Column, COLUMN_TYPE, SingleCustomField, TableConfig } from '../../../types'
+import { Action, Column, SingleCustomField, TableConfig, ActionData } from '../../../types'
 import { toaster } from '../../../utils/custom-functions'
 import TableWrapper from '../../../utils/hoc/TableWrapper'
-import { useDeleteConfirmation } from '../../../utils/hooks'
-import { useTableManager } from '../../../utils/hooks'
+import { useTableManager, useDeleteConfirmation } from '../../../utils/hooks'
 import DeleteModal from '../widgets/DeleteModal'
 
 const CustomFieldTable = () => {
@@ -47,7 +46,7 @@ const CustomFieldTable = () => {
       dataField: [
         {
           field: 'created_at',
-          type: COLUMN_TYPE.Date,
+          type: ColumnType.Date,
         },
       ],
     },
@@ -74,7 +73,7 @@ const CustomFieldTable = () => {
     data,
   }: {
     actionToPerform: string
-    data: SingleCustomField | { user_id: number; action: string; fields: any }
+    data: ActionData
   }) => {
     if (actionToPerform === 'delete') {
       show(data as SingleCustomField)
@@ -82,14 +81,12 @@ const CustomFieldTable = () => {
     }
 
     if (actionToPerform === 'edit') {
-      navigate(ROUTES.ADMIN.CREATE_CUSTOM_FIELD, {
-        state: { customField: data.fields[0] },
-      })
+      if ('fields' in data && data.fields.length > 0) {
+        navigate(ROUTES.ADMIN.CREATE_CUSTOM_FIELD, {
+          state: { customField: data.fields[0] },
+        })
+      }
     }
-  }
-
-  const handleSelectionChange = (selected: SingleCustomField[]) => {
-    console.log('Selected rows:', selected)
   }
 
   const config: TableConfig<SingleCustomField> = {
@@ -111,25 +108,12 @@ const CustomFieldTable = () => {
 
   return (
     <>
-      {/* <CommonTable
-        isLoading={isLoading}
-        tableConfiguration={config}
-        currentPage={pageNumber}
-        itemsPerPage={pageSize}
-        goToPage={goToPage}
-        handleSetPageSize={handleSetPageSize}
-        toggleSortType={toggleSortType}
-        handleSetSortBy={handleSetSortBy}
-        onActionPerform={handleActionPerform}
-        onSelectionChange={handleSelectionChange}
-      /> */}
       <TableWrapper pagination={pagination} search={search} showDelete={false}>
         <CommonTable
           isRefetching={isRefetching}
           isLoading={isLoading}
           tableConfiguration={config}
           onActionPerform={handleActionPerform}
-          onSelectionChange={handleSelectionChange}
         />
       </TableWrapper>
       <DeleteModal isOpen={isOpen} toggle={hide} onConfirm={handleDeleteCustomField} isLoading={isPending} />

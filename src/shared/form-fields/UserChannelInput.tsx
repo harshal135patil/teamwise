@@ -1,11 +1,12 @@
 import { debounce } from 'lodash'
 import { FC, useCallback, useEffect, useMemo, useState } from 'react'
 import { queries } from '../../api'
-import { useAppSelector } from '../../store/hooks'
-import SearchableSelectInput from './SearchableSelectInput'
-import { ID } from '../../types/common'
-import { Image } from '../image'
 import { ChatType } from '../../constants'
+import { useAppSelector } from '../../store/hooks'
+import { ChatItem, UserChannelOptionType } from '../../types'
+import { ID } from '../../types/common'
+import ChatAvatar from '../image/ChatAvatar'
+import SearchableSelectInput from './SearchableSelectInput'
 
 export interface UserChannelSelectorProps {
   label?: string
@@ -34,17 +35,7 @@ export interface UserChannelSelectorProps {
   onInputChange?: (option: any) => void
   options?: any
   closeMenuOnSelect?: boolean
-}
-
-interface UserChannelOptionType {
-  data: {
-    id: ID
-    type: string
-    avatar: string
-    email: string
-  }
-  label: string
-  value: any
+  className?: string
 }
 
 const isChannelType = (value: any) => {
@@ -75,10 +66,10 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
   excludeIds = [],
   noWrapper = true,
   closeMenuOnSelect,
+  className,
   ...rest
 }) => {
   const [searchTerm, setSearchTerm] = useState('')
-  const [hasError, setHasError] = useState(false)
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('')
 
   const { allChats, allTeamMembers } = useAppSelector((state) => state.chat)
@@ -102,17 +93,16 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
     return () => debouncedSearch.cancel()
   }, [searchTerm, debouncedSearch])
 
-  // Normalize searched users: API returns { total, page, limit, members: [...] }
   const searchedUsers: any[] = useMemo(() => {
     if (!searchedUsersRaw) return []
     if (Array.isArray(searchedUsersRaw)) return searchedUsersRaw
-    if (Array.isArray((searchedUsersRaw as any).members)) return (searchedUsersRaw as any).members
-    if (Array.isArray((searchedUsersRaw as any).data)) return (searchedUsersRaw as any).data
+    if (Array.isArray(searchedUsersRaw.members)) return (searchedUsersRaw as any).members
+    if (Array.isArray(searchedUsersRaw.data)) return searchedUsersRaw.data
     return []
   }, [searchedUsersRaw])
 
   // Transform data to options
-  const transformToOption = useCallback((item: any): UserChannelOptionType => {
+  const transformToOption = useCallback((item: ChatItem): UserChannelOptionType => {
     const rawType = item.type ?? (item.email ? 'user' : ChatType.Channel)
     const isChannel = isChannelType(rawType)
     const idStr = normalizeId(item.id)
@@ -126,7 +116,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
         type: isChannel ? ChatType.Channel : 'user',
         avatar: item.avatar || null,
         profile_color: item.profile_color,
-        email: !isChannel ? item.email : undefined,
+        email: !isChannel ? item.email : null,
       },
     }
   }, [])
@@ -237,35 +227,16 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
       <div className="d-flex align-items-center">
         <div className="me-2">
           <div
-            className="rounded-circle flex-center"
+            className="rounded-circle flex-center group-avtar-profile"
             style={{
-              width: 'calc(24px + (28 - 24) * ((100vw - 320px) / (1920 - 320)))',
-              minWidth: 'calc(24px + (28 - 24) * ((100vw - 320px) / (1920 - 320)))',
-              height: 'calc(24px + (28 - 24) * ((100vw - 320px) / (1920 - 320)))',
-              fontSize: '14px',
               backgroundColor: option.data?.profile_color ? option.data?.profile_color : '#5579F8',
             }}
           >
-            {!hasError && option.data.avatar ? (
-              <Image
-                src={option.data.avatar}
-                fallbackSrc={option.data.avatar}
-                height={50}
-                width={50}
-                alt={option.data.name}
-                onError={() => setHasError(true)}
-                className="avtar-sm"
-              />
-            ) : isChannel ? (
-              <div
-                className="rounded-circle bg-primary text-white flex-center"
-                style={{ width: '24px', height: '24px', fontSize: '10px' }}
-              >
-                #
-              </div>
-            ) : (
-              option.label.charAt(0).toUpperCase()
-            )}
+            <ChatAvatar
+              customClass="avatar-sm rounded-circle text-white flex-center"
+              data={option.data}
+              name={option.data}
+            />
           </div>
         </div>
         <div>
@@ -313,6 +284,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
       noWrapper={noWrapper}
       noOptionsMessage={noOptionsMessage}
       closeMenuOnSelect={closeMenuOnSelect}
+      className={className}
       {...rest}
     />
   )

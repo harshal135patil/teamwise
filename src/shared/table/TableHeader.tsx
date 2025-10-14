@@ -9,7 +9,7 @@ export const TableHeader = <T extends Record<string, any>>({
   toggleAll,
   isAllSelected,
   hasActions,
-  hasChecks
+  hasChecks,
 }: {
   columns: Column<T>[]
   visibleColumns: Record<string, boolean>
@@ -23,14 +23,15 @@ export const TableHeader = <T extends Record<string, any>>({
 
   return (
     <thead>
-      <tr>{hasChecks && (
-        <th className="checkbox-primary">
-          <label className="custom-checkbox-wrapper">
-            <input type="checkbox" checked={isAllSelected} onChange={toggleAll} />
-            <span className="custom-checkbox"></span>
-          </label>
-        </th>
-      )}
+      <tr>
+        {hasChecks && (
+          <th className="checkbox-primary">
+            <label className="custom-checkbox-wrapper">
+              <input type="checkbox" checked={isAllSelected} onChange={toggleAll} />
+              <span className="custom-checkbox"></span>
+            </label>
+          </th>
+        )}
         {columns.map(
           (col, i) =>
             visibleColumns[col.title] && (
@@ -53,13 +54,6 @@ export const TableHeader = <T extends Record<string, any>>({
           </th>
         )}
       </tr>
-      {/* {isRefetching && (
-        <tr>
-          <th colSpan={columns.filter((col) => visibleColumns[col.title]).length + (hasActions ? 2 : 1)}>
-            <TableLoader />
-          </th>
-        </tr>
-      )} */}
     </thead>
   )
 }

@@ -4,12 +4,13 @@ import { SimpleModal } from '../../../../../shared/modal'
 import JumpToDateModal from '../../modals/JumpToDate'
 import { JumpToMenu } from './JumpToMenu'
 import { DateLabelProps } from '../../../../../types'
+import { useTranslation } from 'react-i18next'
 
 const DateLabel = ({ section, containerRef, forceScrollToBottom }: DateLabelProps) => {
   const [showDateModal, setShowDateModal] = useState(false)
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const toggleDropdown = () => setDropdownOpen((prev) => !prev)
-
+  const {t} = useTranslation()
   return (
     <>
       <div className="date-badge" onClick={toggleDropdown}>
@@ -19,7 +20,7 @@ const DateLabel = ({ section, containerRef, forceScrollToBottom }: DateLabelProp
       <SimpleModal
         isOpen={dropdownOpen}
         onClose={toggleDropdown}
-        title="Select a date to jump to"
+        title={t("select_a_date_to_jump_to")}
         size="md"
         modalClassName="jump-to-date"
       >

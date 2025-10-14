@@ -1,6 +1,7 @@
 import { ChatType, TeamRole } from '../constants'
 import { ID, Status } from './common'
-import { ChatItem } from './components'
+import { ChatItem, SearchMessage } from './components'
+import { ExtendedChatItem } from './store'
 
 export type ResponseParserWrapper<T> = {
   data: T
@@ -29,7 +30,7 @@ export interface Team {
   role: string
   status: string
   memberCount: number
-  teamCustomField?: any
+  teamCustomField?: string | null
   fields?: CustomField[]
 }
 
@@ -140,6 +141,10 @@ export interface TeamResponse {
   memberCount: number
 }
 
+export interface TeamDetailsResponse {
+  team: Team | null
+}
+
 export interface AccountPayload {
   name?: string
   avatar?: string
@@ -174,6 +179,7 @@ export interface SettingsResponse {
     mail_from_name: string | null
     mail_from_email: string | null
     smtp_pass: string | null
+    maintenance_mode?: string
   }
 }
 
@@ -192,7 +198,7 @@ export interface SingleTeam {
   created_by: TeamUser
   total_members: number
   team_role: string
-  status: 'active' | 'pending' | 'blocked' | 'deactivated' | string // Restrict status values
+  status: 'active' | 'pending' | 'blocked' | 'deactivated' | string 
   display_name: string
   admins: TeamUser[]
   latest_message_at?: string | null
@@ -214,6 +220,7 @@ export interface TeamsResponse {
   limit: number
   counts: TeamCount
   members: SingleTeam[]
+  data?:SingleTeam[]
 }
 
 export interface TeamResponse {
@@ -223,7 +230,6 @@ export interface TeamResponse {
   domain: string
   created_at: string
   updated_at: string
-  [key: string]: any // Additional properties if any
 }
 
 export interface TeamCreateResponse {
@@ -231,7 +237,25 @@ export interface TeamCreateResponse {
     role: string
   }
   team?: TeamResponse
-  [key: string]: any // Allow for additional properties if present
+}
+
+export interface TeamCreate {
+  email: string
+  name: string
+  team_name: string
+  password: string
+  country_code: string
+  phone: string
+  country: string
+}
+
+export interface SetupProfile {
+  email: string
+  name: string
+  country_code: string
+  phone: string
+  password: string
+  country: string
 }
 
 export interface SetupProfileResponse {
@@ -253,8 +277,10 @@ export interface User {
   name: string
   email: string
   avatar?: string
+  profile_color?: string
   phone?: string
   country?: string
+  status?: string
   country_code?: string
 }
 
@@ -263,7 +289,7 @@ export interface SingleCustomField {
   name: string
   field_name: string
   description: string
-  created_at: string // ISO string format
+  created_at: string
   display_name?: string
   joined_at?: string
   created_by: CustomField
@@ -284,14 +310,14 @@ export interface CustomFieldListResponse {
 }
 
 export interface TeamSettingField {
-  approved_domains: string
+  approved_domains: string | string[]
   block_all_other_domains: boolean
   channel_creation_limit_per_user: number
   direct_join_enabled: boolean
   email_notifications_enabled: boolean
   file_sharing_access: string
   file_sharing_type_scope: string
-  allowed_file_upload_types: any
+  allowed_file_upload_types: string | string[]
   invite_only: boolean
   invitation_permission: string
   member_file_upload_limit_mb: number
@@ -305,42 +331,19 @@ export interface TeamSettingField {
   display_full_names: boolean
   timezone: string
   visibility: string
-  allowed_public_channel_creator_ids: any
-  allowed_file_upload_member_ids: any
-  allowed_private_channel_creator_ids: any
+  allowed_public_channel_creator_ids: string | (string | number)[]
+  allowed_file_upload_member_ids: string | (string | number)[]
+  allowed_private_channel_creator_ids: string | (string | number)[]
   video_calls_enabled: boolean
   audio_calls_enabled: boolean
   audio_messages_enabled: boolean
   screen_sharing_in_calls_enabled: boolean
-  maximum_message_length: string | number
+  maximum_message_length: number
   default_theme_mode: string
 }
 
-// export interface SingleTeamSettingField extends TeamSettingField {
-//   approved_domains: string
-//   block_all_other_domains: boolean
-//   channel_creation_limit_per_user: number
-//   direct_join_enabled: boolean
-//   email_notifications_enabled: boolean
-//   file_sharing_access: string
-//   file_sharing_type_scope: string
-//   allowed_file_upload_types: string
-//   invite_only: boolean
-//   invitation_permission: string
-//   member_file_upload_limit_mb: number
-//   members_can_create_channels: boolean
-//   message_retention_days: number
-//   notifications_default: string
-//   private_channel_creation_permission: string
-//   public_channel_creation_permission: string
-//   require_approval_to_join: boolean
-//   team_file_upload_limit_mb: number
-//   display_full_names: boolean
-//   timezone: string
-//   visibility: string
-//   message: string
-//   teamSetting: TeamSettingField
-// }
+export type TeamSettingFormValues = TeamSettingField
+
 export interface SingleTeamSettingField {
   approved_domains: string
   block_all_other_domains: boolean
@@ -364,9 +367,9 @@ export interface SingleTeamSettingField {
   timezone: string
   visibility: string
   message: string
-  allowed_public_channel_creator_ids: any
-  allowed_file_upload_member_ids: any
-  allowed_private_channel_creator_ids: any
+  allowed_public_channel_creator_ids: string | (string | number)[]
+  allowed_file_upload_member_ids: string | (string | number)[]
+  allowed_private_channel_creator_ids: string | (string | number)[]
   video_calls_enabled: boolean
   audio_calls_enabled: boolean
   audio_messages_enabled: boolean
@@ -577,4 +580,144 @@ export interface AppSettings {
   settings: AppSettingsResponse | null
 }
 
-export interface settings {}
+export interface settings { }
+
+export interface TeamData {
+  teamId?: string
+  id?: string
+  team?: {
+    teamId?: string
+  }
+}
+
+export interface ErrorResponseData {
+  message?: string
+}
+
+export interface ImportCsvResponse {
+  message: string
+  imported_count?: number
+  failed_count?: number
+  errors?: Array<{
+    row: number
+    message: string
+  }>
+}
+
+export interface ExportCsvParams {
+  filters?: Record<string, string | number | boolean>
+  columns?: string[]
+  start_date?: string
+  end_date?: string
+  search?: string
+}
+
+export interface UpdateChannelResponse {
+  message: string
+  channel: {
+    id: number
+    name: string
+    description: string
+    type: string
+    avatar: string | null
+    created_at: string
+    updated_at: string
+  }
+}
+
+export interface FindTeamParams extends Params {
+  term?: string
+  email: string
+}
+
+export interface GetMessagesParams {
+  recipient_id?: string | number | null
+  channel_id?: string | number | null
+  me_chat?: boolean
+  limit?: number
+  offset?: number
+  filter?: 'fav' | 'favorite' | 'pin' | 'pinned' | 'all' | null
+}
+
+export interface MessagePageResponse {
+  messages: Message[]
+  nextOffset: number | null
+  hasMore: boolean
+  isFirstPage: boolean
+  offset: number
+  totalCount: number
+  chat_type: 'me' | 'channel' | 'dm'
+  chat_id: string | number
+  filter: string
+}
+
+export interface SearchMessagesParams {
+  query: string
+  scope?: ChatType
+  channel_id?: string | number | null
+  recipient_id?: string | number | null
+  sender_id?: string | number | null
+  limit?: number
+  offset?: number,
+  // _timestamp: string |number
+}
+
+export interface SearchMessagesResponse {
+  messages: SearchMessage[]
+  pagination: {
+    offset: number
+    limit: number
+    total: number
+    hasMore: boolean
+  }
+}
+
+export interface SearchMessagesPageResponse {
+  messages: SearchMessage[]
+  nextOffset: number
+  hasMore: boolean
+  isFirstPage: boolean
+  offset: number
+  total: number
+}
+
+export interface GetConversationsResponse extends Array<ExtendedChatItem> { }
+
+export type ActionData =
+  | SingleCustomField
+  | {
+    user_id: number
+    action: string
+    fields: CustomField[]
+  }
+
+export interface UpdateTeamResponse {
+  message: string
+  team: {
+    name: string
+    avatar: string
+    profile_color: string
+    domain?: string
+    created_by?: string | number
+  }
+}
+
+export interface CreateChannelResponse {
+  message: string
+  channel: {
+    name: string
+    type: string
+    id: ID
+    created_at: string,
+    profile_color: string,
+    avatar: string,
+    members: string[]
+  }
+}
+
+export interface MutedChatInfo {
+  muted_until: string
+  duration: string
+}
+
+export type MutedChatsMap = Record<string, MutedChatInfo>

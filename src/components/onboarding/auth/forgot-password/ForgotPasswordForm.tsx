@@ -6,7 +6,6 @@ import { useAppDispatch } from '../../../../store/hooks'
 import { setForgotPasswordEmail } from '../../../../store/slices/authSlice'
 import { setScreen } from '../../../../store/slices/screenSlice'
 import { EmailPayload } from '../../../../types'
-// import { toaster } from '../../../../utils/custom-functions'
 import { emailSchema } from '../../../../utils/validation-schemas'
 import { getStorage } from '../../../../utils'
 import { STORAGE_KEYS } from '../../../../constants'
@@ -36,7 +35,6 @@ const ForgotPasswordForm = () => {
       validationSchema={emailSchema}
       onSubmit={handleSubmit}
       validateOnBlur={false}
-      validateOnChange={false}
     >
       {() => (
         <Form className="login-form">

@@ -1,16 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 import { safeJsonParse } from '../../components/web/utils/custom-functions'
-import { TeamSettingField } from '../../types'
-
-interface PermissionsState {
-  teamSetting: TeamSettingField | null
-  permissionModal: {
-    isOpen: boolean
-    title: string
-    content: string
-    variant: 'info' | 'warning' | 'success' | 'danger'
-  }
-}
+import { PermissionsState, TeamSettingField } from '../../types'
 
 const initialState: PermissionsState = {
   teamSetting: null,

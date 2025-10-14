@@ -2,13 +2,9 @@ import { useMemo } from 'react'
 import Chart from 'react-apexcharts'
 import { Card, CardBody, CardHeader } from 'reactstrap'
 import { allMonths, getGrowthMemberChartOptions } from '../../../data'
-import { DashboardResponse } from '../../../types/common'
+import { DashboardProps } from '../../../types/components/dashboard'
 
-interface GrowthMemberProps {
-  data?: DashboardResponse
-}
-
-const GrowthMember = ({ data }: GrowthMemberProps) => {
+const GrowthMember = ({ data }: DashboardProps) => {
   const chartData = useMemo(() => {
     const growthData = data?.data?.charts?.growthMemberChart || []
     const months = allMonths

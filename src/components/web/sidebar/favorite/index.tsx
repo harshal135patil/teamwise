@@ -6,11 +6,13 @@ import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setSelectedFavMessages } from '../../../../store/slices/chatSlice'
 import { mergeAndGroupMessages, mergeMessagesFromPages } from '../../utils/custom-functions'
 import FavMessage from './FavMessage'
+import { FavoriteMessageSection, UserChannelOption } from '../../../../types'
+
 
 const Favorite = () => {
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { selectedFavMessages } = useAppSelector((store) => store.chat)
-  const [customChat, setCustomChat] = useState<any>(null)
+  const [customChat, setCustomChat] = useState<UserChannelOption | null>(null)
   const [isComponentReady, setIsComponentReady] = useState(false)
 
   const chatParams = {
@@ -95,8 +97,8 @@ const Favorite = () => {
         </div>
       ) : (
         <>
-          {selectedFavMessages.map((item: any, index) =>
-            item.messages.map((message: any, i: number) => (
+          {(selectedFavMessages as FavoriteMessageSection[]).map((item, index) =>
+            item.messages.map((message, i: number) => (
               <FavMessage key={`${index}-${i}`} message={message} selectedFavMessages={selectedFavMessages} />
             )),
           )}

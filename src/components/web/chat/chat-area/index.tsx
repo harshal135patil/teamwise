@@ -73,7 +73,7 @@ const ChatArea = ({
   useEffect(() => {
     if (!targetMessageId || !selectedChatMessages) return
     const messageExists = selectedChatMessages.some((section) =>
-      section.messages.some((msg: any) => String(msg.id) === targetMessageId),
+      section.messages.some((msg: Message) => String(msg.id) === targetMessageId),
     )
     if (messageExists) {
       setTimeout(() => {
@@ -168,7 +168,7 @@ const ChatArea = ({
         let anchorId: string | null = null
         let anchorOffset = 0
         for (let i = 0; i < items.length; i++) {
-          const item = items[i] as HTMLElement
+          const item = items[i] as HTMLElement 
           const rect = item.getBoundingClientRect()
           if (rect.bottom > el.getBoundingClientRect().top) {
             anchorId = item.getAttribute('data-message-id')
@@ -223,7 +223,7 @@ const ChatArea = ({
         const anchorId = anchorMessageIdRef.current
         let restored = false
         if (anchorId) {
-          const anchorEl = el.querySelector(`[data-message-id="${anchorId}"]`) as HTMLElement | null
+          const anchorEl = el.querySelector(`[data-message-id="${anchorId}"]`) as HTMLElement
           if (anchorEl) {
             const targetScrollTop = anchorEl.offsetTop - anchorOffsetRef.current
             el.scrollTop = targetScrollTop
@@ -338,7 +338,7 @@ const ChatArea = ({
     )
 
     const messageElements = containerRef.current.querySelectorAll('[data-message-id]')
-    messageElements.forEach((el) => observer.observe(el))
+    messageElements.forEach((el:any) => observer.observe(el))
 
     return () => observer.disconnect()
   }, [selectedChatMessages, selectedChat?.id, user?.id])
@@ -488,7 +488,7 @@ const ChatArea = ({
       const messageElements = containerRef.current?.querySelectorAll('[data-message-id]')
 
       if (messageElements) {
-        messageElements.forEach((el) => {
+        messageElements.forEach((el:any) => {
           if (range.intersectsNode(el)) {
             const id = el.getAttribute('data-message-id')
             if (id) {

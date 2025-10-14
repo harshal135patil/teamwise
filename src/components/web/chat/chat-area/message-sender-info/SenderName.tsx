@@ -1,9 +1,8 @@
 import { ChatType } from '../../../../../constants'
 import { useAppDispatch, useAppSelector } from '../../../../../store/hooks'
 import { addNewChat, selectChat } from '../../../../../store/slices/chatSlice'
-import { Message } from '../../../../../types/common'
-
 import { ExtendedChatItem, SenderNameProps } from '../../../../../types'
+import { Message } from '../../../../../types/common'
 
 const SenderName = ({ message, customSenderName }: SenderNameProps) => {
   const dispatch = useAppDispatch()

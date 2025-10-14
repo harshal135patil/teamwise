@@ -21,6 +21,10 @@ export const CommonTable = <T extends Record<string, any>>({
   showHeader?: boolean
   onSelectionChange?: (selectedData: T[]) => void
   isRefetching?: boolean
+  sort?: {
+    onSort: (sortBy: string) => void
+    toggleSort: (item: { sortDirection: 'asc' | 'desc' | string }) => void
+  }
 }) => {
   const { t } = useTranslation()
   const [activeSort, setActiveSort] = useState<{
@@ -46,9 +50,7 @@ export const CommonTable = <T extends Record<string, any>>({
   }, [tableConfiguration?.data?.length])
 
   const selectedData = useMemo(() => {
-    return tableConfiguration?.data?.filter((row) =>
-      selectedRows.has(row.id)
-    ) || []
+    return tableConfiguration?.data?.filter((row) => selectedRows.has(row.id)) || []
   }, [selectedRows, tableConfiguration.data])
 
   useEffect(() => {
@@ -58,15 +60,16 @@ export const CommonTable = <T extends Record<string, any>>({
 
   const toggleSort = (col: Column<T>) => {
     if (!col.sortField) return
-    const nextDirection = activeSort?.field === col.sortField && activeSort.direction === 'asc' ? 'desc' : 'asc'
-    setActiveSort({ field: col.sortField, direction: nextDirection })
+    const newDir = activeSort?.field === col.sortField && activeSort.direction === 'asc' ? 'desc' : 'asc'
+    setActiveSort({ field: col.sortField, direction: newDir })
 
-    sort?.toggleSort?.({ sortDirection: nextDirection })
-    sort?.onSort?.(col.sortField)
+    if (sort) {
+      sort.onSort(col.sortField as string)
+      sort.toggleSort({ sortDirection: newDir })
+    }
   }
 
-  const isAllSelected = tableConfiguration?.data?.length > 0 &&
-    selectedRows.size === tableConfiguration?.data?.length
+  const isAllSelected = tableConfiguration?.data?.length > 0 && selectedRows.size === tableConfiguration?.data?.length
 
   const toggleAll = () => {
     if (isAllSelected) {

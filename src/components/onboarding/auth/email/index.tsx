@@ -8,7 +8,6 @@ import EmailForm from './EmailForm'
 
 const EmailCheck = () => {
   const { t } = useTranslation()
-
   useEffect(() => {
     clearStorageExcept([STORAGE_KEYS.KEEP_MAIL])
   }, [])
@@ -21,16 +20,6 @@ const EmailCheck = () => {
       </div>
       <p>{t('enter_your_work_email_address_to_continue')}</p>
       <EmailForm />
-      {/* <div className="social-icon">
-        <SolidButton className="btn-light flex-fill border">
-          <SvgIcon iconId="google-logo" />
-          {t('continue_with_google')}
-        </SolidButton>
-        <SolidButton className="btn-light flex-fill border">
-          <SvgIcon iconId="apple" />
-          {t('continue_with_apple')}
-        </SolidButton>
-      </div> */}
     </AuthWrapper>
   )
 }

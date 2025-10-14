@@ -22,13 +22,12 @@ function useApiGet<T, P = void>(
         dispatch(hidePageLoader(loaderKey))
       }
     },
-    // queryFn: async () => await callback(),
+
     refetchOnWindowFocus: false,
     placeholderData: (prev) => prev,
     initialData: () => {
       return queryClient.getQueryData<T>(key) ?? undefined
     },
-
     ...options,
   })
 }

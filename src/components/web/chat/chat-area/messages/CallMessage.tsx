@@ -7,51 +7,98 @@ import { useAppSelector } from '../../../../../store/hooks'
 import { MessageTypeProps } from '../../../../../types/common'
 import { format } from 'date-fns'
 import MessageReactions from '../message-reactions'
+import { safeJsonParse } from '../../../utils/custom-functions'
+
+interface CallMetadata {
+  call_kind?: 'audio' | 'video'
+  call_id?: string
+  call_accepted_time?: string
+  duration_sec?: number
+  recipient_view?: 'missed' | string
+  participant_count?: number
+  accepted_users?: (string | number)[]
+  call_status?: 'ongoing' | 'ended' | 'calling' | 'ringing' | 'connected' | 'missed' | 'no_answer'
+  [key: string]: unknown
+}
+
+interface UpdatedMessage {
+  id: string | number
+  metadata?: string | CallMetadata
+  [key: string]: unknown
+}
 
 const CallMessage: FC<MessageTypeProps> = (props) => {
   const { message, findMessageById } = props
   const { user } = useAppSelector((store) => store.auth)
   const [callState, setCallState] = useState<CallState>(webrtcService.getCallState())
 
-  const fixMetadata = (meta: any) => {
+  const fixMetadata = (meta: string | CallMetadata | undefined | null): CallMetadata => {
+    if (!meta) return {}
+
+    let parsedMeta: CallMetadata
     if (typeof meta === 'string') {
       try {
-        meta = JSON.parse(meta);
+        parsedMeta = safeJsonParse(meta) as CallMetadata
       } catch {
-        return {};
+        return {}
       }
+    } else {
+      parsedMeta = meta
     }
-    const numericKeys = Object.keys(meta).filter(k => !isNaN(parseFloat(k))).map(Number).sort((a, b) => a - b);
-    if (numericKeys.length > 0 && numericKeys[0] === 0 && numericKeys[numericKeys.length - 1] === numericKeys.length - 1) {
-      const originalStr = numericKeys.map(k => meta[k]).join('');
+
+    const numericKeys = Object.keys(parsedMeta)
+      .filter((k) => !isNaN(parseFloat(k)))
+      .map(Number)
+      .sort((a, b) => a - b)
+
+    if (
+      numericKeys.length > 0 &&
+      numericKeys[0] === 0 &&
+      numericKeys[numericKeys.length - 1] === numericKeys.length - 1
+    ) {
+      const originalStr = numericKeys.map((k) => parsedMeta[k]).join('')
       try {
-        const originalMeta = JSON.parse(originalStr);
-        const nonNumeric = Object.keys(meta).filter(k => isNaN(parseFloat(k)));
-        nonNumeric.forEach(k => {
-          originalMeta[k] = meta[k];
-        });
-        return originalMeta;
+        const originalMeta = safeJsonParse(originalStr) as CallMetadata
+        const nonNumeric = Object.keys(parsedMeta).filter((k) => isNaN(parseFloat(k)))
+        nonNumeric.forEach((k) => {
+          originalMeta[k] = parsedMeta[k]
+        })
+        return originalMeta
       } catch (e) {
-        console.error('Failed to reconstruct metadata', e);
-        return meta;
+        console.error('Failed to reconstruct metadata', e)
+        return parsedMeta
       }
     }
-    return meta;
-  };
+    return parsedMeta
+  }
 
   const [localMetadata, setLocalMetadata] = useState(fixMetadata(message.metadata) || {})
   const callKind = localMetadata.call_kind || 'audio'
-  const callStatus = localMetadata.call_status || 'ended'
-  const durationSec = localMetadata.duration_sec || null
-  const recipientView = localMetadata.recipient_view || null
   const isChannelCall = !!message.channel_id
   const callId = localMetadata.call_id
-  const participantCount = localMetadata.participant_count || 1
   const callAcceptedTime = localMetadata.call_accepted_time
+
+  const isActiveCall = useMemo(() => {
+    return callState?.callId === callId
+  }, [callState?.callId, callId])
+
+  const actualCallStatus = useMemo(() => {
+    if (isActiveCall) {
+      return callState?.callStatus || 'idle'
+    }
+    if (localMetadata.call_status === 'ongoing') {
+      return 'ongoing'
+    }
+    return 'ended'
+  }, [isActiveCall, callState?.callStatus, localMetadata.call_status])
+
+  const durationSec = localMetadata.duration_sec || null
+  const recipientView = localMetadata.recipient_view || null
+  const participantCount = localMetadata.participant_count || 1
 
   const isCurrentUserInCall = useMemo(() => {
     return callState?.callId === callId && callState?.isInCall
-  }, [callState, callId])
+  }, [callState?.callId, callState?.isInCall, callId])
 
   // Track if current user has ever joined this call
   const hasUserEverJoinedThisCall = useMemo(() => {
@@ -79,7 +126,6 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
         if (callState.isInitiator && callAcceptedTime) {
           startTime = new Date(callAcceptedTime)
         } else if (callState.individualJoinTime) {
-          // For non-initiators, use their actual join time
           startTime = new Date(callState.individualJoinTime)
         } else {
           setIndividualDuration(null)
@@ -99,7 +145,7 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
   }, [isCurrentUserInCall, callState?.individualJoinTime, callState?.isInitiator, callAcceptedTime])
 
   useEffect(() => {
-    if (callStatus === 'ongoing' && callAcceptedTime) {
+    if (actualCallStatus === 'ongoing' && callAcceptedTime && isActiveCall) {
       const updateCallDuration = () => {
         const now = new Date()
         const acceptedTime = new Date(callAcceptedTime)
@@ -113,10 +159,10 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
     } else {
       setCallDuration(null)
     }
-  }, [callStatus, callAcceptedTime])
+  }, [actualCallStatus, callAcceptedTime, isActiveCall])
 
   useEffect(() => {
-    const handleCallUpdate = (updatedMessage: any) => {
+    const handleCallUpdate = (updatedMessage: UpdatedMessage) => {
       if (updatedMessage.id === message.id) {
         setLocalMetadata(fixMetadata(updatedMessage.metadata) || {})
       }
@@ -131,14 +177,13 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
   useEffect(() => {
     const handleCallEnded = (data: { callId: string }) => {
       if (data.callId === callId) {
-        setLocalMetadata((prev: any) => ({
+        setLocalMetadata((prev: CallMetadata) => ({
           ...prev,
           call_status: 'ended',
           duration_sec: callDuration ?? prev.duration_sec ?? 0,
         }))
         setCallDuration(null)
         setIndividualDuration(null)
-        webrtcService.endCall()
       }
     }
 
@@ -147,6 +192,26 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
       socket.off('call-ended', handleCallEnded)
     }
   }, [callId, callDuration])
+
+  useEffect(() => {
+    if (!isActiveCall && localMetadata.call_status !== 'ended' && localMetadata.call_status !== 'ongoing') {
+      if (callId) {
+        const endedCalls = safeJsonParse(localStorage.getItem('endedCalls') || '{}')
+        const savedDuration = endedCalls[callId]
+        if (savedDuration !== undefined) {
+          setLocalMetadata((prev: CallMetadata) => ({
+            ...prev,
+            call_status: 'ended',
+            duration_sec: savedDuration,
+            accepted_users:
+              savedDuration >= 1 && user?.id && !prev.accepted_users?.includes(user.id)
+                ? [...(prev.accepted_users || []), user.id]
+                : prev.accepted_users,
+          }))
+        }
+      }
+    }
+  }, [isActiveCall, localMetadata.call_status, callId, user?.id])
 
   const isCurrentUserSender = message.sender_id === user?.id
 
@@ -158,7 +223,7 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
   }
 
   const getCallStatusText = (): string | JSX.Element => {
-    if (callStatus === 'ongoing') {
+    if (actualCallStatus === 'ongoing') {
       if (isCurrentUserInCall) {
         if (individualDuration !== null && individualDuration > 0) {
           return <>In Call • {formatDuration(individualDuration)}</>
@@ -177,7 +242,19 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
       }
     }
 
-    if (callStatus === 'calling') {
+    if (actualCallStatus === 'connected') {
+      if (isCurrentUserInCall) {
+        if (individualDuration !== null && individualDuration > 0) {
+          return <>In Call • {formatDuration(individualDuration)}</>
+        }
+        return 'In Call'
+      } else if (callDuration !== null && callDuration > 0) {
+        return <>In Call • {formatDuration(callDuration)}</>
+      }
+      return 'In Call'
+    }
+
+    if (actualCallStatus === 'calling') {
       if (isCurrentUserSender) {
         return 'Calling...'
       } else {
@@ -185,11 +262,15 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
       }
     }
 
-    if (callStatus === 'ended' && durationSec && durationSec >= 1 && hasUserEverJoinedThisCall) {
+    if (actualCallStatus === 'ringing') {
+      return 'Incoming call'
+    }
+
+    if (actualCallStatus === 'ended' && durationSec && durationSec >= 1 && hasUserEverJoinedThisCall) {
       return formatDuration(durationSec)
     }
 
-    if (callStatus === 'ended' && (!durationSec || durationSec <= 0 || !hasUserEverJoinedThisCall)) {
+    if (actualCallStatus === 'ended' && (!durationSec || durationSec <= 0 || !hasUserEverJoinedThisCall)) {
       if (isCurrentUserSender) {
         return 'No answer'
       } else {
@@ -197,7 +278,7 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
       }
     }
 
-    if (recipientView === 'missed' || callStatus === 'missed') {
+    if (recipientView === 'missed' || localMetadata.call_status === 'missed') {
       if (isCurrentUserSender) {
         return 'No answer'
       } else {
@@ -205,7 +286,7 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
       }
     }
 
-    if (callStatus === 'no_answer') {
+    if (actualCallStatus === 'no_answer') {
       return isCurrentUserSender ? 'No answer' : 'Missed call'
     }
 
@@ -213,22 +294,21 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
   }
 
   const getCallIcon = (): string => {
-    if (callStatus === 'ongoing') {
-      if (isCurrentUserInCall) {
-        return callKind === 'video' ? 'video-call' : 'voice-call'
-      }
+    if (actualCallStatus === 'ongoing' || actualCallStatus === 'connected') {
       return callKind === 'video' ? 'video-call' : 'voice-call'
     }
 
-    if (callStatus === 'calling') {
+    if (actualCallStatus === 'calling' || actualCallStatus === 'ringing') {
       return callKind === 'video' ? 'video-call' : 'voice-call'
     }
 
     const isMissedCall =
-      recipientView === 'missed' ||
-      callStatus === 'missed' ||
-      (callStatus === 'ended' && (!durationSec || durationSec <= 0)) ||
-      (callStatus === 'ended' && !hasUserEverJoinedThisCall)
+      actualCallStatus === 'ended' &&
+      (recipientView === 'missed' ||
+        localMetadata.call_status === 'missed' ||
+        !durationSec ||
+        durationSec <= 0 ||
+        !hasUserEverJoinedThisCall)
 
     if (isMissedCall) return 'missed-call'
 
@@ -236,25 +316,27 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
   }
 
   const getCallStatusClass = (): string => {
-    if (callStatus === 'ongoing') {
+    if (actualCallStatus === 'ongoing' || actualCallStatus === 'connected') {
       if (isCurrentUserInCall) {
         return 'ongoing-call'
       }
       return 'joinable-call'
     }
 
-    if (callStatus === 'calling') {
+    if (actualCallStatus === 'calling' || actualCallStatus === 'ringing') {
       return 'calling-status'
     }
 
     const isMissedCall =
-      recipientView === 'missed' ||
-      callStatus === 'missed' ||
-      (callStatus === 'ended' && (!durationSec || durationSec <= 0)) ||
-      (callStatus === 'ended' && !hasUserEverJoinedThisCall)
+      actualCallStatus === 'ended' &&
+      (recipientView === 'missed' ||
+        localMetadata.call_status === 'missed' ||
+        !durationSec ||
+        durationSec <= 0 ||
+        !hasUserEverJoinedThisCall)
 
     if (isMissedCall) return 'missed-call'
-    if (callStatus === 'ended' && durationSec && durationSec >= 1) return 'answered-call'
+    if (actualCallStatus === 'ended' && durationSec && durationSec >= 1) return 'answered-call'
     return 'no-answer-call'
   }
 
@@ -263,8 +345,7 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
   }
 
   const handleJoinCall = () => {
-    if (isChannelCall && callStatus === 'ongoing' && !isCurrentUserInCall) {
-      // Emit rejoin call event
+    if (isChannelCall && actualCallStatus === 'ongoing' && !isCurrentUserInCall) {
       socket.emit(SOCKET.Emitters.Rejoin_Call, {
         callId: callId,
         channelId: message.channel_id,
@@ -279,7 +360,7 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
   }
 
   const shouldShowJoinButton =
-    isChannelCall && callStatus === 'ongoing' && !isCurrentUserInCall && participantCount >= 1
+    isChannelCall && actualCallStatus === 'ongoing' && !isCurrentUserInCall && participantCount >= 1
 
   const callStatusContent = shouldShowJoinButton ? (
     <button className="join-now-button" onClick={handleJoinCall}>
@@ -292,7 +373,7 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
   )
 
   return (
-    <div className='call-width'>
+    <div className="call-width">
       <div
         className={`call-message ${getCallStatusClass()} ${shouldShowJoinButton ? 'clickable' : ''}`}
         onClick={shouldShowJoinButton ? handleJoinCall : undefined}

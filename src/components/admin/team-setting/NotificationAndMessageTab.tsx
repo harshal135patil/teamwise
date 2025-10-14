@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { Container } from 'reactstrap'
 import { SearchableSelectInput, SwitchInput, TextInput } from '../../../shared/form-fields'
 import { OptionType } from '../../../types'
+import { TeamSettingsFormValues } from '../../../types/common'
 
 const NotificationAndMessageTab = () => {
   const { t } = useTranslation()
-  const { values, setFieldValue, touched, errors } = useFormikContext<any>()
+  const { values, setFieldValue, touched, errors } = useFormikContext<TeamSettingsFormValues>()
 
   const notificationOptions: OptionType[] = [
     { label: t('notification_all_activity'), value: 'all' },
@@ -28,7 +29,6 @@ const NotificationAndMessageTab = () => {
         label={t('default_notification_preference')}
         name="notifications_default"
         options={notificationOptions}
-        // value={notificationOptions.find((opt) => opt.value === values.notifications_default) ?? null}
         value={
           values?.notifications_default
             ? notificationOptions.find((opt) => opt.value === values?.notifications_default) || null

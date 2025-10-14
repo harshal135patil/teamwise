@@ -1,154 +1,107 @@
-import { useState } from 'react'
-import { Card, CardBody, CardHeader, Col } from "reactstrap";
-import CommonTable from '../../../shared/table';
-import { mutations, queries } from '../../../api';
-import { useTableManager } from '../../../utils/hooks';
-import { Action, Column, COLUMN_TYPE, SingleTeam, TableConfig } from '../../../types';
-import { toaster } from '../../../utils/custom-functions';
-import { SolidButton } from '../../../shared/button';
-import { Avatar } from '../../../shared/image';
-import { useTranslation } from 'react-i18next';
+import { Card, CardBody, CardHeader } from 'reactstrap'
+import { Avatar } from '../../../shared/image'
+import CommonTable from '../../../shared/table'
+import { Column, TableConfig } from '../../../types'
+import { useTableManager } from '../../../utils/hooks'
+import { DashboardProps, InviteMember } from '../../../types/components/dashboard'
+import { ColumnType } from '../../../constants'
 
-const InvitedMembers = () => {
-    const { pagination, params } = useTableManager();
-    const [loadingStates, setLoadingStates] = useState<Record<string, boolean>>({});
-    const { t } = useTranslation();
+const InvitedMembers = ({ data }: DashboardProps) => {
+  console.log("🚀 ~ InvitedMembers ~ data:", data)
+  const { pagination } = useTableManager()
+  const newData: InviteMember[] =
+    data?.data?.insights?.latestInvites?.map((member) => ({
+      ...member,
+      ...member.User,
+    })) || []
 
-    const { data, refetch, isRefetching } = queries.useGetTeamMembersList({
-        ...params,
-        status: 'pending',
-        limit: 4
-    });
-    const { mutateAsync: updateStatus } = mutations.useTeamStatusUpdate();
+  const statusConfig: Record<string, { class: string; label: string }> = {
+    active: { class: 'text-success', label: 'Active' },
+    pending: { class: 'text-warning', label: 'Pending' },
+    blocked: { class: 'text-danger', label: 'Blocked' },
+    deactivated: { class: 'text-secondary', label: 'Deactivated' },
+  }
 
-    const columns: Column<SingleTeam>[] = [
+  const columns: Column<InviteMember>[] = [
+    {
+      title: 'id',
+      sortable: false,
+      sortField: 'id',
+      class: 'col-width',
+      dataField: [
         {
-            title: t('request_id'),
-            sortable: false,
-            sortField: 'id',
-            class: 'col-width',
-            dataField: [
-                {
-                    field: 'id',
-                    renderer: (data) => <span>#{data?.id}</span>,
-                },
-            ],
+          field: 'id',
+          renderer: (data) => <span>#{data?.id}</span>,
         },
+      ],
+    },
+    {
+      title: 'name',
+      sortable: false,
+      sortField: 'name',
+      dataField: [
         {
-            title: t('name'),
-            sortable: false,
-            sortField: 'name',
-            dataField: [
-                {
-                    field: 'name',
-                    renderer: (data) => (
-                        <div className="d-flex align-items-center gap-2">
-                            <Avatar data={data} name={data} customClass="user-img img-40" />
-                            <div>
-                                <h6 className="mb-0">{data?.name}</h6>
-                                <small className="text-muted">{data?.email}</small>
-                            </div>
-                        </div>
-                    ),
-                },
-            ],
+          field: 'name',
+          renderer: (data) => (
+            <div className="d-flex align-items-center gap-2">
+              <Avatar data={data} name={data} customClass="user-img img-40" />
+              <div>
+                <h6 className="mb-0">{data?.name}</h6>
+                <small className="text-muted">{data?.email}</small>
+              </div>
+            </div>
+          ),
         },
+      ],
+    },
+    {
+      title: 'date',
+      sortable: false,
+      sortField: 'created_at',
+      dataField: [
         {
-            title: t('date'),
-            sortable: false,
-            sortField: 'created_at',
-            dataField: [
-                {
-                    field: 'created_at',
-                    type: COLUMN_TYPE.Date,
-                },
-            ],
+          field: 'created_at',
+          type: ColumnType.Date,
         },
-    ];
-
-    const actionsDropDown: Action<SingleTeam>[] = [
+      ],
+    },
+    {
+      title: 'status',
+      sortable: false,
+      sortField: 'status',
+      dataField: [
         {
-            label: 'accept',
-            renderer: (row) => (
-                <SolidButton
-                    title="Accept"
-                    className="btn-sm btn-outline-success"
-                    onClick={() => handleAction(row.id, 'approve')}
-                    loading={loadingStates[`approve-${row.id}`]}
-                    disabled={loadingStates[`approve-${row.id}`] || loadingStates[`reject-${row.id}`]}
-                />
-            ),
+          field: 'status',
+          renderer: (data) => {
+            const config = statusConfig[data?.status] || statusConfig.active
+            return <span className={`fw-semibold ${config.class}`}>{config.label}</span>
+          },
         },
-        {
-            label: 'reject',
-            renderer: (row) => (
-                <button
-                    className="btn btn-sm btn-outline-danger"
-                    onClick={() => handleAction(row.id, 'reject')}
-                    disabled={loadingStates[`approve-${row.id}`] || loadingStates[`reject-${row.id}`]}
-                >
-                    ✕
-                </button>
-            ),
-        },
-    ];
+      ],
+    },
+  ]
 
-    const handleAction = async (userId: number, action: 'approve' | 'reject') => {
-        const loadingKey = `${action}-${userId}`;
+  const config: TableConfig<InviteMember> = {
+    columns,
+    data: newData,
+    actionsDropDown: [],
+    total: newData.length,
+  }
 
-        try {
-            setLoadingStates((prev) => ({ ...prev, [loadingKey]: true }));
-            await updateStatus(
-                { user_id: userId, action },
-                {
-                    onSuccess: () => {
-                        toaster(
-                            'success',
-                            action === 'approve'
-                                ? t('request_approved_successfully')
-                                : t('request_rejected_successfully')
-                        );
-                        refetch();
-                    },
-                    onError: () => {
-                        toaster('error', t('something_went_wrong'));
-                    },
-                }
-            );
-        } finally {
-            setLoadingStates((prev) => ({ ...prev, [loadingKey]: false }));
-        }
-    };
+  pagination.total = newData.length
 
-    const config: TableConfig<SingleTeam> = {
-        columns,
-        data: data?.members || [],
-        actionsDropDown,
-        total: data?.total,
-    };
+  return (
+    <Card>
+      <CardHeader className="card-no-border">
+        <div className="header-top">
+          <h5>Invited Members</h5>
+        </div>
+      </CardHeader>
+      <CardBody className="pt-0">
+        <CommonTable className="invited-members-table custom-scrollbar" tableConfiguration={config} hasChecks={false} />
+      </CardBody>
+    </Card>
+  )
+}
 
-    pagination.total = data?.total || 0;
-
-    return (
-        <Col>
-            <Card>
-                <CardHeader className="card-no-border">
-                    <div className="header-top">
-                        <h5>Invited Members</h5>
-                    </div>
-                </CardHeader>
-                <CardBody className="pt-0">
-                    <CommonTable
-                    className='invited-members-table custom-scrollbar'
-                        isRefetching={isRefetching}
-                        tableConfiguration={config}
-                        showHeader={false}
-                        hasChecks={false}
-                    />
-                </CardBody>
-            </Card>
-        </Col>
-    );
-};
-
-export default InvitedMembers;
+export default InvitedMembers

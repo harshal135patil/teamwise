@@ -10,7 +10,7 @@ import { ImageGallery } from '../../../../shared/swiper'
 import { useAppSelector } from '../../../../store/hooks'
 import { safeJsonParse } from '../../utils/custom-functions'
 
-const ChatInformation = ({ setDetailModal }: any) => {
+const ChatInformation = ({ setDetailModal }: { setDetailModal: (value: boolean) => void }) => {
   const { t } = useTranslation()
   const { selectedChat } = useAppSelector((store) => store.chat)
   const customFields = safeJsonParse(selectedChat.custom_field)
@@ -184,13 +184,7 @@ const ChatInformation = ({ setDetailModal }: any) => {
           </div>
         </div>
       )}
-      {showModal && (
-        <ImageGallery
-          images={galleryImages}
-          onClose={handleCloseModal}
-        // className="image-modal-overlay fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
-        />
-      )}
+      {showModal && <ImageGallery images={galleryImages} onClose={handleCloseModal} />}
     </>
   )
 }

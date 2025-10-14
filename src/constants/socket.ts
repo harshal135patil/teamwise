@@ -21,6 +21,10 @@ export const SOCKET = {
     Message_Updated: 'message-updated',
     Message_Reaction_Updated: 'message-reaction-updated',
     Account_Deactivated: 'account-deactivated',
+    Admin_Deactivation: 'admin-deactivation',
+    Admin_Deletion: 'admin-deletion',
+    Admin_Settings_Updated: 'admin-settings-updated',
+
     Password_Updated: 'password-updated',
     Message_Favorite: 'message-favorite',
     Member_Removed_From_Channel: 'member-removed-from-channel',

@@ -18,7 +18,6 @@ import CreateTeam from './onboarding/team/create-team'
 import CustomFields from './onboarding/team/custom-fields'
 import DiscoverTeam from './onboarding/team/discover-team'
 import InviteTeam from './onboarding/team/invite-team'
-import JoinTeam from './onboarding/team/join-team'
 import SetupProfile from './onboarding/team/setup-profile'
 import WelcomeTeam from './onboarding/team/welcome-team'
 import TermReview from './onboarding/term-review'
@@ -40,7 +39,6 @@ const ComponentNavigation = () => {
       'forgotPassword',
       'otp',
       'resetPassword',
-      'joinTeam',
       'createTeam',
       'setupProfile',
       'discoverTeam',
@@ -58,7 +56,6 @@ const ComponentNavigation = () => {
     } else if (redirectAfterTerms) {
       dispatch(setScreen('redirectScreen'))
     }
-    // Handle valid saved screens
     else if (savedScreen && validScreens.includes(savedScreen)) {
       if (authScreens.includes(savedScreen)) {
         dispatch(setScreen('email'))
@@ -90,7 +87,6 @@ const ComponentNavigation = () => {
       {screen === 'forgotPassword' && <ForgotPassword />}
       {screen === 'otp' && <OtpVerification />}
       {screen === 'resetPassword' && <NewPassword />}
-      {screen === 'joinTeam' && <JoinTeam />}
       {screen === 'createTeam' && <CreateTeam />}
       {screen === 'setupProfile' && <SetupProfile />}
       {screen === 'discoverTeam' && <DiscoverTeam />}

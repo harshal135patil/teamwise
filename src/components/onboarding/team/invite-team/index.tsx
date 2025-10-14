@@ -1,8 +1,8 @@
-import InviteTeamForm from './InviteTeamForm'
 import { useTranslation } from 'react-i18next'
-import OnboardingWrapper from '../../widgets/OnboardingWrapper'
 import { useAppDispatch } from '../../../../store/hooks'
 import { setScreen } from '../../../../store/slices/screenSlice'
+import OnboardingWrapper from '../../widgets/OnboardingWrapper'
+import InviteTeamForm from './InviteTeamForm'
 
 const InviteTeam = () => {
   const { t } = useTranslation()

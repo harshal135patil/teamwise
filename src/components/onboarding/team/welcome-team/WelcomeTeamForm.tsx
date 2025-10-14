@@ -18,11 +18,11 @@ const WelcomeTeamForm = () => {
   const { t } = useTranslation()
 
   const handleOpenTeam = (team: Team) => {
-    const lengthobject = Object.keys(safeJsonParse(team.teamCustomField || 0)).length
-    const lengtharray = team?.fields?.length
+    const customFields = team.teamCustomField ? Object.keys(safeJsonParse(team.teamCustomField)).length : 0
+    const customFieldsLength = team?.fields?.length
     dispatch(setTeam(team))
     dispatch(setTeamRole(team?.role))
-    if (lengthobject === lengtharray || !team?.fields?.length) {
+    if (customFields === customFieldsLength || !team?.fields?.length) {
       dispatch(setScreen('webScreen'))
     } else {
       dispatch(setScreen('customFields'))
@@ -34,44 +34,42 @@ const WelcomeTeamForm = () => {
   }, [])
 
   return (
-    <>
-      <div className="teams-scrollable custom-scrollbar">
-        {teamList?.teams.map((team: Team) => (
-          <div className="team-data team-records" key={team.id}>
-            <div className="team-des">
-              <div className="user-info">
-                <span>{getInitials(team.name)}</span>
-              </div>
-              <div className="user-data">
-                <h5>{team.name}</h5>
-              </div>
+    <div className="teams-scrollable custom-scrollbar">
+      {teamList?.teams.map((team: Team) => (
+        <div className="team-data team-records" key={team.id}>
+          <div className="team-des">
+            <div className="user-info">
+              <span>{getInitials(team.name)}</span>
             </div>
-            {team.status == UserTeamStatus.Deactivated ? (
-              <Hint label="Your account has been deactivated">
-                <div className="team-link-text lock-btn gap-2 flex-between">
-                  <SvgIcon className="base-svg-hw" iconId="lock" />
-                </div>
-              </Hint>
-            ) : team.status == 'pending' ? (
-              <Hint label="Team admin haven't accepted your invitation">
-                <div className="team-link-text lock-btn gap-2 flex-between">
-                  <SvgIcon className="base-svg-hw" iconId="reminder" />
-                </div>
-              </Hint>
-            ) : (
-              <Button
-                className="team-link-text btn-outline-primary gap-2 flex-between"
-                disabled={team.status == UserTeamStatus.Deactivated}
-                onClick={() => handleOpenTeam(team)}
-              >
-                <span className='d-sm-inline-block d-none'>{t('open')}</span>
-                <SvgIcon className="base-svg-hw" iconId="left-arrow" />
-              </Button>
-            )}
+            <div className="user-data">
+              <h5>{team.name}</h5>
+            </div>
           </div>
-        ))}
-      </div>
-    </>
+          {team.status == UserTeamStatus.Deactivated ? (
+            <Hint label="Your account has been deactivated">
+              <div className="team-link-text lock-btn gap-2 flex-between">
+                <SvgIcon className="base-svg-hw" iconId="lock" />
+              </div>
+            </Hint>
+          ) : team.status == 'pending' ? (
+            <Hint label="Team admin haven't accepted your invitation">
+              <div className="team-link-text lock-btn gap-2 flex-between">
+                <SvgIcon className="base-svg-hw" iconId="reminder" />
+              </div>
+            </Hint>
+          ) : (
+            <Button
+              className="team-link-text btn-outline-primary gap-2 flex-between"
+              disabled={team.status == UserTeamStatus.Deactivated}
+              onClick={() => handleOpenTeam(team)}
+            >
+              <span className="d-sm-inline-block d-none">{t('open')}</span>
+              <SvgIcon className="base-svg-hw" iconId="left-arrow" />
+            </Button>
+          )}
+        </div>
+      ))}
+    </div>
   )
 }
 

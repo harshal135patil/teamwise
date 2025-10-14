@@ -52,8 +52,8 @@ export const TableBody = <T extends Record<string, any>>({
               <label className="custom-checkbox-wrapper">
                 <input
                   type="checkbox"
-                  checked={selectedRows.has(row.id)} // Use row.id instead of rowIndex
-                  onChange={() => toggleRowSelection(row.id)} // Pass row.id
+                  checked={selectedRows.has(row.id)}
+                  onChange={() => toggleRowSelection(row.id)}
                 />
                 <span className="custom-checkbox"></span>
               </label>

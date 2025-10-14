@@ -53,7 +53,7 @@ const SettingsTab = ({ setDetailModal }: any) => {
               <label className="mb-0">Channel visibility</label>
               <div className="text-muted small">Control who can access this channel</div>
             </div>
-            <select className="form-select" style={{ width: 'auto' }}>
+            <select className="form-select w-auto">
               <option>Public</option>
               <option>Private</option>
             </select>
@@ -65,7 +65,7 @@ const SettingsTab = ({ setDetailModal }: any) => {
             <div>
               <label className="mb-0">Who can add/remove members to this channel?</label>
             </div>
-            <select className="form-select" style={{ width: 'auto' }}>
+            <select className="form-select w-auto">
               <option>Any channel members</option>
               <option>Only channel admins</option>
             </select>

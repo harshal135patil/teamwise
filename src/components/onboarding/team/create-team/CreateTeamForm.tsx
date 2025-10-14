@@ -23,7 +23,6 @@ const CreateTeamForm = () => {
       dispatch(showLoader())
       setTimeout(() => {
         dispatch(setTeamName(name))
-        // storage.setItem(STORAGE_KEYS.TEAM_NAME, name)
         dispatch(setScreen('termsAndConditions'))
         dispatch(hideLoader())
       }, 1000)
@@ -42,7 +41,6 @@ const CreateTeamForm = () => {
       validationSchema={yupObject({ name: nameSchema('Team name') })}
       onSubmit={handleCreateTeam}
       validateOnBlur={false}
-      validateOnChange={false}  
     >
       {() => (
         <Form className="login-form">

@@ -37,7 +37,8 @@ const useBasicTableFilterHelper = (initialParams?: Params) => {
     if (sortBy && sortType) {
       setParams((prevParams) => ({
         ...prevParams,
-        OrderBy: `${sortBy} ${sortType}`,
+        sort_order: `${sortType}`,
+        sort_by: `${sortBy}`,
       }))
     }
   }, [sortBy, sortType])

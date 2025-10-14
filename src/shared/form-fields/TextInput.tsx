@@ -93,7 +93,6 @@ const TextInput = ({
       id={inputId}
       name={props.name}
       error={meta.error}
-      // touched={meta.touched}
       helperText={helperText}
       layout={layout}
       labelClass={labelClass}
@@ -103,7 +102,7 @@ const TextInput = ({
         {hasIcon && <SvgIcon {...iconProps} />}
         {inputElement}
         {isPassword && (
-          <div className="password-wrap cursor-pointer" onClick={toggleVisibility} style={{ cursor: 'pointer' }}>
+          <div className="password-wrap cursor-pointer" onClick={toggleVisibility}>
             <SvgIcon className="icon-eye" iconId={show ? 'show-eye' : 'hide-eye'} />
           </div>
         )}
@@ -111,14 +110,6 @@ const TextInput = ({
       </div>
     </FormFieldWrapper>
   )
-  // return hasIcon ? (
-  //   <div className={containerClass}>
-  //     <SvgIcon {...iconProps} />
-  //     {content}
-  //   </div>
-  // ) : (
-  //   content
-  // )
   return content
 }
 

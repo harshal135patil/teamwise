@@ -16,12 +16,6 @@ export enum ChatType {
   DM = 'dm',
 }
 
-export enum RoleType {
-  Admin = 'admin',
-  User = 'user',
-  Member = 'member',
-}
-
 export enum TeamRole {
   Admin = 'admin',
   User = 'user',
@@ -38,6 +32,11 @@ export enum UserAvailabilityStatus {
   Online = 'online',
   Offline = 'offline',
   Away = 'away',
+}
+
+export enum UserStatus {
+  Active = 'active',
+  Deactivated = 'deactive',
 }
 
 export enum UserTeamStatus {
@@ -66,6 +65,21 @@ export enum MessageType {
   Document = 'document',
   Link = 'link',
   Reminder = 'reminder',
+}
+
+export enum ColumnType {
+  Text = 'text',
+  Number = 'number',
+  Amount = 'amount',
+  Date = 'date',
+  DateTime = 'datetime',
+  Boolean = 'boolean',
+  Percentage = 'percentage',
+  TextProfile = 'text_profile',
+  Link = 'link',
+  Status = 'status',
+  StatusSwitch = 'status_switch',
+  Custom = 'custom',
 }
 
 export { CHAT_CONSTANTS, FALLBACKS, HTTP_STATUS, KEYS, ROUTES, SOCKET, STORAGE_KEYS, URL_KEYS }

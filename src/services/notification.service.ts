@@ -1,10 +1,5 @@
 import { ImagePath } from '../constants'
-import { ExtendedChatItem } from '../types'
-
-interface ExtendedNotificationOptions extends NotificationOptions {
-  timestamp?: number
-  currentSelectedChat?: ExtendedChatItem
-}
+import { ExtendedNotificationOptions, FallbackAudioElement, WebkitWindow } from '../types'
 
 export class NotificationService {
   private static notificationSound = new Audio('/assets/sounds/notification.wav')
@@ -20,27 +15,45 @@ export class NotificationService {
   private static isOutgoingRinging = false
   private static ringingSource: AudioBufferSourceNode | null = null
   private static outgoingRingingSource: AudioBufferSourceNode | null = null
+  private static waitingCallAudio: HTMLAudioElement | null = null
 
   // Tab highlighting properties
   private static isTabHighlighted = false
   private static blinkInterval?: NodeJS.Timeout
   private static originalTitle = document.title
-  private static originalFavicon = '/vite.svg'
+  private static originalFavicon = '' // Will be set dynamically
+  private static notificationFavicon = `/assets/images/hand.gif`
 
-  private static notificationFavicon =
-    'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42"><path fill="%235579F8" d="M30.84 0H11.16C4.3 0 0 4.85538 0 11.7288V30.2712C0 37.1446 4.28 42 11.16 42H30.84C37.72 42 42 37.1446 42 30.2712V11.7288C42 4.85538 37.72 0 30.84 0Z"/><circle cx="12.5841" cy="13.2535" r="3.2535" fill="white"/><circle cx="29.8861" cy="13.2535" r="3.2535" fill="white"/><path d="M17.4647 19.0195H8C11.0317 27.3751 17.2429 26.266 20.6443 25.3047C17.9823 23.5892 17.4154 20.3998 17.4647 19.0195Z" fill="white"/><path d="M34.6935 19.0195H25.2288C22.5668 30.4955 13.7183 27.5969 9.62675 24.7132C15.6605 34.2962 24.7605 31.9596 28.5562 29.5934L34.2498 31.5899L31.7358 26.7836C33.8653 24.4174 34.5949 20.6216 34.6935 19.0195Z" fill="white"/><circle cx="35" cy="7" r="5" fill="%23ff4444" stroke="white" stroke-width="1"/></svg>'
+  private static captureOriginalFavicon() {
+    const existingFavicon = document.querySelector("link[rel*='icon']") as HTMLLinkElement
+    if (existingFavicon) {
+      this.originalFavicon = existingFavicon.href
+    }
+  }
+
+  static {
+    this.initialize().catch((error) => console.error('Static initialization failed:', error))
+  }
 
   static async initialize() {
-    if (typeof window === 'undefined') return
-    if (this.isInitialized) return
+    if (typeof window === 'undefined' || this.isInitialized) return
+
+    this.captureOriginalFavicon()
 
     try {
-      this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)()
+      const AudioContextConstructor = window.AudioContext || (window as WebkitWindow).webkitAudioContext
+      if (!AudioContextConstructor) {
+        throw new Error('AudioContext not supported')
+      }
+      this.audioContext = new AudioContextConstructor()
+
+      if (this.audioContext.state === 'suspended') {
+        await this.audioContext.resume().catch((e) => console.warn('Initial AudioContext resume failed:', e))
+      }
 
       const resumeAudio = async () => {
         if (this.audioContext && this.audioContext.state === 'suspended') {
           await this.audioContext.resume()
-          console.log('AudioContext resumed')
         }
         document.removeEventListener('click', resumeAudio)
         document.removeEventListener('touchstart', resumeAudio)
@@ -94,7 +107,7 @@ export class NotificationService {
       }
 
       try {
-        const outgoingResponse = await fetch('/assets/sounds/outgoing-call.wav')
+        const outgoingResponse = await fetch('/assets/sounds/incoming-call.wav')
         const outgoingArrayBuffer = await outgoingResponse.arrayBuffer()
         this.outgoingCallSoundBuffer = await this.audioContext.decodeAudioData(outgoingArrayBuffer)
       } catch (e) {
@@ -105,14 +118,19 @@ export class NotificationService {
       this.isInitialized = true
     } catch (error) {
       console.error('Notification initialization failed:', error)
+      this.createFallbackCallSound()
     }
   }
 
   private static createFallbackSound() {
     try {
-      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)()
+      const AudioContextConstructor = window.AudioContext || (window as WebkitWindow).webkitAudioContext
+      if (!AudioContextConstructor) {
+        throw new Error('AudioContext not supported')
+      }
+      const audioContext = new AudioContextConstructor()
 
-      this.notificationSound = {
+      const fallbackAudio: FallbackAudioElement = {
         play: () => {
           const oscillator = audioContext.createOscillator()
           const gainNode = audioContext.createGain()
@@ -129,8 +147,10 @@ export class NotificationService {
           return Promise.resolve()
         },
         currentTime: 0,
-        load: () => { },
-      } as any
+        load: () => {},
+      }
+
+      this.notificationSound = fallbackAudio as unknown as HTMLAudioElement
     } catch (e) {
       console.warn('Fallback sound creation failed:', e)
     }
@@ -139,7 +159,11 @@ export class NotificationService {
   private static createFallbackCallSound() {
     try {
       if (!this.audioContext) {
-        this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)()
+        const AudioContextConstructor = window.AudioContext || (window as WebkitWindow).webkitAudioContext
+        if (!AudioContextConstructor) {
+          throw new Error('AudioContext not supported')
+        }
+        this.audioContext = new AudioContextConstructor()
       }
       this.callSoundBuffer = null
       this.startCallRingtone = async () => {
@@ -191,7 +215,11 @@ export class NotificationService {
   private static createFallbackOutgoingCallSound() {
     try {
       if (!this.audioContext) {
-        this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)()
+        const AudioContextConstructor = window.AudioContext || (window as WebkitWindow).webkitAudioContext
+        if (!AudioContextConstructor) {
+          throw new Error('AudioContext not supported')
+        }
+        this.audioContext = new AudioContextConstructor()
       }
 
       this.outgoingCallSoundBuffer = null
@@ -244,7 +272,7 @@ export class NotificationService {
       if (playPromise !== undefined) {
         playPromise
           .then(() => {
-            console.log('✅ Notification sound played successfully')
+            console.log('Notification sound played successfully')
           })
           .catch((e) => {
             console.warn('Sound play failed, attempting user interaction fallback:', e)
@@ -258,7 +286,11 @@ export class NotificationService {
   }
 
   static async startCallRingtone() {
-    if (!this.isSoundEnabled || this.isRinging || !this.audioContext || !this.callSoundBuffer) {
+    if (!this.isInitialized) {
+      await this.initialize()
+    }
+
+    if (!this.isSoundEnabled || this.isRinging || !this.audioContext) {
       if (!this.callSoundBuffer) {
         this.createFallbackCallSound()
         await this.startCallRingtone()
@@ -289,11 +321,15 @@ export class NotificationService {
       }
     } catch (error) {
       console.error('Incoming call ringtone playback error:', error)
+      this.createFallbackCallSound()
       this.addUserInteractionListenerForCall()
     }
   }
 
   static async startOutgoingCallRingtone() {
+    if (!this.isInitialized) {
+      await this.initialize()
+    }
     if (!this.isSoundEnabled || this.isOutgoingRinging || !this.audioContext || !this.outgoingCallSoundBuffer) {
       if (!this.outgoingCallSoundBuffer) {
         this.createFallbackOutgoingCallSound()
@@ -361,18 +397,52 @@ export class NotificationService {
     this.startCallRingtone()
   }
 
+  static playWaitingCallNotification() {
+    if (!this.isSoundEnabled) return
+
+    this.stopWaitingCallNotification()
+
+    try {
+      this.waitingCallAudio = new Audio('/assets/sounds/incoming-call.wav')
+      this.waitingCallAudio.volume = 0.5
+      this.waitingCallAudio.loop = false // Play once
+
+      this.waitingCallAudio.play().catch((error) => {
+        console.warn('Waiting call notification play failed:', error)
+      })
+    } catch (error) {
+      console.error('Error playing waiting call notification:', error)
+    }
+  }
+
+  static stopWaitingCallNotification() {
+    if (this.waitingCallAudio) {
+      try {
+        this.waitingCallAudio.pause()
+        this.waitingCallAudio.currentTime = 0
+        this.waitingCallAudio = null
+      } catch (error) {
+        console.warn('Error stopping waiting call notification:', error)
+      }
+    }
+  }
+
   static stopCallSound() {
     this.stopCallRingtone()
+    this.stopOutgoingCallRingtone()
+    this.stopWaitingCallNotification()
   }
 
   private static addUserInteractionListenerForCall() {
     const playOnInteraction = async () => {
-      await this.startCallRingtone()
+      if (this.isRinging) {
+        await this.startCallRingtone()
+      }
     }
 
-      ;['click', 'touchstart', 'keydown'].forEach((event) => {
-        document.addEventListener(event, playOnInteraction, { once: true, passive: true })
-      })
+    ;['click', 'touchstart', 'keydown'].forEach((event) => {
+      document.addEventListener(event, playOnInteraction, { once: true, passive: true })
+    })
   }
 
   private static addUserInteractionListenerForOutgoingCall() {
@@ -380,9 +450,9 @@ export class NotificationService {
       await this.startOutgoingCallRingtone()
     }
 
-      ;['click', 'touchstart', 'keydown'].forEach((event) => {
-        document.addEventListener(event, playOnInteraction, { once: true, passive: true })
-      })
+    ;['click', 'touchstart', 'keydown'].forEach((event) => {
+      document.addEventListener(event, playOnInteraction, { once: true, passive: true })
+    })
   }
 
   private static addUserInteractionListener() {
@@ -391,7 +461,7 @@ export class NotificationService {
         this.notificationSound.currentTime = 0
         this.notificationSound
           .play()
-          .then(() => console.log('✅ Sound played after user interaction'))
+          .then(() => console.log('Sound played after user interaction'))
           .catch((e) => console.warn('Fallback sound play failed:', e))
       } catch (e) {
         console.warn('User interaction sound play failed:', e)
@@ -417,20 +487,19 @@ export class NotificationService {
     this.isTabHighlighted = true
     this.originalTitle = document.title
 
-    // Start blinking immediately
     let showNotificationIcon = true
-    this.setFavicon(this.notificationFavicon) // Start with notification icon
+    this.setFavicon(this.notificationFavicon)
 
     this.blinkInterval = setInterval(() => {
       if (showNotificationIcon) {
         this.setFavicon(this.notificationFavicon)
-        document.title = `<SvgIcon iconId='audio' /> New Message`
+        document.title = `New Message`
       } else {
         this.setFavicon(this.originalFavicon)
         document.title = this.originalTitle
       }
       showNotificationIcon = !showNotificationIcon
-    }, 1000) // Change every second
+    }, 1000)
   }
 
   static stopTabHighlight() {
@@ -448,22 +517,35 @@ export class NotificationService {
     document.title = this.originalTitle
   }
 
+  static updateOriginalFavicon(newFaviconUrl: string) {
+    this.originalFavicon = newFaviconUrl
+
+    if (!this.isTabHighlighted) {
+      this.setFavicon(newFaviconUrl)
+    }
+  }
+
   private static setFavicon(url: string) {
     const links = document.querySelectorAll("link[rel*='icon']")
     links.forEach((link) => link.remove())
 
+    const getImageType = (url: string) => {
+      const lowerUrl = url.toLowerCase()
+      if (lowerUrl.includes('.png')) return 'image/png'
+      if (lowerUrl.includes('.jpg') || lowerUrl.includes('.jpeg')) return 'image/jpeg'
+      if (lowerUrl.includes('.svg')) return 'image/svg+xml'
+      if (lowerUrl.includes('.gif')) return 'image/gif'
+      if (lowerUrl.includes('.webp')) return 'image/webp'
+      if (lowerUrl.includes('.ico')) return 'image/x-icon'
+      return 'image/png'
+    }
+
     const link = document.createElement('link')
     link.rel = 'icon'
+    link.type = getImageType(url)
     link.href = url
     document.head.appendChild(link)
   }
-
-  // static resetNotificationCount() {
-  //   this.unreadNotificationCount = 0
-  //   if (!this.isTabHighlighted) {
-  //     document.title = this.originalTitle
-  //   }
-  // }
 
   static async showBrowserNotification(
     title: string,
@@ -504,7 +586,6 @@ export class NotificationService {
         const handler = this.notificationClickHandlers.get(notificationId)
         if (handler) handler()
         if (currentSelectedChat) {
-          console.log('Dispatching selectChat event with chat:', currentSelectedChat) // Debug log
           const selectChatEvent = new CustomEvent('selectChat', { detail: { currentSelectedChat } })
           window.dispatchEvent(selectChatEvent)
         }
@@ -593,5 +674,3 @@ export class NotificationService {
     }
   }
 }
-
-console.log(NotificationService.getStatus())

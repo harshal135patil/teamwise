@@ -15,7 +15,6 @@ const ScreenLoadContent = () => {
     | 'forgotPassword'
     | 'otp'
     | 'resetPassword'
-    | 'joinTeam'
     | 'createTeam'
     | 'setupProfile'
     | 'discoverTeam'
@@ -33,7 +32,6 @@ const ScreenLoadContent = () => {
     'forgotPassword',
     'otp',
     'resetPassword',
-    'joinTeam',
     'createTeam',
     'setupProfile',
     'discoverTeam',

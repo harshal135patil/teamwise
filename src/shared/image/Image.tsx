@@ -27,8 +27,8 @@ const Image: FC<ImageProps> = ({ src, fallbackSrc, alt, className = '', ...rest 
           return fallbackSrc || null
         }
       } else if (typeof src === 'object' && src !== null) {
-        if (src.url && typeof src.url === 'string' && src.url.trim() !== '') {
-          sourceString = src.url.trim()
+        if (src?.url && typeof src.url === 'string' && src.url.trim() !== '') {
+          sourceString = src?.url.trim()
         } else {
           // Return fallback for invalid objects
           return fallbackSrc || null

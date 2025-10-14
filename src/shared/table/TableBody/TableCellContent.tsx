@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom'
 import { Fragment } from 'react/jsx-runtime'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import { hideLoader, showLoader } from '../../../store/slices/loaderSlice'
-import { Column, COLUMN_TYPE } from '../../../types'
+import { Column } from '../../../types'
 import { formatDate, formatDateTime, formatNumber, getStatusBadgeClass } from '../../../utils'
 import { ConfirmModal } from '../../modal'
+import { ColumnType } from '../../../constants'
 
 export const TableCellContent = <T extends Record<string, any>>({
   field,
@@ -21,7 +22,7 @@ export const TableCellContent = <T extends Record<string, any>>({
   if (field.renderer) return <Fragment>{field.renderer(row)}</Fragment>
 
   switch (field.type) {
-    case COLUMN_TYPE.Date:
+    case ColumnType.Date:
       return (
         <span>
           {formatDate(val, field.formatOptions?.dateStyle || 'medium', {
@@ -31,7 +32,7 @@ export const TableCellContent = <T extends Record<string, any>>({
         </span>
       )
 
-    case COLUMN_TYPE.DateTime:
+    case ColumnType.DateTime:
       return (
         <span>
           {formatDateTime(
@@ -52,19 +53,19 @@ export const TableCellContent = <T extends Record<string, any>>({
         </span>
       )
 
-    case COLUMN_TYPE.Number:
+    case ColumnType.Number:
       return (
         <span>{formatNumber(val, field.formatOptions?.decimalPlaces, field.formatOptions?.thousandSeparator)}</span>
       )
 
-    case COLUMN_TYPE.Boolean:
+    case ColumnType.Boolean:
       return (
         <span className={`badge ${val ? 'bg-success' : 'bg-secondary'}`}>
           {val ? field.formatOptions?.trueText || 'Yes' : field.formatOptions?.falseText || 'No'}
         </span>
       )
 
-    case COLUMN_TYPE.TextProfile:
+    case ColumnType.TextProfile:
       return (
         <div className="text-profile">
           {String(val)
@@ -73,7 +74,7 @@ export const TableCellContent = <T extends Record<string, any>>({
         </div>
       )
 
-    case COLUMN_TYPE.Link:
+    case ColumnType.Link:
       return (
         <Link
           to={field.formatOptions?.baseUrl ? `${field.formatOptions.baseUrl}${val}` : String(val)}
@@ -83,14 +84,14 @@ export const TableCellContent = <T extends Record<string, any>>({
         </Link>
       )
 
-    case COLUMN_TYPE.Status:
+    case ColumnType.Status:
       return (
         <span className={`badge ${getStatusBadgeClass(val, field.formatOptions?.statusMap)}`}>
           {field.formatOptions?.statusMap?.[val] || String(val)}
         </span>
       )
 
-    case COLUMN_TYPE.StatusSwitch: {
+    case ColumnType.StatusSwitch: {
       const isCurrentlyActive = field.formatOptions?.statusSwitch?.activeValue === val
       const [isSwitchOn, setIsSwitchOn] = useState(isCurrentlyActive)
 

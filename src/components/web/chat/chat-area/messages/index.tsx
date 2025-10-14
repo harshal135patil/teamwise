@@ -12,15 +12,16 @@ import ReminderMessage from './ReminderMessage'
 import SystemMessage from './SystemMessage'
 import TextMessage from './TextMessage'
 import VideoMessage from './VideoMessage'
+import { useTranslation } from 'react-i18next'
 
 const MessageRenderer: FC<MessageRendererProps> = memo(
   (props) => {
     const { message, allChatMessages, sectionMessages, msgIndex } = props
-
+    const { t } = useTranslation()
     if (!message) {
       return (
         <li className="error-message-container">
-          <span className="error-message">Invalid message</span>
+          <span className="error-message">{t('invalid_message')}</span>
         </li>
       )
     }
@@ -115,7 +116,7 @@ const MessageRenderer: FC<MessageRendererProps> = memo(
       console.error('Error rendering message:', error, message)
       return (
         <li className="error-message-container">
-          <div className="error-message">Error displaying message</div>
+          <div className="error-message">{t("error_displaying_message")}</div>
         </li>
       )
     }

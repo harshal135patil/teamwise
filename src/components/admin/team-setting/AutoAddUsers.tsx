@@ -2,10 +2,11 @@ import { useFormikContext } from 'formik'
 import { useTranslation } from 'react-i18next'
 import { Container } from 'reactstrap'
 import { SwitchInput } from '../../../shared/form-fields'
+import { TeamSettingsFormValues } from '../../../types/common'
 
 const AutoAddUsers = () => {
   const { t } = useTranslation()
-  const { values } = useFormikContext<any>()
+  const { values } = useFormikContext<TeamSettingsFormValues>()
 
   return (
     <Container fluid>

@@ -61,7 +61,6 @@ const PasswordForm = () => {
       validationSchema={emailSchema}
       onSubmit={handleSubmit}
       validateOnBlur={false}
-      validateOnChange={false}
     >
       {() => (
         <Form className="login-form ">
@@ -85,14 +84,6 @@ const PasswordForm = () => {
             }
           />
           <div className="flex-end forgot-pass">
-            {/* <div className="remember-box">
-              <input type="checkbox" id="remember" name="remember" />
-              <label className="custom-checkbox" htmlFor="remember"></label>
-              <label className="label-line" htmlFor="remember">
-                {t('remember_me')}
-              </label>
-            </div> */}
-
             <div className="recover-ease" onClick={() => dispatch(setScreen('forgotPassword'))}>
               {t('forgot_password')}
             </div>

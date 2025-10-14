@@ -6,21 +6,23 @@ import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { addChannelMember } from '../../../../store/slices/channelSlice'
 import { ChannelRole, SOCKET } from '../../../../constants'
+import { ChannelMember } from '../../../../types/api'
+import { AddChannelMemberProps, SelectedMember } from '../../../../types'
 
-const AddChannelMember = ({ setAddMembersModal }: any) => {
-  const [selectedMembers, setSelectedMembers] = useState<any>([])
+const AddChannelMember = ({ setAddMembersModal }: AddChannelMemberProps) => {
+  const [selectedMembers, setSelectedMembers] = useState<SelectedMember[]>([])
   const { selectedChat } = useAppSelector((store) => store.chat)
-  const { mutate: addMembersToChannel } = mutations.useAddMemberToChannel()
+  const { mutate: addMembersToChannel } = mutations.useAddMembersToChannel()
   const { currentChannel } = useAppSelector((store) => store.channel)
   const dispatch = useAppDispatch()
 
   const handleAddMembersToChannel = () => {
     if (selectedMembers.length === 0 || !selectedChat?.id) return
 
-    const membersPayload = selectedMembers.map((member: any) => ({
+    const membersPayload: ChannelMember[] = selectedMembers.map((member) => ({
       user_id: member?.value,
       role: ChannelRole.Member,
-      User: member?.data, // Use the actual member data instead of current user
+      User: member?.data as unknown as ChannelMember['User'],
     }))
 
     addMembersToChannel(
@@ -30,13 +32,13 @@ const AddChannelMember = ({ setAddMembersModal }: any) => {
       },
       {
         onSuccess: () => {
-          membersPayload.forEach((member: any) => {
+          membersPayload.forEach((member) => {
             dispatch(addChannelMember(member))
           })
 
           socket.emit(SOCKET.Listeners.Member_Added_To_Channel, {
             channelId: selectedChat?.id,
-            userIds: selectedMembers.map((m: any) => m.value),
+            userIds: selectedMembers.map((m) => m.value),
             channel: {
               id: selectedChat?.id,
               name: selectedChat?.name,
@@ -60,7 +62,6 @@ const AddChannelMember = ({ setAddMembersModal }: any) => {
         includeUsers={true}
         includeChannels={false}
         closeMenuOnSelect={false}
-        // maxInitialItems={3}
         excludeIds={currentChannel?.members?.map((member) => member.user_id)}
         value={selectedMembers}
         onSelectionChange={(selected) => setSelectedMembers(selected)}

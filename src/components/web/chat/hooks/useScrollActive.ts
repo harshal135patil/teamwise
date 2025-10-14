@@ -1,9 +1,6 @@
-import { useState, useEffect, useCallback, RefObject } from 'react'
+import { RefObject, useCallback, useEffect, useState } from 'react'
 
-export const useScrollActive = (
-  containerRef: RefObject<HTMLUListElement | null>,
-  deps: any[] = [],
-) => {
+export const useScrollActive = (containerRef: RefObject<HTMLElement | null>, deps: unknown[] = []) => {
   const [isScrollActive, setIsScrollActive] = useState(false)
 
   const checkScrollActive = useCallback(() => {
@@ -13,12 +10,10 @@ export const useScrollActive = (
     }
   }, [containerRef])
 
-  // run on mount + whenever deps change
   useEffect(() => {
     checkScrollActive()
   }, [checkScrollActive, ...deps])
 
-  // also run on window resize
   useEffect(() => {
     window.addEventListener('resize', checkScrollActive)
     return () => window.removeEventListener('resize', checkScrollActive)

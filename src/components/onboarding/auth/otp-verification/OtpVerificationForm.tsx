@@ -119,7 +119,6 @@ const VerifyOtpForm = () => {
       validationSchema={otpSchema}
       onSubmit={handleSubmit}
       validateOnBlur={false}
-      validateOnChange={false}
     >
       {({ setFieldValue }) => (
         <Form className="otp-form">

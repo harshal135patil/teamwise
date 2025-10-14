@@ -7,17 +7,11 @@ import { SolidButton } from '../../../../shared/button'
 import { SearchableSelectInput, TextInput } from '../../../../shared/form-fields'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setScreen } from '../../../../store/slices/screenSlice'
-import { CustomField } from '../../../../types'
+import { CustomField, CustomFieldFormProps, CustomFieldFormValues } from '../../../../types'
+import { stringify } from '../../../../utils'
 import { toaster } from '../../../../utils/custom-functions'
 import { yupObject } from '../../../../utils/validation-schemas'
 import { safeJsonParse } from '../../../web/utils/custom-functions'
-import { stringify } from '../../../../utils'
-
-interface CustomFieldFormProps {
-  onSubmit: (values: Record<string, string | string[]>) => void
-}
-
-type FormValues = Record<string, string>
 
 const CustomFieldForm: FC<CustomFieldFormProps> = ({ onSubmit }) => {
   const { data } = queries.useGetCustomFieldList()
@@ -27,8 +21,7 @@ const CustomFieldForm: FC<CustomFieldFormProps> = ({ onSubmit }) => {
   const { mutate: updateCustomFields, isPending } = mutations.useUpdateCustomFields()
   const { team } = useAppSelector((store) => store.team)
 
-  const existingCustomFields: Record<string, string> =
-    team?.teamCustomField ? safeJsonParse(team.teamCustomField) : {}
+  const existingCustomFields: Record<string, string> = team?.teamCustomField ? safeJsonParse(team.teamCustomField) : {}
 
   const isSelectField = (fieldValue?: string): boolean => {
     return !!fieldValue && fieldValue.trim().length > 0
@@ -38,10 +31,10 @@ const CustomFieldForm: FC<CustomFieldFormProps> = ({ onSubmit }) => {
     return existingCustomFields[fieldName] || ''
   }
 
-  const initialValues: FormValues = fields.reduce((acc, field) => {
+  const initialValues: CustomFieldFormValues = fields.reduce((acc, field) => {
     const existingValue = getExistingValue(field.field_name)
     return { ...acc, [field.field_name]: existingValue || '' }
-  }, {} as FormValues)
+  }, {} as CustomFieldFormValues)
 
   const validationSchema = yupObject(
     fields.reduce<Record<string, Yup.StringSchema>>((acc, field) => {
@@ -84,25 +77,23 @@ const CustomFieldForm: FC<CustomFieldFormProps> = ({ onSubmit }) => {
   }, [data, dispatch])
 
   if (fields.length === 0) {
-    return null // instead of dispatch directly in render
+    return null 
   }
 
   return (
-    <Formik<FormValues>
+    <Formik<CustomFieldFormValues>
       initialValues={initialValues}
       validationSchema={validationSchema}
       validateOnBlur={false}
-      validateOnChange={false}
       onSubmit={(values, { setSubmitting }) => {
         try {
-          const payload = { value:stringify(values) }
+          const payload = { value: stringify(values) }
           updateCustomFields(payload, {
             onSuccess: () => {
               onSubmit(values)
               setSubmitting(false)
             },
             onError: (error: any) => {
-              console.error('API error:', error)
               toaster('error', error?.message || 'Failed to save custom fields')
               setSubmitting(false)
             },
@@ -147,12 +138,12 @@ const CustomFieldForm: FC<CustomFieldFormProps> = ({ onSubmit }) => {
                           helperText={field.description}
                           layout="vertical"
                           error={
-                            (touched as FormikTouched<FormValues>)[field.field_name] &&
-                            (errors as FormikErrors<FormValues>)[field.field_name]
-                              ? (errors as FormikErrors<FormValues>)[field.field_name]
+                            (touched as FormikTouched<CustomFieldFormValues>)[field.field_name] &&
+                            (errors as FormikErrors<CustomFieldFormValues>)[field.field_name]
+                              ? (errors as FormikErrors<CustomFieldFormValues>)[field.field_name]
                               : undefined
                           }
-                          touched={(touched as FormikTouched<FormValues>)[field.field_name]}
+                          touched={(touched as FormikTouched<CustomFieldFormValues>)[field.field_name]}
                           showAddButton={field?.is_user_add_value}
                           onAddClick={(option) => handleAddCustomValue(field.field_name, String(option?.value || ''))}
                           noOptionsMessage={() =>
@@ -169,12 +160,12 @@ const CustomFieldForm: FC<CustomFieldFormProps> = ({ onSubmit }) => {
                           layout="vertical"
                           value={values[field.field_name] || ''}
                           error={
-                            (touched as FormikTouched<FormValues>)[field.field_name] &&
-                            (errors as FormikErrors<FormValues>)[field.field_name]
-                              ? (errors as FormikErrors<FormValues>)[field.field_name]
+                            (touched as FormikTouched<CustomFieldFormValues>)[field.field_name] &&
+                            (errors as FormikErrors<CustomFieldFormValues>)[field.field_name]
+                              ? (errors as FormikErrors<CustomFieldFormValues>)[field.field_name]
                               : undefined
                           }
-                          touched={(touched as FormikTouched<FormValues>)[field.field_name]}
+                          touched={(touched as FormikTouched<CustomFieldFormValues>)[field.field_name]}
                         />
                       )}
                     </Col>

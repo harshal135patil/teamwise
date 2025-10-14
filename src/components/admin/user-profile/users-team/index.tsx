@@ -37,14 +37,6 @@ const UserTeams = () => {
                     </span> 
                   </div> 
                 </div>
-                {/* <SolidButton
-                        loading={isPending}
-                        onClick={() => handleShare(team.id, team.status)}
-                        className={className}
-                        disabled={disabled}
-                      >
-                        {label}
-                      </SolidButton> */}
               </li>
             )
           })}

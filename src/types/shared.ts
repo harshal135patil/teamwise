@@ -1,17 +1,19 @@
 import { FormikErrors, FormikHelpers } from 'formik'
 import {
   ButtonHTMLAttributes,
+  ChangeEvent,
+  ComponentProps,
   HTMLAttributes,
   ImgHTMLAttributes,
   JSX,
   MouseEventHandler,
   ReactElement,
   ReactNode,
-  ComponentProps,
-  ChangeEvent,
 } from 'react'
 import { InputActionMeta } from 'react-select'
 import { Card, CardBody, CardFooter, CardHeader, InputProps } from 'reactstrap'
+import { ColumnType } from '../constants'
+import { ID } from './common'
 
 // ************ Buttons ***********
 export interface SolidButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -66,7 +68,7 @@ export interface HeaderActionsConfig {
   importUrl?: string
   exportUrl?: string
   exportFileName?: string
-  exportParams?: Record<string, any>
+  exportParams?: Record<string, string>
 }
 
 export interface AddNewConfig {
@@ -90,7 +92,6 @@ export interface TextInputProps extends InputProps {
   helperText?: string
 }
 export type PhoneInputGroupProps = {
-  user?:any
   label?: string
   name: string
   codeName: string
@@ -101,7 +102,7 @@ export type PhoneInputGroupProps = {
 
 export interface OptionType {
   label: string
-  value?: string | number
+  value: string | number
 }
 
 export interface SearchableSelectProps {
@@ -195,8 +196,10 @@ export interface CheckboxProps {
 export interface AvatarProps {
   data?: {
     avatar?: string | null
-    profile_color?: string | null,
-    type:string |null
+    profile_color?: string | null
+    type?: string
+    name?: string
+    first_name?: string
   }
   placeHolder?: string
   channel?: boolean
@@ -209,10 +212,11 @@ export interface AvatarProps {
   width?: number
   noPrevClass?: boolean
   nameWithRound?: boolean
+  type?: string
 }
 
 export type ImageProps = ImgHTMLAttributes<HTMLImageElement> & {
-  src: string | any
+  src: any
   baseUrl?: string
   fallbackSrc?: string
 }
@@ -250,21 +254,6 @@ export interface TabHeaderProps {
 
 type ObjectValues<T> = T[keyof T]
 
-export const COLUMN_TYPE = {
-  Text: 'text',
-  Number: 'number',
-  Amount: 'amount',
-  Date: 'date',
-  DateTime: 'datetime',
-  Boolean: 'boolean',
-  Percentage: 'percentage',
-  TextProfile: 'text_profile',
-  Link: 'link',
-  Status: 'status',
-  StatusSwitch: 'status_switch',
-  Custom: 'custom',
-}
-
 // ************ Table ***********
 
 export interface ImportModalProps {
@@ -277,13 +266,14 @@ export interface ImportExportProps {
   importExport: {
     importUrl?: string
     exportUrl?: string
-    paramsProps?: Record<string, any>
+    paramsProps?: Record<string, string>
   }
   refetch?: () => void
   moduleName: string
   exportButton?: boolean
 }
-export type ColumnDataType = ObjectValues<typeof COLUMN_TYPE> | ''
+export type ColumnDataType = ObjectValues<typeof ColumnType> | ''
+
 export interface ColumnDataField<T> {
   field: keyof T
   params?: any
@@ -334,11 +324,12 @@ export interface ITableConfig<T = any> {
   total: number | undefined
   isColumnChooser?: boolean
 }
+
 export type TableConfig<T> = ITableConfig & {
   columns: Column<T>[]
   data: T[] | []
 }
-// types.ts (update your TableWrapperProps interface)
+
 export interface TablePaginationProps {
   page: number
   size: number
@@ -357,7 +348,7 @@ export interface TableSearchProps {
 export interface ImportExportConfig {
   importUrl?: string
   exportUrl?: string
-  paramsProps?: Record<string, any>
+  paramsProps?: Record<string, string>
   moduleName?: string
   exportButton?: boolean
 }
@@ -470,7 +461,7 @@ export interface CommonTableProps<T> {
   onSelectionChange?: (selectedRows: T[]) => void
   isLoading?: boolean
   searchText?: string
-  setSearchText?: any
+  setSearchText?: (state: string) => void
   handleSetSearch?: any
   customDataList?: string
   hasChecks?: boolean
@@ -553,14 +544,14 @@ export interface ModalAction {
   text?: string
   title?: string
   onClick: () => void | Promise<void>
-  color?: string 
+  color?: string
   disabled?: boolean
   loading?: boolean
   className?: string
   autoClose?: boolean
-  confirmRequired?: boolean 
+  confirmRequired?: boolean
   confirmText?: string
-  icon?: string 
+  icon?: string
   iconClass?: string
   type?: 'button' | 'submit' | 'reset'
 }
@@ -589,7 +580,7 @@ export interface SimpleModalProps {
   modalClassName?: string
   onOpened?: () => void
   onClosed?: () => void
-  ariaLabel?: string,
+  ariaLabel?: string
   size?: 'sm' | 'md' | 'lg' | 'xl'
   ariaDescribedBy?: string
   footerJustify?: 'start' | 'center' | 'end' | 'between' | 'around'
@@ -643,7 +634,8 @@ export interface DynamicPopoverProps {
   isOpen?: boolean
   toggle?: () => void
   onToggle?: (isOpen: boolean) => void
-  [key: string]: any
+  closeOnScroll?: boolean
+  style?: React.CSSProperties
 }
 
 // Tooltip
@@ -739,10 +731,10 @@ export interface TagInputProps {
 export interface GalleryMedia {
   src: string
   alt: string
-  messageId?: string
-  fileName?: string
+  messageId?: ID
+  fileName?: string | null
   type?: 'image' | 'video'
-  fileType?: string
+  fileType?: string | null
   originalFile?: any
 }
 
@@ -752,4 +744,42 @@ export interface MediaGalleryProps {
   onClose: () => void
   onSlideChange?: (index: number) => void
   className?: string
+}
+
+export interface ThreadPreviewProps {
+  onClick?: () => void
+  children: ReactNode
+  showHeaderIcon?: boolean
+  headerText?: string
+  headerIconId?: string
+  className?: string
+  message?: {
+    isFavorite?: boolean
+    statuses?: Array<{ user_id?: string; status: string }>
+    sender_id?: string
+    isPinned?: boolean
+  }
+  isLastMessage?: boolean
+  currentUserId?: string
+}
+
+export interface TriggerElementProps {
+  ref?: ((node: HTMLElement | null) => void) | { current: HTMLElement | null }
+  onClick?: (e: React.MouseEvent<HTMLElement>) => void
+  onMouseEnter?: (e: React.MouseEvent<HTMLElement>) => void
+  onMouseLeave?: (e: React.MouseEvent<HTMLElement>) => void
+  className?: string
+  [key: string]: unknown
+}
+
+export interface UserChannelOptionType {
+  data: {
+    id: ID
+    type: string
+    avatar: string | null
+    profile_color?: string | null
+    email?: string |null
+  }
+  label: string
+  value: any
 }

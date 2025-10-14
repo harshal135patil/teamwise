@@ -19,6 +19,7 @@ i18n
           actions: 'Actions',
           add_an_email_then_press_enter_to_add_more_members: 'Add an email then press enter to add more members',
           add_member: 'Add Member',
+          add_channel: 'Add Channel',
           all_team: 'All Teams',
           allow_users_to_pick_other_team_members_as_a_value: 'Allow users to pick other team members as a value',
           and: 'And',
@@ -81,6 +82,7 @@ i18n
           enter_values_for_this_field: 'Enter values for this field',
           enter_description: 'Enter Description',
           favicon: 'Favicon',
+          field_name: 'Field Name',
           find_your_team: 'Find your team',
           first_name: 'First Name',
           filling_out_this_custom_field_is_compulsory_for_all_users:
@@ -161,6 +163,7 @@ i18n
           request_a_feature: 'Request a feature',
           resend_PIN: 'Resend PIN',
           resend_in: 'Resend in',
+          restricted_access: 'Restricted Access',
           return_user_heading: 'Last time you dropped by, you were starting to set up your team.',
           role: 'Role',
           save: 'Save',
@@ -168,6 +171,7 @@ i18n
           search_existing_teams: 'Search existing teams',
           select: 'Select',
           select_a_parent_for_this_field: 'Select a parent for this field',
+          use_parent_condition: 'Use Parent Condition',
           send: 'Send',
           send_invite: 'Send Invite',
           set_up_your_profile: 'Set up your profile',
@@ -256,6 +260,7 @@ i18n
           anyone: 'Anyone',
           only_admins: 'Only Admins',
           specified_members: 'Specified Members',
+          specified_types: 'Specified Types',
           file_storage_title: 'File Storage',
           file_storage_subtitle: 'Check how much storage your team has consumed and limit file upload sizes.',
           team_file_upload_limit: 'Team File Upload Limit (MB)',
@@ -286,6 +291,7 @@ i18n
           add_private_channel_creators: 'Add Private Channel Creators',
           add_members_for_private_channels: 'Add members who can create Private Channels',
           team_members_name_email: 'Team members (name or email)',
+          team_members: 'Team members',
           enter_name_or_email: 'Enter name or email address to add/remove',
           channel_creation_permission_note:
             "Note: All team admins are already included. You can manage team admins from 'Manage Team'. Guests cannot be given the permission to create channels.",
@@ -318,8 +324,7 @@ i18n
           general_settings: 'General Settings',
           team_setting_updated_successfully: 'Team setting updated successfully!',
           custom_field_description: "Here's how you can set up your fields for an organization:",
-          custom_field_department_example:
-            'Department, in which the values may include "Sales," "Engineering," "Human Resources," or "Operations."',
+          custom_field_department_example: 'Department, in which the values may include "Sales," "Engineering," "Human Resources," or "Operations."',
           manage_custom_fields: 'Manage Custom Fields',
           created_at: 'Created At',
           joined_at: 'Joined At',
@@ -371,12 +376,15 @@ i18n
           delete_channel_description: 'Are you sure you want to delete this channel? This action cannot be undone.',
           channel_deleted_successfully: 'Channel Deleted Successfully',
           failed_to_delete_channel: 'Failed to delete the channel',
-          delete_multiple_channels_description: 'Are you sure you want to delete the selected channels? This action cannot be undone.',
+          delete_multiple_channels_description:
+            'Are you sure you want to delete the selected channels? This action cannot be undone.',
           delete_users_title: 'Delete the selected Users?',
           delete_user_description: 'Are you sure you want to delete this user? This action cannot be undone.',
-          delete_multiple_users_description: 'Are you sure you want to delete the selected users? This action cannot be undone.',
+          delete_multiple_users_description:
+            'Are you sure you want to delete the selected users? This action cannot be undone.',
           users_deleted_successfully: 'Users deleted successfully',
           failed_to_delete_users: 'Failed to delete users',
+          delete_user_title: 'Delete the selected User?',
           // Chat Header i18n variables
           muted: 'Muted',
           online: 'Online',
@@ -414,6 +422,19 @@ i18n
           action_cannot_be_undone: 'This action cannot be undone.',
           forward_to: 'Forward to...',
           message_cannot_be_deleted: 'This message cannot be deleted',
+          select_a_date_to_jump_to: 'Select a date to jump to',
+          very_beginning: 'Very beginning',
+          today: 'Today',
+          specific_date: 'Specific date...',
+          last_week: 'Last week',
+          this_period: 'This period',
+          no_profile_photo: 'No profile photo',
+          local_time: 'Local time',
+          click_to_download:'Click to download',
+          invalid_message:'Invalid message',
+          error_displaying_message:'Error displaying message',
+          forwarded:'Forwarded',
+          
         },
       },
       cn: {
@@ -588,7 +609,7 @@ i18n
           channel: '频道',
           image: '图片',
 
-          // Search component 
+          // Search component
           search_anything: '搜索任何内容 ..',
           searching: '搜索中...',
           no_messages_found: '未找到消息。',
@@ -596,15 +617,15 @@ i18n
           load_more: '加载更多',
           you: '您',
 
-          // Mute component 
+          // Mute component
           unmute_chat: '取消静音',
           mute_chat: '静音',
 
-          // Calling component 
+          // Calling component
           start_video_call: '开始视频通话',
           start_audio_call: '开始语音通话',
 
-          // Message Actions 
+          // Message Actions
           pin: '置顶',
           unpin: '取消置顶',
           favorite: '收藏',

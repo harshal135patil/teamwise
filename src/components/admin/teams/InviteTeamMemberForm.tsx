@@ -59,8 +59,7 @@ const InviteTeamMemberForm = ({ isOpen, toggle }: InviteTeamMemberModalProps) =>
       validationSchema={validationSchema}
       onSubmit={handleSubmit}
       enableReinitialize
-      validateOnBlur={false}
-      validateOnChange={false}
+      validateOnBlur={true}
     >
       {({ values, validateForm, handleSubmit, setFieldTouched, resetForm }) => {
         useEffect(() => {

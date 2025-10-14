@@ -14,13 +14,14 @@ import InviteMembers from './InviteMembers'
 import NotificationAndMessageTab from './NotificationAndMessageTab'
 import PermissionsTab from './PermissionsTab'
 import TeamSignUp from './TeamSignUp'
+import { TeamSettingFormValues } from '../../../types'
 
 const TeamSetting = () => {
   const [open, setOpen] = useState<string>('1')
   const { data } = queries.useGetTeamSetting()
   const { mutate, isPending } = mutations.useUpdateTeamSetting()
 
-  const handleSubmit = (values: any) => {
+  const handleSubmit = (values: TeamSettingFormValues) => {
     mutate(values, {
       onSuccess: () => {
         toaster('success', 'Team Settings updated successfully')
@@ -28,11 +29,11 @@ const TeamSetting = () => {
     })
   }
   const toggle = (id: string) => {
-    setOpen(id)
+    setOpen(open === id ? '' : id)
   }
 
   return (
-    <Formik
+    <Formik<TeamSettingFormValues>
       enableReinitialize
       initialValues={{
         // general tab
@@ -50,6 +51,8 @@ const TeamSetting = () => {
         approved_domains: data?.teamSetting?.approved_domains || [],
         block_all_other_domains: data?.teamSetting?.block_all_other_domains || false,
         channel_creation_limit_per_user: data?.teamSetting?.channel_creation_limit_per_user || 20,
+        members_can_create_channels: data?.teamSetting?.members_can_create_channels || false,
+        display_full_names: data?.teamSetting?.display_full_names || false,
         // Messages tab
         email_notifications_enabled: data?.teamSetting?.email_notifications_enabled || true,
         message_retention_days: data?.teamSetting?.message_retention_days || 90,
@@ -69,7 +72,6 @@ const TeamSetting = () => {
         maximum_message_length: data?.teamSetting?.maximum_message_length || FALLBACKS.MaxMessageLength,
         default_theme_mode: data?.teamSetting?.default_theme_mode || FALLBACKS.DefaultThemeMode,
       }}
-      // validationSchema={yupObject({})}
       onSubmit={handleSubmit}
     >
       {() => (
@@ -157,4 +159,5 @@ const TeamSetting = () => {
     </Formik>
   )
 }
+
 export default TeamSetting

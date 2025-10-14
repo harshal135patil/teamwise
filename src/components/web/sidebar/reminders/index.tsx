@@ -4,13 +4,24 @@ import { mutations, queries } from '../../../../api'
 import { SolidButton } from '../../../../shared/button'
 import { SvgIcon } from '../../../../shared/icons'
 import { ConfirmModal } from '../../../../shared/modal'
+import { Reminder as ApiReminder } from '../../../../types/api'
 import CreateReminder from './create-reminder'
+
+interface Reminder extends ApiReminder {
+  channel?: {
+    name?: string
+  }
+  recipient?: {
+    name?: string
+    username?: string
+  }
+}
 
 const Reminders = () => {
   const [reminderState, setReminderState] = useState('reminder')
   const [showCompleted, setShowCompleted] = useState(false)
   const [showCancelModal, setShowCancelModal] = useState(false)
-  const [selectedReminder, setSelectedReminder] = useState<any>(null)
+  const [selectedReminder, setSelectedReminder] = useState<Reminder | null>(null)
   const { data: reminders = [], isLoading } = queries.useGetReminders()
   const cancelReminderMutation = mutations.useCancelReminder()
 
@@ -22,7 +33,7 @@ const Reminders = () => {
     setShowCompleted(!showCompleted)
   }
 
-  const handleCancelReminder = (reminder: any) => {
+  const handleCancelReminder = (reminder: Reminder) => {
     setSelectedReminder(reminder)
     setShowCancelModal(true)
   }
@@ -58,7 +69,7 @@ const Reminders = () => {
     }
   }
 
-  const getReminderForDisplay = (reminder: any) => {
+  const getReminderForDisplay = (reminder: Reminder) => {
     // Check if it's a channel reminder
     if (reminder.channel_id) {
       if (reminder.channel && reminder.channel.name) {

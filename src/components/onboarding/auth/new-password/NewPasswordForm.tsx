@@ -57,8 +57,7 @@ const NewPasswordForm = () => {
       }}
       validationSchema={confirmPasswordSchema}
       onSubmit={handleSubmit}
-      validateOnBlur={false}
-      validateOnChange={false}
+      validateOnBlur={true}
     >
       {() => (
         <Form className="login-form ">

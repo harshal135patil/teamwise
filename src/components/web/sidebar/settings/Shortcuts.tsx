@@ -8,8 +8,8 @@ const Shortcuts = () => {
   const shortcuts = [
     { keys: 'Alt + K', label: 'New Chat' },
     { keys: 'Ctrl + D', label: 'Recent Chats, Contacts and Directory' },
-    { keys: 'Ctrl + e', label: 'Focus On Message Editor' },
-    { keys: 'Ctrl + f', label: 'Search In Chat Messages' },
+    { keys: 'Ctrl + E', label: 'Focus On Message Editor' },
+    { keys: 'Ctrl + F', label: 'Search In Chat Messages' },
     { keys: 'Ctrl + Shift + F', label: 'Global Message Search' },
   ]
 

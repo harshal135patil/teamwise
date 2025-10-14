@@ -3,39 +3,47 @@ import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 import { Col, Container, Row } from 'reactstrap'
 import { mutations, queries } from '../../../api'
+import { ColumnType } from '../../../constants'
 import { CardWrapper } from '../../../shared/card'
+import { SvgIcon } from '../../../shared/icons'
 import { Avatar } from '../../../shared/image'
-import { ConfirmModal } from '../../../shared/modal'
+import { ConfirmModal, SimpleModal } from '../../../shared/modal'
 import CommonTable from '../../../shared/table'
-import { Action, Column, COLUMN_TYPE, SingleCustomField, TableConfig } from '../../../types'
+import { Action, Column, SingleCustomField, TableConfig } from '../../../types'
 import { toaster } from '../../../utils/custom-functions'
 import TableWrapper from '../../../utils/hoc/TableWrapper'
 import { useTableManager } from '../../../utils/hooks'
+import AddChannelMember from '../../web/chat/modals/AddChannelMember'
 
 const ChannelMembers = () => {
-  const { id } = useParams<{ id: any }>()
+  const { id } = useParams<{ id: string }>()
   const { pagination: basePagination, search, params, sort } = useTableManager()
 
   if (!id) {
-    console.error("channel id is missing");
-    return null;
+    console.error('channel id is missing')
+    return null
   }
 
-  const { data, refetch, isRefetching, isLoading } = queries.useGetChannelMembers({ ...params, channel_id: id }, { enabled: !!id })
+  const { data, refetch, isRefetching, isLoading } = queries.useGetChannelMembers(
+    { ...params, channel_id: id },
+    { enabled: !!id },
+  )
   const { t } = useTranslation()
-  const [tableKey, setTableKey] = useState(0);
+  const [tableKey, setTableKey] = useState(0)
   const { mutate: updateRoleMutate } = mutations.useUpdateChannelMemberRole()
   const { mutate: deleteChannelMember } = mutations.useRemoveMemberFromChannel()
+  const [addMembersModal, setAddMembersModal] = useState(false)
+  const { mutate: addMembersToChannelMutate, isPending: isAddingMembers } = mutations.useAddMembersToChannel()
 
   const pagination = {
     ...basePagination,
     total: data?.total || 0,
-  };
+  }
 
   const [confirmModal, setConfirmModal] = useState({
     isOpen: false,
     isLoading: false,
-    onConfirm: () => { },
+    onConfirm: () => {},
     title: '',
     subtitle: '',
     confirmText: 'confirm',
@@ -74,9 +82,7 @@ const ChannelMembers = () => {
                 <div className="user-data">
                   <div className="common-flex flex-between-start gap-1">
                     <h5>{data?.user?.name}</h5>
-                    {data?.role === 'admin' && (
-                      <button className="badge-outline-sm-primary">{t('admin')}</button>
-                    )}
+                    {data?.role === 'admin' && <button className="badge-outline-sm-primary">{t('admin')}</button>}
                   </div>
                   <div className="users">
                     <ul>
@@ -97,7 +103,7 @@ const ChannelMembers = () => {
       dataField: [
         {
           field: 'joined_at',
-          type: COLUMN_TYPE.Date,
+          type: ColumnType.Date,
         },
       ],
     },
@@ -109,16 +115,16 @@ const ChannelMembers = () => {
     actionToPerform,
     data,
   }: {
-    actionToPerform: string;
-    data: SingleCustomField;
+    actionToPerform: string
+    data: SingleCustomField
   }) => {
     try {
       if (actionToPerform === 'delete') {
         if (!data.user) {
-          toaster('error', t('user_data_missing'));
-          return;
+          toaster('error', t('user_data_missing'))
+          return
         }
-        const user = data.user;
+        const user = data.user
         showConfirmModal({
           variant: 'danger',
           iconId: 'table-delete',
@@ -126,35 +132,35 @@ const ChannelMembers = () => {
           subtitle: `${t('delete_member_description')}`,
           confirmText: t('delete'),
           onConfirm: async () => {
-            setConfirmModal((prev) => ({ ...prev, isLoading: true }));
+            setConfirmModal((prev) => ({ ...prev, isLoading: true }))
             deleteChannelMember(
               { channel_id: id, user_id: user.id.toString() },
               {
                 onSuccess: () => {
-                  toaster('success', t('member_deleted_successfully'));
-                  hideConfirmModal();
-                  setTableKey((prev) => prev + 1);
-                  refetch();
+                  toaster('success', t('member_deleted_successfully'))
+                  hideConfirmModal()
+                  setTableKey((prev) => prev + 1)
+                  refetch()
                 },
                 onError: () => {
-                  setConfirmModal((prev) => ({ ...prev, isLoading: false }));
+                  setConfirmModal((prev) => ({ ...prev, isLoading: false }))
                 },
-              }
-            );
+              },
+            )
           },
-        });
-        return;
+        })
+        return
       }
 
       if (actionToPerform === 'make_admin') {
         if (!data.user) {
-          toaster('error', t('user_data_missing'));
-          return;
+          toaster('error', t('user_data_missing'))
+          return
         }
 
         if (data.role === 'admin') {
-          toaster('error', t('already_an_admin'));
-          return;
+          toaster('error', t('already_an_admin'))
+          return
         }
 
         showConfirmModal({
@@ -164,7 +170,7 @@ const ChannelMembers = () => {
           title: t('promote_to_admin_title'),
           subtitle: `${t('promote_to_admin_description')} ${data.user.name}`,
           onConfirm: async () => {
-            setConfirmModal((prev) => ({ ...prev, isLoading: true }));
+            setConfirmModal((prev) => ({ ...prev, isLoading: true }))
             updateRoleMutate(
               {
                 channel_id: id,
@@ -173,29 +179,29 @@ const ChannelMembers = () => {
               },
               {
                 onSuccess: () => {
-                  toaster('success', t('admin_promoted_successfully'));
-                  hideConfirmModal();
-                  refetch();
+                  toaster('success', t('admin_promoted_successfully'))
+                  hideConfirmModal()
+                  refetch()
                 },
                 onError: () => {
-                  setConfirmModal((prev) => ({ ...prev, isLoading: false }));
+                  setConfirmModal((prev) => ({ ...prev, isLoading: false }))
                 },
-              }
-            );
+              },
+            )
           },
-        });
-        return;
+        })
+        return
       }
 
       if (actionToPerform === 'disable_rights') {
         if (!data.user) {
-          toaster('error', t('user_data_missing'));
-          return;
+          toaster('error', t('user_data_missing'))
+          return
         }
 
         if (data.role !== 'admin') {
-          toaster('error', t('user_not_admin'));
-          return;
+          toaster('error', t('user_not_admin'))
+          return
         }
 
         showConfirmModal({
@@ -203,9 +209,9 @@ const ChannelMembers = () => {
           iconId: 'admin',
           confirmText: 'confirm',
           title: t('demote_admin_title'),
-          subtitle: `${t('demote_admin_description')} ${data.user.name}`, // Safe because we checked above
+          subtitle: `${t('demote_admin_description')} ${data.user.name}`,
           onConfirm: async () => {
-            setConfirmModal((prev) => ({ ...prev, isLoading: true }));
+            setConfirmModal((prev) => ({ ...prev, isLoading: true }))
             updateRoleMutate(
               {
                 channel_id: id,
@@ -214,26 +220,26 @@ const ChannelMembers = () => {
               },
               {
                 onSuccess: () => {
-                  toaster('success', t('admin_demoted_successfully'));
-                  hideConfirmModal();
-                  refetch();
+                  toaster('success', t('admin_demoted_successfully'))
+                  hideConfirmModal()
+                  refetch()
                 },
                 onError: (error: any) => {
-                  const errorMessage = error?.response?.data?.message || t('action_failed');
-                  toaster('error', errorMessage);
-                  setConfirmModal((prev) => ({ ...prev, isLoading: false }));
+                  const errorMessage = error?.response?.data?.message || t('action_failed')
+                  toaster('error', errorMessage)
+                  setConfirmModal((prev) => ({ ...prev, isLoading: false }))
                 },
-              }
-            );
+              },
+            )
           },
-        });
-        return;
+        })
+        return
       }
     } catch (error) {
-      console.error('Action error:', error);
-      toaster('error', t('action_failed'));
+      console.error('Action error:', error)
+      toaster('error', t('action_failed'))
     }
-  };
+  }
 
   const handleBulkActions = (action: string, selectedMembers: SingleCustomField[]) => {
     if (action === 'delete' && selectedMembers.length > 0) {
@@ -244,26 +250,29 @@ const ChannelMembers = () => {
         subtitle: `${t('delete_multiple_users_description', { count: selectedMembers.length })}`,
         confirmText: t('delete'),
         onConfirm: () => {
-          setConfirmModal((prev) => ({ ...prev, isLoading: true }));
+          setConfirmModal((prev) => ({ ...prev, isLoading: true }))
           deleteChannelMember(
-            { channel_id: id, user_ids: selectedMembers.map(member => member.user?.id.toString()).filter(Boolean) as string[] },
+            {
+              channel_id: id,
+              user_ids: selectedMembers.map((member) => member.user?.id.toString()).filter(Boolean) as string[],
+            },
             {
               onSuccess: () => {
-                toaster('success', t('users_deleted_successfully', { count: selectedMembers.length }));
-                hideConfirmModal();
-                refetch();
+                toaster('success', t('users_deleted_successfully', { count: selectedMembers.length }))
+                hideConfirmModal()
+                refetch()
               },
               onError: (error) => {
-                console.error('Delete error:', error);
-                toaster('error', t('failed_to_delete_user'));
-                setConfirmModal((prev) => ({ ...prev, isLoading: false }));
+                console.error('Delete error:', error)
+                toaster('error', t('failed_to_delete_user'))
+                setConfirmModal((prev) => ({ ...prev, isLoading: false }))
               },
-            }
-          );
+            },
+          )
         },
-      });
+      })
     }
-  };
+  }
 
   const config: TableConfig<SingleCustomField> = {
     columns,
@@ -274,6 +283,12 @@ const ChannelMembers = () => {
 
   pagination.total = data?.total || 0
 
+  const CreateChannelButton = () => (
+    <div className="channel-actions d-flex gap-2">
+      <SvgIcon iconId="user-add" className="common-svg-hw" onClick={() => setAddMembersModal(true)} />
+    </div>
+  )
+
   return (
     <Container fluid>
       <Row>
@@ -281,10 +296,9 @@ const ChannelMembers = () => {
           <CardWrapper
             heading={{
               title: data?.members?.[0]?.channel_name || 'Manage Channel',
+              headerChildren: <CreateChannelButton />,
             }}
             backBtn={true}
-            addMember={true}
-            channelId={data?.members?.[0]?.channel_id}
           >
             <TableWrapper
               pagination={pagination}
@@ -314,6 +328,20 @@ const ChannelMembers = () => {
               loadingText={t('processing')}
               iconId={confirmModal.iconId}
             />
+
+            <SimpleModal
+              className="custom-channel profile-setting add-members"
+              isOpen={addMembersModal}
+              onClose={() => setAddMembersModal(false)}
+              title={`Add Members to Channel (${data?.members?.[0]?.channel_name || 'Manage Channel'})`}
+            >
+              <AddChannelMember
+                setAddMembersModal={setAddMembersModal}
+                addMembersToChannelMutate={addMembersToChannelMutate}
+                isAddingMembers={isAddingMembers}
+                channelId={data?.members?.[0]?.channel_id}
+              />
+            </SimpleModal>
           </CardWrapper>
         </Col>
       </Row>

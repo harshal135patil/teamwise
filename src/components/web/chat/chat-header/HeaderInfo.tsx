@@ -1,7 +1,7 @@
 import { formatDistanceToNow } from 'date-fns'
 import { useCallback, useMemo, useState } from 'react'
 import { queries } from '../../../../api'
-import { ChatType } from '../../../../constants'
+import { ChatType, UserAvailabilityStatus } from '../../../../constants'
 import { SvgIcon } from '../../../../shared/icons'
 import ChatAvatar from '../../../../shared/image/ChatAvatar'
 import DynamicPopover from '../../../../shared/popover'
@@ -14,8 +14,10 @@ const HeaderInfo = ({ setDetailModal }: any) => {
   const customFields = safeJsonParse(selectedChat.custom_field)
   const { userStatus } = useAppSelector((store) => store.userStatus)
   const { user } = useAppSelector((store) => store.auth)
-  const userStatusData = selectedChat?.id ? userStatus[selectedChat.id] : { status: 'offline', lastSeen: null }
-  const status = userStatusData?.status || 'offline'
+  const userStatusData = selectedChat?.id
+    ? userStatus[selectedChat.id]
+    : { status: UserAvailabilityStatus.Offline, lastSeen: null }
+  const status = userStatusData?.status || UserAvailabilityStatus.Offline
   const lastSeen = userStatusData?.lastSeen
   const isMyChat = selectedChat?.id === user?.id && selectedChat?.type !== ChatType.Channel
   const { data: channelData } = queries.useGetChannelById(
@@ -62,14 +64,16 @@ const HeaderInfo = ({ setDetailModal }: any) => {
     }
 
     switch (status) {
-      case 'online':
-        return 'Online'
-      case 'away':
+      case UserAvailabilityStatus.Online:
+        return null
+      case UserAvailabilityStatus.Away:
         return lastSeen ? `Away since ${formatDistanceToNow(new Date(lastSeen), { addSuffix: true })}` : 'Away'
-      case 'offline':
-        return lastSeen ? `Last seen ${formatDistanceToNow(new Date(lastSeen), { addSuffix: true })}` : 'Offline'
+      case UserAvailabilityStatus.Offline:
+        return lastSeen
+          ? `Last seen ${formatDistanceToNow(new Date(lastSeen), { addSuffix: true })}`
+          : UserAvailabilityStatus.Offline
       default:
-        return 'Offline'
+        return null
     }
   }
 
@@ -123,13 +127,6 @@ const HeaderInfo = ({ setDetailModal }: any) => {
               <span className="detail-text">{selectedChat.title}</span>
             </div>
           )}
-
-          {selectedChat?.department && (
-            <div className="detail-item">
-              <SvgIcon iconId="building" className="detail-icon" />
-              <span className="detail-text">{selectedChat.department}</span>
-            </div>
-          )}
         </div>
       </div>
     )
@@ -178,13 +175,7 @@ const HeaderInfo = ({ setDetailModal }: any) => {
           </div>
         </div>
       )}
-      {showModal && (
-        <ImageGallery
-          images={galleryImages}
-          onClose={handleCloseModal}
-        // className="image-modal-overlay fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
-        />
-      )}
+      {showModal && <ImageGallery images={galleryImages} onClose={handleCloseModal} />}
     </>
   )
 }

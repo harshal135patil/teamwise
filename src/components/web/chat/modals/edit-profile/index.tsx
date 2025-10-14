@@ -7,15 +7,16 @@ import { ImageBaseUrl } from '../../../../../constants'
 import { ConfirmModal, SimpleModal } from '../../../../../shared/modal'
 import TabHeader from '../../../../../shared/tab/TabHeader'
 import { useAppDispatch, useAppSelector } from '../../../../../store/hooks'
+import { selectChat, setAllChats } from '../../../../../store/slices/chatSlice'
 import { EditProfileFormValues, UpdatePasswordFormValues } from '../../../../../types'
 import { EditProfileModalProps } from '../../../../../types/common'
 import { toaster } from '../../../../../utils/custom-functions'
 import { useImagePreview } from '../../../../../utils/hooks'
+import { useCountry } from '../../../../../utils/hooks/useCountry'
 import { safeJsonParse } from '../../../utils/custom-functions'
 import ChangePassword from './ChangePassword'
 import PersonalDetails from './PersonalDetails'
 import UserCustomFields from './UserCustomFields'
-import { selectChat, setAllChats } from '../../../../../store/slices/chatSlice'
 
 const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
   const { refetch } = queries.useGetUserDetails()
@@ -31,14 +32,13 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
   const [confirmRemoveMemberOpen, setConfirmRemoveMemberOpen] = useState(false)
   const dispatch = useAppDispatch()
   const { selectedChat, allChats } = useAppSelector((store) => store.chat)
+  const { getCountryNameByCode } = useCountry()
 
-  // Safely parse member custom fields (may be null or JSON string or object)
   const rawCustomField = (userTeamData as any)?.custom_field as unknown
   const customFieldValues = useMemo<Record<string, string>>(() => {
     if (!rawCustomField) return {}
     if (typeof rawCustomField === 'object') {
       try {
-        // Ensure string values
         return Object.entries(rawCustomField as Record<string, unknown>).reduce<Record<string, string>>(
           (acc, [k, v]) => ({ ...acc, [k]: v == null ? '' : String(v) }),
           {},
@@ -90,7 +90,6 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
     setAvatar(null)
     clearPreview()
     setRemoveAvatar(true)
-    // Reset the file input
     const fileInput = document.getElementById('avatar-upload') as HTMLInputElement
     if (fileInput) {
       fileInput.value = ''
@@ -108,9 +107,11 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
 
   const handleProfileSubmit = useCallback(
     async (values: EditProfileFormValues) => {
+      const countryName = getCountryNameByCode(values.country_code)
       const formData = new FormData()
       formData.append('name', `${values.first_name} ${values.last_name}`)
       formData.append('country_code', values.country_code)
+      formData.append('country', countryName)
       formData.append('phone', values.phone)
 
       if (removeAvatar) {
@@ -121,7 +122,7 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
 
       return new Promise<void>((resolve, reject) => {
         updateProfile(formData, {
-          onSuccess: (response: any) => {
+          onSuccess: (response) => {
             const message = response?.message || 'Profile updated successfully'
             toast.success(message)
             refetch()
@@ -155,7 +156,7 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
             old_password: values?.old_password,
           },
           {
-            onSuccess: (response: any) => {
+            onSuccess: (response) => {
               const message = response?.message || t('password_updated_successfully')
               toaster('success', message)
               resolve()
@@ -220,7 +221,7 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
             <ChangePassword onSubmit={handlePasswordSubmit} isPending={isPasswordPending} />
           </TabPane>
           {hasOtherDetails && (
-            <TabPane tabId="3" className='other-details-tab'>
+            <TabPane tabId="3" className="other-details-tab">
               <UserCustomFields customFieldValues={customFieldValues} toggle={toggle} />
             </TabPane>
           )}

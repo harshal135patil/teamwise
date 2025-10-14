@@ -8,12 +8,12 @@ import { toggleSidebar } from '../../../store/slices/admin/layoutSlice'
 const LogoWrapper = () => {
   const dispatch = useAppDispatch()
   const { logo_light_url, logo_dark_url } = useAppSelector((state) => state.setting)
+  console.log('🚀 ~ LogoWrapper ~ logo_light_url:', logo_light_url)
   const { mixBackgroundLayout } = useAppSelector((store) => store.theme)
 
   return (
     <div className="logo-wrapper">
       <Link to={ROUTES.ADMIN.DASHBOARD} className="text-decoration-none">
-        <SvgIcon className="favicon-logo" iconId="logo-favicon" />
         {logo_light_url ? (
           <Image src={mixBackgroundLayout == 'light' ? logo_light_url : logo_dark_url} alt="ChatLogo" height={35} />
         ) : (

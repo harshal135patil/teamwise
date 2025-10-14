@@ -1,5 +1,5 @@
 import CryptoJS from 'crypto-js'
-import {  ChatType, STORAGE_KEYS } from '../constants'
+import { ChatType, STORAGE_KEYS } from '../constants'
 
 export const stringify = (value: unknown): string => {
   try {
@@ -10,8 +10,6 @@ export const stringify = (value: unknown): string => {
   }
 }
 
-
-//get params
 export const getParam = (key: string): string | null => {
   const href = window.location.href
   const url = new URL(href)
@@ -77,41 +75,41 @@ export const formatDate = (
     locale?: string
     timeZone?: string
     calendar?:
-    | 'gregory'
-    | 'buddhist'
-    | 'chinese'
-    | 'coptic'
-    | 'ethiopic'
-    | 'hebrew'
-    | 'indian'
-    | 'islamic'
-    | 'iso8601'
-    | 'japanese'
-    | 'persian'
-    | 'roc'
+      | 'gregory'
+      | 'buddhist'
+      | 'chinese'
+      | 'coptic'
+      | 'ethiopic'
+      | 'hebrew'
+      | 'indian'
+      | 'islamic'
+      | 'iso8601'
+      | 'japanese'
+      | 'persian'
+      | 'roc'
     numberingSystem?:
-    | 'arab'
-    | 'arabext'
-    | 'bali'
-    | 'beng'
-    | 'deva'
-    | 'fullwide'
-    | 'gujr'
-    | 'guru'
-    | 'hanidec'
-    | 'khmr'
-    | 'knda'
-    | 'laoo'
-    | 'latn'
-    | 'limb'
-    | 'mlym'
-    | 'mong'
-    | 'mymr'
-    | 'orya'
-    | 'tamldec'
-    | 'telu'
-    | 'thai'
-    | 'tibt'
+      | 'arab'
+      | 'arabext'
+      | 'bali'
+      | 'beng'
+      | 'deva'
+      | 'fullwide'
+      | 'gujr'
+      | 'guru'
+      | 'hanidec'
+      | 'khmr'
+      | 'knda'
+      | 'laoo'
+      | 'latn'
+      | 'limb'
+      | 'mlym'
+      | 'mong'
+      | 'mymr'
+      | 'orya'
+      | 'tamldec'
+      | 'telu'
+      | 'thai'
+      | 'tibt'
     customFormat?: Intl.DateTimeFormatOptions
   },
 ): string => {
@@ -145,10 +143,10 @@ export const formatDate = (
 
       const formatOptions = formatMap[format] ||
         options?.customFormat || {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      }
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+        }
 
       return parsedDate.toLocaleDateString(locale, {
         ...formatOptions,
@@ -268,8 +266,6 @@ export const formatDateTime = (
   }
 }
 
-// Number Formatters
-
 export const formatNumber = (value: number, decimalPlaces?: number, thousandSeparator = true): string => {
   return new Intl.NumberFormat('en-US', {
     minimumFractionDigits: decimalPlaces,
@@ -291,8 +287,6 @@ export const getStatusBadgeClass = (status: string, statusMap?: Record<string, s
   return statusMap?.[status] || defaultClasses[status] || 'bg-secondary'
 }
 
-
-
 const storage = getStorage()
 
 export const clearStorageExcept = (keysToKeep: string[]) => {
@@ -303,7 +297,6 @@ export const clearStorageExcept = (keysToKeep: string[]) => {
     }
   }
 }
-
 
 export interface MentionData {
   id: string
@@ -375,7 +368,7 @@ export const extractMentionIds = (deltaContent: any, channelMembers?: any[]): st
 export const isChatMuted = (
   mutedChats: Record<string, { muted_until: string | null; duration: string }>,
   chatId: string | number,
-  chatType: string
+  chatType: string,
 ): boolean => {
   const chatKey = chatType === ChatType.Channel ? `${ChatType.Channel}_${chatId}` : `${ChatType.DM}_${chatId}`
   const muteInfo = mutedChats[chatKey]

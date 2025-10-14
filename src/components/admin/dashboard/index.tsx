@@ -21,7 +21,7 @@ const Dashboard = () => {
   }, [data, refetch])
 
   return (
-    <div className="dashboardadmin">
+    <div className="dashboard-admin">
       <Container fluid>
         <Row>
           {dynamicWidgets.slice(0, 6).map((columnWidgets, colIndex) => (
@@ -48,10 +48,10 @@ const Dashboard = () => {
             <MessageTypeDistribution data={data} />
           </Col>
           <Col xs={12} xl={4} className="invited-members-col">
-            <InvitedMembers />
+            <InvitedMembers data={data} />
           </Col>
           <Col xs={12} md={6} xl={4} className="location-wise-users-col">
-            <LocationWiseUsers />
+            <LocationWiseUsers data={data} />
           </Col>
           <Col xs={12} xl={6}>
             <PendingRequest />

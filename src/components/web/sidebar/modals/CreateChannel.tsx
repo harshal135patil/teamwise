@@ -30,7 +30,7 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
         member_ids: memberIds,
       },
       {
-        onSuccess: (data: any) => {
+        onSuccess: (data) => {
           const { channel } = data
           dispatch(
             selectChat({
@@ -81,7 +81,6 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
         validateOnBlur={false}
-        validateOnChange={false}
       >
         {({ setFieldValue, values, touched, errors }) => {
           return (
@@ -126,6 +125,7 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
                   touched={touched.members}
                   error={errors.members}
                   noWrapper={false}
+                  className="create-channel-scroll"
                 />
               </Col>
               <Col xs={12}>

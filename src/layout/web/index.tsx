@@ -1,4 +1,4 @@
-import CallManager from '../../components/web/call/CallManager'
+import CallManager from '../../components/web/call'
 import ChatSection from '../../components/web/chat'
 import { useAwayDetector } from '../../components/web/chat/hooks'
 import ChatSidebar from '../../components/web/sidebar'
@@ -15,7 +15,6 @@ const WebLayout = () => {
   useNotifications()
 
   return (
-    // <SocketProvider>
     <NotificationProvider>
       <div className="sidebar-active main-page">
         <div className="messenger-box sidebar-toggle">
@@ -25,7 +24,6 @@ const WebLayout = () => {
         <CallManager />
       </div>
     </NotificationProvider>
-    //  </SocketProvider>
   )
 }
 

@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { SvgIcon } from '../shared/icons'
 import { SolidButton } from '../shared/button'
+import { useAppSelector } from '../store/hooks'
+import { Image } from '../shared/image'
 
 interface NoInternetPageProps {
   onRetry: () => void
@@ -9,21 +11,24 @@ interface NoInternetPageProps {
 
 const NoInternetPage = ({ onRetry, isRetrying = false }: NoInternetPageProps) => {
   const { t } = useTranslation()
+  const { no_internet_title, no_internet_content, no_internet_image_url } = useAppSelector((state) => state.setting)
 
   return (
     <div className="no-internet-page flex-center min-vh-100">
       <div className="text-center p-4">
         <div className="mb-4">
-          <div className="no-internet-icon" style={{ fontSize: '4rem', color: '#6c757d' }}>
-            <SvgIcon iconId="alert-triangle" />
+          <div className="no-internet-icon">
+            {no_internet_image_url ? (
+              <Image src={no_internet_image_url} alt="noInternet" />
+            ) : (
+              <SvgIcon iconId="alert-triangle" />
+            )}
           </div>
         </div>
 
-        <h2 className="mb-3 text-muted">{t('No Internet Connection')}</h2>
+        <h2 className="mb-3 text-muted">{no_internet_title}</h2>
 
-        <p className="mb-4 text-muted">
-          {t('Please check your internet connection and try again.')}
-        </p>
+        <p className="mb-4 text-muted">{no_internet_content}</p>
 
         <SolidButton
           onClick={onRetry}
@@ -36,16 +41,12 @@ const NoInternetPage = ({ onRetry, isRetrying = false }: NoInternetPageProps) =>
 
         {isRetrying && (
           <div className="mt-3">
-            <small className="text-info">
-              {t('Checking internet connection...')}
-            </small>
+            <small className="text-info">{t('Checking internet connection...')}</small>
           </div>
         )}
 
         <div className="mt-3">
-          <small className="text-muted">
-            {t('Make sure you are connected to the internet and try again.')}
-          </small>
+          <small className="text-muted">{t('Make sure you are connected to the internet and try again.')}</small>
         </div>
       </div>
     </div>

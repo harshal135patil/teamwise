@@ -1,4 +1,4 @@
-import { FC, useState } from 'react'
+import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RiAddFill, RiDownload2Line, RiUpload2Line } from 'react-icons/ri'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -8,10 +8,6 @@ import { ROUTES } from '../../constants'
 import { CardWrapperProps } from '../../types'
 import { SolidButton } from '../button'
 import { SvgIcon } from '../icons'
-import { useTeamPermissions } from '../../utils/hooks'
-import CreateChannel from '../../components/web/sidebar/modals/CreateChannel'
-import { SimpleModal } from '../modal'
-import AddChannelMember from '../../components/web/chat/modals/AddChannelMember'
 
 const CardWrapper: FC<CardWrapperProps> = ({
   heading,
@@ -26,18 +22,11 @@ const CardWrapper: FC<CardWrapperProps> = ({
   headerActions,
   showAddNew,
   backBtn = false,
-  createChannelBtn = false,
-  addMember = false,
-  channelId,
 }) => {
   const navigate = useNavigate()
   const location = useLocation()
   const { mutate: exportMutate } = mutations.useExportCsv(headerActions?.exportUrl!)
-  const { checkPermission } = useTeamPermissions()
   const { t } = useTranslation()
-  const [createChannelModal, setCreateChannelModal] = useState(false)
-  const [addMembersModal, setAddMembersModal] = useState(false)
-  const { mutate: addMembersToChannelMutate, isPending: isAddingMembers } = mutations.useAddMembersToChannel()
 
   const handleExport = () => {
     exportMutate(headerActions?.exportParams || {}, {
@@ -62,18 +51,6 @@ const CardWrapper: FC<CardWrapperProps> = ({
     }
   }
 
-  const handleCreateChannelClick = () => {
-    const hasPermission = checkPermission('create_public_channel', {
-      title: t('Permission Required'),
-      content: t('Only admins or specified members can create channels.'),
-      variant: 'warning',
-    })
-
-    if (hasPermission) {
-      setCreateChannelModal(true)
-    }
-  }
-
   return (
     <Card
       {...cardProps}
@@ -90,7 +67,6 @@ const CardWrapper: FC<CardWrapperProps> = ({
             {heading?.title && <h4 className="card-title">{t(heading.title)}</h4>}
             {heading?.subtitle && <span className="card-subtitle">{t(heading.subtitle)}</span>}
           </div>
-          {heading?.headerChildren}
           <div className="d-flex flex-btns gap-3">
             {headerActions && headerActions?.showExport && (
               <SolidButton className="btn-outline-primary" onClick={handleExport}>
@@ -106,7 +82,6 @@ const CardWrapper: FC<CardWrapperProps> = ({
             )}
             {showAddNew && (
               <SolidButton
-                // className="btn-outline-primary"
                 color="primary"
                 onClick={() =>
                   showAddNew?.redirectUrl
@@ -119,40 +94,12 @@ const CardWrapper: FC<CardWrapperProps> = ({
                 {t(showAddNew?.text ? showAddNew?.text : 'create_new')}
               </SolidButton>
             )}
-            {createChannelBtn && (
-              <button
-                type="button"
-                onClick={handleCreateChannelClick}
-                className=" btn-outline-primary  btn-solid btn btn-  "
-              >
-                <SvgIcon className="editor-svg-hw" iconId="plus-icon" />
-                Add Channel
-              </button>
-            )}
-            <CreateChannel createChannelModal={createChannelModal} setCreateChannelModal={setCreateChannelModal} />
-            {addMember && (
-              <div className="channel-actions d-flex gap-2">
-                <SvgIcon iconId="user-add" className="common-svg-hw" onClick={() => setAddMembersModal(true)} />
-              </div>
-            )}
+            {heading?.headerChildren}
           </div>
         </CardHeader>
       )}
       {children && <CardBody {...bodyProps}>{children}</CardBody>}
       {footer && <CardFooter {...footerProps}>{footer.content}</CardFooter>}
-      <SimpleModal
-        className="custom-channel profile-setting add-members"
-        isOpen={addMembersModal}
-        onClose={() => setAddMembersModal(false)}
-        title={`Add Members to Channel (${heading?.title})`}
-      >
-        <AddChannelMember
-          setAddMembersModal={setAddMembersModal}
-          addMembersToChannelMutate={addMembersToChannelMutate}
-          isAddingMembers={isAddingMembers}
-          channelId={channelId}
-        />
-      </SimpleModal>
     </Card>
   )
 }

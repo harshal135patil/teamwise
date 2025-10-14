@@ -91,15 +91,12 @@ const UploadAttachments: FC<UploadAttachmentsProps> = ({ onFilesSelected, disabl
   }
 
   return (
-    <div className="file-upload-dropdown-container" style={{ position: 'relative' }}>
+    <div className="file-upload-dropdown-container position-relative">
       <button
         type="button"
         disabled={disabled}
         onClick={handlePlusIconClick}
-        className="file-upload-button"
-        style={{
-          cursor: disabled ? 'not-allowed' : 'pointer',
-        }}
+        className={`file-upload-button ${disabled ? 'not-allowed' : 'pointer'}`}
       >
         <SvgIcon className="editor-svg-hw" iconId="plus-icon" />
       </button>
@@ -108,7 +105,7 @@ const UploadAttachments: FC<UploadAttachmentsProps> = ({ onFilesSelected, disabl
         ref={fileInputRef}
         type="file"
         multiple
-        style={{ display: 'none' }}
+        className='d-none'
         onChange={handleFileSelect}
         accept={getAcceptAttribute()}
       />

@@ -10,6 +10,7 @@ import { FindTeamResponse, Team } from '../../../../types'
 import { getInitials, getStorage } from '../../../../utils'
 import { toaster } from '../../../../utils/custom-functions'
 import { useDebounce } from '../../../../utils/hooks'
+import { keepPreviousData } from '@tanstack/react-query'
 
 const DiscoverTeamForm = () => {
   const dispatch = useAppDispatch()
@@ -27,7 +28,7 @@ const DiscoverTeamForm = () => {
   const { mutate: joinTeam } = mutations.useJoinTeam()
   const { data: findTeam, refetch } = queries.useGetFindTeam(
     { term: debouncedSearchTerm, email: checkEmail },
-    { enabled: !!debouncedSearchTerm && !!checkEmail, keepPreviousData: true },
+    { enabled: !!debouncedSearchTerm && !!checkEmail, placeholderData: keepPreviousData },
   )
 
   const getButtonProps = (status: string) => ({
@@ -42,12 +43,12 @@ const DiscoverTeamForm = () => {
   const handleJoinTeam = (teamId: number, status: string) => {
     if (status === UserTeamStatus.Requested) return
     if (status === UserTeamStatus.Joined) return dispatch(setScreen('welcome'))
-    setLoadingTeamId(teamId) 
+    setLoadingTeamId(teamId)
 
     joinTeam(
       { email: checkEmail, team_id: teamId },
       {
-        onSuccess: async (res: any) => {
+        onSuccess: async (res) => {
           if (showProfileScreen || res.isProfileUpdated) {
             dispatch(setScreen('welcome'))
           } else {
@@ -84,7 +85,6 @@ const DiscoverTeamForm = () => {
         />
       </div>
 
-      {/* Search results */}
       {debouncedSearchTerm && findTeamData?.teams?.length === 0 ? (
         <div className="loading margin-b-30">
           <SvgIcon iconId="No-data-found" className="not-found-hw" />

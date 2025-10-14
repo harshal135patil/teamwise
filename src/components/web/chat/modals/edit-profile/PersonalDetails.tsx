@@ -9,6 +9,7 @@ import { SvgIcon } from '../../../../../shared/icons'
 import { Image } from '../../../../../shared/image'
 import { PersonalDetailsProps } from '../../../../../types'
 import { nameSchema, phoneSchema, yupObject } from '../../../../../utils/validation-schemas'
+import { useCountry } from '../../../../../utils/hooks/useCountry'
 
 const PersonalDetails: FC<PersonalDetailsProps> = ({
   user,
@@ -20,12 +21,11 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
   isPending,
 }) => {
   const { t } = useTranslation()
+  const { getCountryNameByCode } = useCountry()
+  const countryName = getCountryNameByCode(user.country_code || '') 
 
   return (
     <div className="profile-section">
-      {/* <div className="section-header d-flex align-items-center justify-content-between">
-                <h6 className="mb-0">Personal details</h6>
-            </div> */}
       <Formik
         initialValues={{
           first_name: user?.name?.split(' ')[0] || '',
@@ -33,6 +33,7 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
           phone: user?.phone || '',
           country_code: user?.country_code || '',
           email: user?.email || '',
+          country: countryName,
         }}
         validationSchema={yupObject({
           first_name: nameSchema(t('first_name')),
@@ -42,7 +43,6 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
         enableReinitialize
         onSubmit={onSubmit}
         validateOnBlur={false}
-        validateOnChange={false}
       >
         {({ values, errors, touched, submitForm }) => (
           <Form>
@@ -57,13 +57,7 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                     </div>
                   )}
                 </div>
-                <Input
-                  type="file"
-                  id="avatar-upload"
-                  accept="image/*"
-                  onChange={onAvatarChange}
-                  style={{ display: 'none' }}
-                />
+                <Input type="file" id="avatar-upload" accept="image/*" className="d-none" onChange={onAvatarChange} />
                 <label htmlFor="avatar-upload" className="avatar-upload-btn">
                   <SvgIcon iconId="camera" className="common-svg-hw" />
                 </label>
@@ -106,7 +100,7 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                     </FormGroup>
                   </Col>
                   <Col md={6} className="profile-phone">
-                    <PhoneInput xxlClass2={4} user={user} codeName="country_code" name="phone" label={t('phone')} />
+                    <PhoneInput xxlClass2={4} codeName="country_code" name="phone" label={t('phone')} />
                   </Col>
                   <Col md={6}>
                     <div className="account-section no-margin">
@@ -120,18 +114,8 @@ const PersonalDetails: FC<PersonalDetailsProps> = ({
                     </div>
                   </Col>
                 </Row>
-                {/* <Row className='g-3'>
-                </Row> */}
               </div>
             </div>
-            {/* <div className="account-section">
-              <div className="account-info">
-                <div>
-                  <small className="text-muted">Logged in as -</small>
-                  <p className="mb-1">{user?.email}</p>
-                </div>
-              </div>
-            </div> */}
             <div className="preferences-btn-box">
               <SolidButton
                 loading={isPending}

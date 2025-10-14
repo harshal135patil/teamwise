@@ -82,7 +82,7 @@ const DoNotDisturbModal = ({ isOpen, toggle, toggleModal }: DoNotDisturbModalPro
               id={option.value}
               value={option.value}
               checked={selectedDuration === option.value}
-              onChange={(e) => setSelectedDuration(e.target.value as any)}
+              onChange={(e) => setSelectedDuration(e.target.value as '1h' | '8h' | '1w' | 'forever')}
             />
             <label className="form-check-label" htmlFor={option.value}>
               {option.label}

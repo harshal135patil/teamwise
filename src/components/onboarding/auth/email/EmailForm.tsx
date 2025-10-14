@@ -1,4 +1,6 @@
 import { Form, Formik } from 'formik'
+import { useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { post } from '../../../../api'
 import { STORAGE_KEYS, URL_KEYS } from '../../../../constants'
 import { SolidButton } from '../../../../shared/button'
@@ -11,8 +13,6 @@ import { EmailCheckResponse, EmailFormValues } from '../../../../types'
 import { clearStorageExcept, getStorage } from '../../../../utils'
 import { toaster } from '../../../../utils/custom-functions'
 import { emailSchema } from '../../../../utils/validation-schemas'
-import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
 
 const EmailForm = () => {
   const dispatch = useAppDispatch()
@@ -59,7 +59,6 @@ const EmailForm = () => {
       validationSchema={emailSchema}
       onSubmit={handleEmailCheck}
       validateOnBlur={false}
-      validateOnChange={false}
     >
       {() => (
         <Form className="login-form" autoComplete="off">

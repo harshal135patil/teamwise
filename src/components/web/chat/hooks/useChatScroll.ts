@@ -59,14 +59,18 @@ const useChatScroll = (
     }
 
     const attemptScroll = () => {
+      if (!containerRef.current) return false
+      
       const messageElement = containerRef.current.querySelector(`[data-message-id="${messageId}"]`)
 
-      if (messageElement) {
+      if (messageElement && messageElement instanceof HTMLElement) {
         const scrollPosition = messageElement.offsetTop - 100
-        containerRef.current.scrollTo({
-          top: scrollPosition,
-          behavior: 'smooth',
-        })
+        if (containerRef.current) {
+          containerRef.current.scrollTo({
+            top: scrollPosition,
+            behavior: 'smooth',
+          })
+        }
         const chatContent = messageElement.querySelector('.chat-messages')
         if (chatContent) {
           chatContent.classList.add('highlight-message')
@@ -74,7 +78,7 @@ const useChatScroll = (
             chatContent.classList.remove('highlight-message')
           }, 2000)
         }
-        return true // Success
+        return true 
       }
       return false // Message not found
     }
@@ -92,21 +96,16 @@ const useChatScroll = (
 
   const globalRedirectToMessage = useCallback(
     (messageId: string, targetChat?: ChatItem) => {
-      // If targetChat is provided and different from current chat, switch to that chat first
       if (targetChat && (!selectedChat || selectedChat.id !== targetChat.id || selectedChat.type !== targetChat.type)) {
         dispatch(selectChat(targetChat))
-        // Add delay to allow chat to load before setting target message
         setTimeout(() => {
           dispatch(setTargetMessageId(messageId))
-          // Clear the target message ID after a delay to prevent re-triggering
           setTimeout(() => {
             dispatch(clearTargetMessageId())
           }, 3000)
         }, 500)
       } else {
-        // Same chat, set target message immediately
         dispatch(setTargetMessageId(messageId))
-        // Clear the target message ID after a delay to prevent re-triggering
         setTimeout(() => {
           dispatch(clearTargetMessageId())
         }, 3000)
@@ -161,10 +160,8 @@ const useChatScroll = (
     setShouldAutoScroll(nearBottom)
     saveScrollPosition()
 
-    // Update scroll height reference
     previousScrollHeight.current = container.scrollHeight
 
-    // Detect when user is near top for loading older messages
     if (nearTop && !isLoadingOlderMessages.current) {
       isLoadingOlderMessages.current = true
     }
@@ -205,7 +202,6 @@ const useChatScroll = (
         scrollToBottom()
       })
     } else if (hasNewMessages && isLoadingOlderMessages.current) {
-      // Older messages loaded, maintain position
       requestAnimationFrame(() => {
         maintainScrollPosition()
       })
@@ -239,8 +235,8 @@ const useChatScroll = (
     restoreScrollPosition,
     scrollToMessage,
     maintainScrollPosition,
-    prepareForOlderMessages, // New method to prepare for loading older messages
-    globalRedirectToMessage, // Global redirect function for message navigation
+    prepareForOlderMessages,
+    globalRedirectToMessage,
   }
 }
 

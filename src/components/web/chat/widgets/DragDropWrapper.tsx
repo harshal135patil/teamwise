@@ -192,50 +192,12 @@ const DragDropWrapper: FC<DragDropWrapperProps> = ({ onFilesSelected }) => {
     <>
       {/* Drag overlay */}
       {isDragOver && (
-        <div
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: 'rgba(0, 0, 0, 0.7)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 9999,
-            borderRadius: '8px',
-            pointerEvents: 'none',
-          }}
-        >
-          <div
-            style={{
-              textAlign: 'center',
-              color: 'white',
-              padding: '2rem',
-              pointerEvents: 'auto',
-            }}
-          >
-            <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>📁</div>
+        <div className='file-upload-box'>
+          <div className='text-center text-white'>
+            <div className='file-icon'>📁</div>
             <div>
-              <h3
-                style={{
-                  margin: '0 0 0.5rem 0',
-                  fontSize: '1.5rem',
-                  fontWeight: 600,
-                }}
-              >
-                Drop files here to upload
-              </h3>
-              <p
-                style={{
-                  margin: 0,
-                  fontSize: '1rem',
-                  opacity: 0.8,
-                }}
-              >
-                Files will be sent to {selectedChat?.name}
-              </p>
+              <h3>Drop files here to upload</h3>
+              <p>Files will be sent to {selectedChat?.name}</p>
             </div>
           </div>
         </div>

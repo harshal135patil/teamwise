@@ -72,9 +72,6 @@ export const ActionRenderer = <T extends Record<string, any>>({
       <SvgIcon className="common-svg-hw" iconId="show-eye" />
     </SolidButton>
   ) : (
-    //     <Link className={buttonClasses} to={action.getNavigateUrl(row)}>
-    //   {label}
-    // </Link>
     <div
       className={buttonClasses}
       onClick={() =>

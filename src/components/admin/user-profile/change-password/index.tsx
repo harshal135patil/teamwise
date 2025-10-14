@@ -35,7 +35,7 @@ const ChangePassword = () => {
         old_password: values?.old_password,
       },
       {
-        onSuccess: (response: any) => {
+        onSuccess: (response) => {
           resetForm()
           const message = response?.message || t('password_updated_successfully')
           toaster('success', message)
@@ -65,8 +65,7 @@ const ChangePassword = () => {
                 }}
                 validationSchema={updatePasswordSchema}
                 onSubmit={handleSubmit}
-                validateOnBlur={false}
-                validateOnChange={false}
+                validateOnBlur={true}
               >
                 {() => (
                   <Form className="login-form">

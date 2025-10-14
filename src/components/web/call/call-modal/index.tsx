@@ -1,20 +1,14 @@
-import { useCallback, useEffect, useRef, useState, FC } from 'react'
+import { FC, useCallback, useEffect, useRef, useState } from 'react'
+import { useDispatch } from 'react-redux'
 import { Button, Modal, ModalBody } from 'reactstrap'
 import { CHAT_CONSTANTS, ChatType } from '../../../../constants'
+import { NotificationService } from '../../../../services/notification.service'
 import { CallParticipant, CallState, webrtcService } from '../../../../services/webrtc.service'
 import { SvgIcon } from '../../../../shared/icons'
 import { useAppSelector } from '../../../../store/hooks'
-import CallControls from './CallControls'
-import { useDispatch } from 'react-redux'
 import { setCallParticipants, setCurrentCallStatus } from '../../../../store/slices/chatSlice'
-
-interface CallModalProps {
-  isOpen: boolean
-  onClose: () => void
-  isMinimized: boolean
-  onMinimize: () => void
-  onMaximize: () => void
-}
+import { CallModalProps } from '../../../../types'
+import CallControls from './CallControls'
 
 const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimize, onMaximize }) => {
   const [callState, setCallState] = useState<CallState>(webrtcService.getCallState())
@@ -28,6 +22,7 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
   const remoteAudiosRef = useRef<Map<string, HTMLAudioElement>>(new Map())
   const autoOpenedScreenShareRef = useRef(false)
   const dispatch = useDispatch()
+
   const attachLocalStream = useCallback(() => {
     const video = localVideoRef.current
     if (!video) return
@@ -40,6 +35,7 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
     } else {
       video.srcObject = null
     }
+    video.play().catch((error) => console.warn('Local video play error:', error))
   }, [
     callState.isScreenSharing,
     callState.screenShareStream,
@@ -48,7 +44,6 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
     callState.isVideoEnabled,
   ])
 
-  // Helper function to attach remote video streams
   const attachRemoteVideos = useCallback(() => {
     if (callState.callType === 'video') {
       participants.forEach((participant, userId) => {
@@ -86,6 +81,7 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
     return () => {
       unsubscribeState()
       unsubscribeParticipants()
+      NotificationService.stopCallSound()
     }
   }, [])
 
@@ -227,36 +223,41 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
     const isAnyoneScreenSharing =
       callState.isScreenSharing ||
       Array.from(participants.values()).some(
-        (participant) => participant.isScreenSharing && participant.userId !== user?.id
-      );
+        (participant) => participant.isScreenSharing && participant.userId !== user?.id,
+      )
     if (isAnyoneScreenSharing && !autoOpenedScreenShareRef.current) {
-      setIsMaximized(true);
-      autoOpenedScreenShareRef.current = true;
+      setIsMaximized(true)
+      autoOpenedScreenShareRef.current = true
     } else if (!isAnyoneScreenSharing) {
       autoOpenedScreenShareRef.current = false
-      setIsMaximized(false);
+      setIsMaximized(false)
     }
   }, [callState.isScreenSharing, callState.screenShareStream, participants, user?.id])
 
   const getCallStatusText = () => {
     switch (callState.callStatus) {
       case 'calling':
-        dispatch(setCurrentCallStatus('calling'))
         return 'Calling...'
       case 'ringing':
-        dispatch(setCurrentCallStatus('incoming'))
         return 'Incoming call'
       case 'connected':
-        dispatch(setCurrentCallStatus('Running'))
         return callDuration
       default:
-        dispatch(setCurrentCallStatus(''))
         return ''
     }
   }
 
+  useEffect(() => {
+    dispatch(setCurrentCallStatus(callState.callStatus))
+  }, [callState.callStatus])
+
   const getCallerName = () => {
-    if (callState.chatType === ChatType.DM && !callState.isInitiator && callState.callStatus === 'connected' && user?.id) {
+    if (
+      callState.chatType === ChatType.DM &&
+      !callState.isInitiator &&
+      callState.callStatus === 'connected' &&
+      user?.id
+    ) {
       const caller = Array.from(participants.values()).find((participant) => participant.userId !== user.id)
       return caller?.name || 'Caller'
     }
@@ -311,172 +312,178 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
   }
 
   return (
-    <>
-      <Modal
-        isOpen={isOpen}
-        toggle={() => { }}
-        size="sm"
-        centered
-        backdrop="static"
-        keyboard={false}
-        className={`call-modal ${isMaximized ? 'maximize-screen' : ''}`}
-      >
-        <ModalBody className="p-0">
-          <div className="call-container">
-            {/* Call Header */}
-            <div className="call-header">
-              <div className="name-aligns">
-                {/* <h5>{getCallerName()}</h5> */}
-                <span className="call-duration">{getCallStatusText()}</span>
-              </div>
-              <div className="call-actions">
-                {isMaximized ? (
-                  <Button
-                    color="link"
-                    size="sm"
-                    onClick={handleRestoreScreen}
-                    className="expand-btn btn-button-glass"
-                    title="Restore"
-                  >
-                    <SvgIcon iconId="minimize" />
-                  </Button>
-                ) : (
-                  <>
+    <Modal
+      isOpen={isOpen}
+      toggle={() => {}}
+      size="sm"
+      centered
+      backdrop="static"
+      keyboard={false}
+      className={`call-modal ${isMaximized ? 'maximize-screen' : ''}`}
+    >
+      <ModalBody className="p-0">
+        <div className="call-container">
+          {/* Call Header */}
+          <div className="call-header">
+            <div className="name-aligns">
+              <span className="call-duration">{getCallStatusText()}</span>
+            </div>
+            <div className="call-actions">
+              {callState.callType === 'video' && (
+                <>
+                  {isMaximized ? (
                     <Button
                       color="link"
                       size="sm"
-                      onClick={handleMaximizeScreen}
+                      onClick={handleRestoreScreen}
                       className="expand-btn btn-button-glass"
-                      title="Maximize"
-                    >
-                      <SvgIcon iconId="expand" />
-                    </Button>
-                    <Button
-                      color="link"
-                      size="sm"
-                      onClick={onMinimize}
-                      className="minimize-btn btn-button-glass"
-                      title="Minimize"
+                      title="Restore"
                     >
                       <SvgIcon iconId="minimize" />
                     </Button>
-                  </>
-                )}
-              </div>
+                  ) : (
+                    <>
+                      <Button
+                        color="link"
+                        size="sm"
+                        onClick={handleMaximizeScreen}
+                        className="expand-btn btn-button-glass"
+                        title="Maximize"
+                      >
+                        <SvgIcon iconId="expand" />
+                      </Button>
+                      <Button
+                        color="link"
+                        size="sm"
+                        onClick={onMinimize}
+                        className="minimize-btn btn-button-glass"
+                        title="Minimize"
+                      >
+                        <SvgIcon iconId="minimize" />
+                      </Button>
+                    </>
+                  )}
+                </>
+              )}
             </div>
+          </div>
 
-            <div className="video-area">
-              {callState.callType === 'video' ? (
-                <div className="video-grid custom-scrollbar">
-                  <div className="video-container local-video">
-                    {callState.isScreenSharing && callState.screenShareStream ? (
+          <div className="video-area">
+            {callState.callType === 'video' ? (
+              <div
+                className={`video-grid custom-scrollbar ${
+                  callState.isVideoEnabled || remoteParticipants.some((p) => p.isVideoEnabled) ? 'any-video-on' : ''
+                }`}
+              >
+                <div className="video-container local-video">
+                  {callState.isScreenSharing && callState.screenShareStream ? (
+                    <video
+                      ref={localVideoRef}
+                      autoPlay
+                      muted
+                      playsInline
+                      className={`video-element cursor-pointer ${callState.isScreenSharing ? 'screen-shared' : ''}`}
+                    />
+                  ) : callState.localStream && callState.localStream.getVideoTracks().length > 0 ? (
+                    <video
+                      ref={localVideoRef}
+                      autoPlay
+                      muted
+                      playsInline
+                      className={`video-element${!callState.isVideoEnabled ? ' video-disabled' : ''}`}
+                      style={{ cursor: callState.isVideoEnabled ? 'pointer' : 'default' }}
+                    />
+                  ) : null}
+                  {!callState.isVideoEnabled && !callState.isScreenSharing && (
+                    <div className="video-placeholder">
+                      <div className="avatar-placeholder">{user?.name?.charAt(0)}</div>
+                      {!callState.isAudioEnabled && <SvgIcon iconId="mic-off" className="muted-indicator" />}
+                      {callState.callType === 'video' && !callState.isVideoEnabled && !callState.isScreenSharing && (
+                        <SvgIcon iconId="video-off" className="video-off-indicator" />
+                      )}
+                    </div>
+                  )}
+                  <div className="video-overlay" style={{ display: 'block' }}>
+                    <span className="participant-name">You {callState.isScreenSharing ? '(Screen Sharing)' : ''}</span>
+                  </div>
+                </div>
+
+                {remoteParticipants.map((participant) => (
+                  <div key={participant.userId} className="video-container remote-video">
+                    {participant.stream && participant.stream.getVideoTracks().length > 0 ? (
                       <video
-                        ref={localVideoRef}
+                        ref={(el) => {
+                          if (el) {
+                            remoteVideosRef.current.set(participant.userId, el)
+                          }
+                        }}
                         autoPlay
-                        muted
                         playsInline
-                        className="video-element"
-                        style={{ cursor: 'pointer' }}
-                      />
-                    ) : callState.localStream && callState.localStream.getVideoTracks().length > 0 ? (
-                      <video
-                        ref={localVideoRef}
-                        autoPlay
-                        muted
-                        playsInline
-                        className={`video-element ${!callState.isVideoEnabled ? 'video-disabled' : ''}`}
-                        style={{ cursor: callState.isVideoEnabled ? 'pointer' : 'default' }}
+                        className={`video-element${!participant.isVideoEnabled ? ' video-disabled' : ''} ${participant.isScreenSharing ? 'screen-shared' : ''}`}
+                        style={{ cursor: participant.isVideoEnabled ? 'pointer' : 'default' }}
                       />
                     ) : null}
-                    {!callState.isVideoEnabled && !callState.isScreenSharing && (
+                    {(!participant.isVideoEnabled || !participant.stream?.getVideoTracks().length) && (
                       <div className="video-placeholder">
-                        <div className="avatar-placeholder">{user?.name?.charAt(0)}</div>
-                        {!callState.isAudioEnabled && <SvgIcon iconId="mic-off" className="muted-indicator" />}
-                        {callState.callType === 'video' && !callState.isVideoEnabled && !callState.isScreenSharing && (
+                        <div className="avatar-placeholder">{participant.name.charAt(0)}</div>
+                        {!participant.isAudioEnabled && <SvgIcon iconId="mic-off" className="muted-indicator" />}
+                        {callState.callType === 'video' && !participant.isVideoEnabled && (
                           <SvgIcon iconId="video-off" className="video-off-indicator" />
                         )}
                       </div>
                     )}
-                    <div className="video-overlay">
-                      <span className="participant-name">You {callState.isScreenSharing ? 'Screen Sharing' : ''}</span>
+                    <div className="video-overlay" style={{ display: 'block' }}>
+                      <span className="participant-name">
+                        {participant.name} {participant.isScreenSharing ? '(Screen Sharing)' : ''}
+                        {!callState.isAudioEnabled && (callState.isVideoEnabled || callState.isScreenSharing) && (
+                          <SvgIcon iconId="mic-off" className="muted-indicator" />
+                        )}
+                      </span>
                     </div>
                   </div>
-
+                ))}
+              </div>
+            ) : (
+              /* Audio Call UI */
+              <div className="audio-call-ui">
+                <div className="audio-participants custom-scrollbar-side-panel">
+                  <div className="participant-avatar local">
+                    <div className="avatar-circle">{user?.name?.charAt(0)}</div>
+                    <span className="participant-name">You</span>
+                    {!callState.isAudioEnabled && <SvgIcon iconId="mic-off" className="muted-indicator" />}
+                  </div>
                   {remoteParticipants.map((participant) => (
-                    <div key={participant.userId} className="video-container remote-video">
-                      {participant.stream && participant.stream.getVideoTracks().length > 0 ? (
-                        <video
-                          ref={(el) => {
-                            if (el) {
-                              remoteVideosRef.current.set(participant.userId, el)
-                            }
-                          }}
-                          autoPlay
-                          playsInline
-                          className={`video-element ${!participant.isVideoEnabled ? ' video-disabled' : ''}`}
-                          style={{ cursor: participant.isVideoEnabled ? 'pointer' : 'default' }}
-                        />
-                      ) : null}
-                      {(!participant.isVideoEnabled || !participant.stream?.getVideoTracks().length) && (
-                        <div className="video-placeholder">
-                          <div className="avatar-placeholder">{participant.name.charAt(0)}</div>
-                          {!participant.isAudioEnabled && <SvgIcon iconId="mic-off" className="muted-indicator" />}
-                          {callState.callType === 'video' && !participant.isVideoEnabled && (
-                            <SvgIcon iconId="video-off" className="video-off-indicator" />
-                          )}
-                        </div>
-                      )}
-                      <div className="video-overlay">
-                        <span className="participant-name">
-                          {participant.name} {participant.isScreenSharing ? '(Screen Sharing)' : ''}
-                        </span>
+                    <div key={participant.userId} className="participant-avatar remote">
+                      <div className="avatar-circle">
+                        {participant.avatar ? (
+                          <img src={participant.avatar} alt={participant.name} />
+                        ) : (
+                          participant.name.charAt(0)
+                        )}
                       </div>
+                      <span className="participant-name">{participant.name}</span>
+                      <audio
+                        ref={(el) => {
+                          if (el) {
+                            remoteAudiosRef.current.set(participant.userId, el)
+                          }
+                        }}
+                        autoPlay
+                        playsInline
+                        style={{ display: 'none' }}
+                      />
+                      {!participant.isAudioEnabled && <SvgIcon iconId="mic-off" className="muted-indicator" />}
                     </div>
                   ))}
                 </div>
-              ) : (
-                /* Audio Call UI */
-                <div className="audio-call-ui">
-                  <div className="audio-participants custom-scrollbar-side-panel">
-                    <div className="participant-avatar local">
-                      <div className="avatar-circle">{user?.name?.charAt(0)}</div>
-                      <span className="participant-name">You</span>
-                      {!callState.isAudioEnabled && <SvgIcon iconId="mic-off" className="muted-indicator" />}
-                    </div>
-                    {remoteParticipants.map((participant) => (
-                      <div key={participant.userId} className="participant-avatar remote">
-                        <div className="avatar-circle">
-                          {participant.avatar ? (
-                            <img src={participant.avatar} alt={participant.name} />
-                          ) : (
-                            participant.name.charAt(0)
-                          )}
-                        </div>
-                        <span className="participant-name">{participant.name}</span>
-                        <audio
-                          ref={(el) => {
-                            if (el) {
-                              remoteAudiosRef.current.set(participant.userId, el)
-                            }
-                          }}
-                          autoPlay
-                          playsInline
-                          style={{ display: 'none' }}
-                        />
-                        {!participant.isAudioEnabled && <SvgIcon iconId="mic-off" className="muted-indicator" />}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Call Controls */}
-            <CallControls callState={callState} onClose={onClose} />
+              </div>
+            )}
           </div>
-        </ModalBody>
-      </Modal>
-    </>
+
+          <CallControls callState={callState} onClose={onClose} />
+        </div>
+      </ModalBody>
+    </Modal>
   )
 }
 

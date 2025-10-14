@@ -10,7 +10,6 @@ const UserProfileContainer = () => {
         <Profile />
         <UpdateTeam />
         <ChangePassword />
-        {/* <UserTeams /> */}
       </Row>
     </Container>
   )

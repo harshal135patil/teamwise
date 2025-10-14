@@ -44,7 +44,7 @@ const SocketProvider = ({ children }: SocketProviderProps) => {
           if (socket.connected) {
             socket.emit(SOCKET.Emitters.Request_Status_Update)
           }
-        }, CHAT_CONSTANTS.USER_STATUS_HEARTBEAT) // Every 5 minutes
+        }, CHAT_CONSTANTS.USER_STATUS_HEARTBEAT) 
       }
 
       if (userTeamData?.team_id) {

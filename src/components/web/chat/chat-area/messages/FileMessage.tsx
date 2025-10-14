@@ -1,20 +1,22 @@
 import { format } from 'date-fns'
 import { FC, MouseEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { SvgIcon } from '../../../../../shared/icons'
 import { MessageTypeProps } from '../../../../../types/common'
 import { downloadFile, formatFileSize, getFileIcon, getMetadata } from '../../../utils/custom-functions'
-import { SvgIcon } from '../../../../../shared/icons'
 import MessageReactions from '../message-reactions'
 
 const FileMessage: FC<MessageTypeProps> = (props) => {
   const { message, hideIcon, findMessageById } = props
-  let fileName = message.file_name || message.content || 'Download file'
+  const { t } = useTranslation()
+  let fileName:any = message?.file_name || message?.content || 'Download file'
 
   if (message.metadata) {
     try {
       const metadataObj = getMetadata(message)
-      if (metadataObj.original_filename) {
-        fileName = metadataObj.original_filename
-      } else if (metadataObj.forwarded && metadataObj.original_filename) {
+      if (metadataObj && metadataObj.original_filename) {
+        fileName = metadataObj?.original_filename
+      } else if (metadataObj && metadataObj.forwarded && metadataObj.original_filename) {
         fileName = metadataObj.original_filename
       }
     } catch (error) {
@@ -22,22 +24,18 @@ const FileMessage: FC<MessageTypeProps> = (props) => {
     }
   }
 
-  const fileIcon = getFileIcon(message.file_type, fileName)
+  const fileIcon = message.file_type ? getFileIcon(message.file_type, fileName) : null
   const fileSize = message.file_size ? formatFileSize(message.file_size) : ''
 
   const handleFileClick = async (e: MouseEvent) => {
     e.preventDefault()
-    await downloadFile(message.file_url, fileName, message.file_type)
+    if (message.file_url && message.file_type) await downloadFile(message.file_url, fileName, message.file_type)
   }
 
   return (
     <div className="file-aligns">
       <div className="file-message-container">
-        <div
-          className={`file-attachment ${message.file_url ? 'pointer' : 'default'}`}
-          onClick={handleFileClick}
-        // style={{ cursor: message.file_url ? 'pointer' : 'default' }}
-        >
+        <div className={`file-attachment ${message.file_url ? 'pointer' : 'default'}`} onClick={handleFileClick}>
           <div className="file-icon-container">
             <span className="file-icon-emoji">{fileIcon}</span>
           </div>
@@ -47,7 +45,7 @@ const FileMessage: FC<MessageTypeProps> = (props) => {
               <span className="file-name-text">{fileName}</span>
             </div>
             {fileSize && <div className="file-size-text">{fileSize}</div>}
-            <div className="file-download-hint">Click to download</div>
+            <div className="file-download-hint">{t('click_to_download')}</div>
           </div>
 
           <div className="download-indicator">
@@ -68,25 +66,25 @@ const FileMessage: FC<MessageTypeProps> = (props) => {
           </div>
         </div>
       </div>
-      {
-        !hideIcon && (
-          <>
-            <div className="chat-pinned-box">
-              {message?.isPinned && (
-                <div className="chat-content-pinned">
-                  <SvgIcon iconId="pin-1" className="common-svg-hw-btn" />
-                </div>
-              )}
-              {message?.isFavorite && (
-                <SvgIcon className={`common-svg-hw-btn ${message?.isFavorite ? 'star-svg' : ''}`} iconId="star" />
-              )}
-              <span className='visible-chat-time'>{message?.created_at && format(new Date(message.created_at), 'hh:mm a')}</span>
-            </div>
-            {message?.reactions?.length > 0 && <MessageReactions message={message} findMessageById={findMessageById} />}
-          </>
-        )
-      }
-    </div >
+      {!hideIcon && (
+        <>
+          <div className="chat-pinned-box">
+            {message?.isPinned && (
+              <div className="chat-content-pinned">
+                <SvgIcon iconId="pin-1" className="common-svg-hw-btn" />
+              </div>
+            )}
+            {message?.isFavorite && (
+              <SvgIcon className={`common-svg-hw-btn ${message?.isFavorite ? 'star-svg' : ''}`} iconId="star" />
+            )}
+            <span className="visible-chat-time">
+              {message?.created_at && format(new Date(message.created_at), 'hh:mm a')}
+            </span>
+          </div>
+          {message?.reactions?.length > 0 && <MessageReactions message={message} findMessageById={findMessageById} />}
+        </>
+      )}
+    </div>
   )
 }
 

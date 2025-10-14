@@ -4,10 +4,11 @@ import { mutations, queries } from '../../../api'
 import { Avatar } from '../../../shared/image'
 import { ConfirmModal } from '../../../shared/modal'
 import CommonTable from '../../../shared/table'
-import { Action, Channel, Column, COLUMN_TYPE, SingleCustomField, TableConfig } from '../../../types'
+import { Action, Channel, Column, SingleCustomField, TableConfig } from '../../../types'
 import { toaster } from '../../../utils/custom-functions'
 import TableWrapper from '../../../utils/hoc/TableWrapper'
 import { useTableManager } from '../../../utils/hooks'
+import { ColumnType } from '../../../constants'
 
 const ChannelTable = () => {
   const { pagination, search, params, sort } = useTableManager()
@@ -15,7 +16,6 @@ const ChannelTable = () => {
   const { data, refetch, isRefetching, isLoading } = queries.useGetChannelsByTeam({ ...params })
   const { mutate: deleteChannel } = mutations.useDeleteChannel()
   const [tableKey, setTableKey] = useState(0)
-  // Simplified confirmation state
   const [confirmModal, setConfirmModal] = useState({
     isOpen: false,
     isLoading: false,
@@ -96,7 +96,7 @@ const ChannelTable = () => {
       dataField: [
         {
           field: 'created_at',
-          type: COLUMN_TYPE.Date,
+          type: ColumnType.Date,
         },
       ],
     },
@@ -112,10 +112,7 @@ const ChannelTable = () => {
     'delete',
   ]
 
-  const handleActionPerform = async ({
-    actionToPerform,
-    data,
-  }: {
+  const handleActionPerform = async ({ actionToPerform, data }: {
     actionToPerform: string
     data: (Channel & { action: string; user_id?: string }) | { action: string; user_id?: string }
   }) => {
@@ -136,7 +133,7 @@ const ChannelTable = () => {
                 onSuccess: () => {
                   toaster('success', t('channel_deleted_successfully'))
                   hideConfirmModal()
-                  setTableKey(prev => prev + 1)
+                  setTableKey((prev) => prev + 1)
                   refetch()
                 },
                 onError: () => {
@@ -149,10 +146,6 @@ const ChannelTable = () => {
         })
         return
       }
-
-      // if (actionToPerform === 'view') {
-      //   return <ChannelMember data={data} />
-      // }
     } catch (error) {
       throw error
     }
@@ -169,7 +162,7 @@ const ChannelTable = () => {
         onConfirm: () => {
           setConfirmModal((prev) => ({ ...prev, isLoading: true }))
           deleteChannel(
-            { ids: selectedChannels.map(user => user.id) },
+            { ids: selectedChannels.map((user) => user.id) },
             {
               onSuccess: () => {
                 toaster('success', t('channel_deleted_successfully', { count: selectedChannels.length }))
@@ -181,7 +174,7 @@ const ChannelTable = () => {
                 toaster('error', t('failed_to_delete_channel'))
                 setConfirmModal((prev) => ({ ...prev, isLoading: false }))
               },
-            }
+            },
           )
         },
       })

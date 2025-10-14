@@ -33,13 +33,6 @@ const RepliedMessagePreview = ({
                 <Image
                   src={messagePreview.content}
                   alt={messagePreview.alt}
-                  style={{
-                    width: '40px',
-                    height: '40px',
-                    objectFit: 'cover',
-                    borderRadius: '4px',
-                    marginRight: '8px',
-                  }}
                   onError={(e) => {
                     const target = e.target as HTMLImageElement
                     target.src = `${ImagePath}/user/placeholder.png`
@@ -95,7 +88,7 @@ const RepliedMessagePreview = ({
 
             {/* Fallback for messages without text or media */}
             {!messagePreview.text && !messagePreview.content && !messagePreview.type && (
-              <span className="reply-preview-text" style={{ fontStyle: 'italic', color: '#666' }}>
+              <span className="reply-preview-text">
                 {messagePreview.type === 'text' ? 'Empty message' : `${messagePreview.type} message`}
               </span>
             )}

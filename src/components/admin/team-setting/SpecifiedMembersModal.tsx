@@ -4,18 +4,19 @@ import { FormGroup, InputGroup } from 'reactstrap'
 import { queries } from '../../../api'
 import { SearchableSelectInput } from '../../../shared/form-fields'
 import { SimpleModal } from '../../../shared/modal'
-import { OptionType } from '../../../types'
+import { OptionType, SingleTeam } from '../../../types'
+import { TeamSettingsFormValues } from '../../../types/common'
 import { SpecifiedMembersModalProps } from '../../../types/components/TeamSetting'
 
 const SpecifiedMembersModal = ({ isOpen, toggle, onSave, type }: SpecifiedMembersModalProps) => {
   const { t } = useTranslation()
-  const { values, setFieldValue } = useFormikContext<any>()
+  const { values, setFieldValue } = useFormikContext<TeamSettingsFormValues>()
   const { data, isLoading } = queries.useGetTeamMembersList()
 
   const members = data?.members || []
   const idsField = type === 'public' ? 'allowed_public_channel_creator_ids' : 'allowed_private_channel_creator_ids'
 
-  let selectedIds = values?.[idsField] || []
+  let selectedIds: (string | number)[] = values?.[idsField] || []
   if (typeof selectedIds === 'string') {
     try {
       selectedIds = JSON.parse(selectedIds)
@@ -24,7 +25,7 @@ const SpecifiedMembersModal = ({ isOpen, toggle, onSave, type }: SpecifiedMember
     }
   }
 
-  const memberOptions: OptionType[] = members.map((member: any) => ({
+  const memberOptions: OptionType[] = members.map((member: SingleTeam) => ({
     label: member.name || member.email,
     value: member.id,
   }))
@@ -59,14 +60,14 @@ const SpecifiedMembersModal = ({ isOpen, toggle, onSave, type }: SpecifiedMember
       footerJustify="end"
       actions={[
         {
-          title: 'cancel', // Translation key
+          title: 'cancel',
           color: 'light',
           onClick: toggle,
-          autoClose: false, // Manual close since we have toggle
+          autoClose: false,
           className: 'w-100',
         },
         {
-          title: 'save', // Translation key
+          title: 'save',
           color: 'secondary',
           onClick: handleSubmit,
           className: 'w-100',
@@ -99,7 +100,6 @@ const SpecifiedMembersModal = ({ isOpen, toggle, onSave, type }: SpecifiedMember
         </FormGroup>
       </div>
 
-      {/* Help text */}
       <p className="text-muted small mb-0">
         <i className="fas fa-lightbulb me-1"></i>
         {t('channel_creation_permission_note')}

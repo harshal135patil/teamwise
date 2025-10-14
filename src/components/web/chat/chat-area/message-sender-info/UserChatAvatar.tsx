@@ -22,7 +22,7 @@ const UserChatAvatar: FC<UserChatAvatarProps> = ({ message, customIcon, onMessag
             triggerType="click"
             delay={{ show: 200, hide: 200 }}
             trigger={
-              <span style={{ display: 'inline-block', cursor: 'pointer' }} className="avatar-trigger">
+              <span className="avatar-trigger d-inline-block cursor-pointer">
                 <ChatAvatar data={message?.sender} name={message?.sender} customClass="avtar-md" />
               </span>
             }

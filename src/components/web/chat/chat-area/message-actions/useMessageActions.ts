@@ -3,25 +3,21 @@ import { useTranslation } from 'react-i18next'
 import { mutations } from '../../../../../api'
 import { ChannelRole, ChatType, MessageType } from '../../../../../constants'
 import { useAppSelector } from '../../../../../store/hooks'
+import { MessagePayload } from '../../../../../types'
+import { Message } from '../../../../../types/common'
 import { toaster } from '../../../../../utils/custom-functions'
 import { extractAsHTML, extractFormattedText } from '../../../utils/custom-functions'
-import { Message, } from '../../../../../types/common'
-import { MessagePayload } from '../../../../../types'
 
 export const useMessageActions = (message: Message) => {
   const { t } = useTranslation()
   const { user } = useAppSelector((store) => store.auth)
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { currentUserRole } = useAppSelector((store) => store.channel)
-
-  // local states
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied'>('idle')
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const [forwardModalOpen, setForwardModalOpen] = useState(false)
   const [infoModalOpen, setInfoModalOpen] = useState(false)
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null)
-
-  // mutations
   const { mutate: deleteMutate, isPending } = mutations.useDeleteMessage()
   const { mutate: pinMessage } = mutations.usePinMessage()
   const { mutate: unpinMessage } = mutations.useUnpinMessage()
@@ -34,13 +30,18 @@ export const useMessageActions = (message: Message) => {
   const isMyMessage = message.sender_id === user.id
   const isMe = user.id === message?.sender_id
 
-  /** -------------------
-   *  Permission Handlers
-   *  ------------------- */
   const canEdit = useCallback(() => {
     if (!isMyMessage) return false
     if (
-      [MessageType.File, MessageType.Image, MessageType.System, MessageType.Video, MessageType.Call, MessageType.Audio, MessageType.Reminder].includes(message.message_type)
+      [
+        MessageType.File,
+        MessageType.Image,
+        MessageType.System,
+        MessageType.Video,
+        MessageType.Call,
+        MessageType.Audio,
+        MessageType.Reminder,
+      ].includes(message.message_type)
     )
       return false
     return true
@@ -54,7 +55,16 @@ export const useMessageActions = (message: Message) => {
   }, [message.message_type, isMyMessage, selectedChat.type, currentUserRole])
 
   const canCopy = useCallback(() => {
-    if ([MessageType.File, MessageType.Image, MessageType.Audio, MessageType.Video, MessageType.Sticker, MessageType.Call].includes(message.message_type))
+    if (
+      [
+        MessageType.File,
+        MessageType.Image,
+        MessageType.Audio,
+        MessageType.Video,
+        MessageType.Sticker,
+        MessageType.Call,
+      ].includes(message.message_type)
+    )
       return false
     return true
   }, [message.message_type])
@@ -81,9 +91,6 @@ export const useMessageActions = (message: Message) => {
     [canEdit, canDelete, canCopy, canForward, canReact, canSeeReadBy],
   )
 
-  /** -------------------
-   *  Action Handlers
-   *  ------------------- */
   const handleCopy = async () => {
     try {
       const plainText = extractFormattedText(message.content)
@@ -117,16 +124,12 @@ export const useMessageActions = (message: Message) => {
 
   const handlePinToggle = () => {
     if (!message?.id) return
-    message.isPinned
-      ? unpinMessage({ message_id: message.id })
-      : pinMessage({ message_id: message.id })
+    message.isPinned ? unpinMessage({ message_id: message.id }) : pinMessage({ message_id: message.id })
   }
 
   const handleFavoriteToggle = () => {
     if (!message?.id) return
-    message.isFavorite
-      ? unfavoriteMessage({ message_id: message.id })
-      : favoriteMessage({ message_id: message.id })
+    message.isFavorite ? unfavoriteMessage({ message_id: message.id }) : favoriteMessage({ message_id: message.id })
   }
 
   const handleDelete = () => {
@@ -175,7 +178,6 @@ export const useMessageActions = (message: Message) => {
   }
 
   return {
-   
     permissions,
     copyStatus,
     isPending,

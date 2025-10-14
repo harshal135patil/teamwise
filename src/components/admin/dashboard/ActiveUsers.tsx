@@ -2,13 +2,9 @@ import { useMemo } from 'react'
 import Chart from 'react-apexcharts'
 import { Card, CardBody, CardHeader } from 'reactstrap'
 import { allMonths, getActiveUsersChartOptions } from '../../../data'
-import { DashboardResponse } from '../../../types/common'
+import { DashboardProps } from '../../../types/components/dashboard'
 
-interface ActiveUsersProps {
-  data?: DashboardResponse
-}
-
-const ActiveUsers = ({ data }: ActiveUsersProps) => {
+const ActiveUsers = ({ data }: DashboardProps) => {
   const chartData = useMemo(() => {
     const activeUsersData = data?.data?.charts?.activeUsersGraph || []
     const monthlyData: { [key: string]: number } = {}
@@ -44,7 +40,7 @@ const ActiveUsers = ({ data }: ActiveUsersProps) => {
         </div>
       </CardHeader>
       <CardBody>
-        <div className="chart-right" style={{ width: '100%' }}>
+        <div className="chart-right w-100">
           <div className="activity-wrap">
             <div>
               <Chart options={chartOptions} series={chartOptions.series} type="bar" height={376} />

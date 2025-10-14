@@ -20,9 +20,9 @@ const Files: FC<FilesProps> = () => {
 
   const { data: filesData, isLoading: filesLoading, error: filesError } = queries.useGetAllFiles(chatParams)
 
-  const allFiles = useMemo(() => {
+  const allFiles = useMemo((): FileItem[] => {
     if (!filesData?.files) return []
-    return filesData.files
+    return filesData.files as FileItem[]
   }, [filesData])
 
   const filesByType = useMemo(() => {
@@ -132,7 +132,6 @@ const Files: FC<FilesProps> = () => {
               if (file.type === 'image' || file.type === 'video') {
                 handleMediaClick(file)
               }
-              3
             }}
           >
             <div className="file-preview">
@@ -170,9 +169,11 @@ const Files: FC<FilesProps> = () => {
             </div>
             <div className="files-details">
               <div className="file-info">
-                <h4 className="file-name" title={file.fileName}>
-                  {file.fileName.length > 15 ? `${file.fileName.substring(0, 12)}...` : file.fileName}
-                </h4>
+                {file.type !== 'link' && (
+                  <h4 className="file-name" title={file.fileName}>
+                    {file.fileName.length > 15 ? `${file.fileName.substring(0, 12)}...` : file.fileName}
+                  </h4>
+                )}
                 <p className="file-date">{formatDate(file.createdAt)}</p>
               </div>
               {file.type !== 'link' && (
@@ -266,7 +267,6 @@ const Files: FC<FilesProps> = () => {
           initialIndex={activeMediaIndex}
           onClose={handleCloseMediaModal}
           onSlideChange={(index: number) => setActiveMediaIndex(index)}
-        // className="image-modal-overlay fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
         />
       )}
     </div>

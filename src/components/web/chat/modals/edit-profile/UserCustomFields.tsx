@@ -59,13 +59,12 @@ const UserCustomFields = ({ customFieldValues, toggle }: UserCustomFieldsProps) 
       initialValues={customFieldValues}
       validationSchema={createValidationSchema()}
       validateOnBlur={false}
-      validateOnChange={false}
       onSubmit={(values, { setSubmitting }) => {
         updateCustomFields(
           { value: stringify(values) },
           {
             onSuccess: () => {
-              toaster('success', 'Custom fields updated successfully')
+              toaster('success', 'Profile updated successfully')
               setSubmitting(false)
               refetch()
               toggle()
@@ -87,16 +86,6 @@ const UserCustomFields = ({ customFieldValues, toggle }: UserCustomFieldsProps) 
             const isMandatory = (field as any)?.is_mandatory || false
             const fieldError = errors[fieldKey] as string | undefined
             const fieldTouched = touched[fieldKey] as boolean | undefined
-
-            console.log(`🚀 ~ Field ${fieldKey}:`, {
-              field,
-              hasPredefinedValues,
-              currentFormValue,
-              isMandatory,
-              options: hasPredefinedValues ? getFieldOptions(field) : null,
-              fieldError,
-              fieldTouched,
-            })
 
             return (
               <div className="mb-3" key={fieldKey}>

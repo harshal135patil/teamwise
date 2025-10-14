@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { queries } from '../../../../api'
-import {  ChatType, RoleType } from '../../../../constants'
+import { ChatType, TeamRole } from '../../../../constants'
 import { SvgIcon } from '../../../../shared/icons'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setSidebarToggle } from '../../../../store/slices/admin/layoutSlice'
@@ -36,33 +36,31 @@ const ChatHeader = () => {
     }
   }, [channelData, selectedChat, dispatch])
   return (
-    <>
-      <div className="user-profile-header">
-        <div className={`apps-toggle ${!sidebarToggle ? 'close-toggle' : 'open-toggle'}`}>
-          <div className="apps-toggle-icon" onClick={onToggle}>
-            <SvgIcon iconId="arrow-right" className="apps-menu-icon" />
-          </div>
+    <div className="user-profile-header">
+      <div className={`apps-toggle ${!sidebarToggle ? 'close-toggle' : 'open-toggle'}`}>
+        <div className="apps-toggle-icon" onClick={onToggle}>
+          <SvgIcon iconId="arrow-right" className="apps-menu-icon" />
         </div>
-        <HeaderInfo setDetailModal={setDetailModal} />
-
-        <div className="common-flex header-utilities">
-          <Search />
-          <Calling />
-          <Mute />
-          {selectedChat?.type === ChatType.Channel && currentUserRole === RoleType.Admin && (
-            <button className="settings" onClick={() => setAddMembersModal(true)}>
-              <SvgIcon iconId="user-add" className="common-svg-hw user-add" />
-            </button>
-          )}
-        </div>
-        <ChannelDetailsModal
-          detailsModal={detailModal}
-          setDetailModal={setDetailModal}
-          addMembersModal={addMembersModal}
-          setAddMembersModal={setAddMembersModal}
-        />
       </div>
-    </>
+      <HeaderInfo setDetailModal={setDetailModal} />
+
+      <div className="common-flex header-utilities">
+        <Search />
+        <Calling />
+        <Mute />
+        {selectedChat?.type === ChatType.Channel && currentUserRole === TeamRole.Admin && (
+          <button className="settings" onClick={() => setAddMembersModal(true)}>
+            <SvgIcon iconId="user-add" className="common-svg-hw user-add" />
+          </button>
+        )}
+      </div>
+      <ChannelDetailsModal
+        detailsModal={detailModal}
+        setDetailModal={setDetailModal}
+        addMembersModal={addMembersModal}
+        setAddMembersModal={setAddMembersModal}
+      />
+    </div>
   )
 }
 

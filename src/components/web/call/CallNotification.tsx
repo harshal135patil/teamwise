@@ -1,15 +1,9 @@
-import { useEffect, useState, FC } from 'react'
+import { FC, useEffect, useState } from 'react'
 import { Button, Toast, ToastBody } from 'reactstrap'
+import { ChatType } from '../../../constants'
 import { CallState, webrtcService } from '../../../services/webrtc.service'
 import { SvgIcon } from '../../../shared/icons'
-import { ChatType } from '../../../constants'
-
-interface CallNotificationProps {
-  onAccept: () => void
-  onDecline: () => void
-  onEndAndAccept?: () => void
-  isVisible: boolean
-}
+import { CallNotificationProps } from '../../../types'
 
 const CallNotification: FC<CallNotificationProps> = ({ isVisible, onAccept, onDecline, onEndAndAccept }) => {
   const [callState, setCallState] = useState<CallState>(webrtcService.getCallState())
@@ -48,16 +42,6 @@ const CallNotification: FC<CallNotificationProps> = ({ isVisible, onAccept, onDe
       }
     }
   }, [])
-
-  // useEffect(() => {
-  //   if (callState.callStatus === 'ringing' && !callState.isInitiator) {
-  //     setIsVisible(true)
-  //     // NotificationService.playCallSound();
-  //   } else {
-  //     setIsVisible(false)
-  //     // NotificationService.stopCallSound(); // Stop the sound when no longer ringing
-  //   }
-  // }, [callState.callStatus, callState.isInitiator])
 
   if (!isVisible) return null
 

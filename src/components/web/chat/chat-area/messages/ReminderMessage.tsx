@@ -25,11 +25,9 @@ const ReminderMessage: FC<MessageTypeProps> = (props) => {
       </div>
       {!hideIcon && (
         <>
-          <div className="chat-pinned-box">
+          <div className="chat-pinned-box visible-chat-time">
             {message?.isPinned && (
-              <div className="chat-content-pinned">
                 <SvgIcon iconId="pin-1" className="common-svg-hw-btn" />
-              </div>
             )}
             {message?.isFavorite && (
               <SvgIcon className={`common-svg-hw-btn ${message?.isFavorite ? 'star-svg' : ''}`} iconId="star" />

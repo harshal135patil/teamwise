@@ -8,10 +8,10 @@ import { Image } from '../../../../../shared/image'
 import { useAppDispatch, useAppSelector } from '../../../../../store/hooks'
 import { setCurrentChannel } from '../../../../../store/slices/channelSlice'
 import { updateChatName } from '../../../../../store/slices/chatSlice'
-import { ChannelMember } from '../../../../../types'
+import { ChannelAboutTabProps, ChannelMember, SingleTeam } from '../../../../../types'
 import { useImagePreview } from '../../../../../utils/hooks'
 
-const AboutTab = ({ detailsModal, setDetailModal, handleLeaveChannel }: any) => {
+const AboutTab = ({ detailsModal, setDetailModal, handleLeaveChannel }: ChannelAboutTabProps) => {
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { currentChannel } = useAppSelector((store) => store.channel)
   const { user: userData } = useAppSelector((store) => store.auth)
@@ -19,7 +19,10 @@ const AboutTab = ({ detailsModal, setDetailModal, handleLeaveChannel }: any) => 
   const [isEditingChannelInfo, setIsEditingChannelInfo] = useState(false)
   const [editedName, setEditedName] = useState('')
   const [editedDescription, setEditedDescription] = useState('')
-  const { refetch: refetchChannel } = queries.useGetChannelById({ enabled: false })
+  const { refetch: refetchChannel } = queries.useGetChannelById(
+    { id: selectedChat?.id || '' }, 
+    { enabled: false }
+  )
   const { mutate: updateChannelMutate } = mutations.useUpdateChannel()
   const dispatch = useAppDispatch()
   const { previewUrl: avatarPreview, handleFileSelect, clearPreview, setPreviewUrl } = useImagePreview()
@@ -43,7 +46,6 @@ const AboutTab = ({ detailsModal, setDetailModal, handleLeaveChannel }: any) => 
     setAvatar(null)
     clearPreview()
     setRemoveAvatar(true)
-    // Reset the file input
     const fileInput = document.getElementById('avatar-upload') as HTMLInputElement
     if (fileInput) {
       fileInput.value = ''
@@ -87,14 +89,16 @@ const AboutTab = ({ detailsModal, setDetailModal, handleLeaveChannel }: any) => 
       }
 
       updateChannelMutate(formData, {
-        onSuccess: (response: any) => {
+        onSuccess: (response) => {
           const trimmedName = editedName.trim()
           const trimmedDescription = editedDescription.trim()
           setIsEditingChannelInfo(false)
           setAvatar(null)
           setRemoveAvatar(false)
           setDetailModal(false)
-          refetchChannel()
+          if (selectedChat?.id) {
+            refetchChannel()
+          }
 
           dispatch((dispatch) => {
             dispatch(
@@ -102,7 +106,8 @@ const AboutTab = ({ detailsModal, setDetailModal, handleLeaveChannel }: any) => 
                 ...currentChannel,
                 name: trimmedName,
                 description: trimmedDescription,
-                avatar: response?.channel?.avatar || null,
+
+                avatar: response?.channel?.avatar ?? undefined,
               }),
             )
 
@@ -151,7 +156,7 @@ const AboutTab = ({ detailsModal, setDetailModal, handleLeaveChannel }: any) => 
     const createdBy = selectedChat?.created_by || currentChannel?.created_by
     if (!createdBy) return 'Unknown'
 
-    const creator = allTeamMembers?.members?.find((member: any) => member?.id == createdBy)
+    const creator = allTeamMembers?.members?.find((member: SingleTeam) => member?.id === createdBy)
     return creator?.name || `User ${createdBy}`
   }
 
@@ -163,9 +168,7 @@ const AboutTab = ({ detailsModal, setDetailModal, handleLeaveChannel }: any) => 
             {hasAvatar ? (
               <Image src={avatarPreview!} alt="Profile" className="rounded-circle" />
             ) : (
-              <div className="profile-placeholder rounded-circle d-flex align-items-center justify-content-center">
-                #
-              </div>
+              <div className="profile-placeholder rounded-circle d-flex align-items-center justify-content-center">#</div>
             )}
           </div>
           {isEditingChannelInfo && (
@@ -174,8 +177,8 @@ const AboutTab = ({ detailsModal, setDetailModal, handleLeaveChannel }: any) => 
                 type="file"
                 id="avatar-upload"
                 accept="image/*"
+                className='d-none'
                 onChange={handleAvatarChange}
-                style={{ display: 'none' }}
               />
               <label htmlFor="avatar-upload" className="avatar-upload-btn">
                 <SvgIcon iconId="camera" className="common-svg-hw" />
@@ -225,10 +228,6 @@ const AboutTab = ({ detailsModal, setDetailModal, handleLeaveChannel }: any) => 
             rows={3}
             style={{
               cursor: !isEditingChannelInfo ? 'default' : 'text',
-              resize: 'none',
-              overflowY: 'scroll',
-              msOverflowStyle: 'none',
-              scrollbarWidth: 'none',
             }}
           />
         </div>

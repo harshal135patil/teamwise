@@ -26,7 +26,7 @@ const ToolSidebar = () => {
     { icon: 'magic-star', label: 'Starred', key: 'favorite' },
     { icon: 'pin', label: 'Pin', key: 'pin' },
     { icon: 'directory', label: 'Directory', key: 'directory' },
-    { icon: 'sidebar-setting', label: 'settings', key: 'settings' },
+    { icon: 'sidebar-setting', label: 'Settings', key: 'settings' },
   ]
   const faqItem = { icon: 'confirmation', label: 'Help', key: 'help' }
 

@@ -10,6 +10,7 @@ import { SimpleModal } from '../../../../shared/modal'
 import { TextInput } from '../../../../shared/form-fields'
 import { SolidButton } from '../../../../shared/button'
 import { SvgIcon } from '../../../../shared/icons'
+import { toaster } from '../../../../utils/custom-functions'
 
 const InviteMembersModal = ({ isOpen, toggle }: InviteMembersModalProps) => {
   const { mutate, isPending } = mutations.useInviteTeamMembers()
@@ -35,6 +36,7 @@ const InviteMembersModal = ({ isOpen, toggle }: InviteMembersModalProps) => {
         {
           onSuccess: () => {
             toggle()
+            toaster('success', t('Member Invited.'))
           },
         },
       )
@@ -54,8 +56,7 @@ const InviteMembersModal = ({ isOpen, toggle }: InviteMembersModalProps) => {
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
         validateOnBlur={false}
-        validateOnChange={false}
-      >
+      > 
         {({ values, setFieldTouched, validateForm }) => (
           <Form>
             <FieldArray name="emails">

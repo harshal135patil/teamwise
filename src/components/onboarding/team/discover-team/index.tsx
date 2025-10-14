@@ -12,6 +12,7 @@ const DiscoverTeam = () => {
   const storage = getStorage()
   const isAddingTeam = storage.getItem(STORAGE_KEYS.ADDING_TEAM)
   const dispatch = useAppDispatch()
+  
   useEffect(() => {
     if (isAddingTeam) {
       storage.removeItem(STORAGE_KEYS.SELECTED_CHAT)

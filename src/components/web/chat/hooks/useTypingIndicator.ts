@@ -3,6 +3,7 @@ import { SOCKET } from '../../../../constants'
 import { socket } from '../../../../services/socket-setup'
 import { useAppSelector } from '../../../../store/hooks'
 import Store from '../../../../store/store'
+import { TypingEventData } from '../../../../types'
 
 const useTypingIndicator = () => {
   const [typingUsers, setTypingUsers] = useState<{ userId: string; name: string }[]>([])
@@ -16,7 +17,7 @@ const useTypingIndicator = () => {
   }, [selectedChat?.id])
 
   useEffect(() => {
-    const handleTyping = (data: any) => {
+    const handleTyping = (data: TypingEventData) => {
       const currentState = Store.getState().chat
       const currentSelectedChat = currentState?.selectedChat
 
@@ -56,7 +57,7 @@ const useTypingIndicator = () => {
     if (typingUsers.length === 1) return `${typingUsers[0].name} is typing`
     if (typingUsers.length === 2) return `${typingUsers[0].name} and ${typingUsers[1].name} are typing...`
     return 'Several people are typing'
-  } 
+  }
 
   return { typingUsers, getTypingText }
 }

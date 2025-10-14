@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { Href, STORAGE_KEYS } from '../../../../constants'
+import { SvgIcon } from '../../../../shared/icons'
+import { useAppDispatch } from '../../../../store/hooks'
+import { setScreen } from '../../../../store/slices/screenSlice'
 import { getStorage } from '../../../../utils'
 import AuthWrapper from '../../widgets/AuthWrapper'
 import VerifyOtpForm from './OtpVerificationForm'
-import { setScreen } from '../../../../store/slices/screenSlice'
-import { useAppDispatch } from '../../../../store/hooks'
-import { SvgIcon } from '../../../../shared/icons'
 
 const OtpVerification = () => {
   const storage = getStorage()
@@ -20,12 +20,11 @@ const OtpVerification = () => {
   }
 
   return (
-    <AuthWrapper bg='otp-screen'>
+    <AuthWrapper bg="otp-screen">
       <div className="content-title">
-        <div className='back-btn-badge' onClick={handleRedirectToMail}>
+        <div className="back-btn-badge" onClick={handleRedirectToMail}>
           <SvgIcon className="back-btn-icon" iconId="back-arrow-icon" />
         </div>
-        {/* <span className='back-btn' >Back</span> */}
         <h1>{t('enter_your_otp_to_proceed')}</h1>
       </div>
       <p className="w-100">

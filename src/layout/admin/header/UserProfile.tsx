@@ -42,7 +42,6 @@ const UserProfile = () => {
         <Avatar data={user} name={user} customClass="img-fluid user-img" />
         <div className="user-data">
           <span>{user?.name}</span>
-          {/* <p className="mb-0 text-capitalize">{user?.role}</p> */}
         </div>
       </div>
       <div className="profile-dropdown on-hover-show-div ">

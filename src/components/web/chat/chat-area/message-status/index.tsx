@@ -19,7 +19,7 @@ const MessageStatus: FC<MessageStatusProps> = ({ message, isLastMessage }) => {
       if (!selectedChatMessages || !user?.id) return null
 
       const allMessages: Message[] = []
-      selectedChatMessages.forEach((dateGroup: any) => {
+      selectedChatMessages.forEach((dateGroup) => {
         if (dateGroup.messages && Array.isArray(dateGroup.messages)) {
           allMessages.push(...dateGroup.messages)
         }
@@ -31,8 +31,7 @@ const MessageStatus: FC<MessageStatusProps> = ({ message, isLastMessage }) => {
       )
 
       // Find the absolute last message in the entire conversation
-      const absoluteLastMessage = sortedMessages[0] // First item is the newest
-
+      const absoluteLastMessage = sortedMessages[0]
       // Get messages sent by current user
       const userMessages = sortedMessages.filter((msg: Message) => msg.sender_id === user.id)
 
@@ -45,7 +44,6 @@ const MessageStatus: FC<MessageStatusProps> = ({ message, isLastMessage }) => {
             const messageTime = new Date(msg.created_at).getTime()
             const lastMessageTime = new Date(absoluteLastMessage.created_at).getTime()
 
-            // If the absolute last message from others is newer, skip this message
             if (lastMessageTime > messageTime) {
               continue
             }
@@ -71,9 +69,6 @@ const MessageStatus: FC<MessageStatusProps> = ({ message, isLastMessage }) => {
       if (selectedChat?.type === ChatType.Channel) {
         const channelMembersCount = channelData?.channel?.members?.length || 0
         const expectedRecipients = Math.max(channelMembersCount - 1, 0)
-        if (expectedRecipients === 0) {
-          return <div className="letter-box-light">✓</div>
-        }
 
         const seenCount = recipientStatuses.filter((s) => s.status === 'seen').length
         const deliveredCount = recipientStatuses.filter((s) => s.status === 'delivered').length

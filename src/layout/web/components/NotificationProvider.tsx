@@ -1,10 +1,11 @@
 import { useEffect, ReactNode } from 'react'
 import { queries } from '../../../api'
 import { NotificationService } from '../../../services/notification.service'
-import { useAppDispatch } from '../../../store/hooks'
+import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import { selectChat, setMutedChats } from '../../../store/slices/chatSlice'
 import { ExtendedChatItem } from '../../../types'
 import { useTabVisibility } from '../hooks/useTabVisibility'
+import { ImageBaseUrl } from '../../../constants'
 
 interface NotificationProviderProps {
   children: ReactNode
@@ -13,6 +14,7 @@ interface NotificationProviderProps {
 const NotificationProvider = ({ children }: NotificationProviderProps) => {
   const dispatch = useAppDispatch()
   const { data: mutedChatsData } = queries.useGetMutedChats()
+  const { favicon_url } = useAppSelector((state) => state.setting)
 
   useTabVisibility()
 
@@ -23,6 +25,16 @@ const NotificationProvider = ({ children }: NotificationProviderProps) => {
       NotificationService.initialize().catch((e) => console.error('Notification init error:', e))
     }
   }, [])
+
+  useEffect(() => {
+    const completeFaviconUrl = favicon_url ? `${ImageBaseUrl}${favicon_url}` : undefined
+
+    if (completeFaviconUrl) {
+      setTimeout(() => {
+        NotificationService.updateOriginalFavicon(completeFaviconUrl)
+      }, 100)
+    }
+  }, [favicon_url])
 
   // Initialize muted chats
   useEffect(() => {

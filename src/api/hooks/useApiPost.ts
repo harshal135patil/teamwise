@@ -14,7 +14,7 @@ function useApiPost<TInput, TResponse>(
   callback: (input: TInput) => Promise<TResponse>,
   options?: UseMutationOptions<TResponse, CombinedErrorResponse, TInput>,
 ) {
-
+  
   const q = useQueryClient()
 
   return useMutation<TResponse, CombinedErrorResponse, TInput>({

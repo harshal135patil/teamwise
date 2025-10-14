@@ -1,8 +1,10 @@
 import { format, isSameMinute, isToday, isYesterday } from 'date-fns'
+import { ReactNode } from 'react'
 import { ImageBaseUrl, MessageType } from '../../../constants'
 import { Message, ReplyMessage } from '../../../types/common'
 import { stringify } from '../../../utils'
 import { SvgIcon } from '../../../shared/icons'
+import { DeltaContent, DeltaOp } from '../../../types'
 
 export const getSectionLabel = (date: Date) => {
   if (isToday(date)) return 'Today'
@@ -10,7 +12,7 @@ export const getSectionLabel = (date: Date) => {
   return format(date, 'MMMM d, yyyy')
 }
 
-export const shouldGroupWithPrevious = (prevMessage: any, currentMessage: any) => {
+export const shouldGroupWithPrevious = (prevMessage: Message, currentMessage: Message) => {
   if (!prevMessage) return false
   if (prevMessage.sender_id !== currentMessage.sender_id) return false
   if ([MessageType.System, MessageType.Call, MessageType.Reminder].includes(currentMessage.message_type)) return false
@@ -178,7 +180,15 @@ export const parseRichTextContent = (content: string): string => {
   }
 }
 
-export const getFileIcon = (fileType: string = '', fileName: string = ''): any => {
+export const getFileIcon = (fileType: string = '', fileName: string = ''): ReactNode => {
+  if (!fileName || !fileType) {
+    return (
+      <>
+        <SvgIcon iconId="file" className="chat-icon" />
+        <span className="chat-message">File</span>
+      </>
+    )
+  }
   const type = fileType.toLowerCase()
   const ext = fileName.split('.').pop()?.toLowerCase() || ''
 
@@ -203,7 +213,7 @@ export const getFileIcon = (fileType: string = '', fileName: string = ''): any =
         <span className="chat-message">Audio</span>
       </>
     )
-  if (type.includes('application/pdf') || 'pdf')
+  if (type.includes('application/pdf') || ext === 'pdf')
     return (
       <>
         <SvgIcon iconId="page" className="chat-icon" />
@@ -265,12 +275,13 @@ export const formatFileSize = (bytes: number = 0): string => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i]
 }
 
-export const getLastMessagePreview = (message: any): any => {
+
+export const getLastMessagePreview = (message: Partial<Message> | null | undefined): ReactNode | string => {
   if (!message) return ''
   try {
-    switch (message.message_type) {
+    switch (message.message_type as MessageType | undefined) {
       case MessageType.System:
-        return `${message.content}`
+        return `${message.content || ''}`
 
       case MessageType.Image:
         return (
@@ -304,7 +315,7 @@ export const getLastMessagePreview = (message: any): any => {
           </>
         )
       case MessageType.Document:
-        const fileIcon = getFileIcon(message.file_type, message.file_name)
+        const fileIcon = getFileIcon(message.file_type || undefined, message.file_name || undefined)
         const fileName = message.file_name || message.content || 'File'
         return `${fileIcon} ${fileName}`
 
@@ -332,29 +343,6 @@ export const getLastMessagePreview = (message: any): any => {
           </>
         )
 
-      case MessageType.Contact:
-        return (
-          <>
-            <SvgIcon iconId="contact" className="chat-icon" />
-            <span className="chat-message">Contact</span>
-          </>
-        )
-
-      case MessageType.Sticker:
-        return (
-          <>
-            <SvgIcon iconId="sticker" className="chat-icon" />
-            <span className="chat-message">Sticker</span>
-          </>
-        )
-
-      case MessageType.Gif:
-        return (
-          <>
-            <SvgIcon iconId="video" className="chat-icon" />
-            <span className="chat-message">GIF</span>
-          </>
-        )
 
       case MessageType.Link:
         return (
@@ -365,7 +353,7 @@ export const getLastMessagePreview = (message: any): any => {
         )
 
       case MessageType.Call:
-        const callType = getCallType(message)
+        const callType = getCallType(message as Message)
         if (callType === 'audio') {
           return (
             <>
@@ -394,14 +382,15 @@ export const getLastMessagePreview = (message: any): any => {
           let textContent = ''
 
           try {
-            const deltaContent = safeJsonParse(message.content)
+            const deltaContent = safeJsonParse(message.content) as DeltaContent
             if (deltaContent.ops && Array.isArray(deltaContent.ops)) {
               textContent = deltaContent.ops
-                .map((op: any) => {
+                .map((op: DeltaOp) => {
                   if (typeof op.insert === 'string') {
                     return op.insert
-                  } else if (op.insert && op.insert.mention) {
-                    return `@${op.insert.mention.value || op.insert.mention.name || 'mention'}`
+                  } else if (op.insert && typeof op.insert === 'object' && 'mention' in op.insert) {
+                    const mention = op.insert.mention
+                    return `@${mention?.value || mention?.name || 'mention'}`
                   }
                   return ''
                 })
@@ -570,10 +559,17 @@ export const extractAsHTML = (content: string): string => {
   }
 }
 
-export const getMetadata = (message: Message) => {
+export const getMetadata = (message: Message): Record<string, unknown> | null => {
   try {
     if (message.metadata) {
-      return safeJsonParse(message.metadata)
+      // If metadata is already an object, return it as is
+      if (typeof message.metadata === 'object') {
+        return message.metadata
+      }
+      // If it's a string, parse it
+      if (typeof message.metadata === 'string') {
+        return safeJsonParse(message.metadata) as Record<string, unknown>
+      }
     }
     return null
   } catch (error) {
@@ -714,49 +710,49 @@ export const isFirstInSystemMessageGroup = (messages: Message[], currentIndex: n
 }
 
 
- export const getRepliedMessagePreview = (message: ReplyMessage | null,plainText:string) => {
-    if (!message) return null
+export const getRepliedMessagePreview = (message: ReplyMessage | null, plainText: string) => {
+  if (!message) return null
 
-    switch (message.message_type) {
-      case MessageType.Image:
-        return {
-          type: MessageType.Image,
-          content: message.file_url ? `${ImageBaseUrl}${message.file_url}` : null,
-          alt: message.file_name || 'Image',
-          text: plainText,
-        }
-      case MessageType.Video:
-        return {
-          type: MessageType.Video,
-          content: message.file_url ? `${ImageBaseUrl}${message.file_url}` : null,
-          alt: message.file_name || 'Video',
-          text: plainText,
-        }
-      case MessageType.Audio:
-        return {
-          type: MessageType.Audio,
-          content: message.file_url ? `${ImageBaseUrl}${message.file_url}` : null,
-          alt: message.file_name || 'Audio',
-          text: plainText,
-        }
-      case MessageType.File:
-        return {
-          type: MessageType.File,
-          content: message.file_url ? `${ImageBaseUrl}${message.file_url}` : null,
-          alt: message.file_name || 'File',
-          text: plainText,
-        }
-      case MessageType.Call:
-        return {
-          type: MessageType.Call,
-          text: plainText,
-        }
-      default:
-        return {
-          type: MessageType.Text,
-          content: null,
-          alt: null,
-          text: plainText,
-        }
-    }
+  switch (message.message_type) {
+    case MessageType.Image:
+      return {
+        type: MessageType.Image,
+        content: message.file_url ? `${ImageBaseUrl}${message.file_url}` : null,
+        alt: message.file_name || 'Image',
+        text: plainText,
+      }
+    case MessageType.Video:
+      return {
+        type: MessageType.Video,
+        content: message.file_url ? `${ImageBaseUrl}${message.file_url}` : null,
+        alt: message.file_name || 'Video',
+        text: plainText,
+      }
+    case MessageType.Audio:
+      return {
+        type: MessageType.Audio,
+        content: message.file_url ? `${ImageBaseUrl}${message.file_url}` : null,
+        alt: message.file_name || 'Audio',
+        text: plainText,
+      }
+    case MessageType.File:
+      return {
+        type: MessageType.File,
+        content: message.file_url ? `${ImageBaseUrl}${message.file_url}` : null,
+        alt: message.file_name || 'File',
+        text: plainText,
+      }
+    case MessageType.Call:
+      return {
+        type: MessageType.Call,
+        text: plainText,
+      }
+    default:
+      return {
+        type: MessageType.Text,
+        content: null,
+        alt: null,
+        text: plainText,
+      }
   }
+}

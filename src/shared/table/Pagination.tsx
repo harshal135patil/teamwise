@@ -7,7 +7,6 @@ const CommonPagination: FC<CommonPaginationProps> = ({ currentPage, itemsPerPage
   // Always show at least 1 page, even with 0 items
   const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage))
 
-  // Ensure currentPage is within valid bounds (1 to totalPages)
   const safeCurrentPage = Math.min(Math.max(1, currentPage), totalPages)
 
   const maxPagesToShow = 3
@@ -26,7 +25,6 @@ const CommonPagination: FC<CommonPaginationProps> = ({ currentPage, itemsPerPage
     }
   }
 
-  // Middle pages should be between 2 and totalPages-1 (since 1 and last are rendered separately)
   const middleStart = Math.max(2, startPage)
   const middleEnd = Math.min(totalPages - 1, endPage)
 

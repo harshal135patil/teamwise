@@ -4,13 +4,14 @@ import { ChatType } from '../../../../constants'
 import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setSelectedPinMessages } from '../../../../store/slices/chatSlice'
+import { PinMessageSection, UserChannelOption } from '../../../../types'
 import { mergeAndGroupMessages, mergeMessagesFromPages } from '../../utils/custom-functions'
 import PinMessage from './PinMessage'
 
 const Pin = () => {
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { selectedPinMessages } = useAppSelector((store) => store.chat)
-  const [customChat, setCustomChat] = useState<any>(null)
+  const [customChat, setCustomChat] = useState<UserChannelOption | null>(null)
   const [isComponentReady, setIsComponentReady] = useState(false)
 
   const chatParams = {
@@ -56,6 +57,7 @@ const Pin = () => {
         id: String(selectedChat.id),
         type: isChannel ? 'channel' : 'user',
         avatar: selectedChat.avatar ? selectedChat.avatar : null,
+        profile_color: selectedChat.profile_color ? selectedChat.profile_color : null,
         email: !isChannel ? selectedChat.email : undefined,
       },
     }
@@ -94,8 +96,8 @@ const Pin = () => {
         </div>
       ) : (
         <>
-          {selectedPinMessages.map((item: any, index) =>
-            item.messages.map((message: any, i: number) => <PinMessage selectedPinMessages={selectedPinMessages} key={`${index}-${i}`} message={message} />),
+          {(selectedPinMessages as PinMessageSection[]).map((item, index) =>
+            item.messages.map((message, i: number) => <PinMessage selectedPinMessages={selectedPinMessages} key={`${index}-${i}`} message={message} />),
           )}
           {hasNextPage && (
             <button className="border-1 rounded-2 fs-7" onClick={() => fetchNextPage()}>

@@ -1,6 +1,5 @@
-import { RefObject } from 'react'
-import { ChatItem } from './components/chat'
 import { ChatType } from '../constants'
+import { ChatItem } from './components/chat'
 
 export type ToastType = 'success' | 'error' | 'warn' | 'info' | 'default'
 export interface TableWrapperConfig {
@@ -26,7 +25,6 @@ export interface TableWrapperConfig {
 }
 
 // Hooks
-
 export interface ScrollChat {
   id: string | number
   type: ChatType.Channel | ChatType.DM
@@ -38,7 +36,6 @@ interface ScrollMessage {
   sender_id: string | number
   content: string
   created_at: string
-  [key: string]: any
 }
 
 export interface ScrollMessageSection {
@@ -52,7 +49,7 @@ export interface ScrollTypingUser {
 }
 
 export interface UseScrollManagerReturn {
-  containerRef: RefObject<HTMLUListElement | null>
+  containerRef: any
   isUserScrolledUp: boolean
   shouldAutoScroll: boolean
   handleScroll: () => void
@@ -61,6 +58,23 @@ export interface UseScrollManagerReturn {
   saveScrollPosition: () => void
   restoreScrollPosition: () => void
   scrollToMessage: (messageId: string) => void
-  prepareForOlderMessages?: any
+  prepareForOlderMessages?: () => void
   globalRedirectToMessage?: (messageId: string, targetChat?: ChatItem) => void
+}
+
+export interface CountryInfo {
+  name: string
+  code: string
+  flag: string
+  displayCode: string
+}
+
+export interface DeltaOp {
+  insert?: string | { mention?: { value?: string; name?: string } }
+  [key: string]: unknown
+}
+
+export interface DeltaContent {
+  ops?: DeltaOp[]
+  [key: string]: unknown
 }

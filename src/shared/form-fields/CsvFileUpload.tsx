@@ -22,7 +22,6 @@ const CsvFileUpload: FC<CsvFileUploadProps> = ({ name, values, setFieldValue, er
       <Input type="file" name={name} accept=".csv" onChange={handleChange} />
       {errors?.[name] && (
         <small className="text-danger">
-          {' '}
           {typeof errors?.[name] === 'string'
             ? errors[name]
             : Array.isArray(errors?.[name])

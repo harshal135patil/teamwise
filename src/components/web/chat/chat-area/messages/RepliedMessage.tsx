@@ -4,9 +4,9 @@ import { SvgIcon } from '../../../../../shared/icons'
 import { Image } from '../../../../../shared/image'
 import { ThreadPreview } from '../../../../../shared/thread'
 import { useAppSelector } from '../../../../../store/hooks'
+import { ReplyMessageProps } from '../../../../../types'
 import { extractTextWithMentions, getPlainTextFromMessage } from '../../../../../utils'
 import { getFileName } from '../../../utils/custom-functions'
-import { ReplyMessageProps } from '../../../../../types'
 
 const RepliedMessage: FC<ReplyMessageProps> = ({ parentMessage, onClick, message, isLastMessage }) => {
   const { user } = useAppSelector((store) => store.auth)
@@ -22,7 +22,7 @@ const RepliedMessage: FC<ReplyMessageProps> = ({ parentMessage, onClick, message
         case MessageType.Document:
           return (
             <div className="media-preview file-preview">
-              <div className="file-name-header">{fileName || 'File'}</div>
+              <div className="file-name-header">{(fileName as string) || 'File'}</div>
               <div className="file-preview-content">
                 <SvgIcon iconId="file" className="common-svg-md file-icon" />
               </div>
@@ -32,11 +32,11 @@ const RepliedMessage: FC<ReplyMessageProps> = ({ parentMessage, onClick, message
         case MessageType.Image:
           return (
             <div className="media-preview image-preview">
-              {fileName && <div className="file-name-header">{fileName}</div>}
+              {fileName && <div className="file-name-header">{fileName as string}</div>}
               <div className="image-preview-content">
                 <Image
                   height={50}
-                  src={parentMessage.file_url}
+                  src={parentMessage.file_url || ''}
                   alt="Image preview"
                   className="thumbnail-img"
                   onError={(e) => {
@@ -55,13 +55,13 @@ const RepliedMessage: FC<ReplyMessageProps> = ({ parentMessage, onClick, message
         case MessageType.Video:
           return (
             <div className="media-preview video-preview">
-              {fileName && <div className="file-name-header">{fileName}</div>}
+              {fileName && <div className="file-name-header">{fileName as string}</div>}
               <div className="video-preview-content">
                 <div className="video-thumbnail">
                   <SvgIcon iconId="play" className="common-svg-md play-icon" />
                   {parentMessage.file_url && (
                     <Image
-                      src={parentMessage.file_url}
+                      src={parentMessage.file_url || ''}
                       alt="Video preview"
                       className="thumbnail-img"
                       onError={(e) => {
@@ -79,71 +79,7 @@ const RepliedMessage: FC<ReplyMessageProps> = ({ parentMessage, onClick, message
         case MessageType.Voice:
           return (
             <div className="media-preview audio-preview">
-              {fileName && <div className="file-name-header">{fileName}</div>}
-            </div>
-          )
-
-        case MessageType.Location:
-          return (
-            <div className="media-preview location-preview">
-              <div className="location-preview-content">
-                <span className="media-caption">Location shared</span>
-              </div>
-            </div>
-          )
-
-        case MessageType.Contact:
-          return (
-            <div className="media-preview contact-preview">
-              <div className="contact-preview-content">
-                <span className="media-caption">Contact shared</span>
-              </div>
-            </div>
-          )
-
-        case MessageType.Sticker:
-          return (
-            <div className="media-preview sticker-preview">
-              <div className="sticker-preview-content">
-                {parentMessage.file_url ? (
-                  <Image height={50} src={parentMessage.file_url} alt="Sticker" className="sticker-img" />
-                ) : (
-                  <SvgIcon iconId="sticker" className="common-svg-md sticker-icon" />
-                )}
-                <span className="media-caption">Sticker</span>
-              </div>
-            </div>
-          )
-
-        case MessageType.Gif:
-          return (
-            <div className="media-preview gif-preview">
-              {fileName && <div className="file-name-header">{fileName}</div>}
-              <div className="gif-preview-content">
-                {parentMessage.file_url ? (
-                  <Image height={50} src={parentMessage.file_url} alt="GIF" className="gif-img" />
-                ) : (
-                  <SvgIcon iconId="gif" className="common-svg-md gif-icon" />
-                )}
-              </div>
-            </div>
-          )
-
-        case MessageType.Poll:
-          return (
-            <div className="media-preview poll-preview">
-              <div className="poll-preview-content">
-                <SvgIcon iconId="poll" className="common-svg-md poll-icon" />
-              </div>
-            </div>
-          )
-
-        case MessageType.Form:
-          return (
-            <div className="media-preview form-preview">
-              <div className="form-preview-content">
-                <SvgIcon iconId="form" className="common-svg-md form-icon" />
-              </div>
+              {fileName && <div className="file-name-header">{fileName as string}</div>}
             </div>
           )
 
@@ -186,7 +122,7 @@ const RepliedMessage: FC<ReplyMessageProps> = ({ parentMessage, onClick, message
         default:
           return (
             <div className="media-preview default-preview">
-              {fileName && <div className="file-name-header">{fileName}</div>}
+              {fileName && <div className="file-name-header">{fileName as string}</div>}
               <div className="default-preview-content">
                 <SvgIcon iconId="file" className="common-svg-md default-icon" />
               </div>

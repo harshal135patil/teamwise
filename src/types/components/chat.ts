@@ -1,17 +1,19 @@
 import Quill, { Delta, Op } from 'quill'
 import { ChangeEvent, ReactNode, RefObject } from 'react'
-import { BaseMessageProps, ID, Message, ReplyMessage, Section } from '../common'
+import { BaseMessageProps, ID, Message, MessagePin, ReplyMessage, Section } from '../common'
 import { EditProfileFormValues, UpdatePasswordFormValues } from './profile'
-import { ChatType } from '../../constants'
+import { ChatType, UserTeamStatus } from '../../constants'
 import { OptionType } from '../shared'
+import { AddMembersToChannelPayload, AddMembersToChannelResponse, CombinedErrorResponse, User } from '../api'
+import { UseMutateFunction } from '@tanstack/react-query'
 
 export interface LastMessage {
-  id: number
+  id: number | string
   content: string
-  sender_id: number
+  sender_id: string
   created_at: string
   mentions?: string[]
-  pins?: string[]
+  pins?: MessagePin[]
 }
 
 export interface ChatItem {
@@ -33,6 +35,8 @@ export interface ChatItem {
   // DND flags for DM chats
   do_not_disturb?: boolean
   do_not_disturb_until?: string | null
+  profiler_color?: string | null
+  team_member_status?: UserTeamStatus
 }
 
 export interface EditorProps {
@@ -44,11 +48,10 @@ export interface EditorProps {
   defaultValue?: Delta | Op[]
   innerRef?: RefObject<Quill | null>
   variant?: 'create' | 'update'
-  maxLength?: any
-  // Draft functionality props
-  draftKey?: string // Unique key for this chat/conversation (e.g., userId, channelId)
+  maxLength?: number
+  draftKey?: string
   enableDraft?: boolean
-  draftSaveDelay?: number // Debounce delay in ms
+  draftSaveDelay?: number
   onMaxLengthExceeded?: (currentLength: number, maxLength: number) => void
 }
 
@@ -66,8 +69,9 @@ export interface EditorRef {
 export interface JumpToMenuProps {
   sectionLabel: string
   chatContainerRef: any
+  onOpenDateModal: () => void
   scrollToBottom: () => void
-  onClose?: () => void // Add this prop to close the popover
+  onClose?: () => void
 }
 
 export interface EmojiWrapperProps {
@@ -101,7 +105,6 @@ export type Screen =
   | 'webScreen'
   | 'otp'
   | 'resetPassword'
-  | 'joinTeam'
   | 'createTeam'
   | 'setupProfile'
   | 'discoverTeam'
@@ -147,7 +150,7 @@ export interface MembersTabProps {
 
 export interface DateLabelProps {
   section: Section
-  containerRef: RefObject<HTMLUListElement | null>
+  containerRef: RefObject<HTMLElement  | null>
   forceScrollToBottom: () => void
 }
 
@@ -180,8 +183,8 @@ export interface MessageStatusProps {
 }
 
 export interface MessageRendererProps extends BaseMessageProps {
-  allChatMessages?: any[]
-  sectionMessages?: any[]
+  allChatMessages?: Message[]
+  sectionMessages?: Message[]
 }
 
 export interface MessageWrapperProps extends BaseMessageProps {
@@ -195,7 +198,7 @@ export interface MessageWrapperProps extends BaseMessageProps {
 }
 
 export interface PinFavRendererProps {
-  allChatMessages?: any[]
+  allChatMessages?: Message[]
   message: Message
 }
 
@@ -207,7 +210,7 @@ export interface SystemMessageProps extends Pick<BaseMessageProps, 'message'> {
 }
 
 export interface EditMessageInputProps {
-  message: any
+  message: Message
   onCancel: () => void
   onSave: (content: string) => void
 }
@@ -224,9 +227,9 @@ export interface UploadAttachmentsProps {
 }
 
 export interface ReplyMessageProps {
-  parentMessage: any
+  parentMessage: Message
   onClick: () => void
-  message: any
+  message: Message
   isLastMessage: boolean
 }
 
@@ -246,7 +249,7 @@ export interface ChangePasswordProps {
 }
 
 export interface PersonalDetailsProps {
-  user: any
+  user: User
   hasAvatar: boolean
   avatarPreview: string | null
   onAvatarChange: (e: ChangeEvent<HTMLInputElement>) => void
@@ -303,12 +306,12 @@ export interface DragDropWrapperProps {
 
 export interface EmojiMartPicker {
   el: HTMLElement
-  [key: string]: any
 }
 
 export interface RestrictChatWrapperProps {
-  selectedChat: any
+  selectedChat: ChatItem
   children: ReactNode
+  team_member_status?: UserTeamStatus
 }
 
 export interface MentionUser {
@@ -348,7 +351,6 @@ export interface CustomDatePickerProps {
 export interface ReminderForData {
   type: string
   id: string
-  [key: string]: any
 }
 
 export interface OptionTypeWithData extends OptionType {
@@ -377,14 +379,15 @@ export interface TimePreviewProps {
 
 export interface SearchParams {
   query?: string
-  channel_id?: string | number
-  recipient_id?: string | number
+  channel_id?: string | number | null
+  recipient_id?: string | number | null
   date_from?: string
   date_to?: string
-  sender_id?: string | number
+  sender_id?: string | number | null
   scope?: ChatType.Channel | ChatType.DM | 'global'
   limit?: number
   offset?: number
+  _timestamp?: string | number
 }
 
 export interface SearchMessage {
@@ -419,7 +422,7 @@ export interface InviteMembersModalProps {
   toggle: () => void
 }
 
-export interface SearchBoxProps  {
+export interface SearchBoxProps {
   value: string
   onChange: (value: string) => void
 }
@@ -442,4 +445,125 @@ export interface RecentChatsTabProps {
   recentDMs: ChatItem[]
   recentChannels: ChatItem[]
   onChatSelect: (chat: ChatItem) => void
+}
+
+export interface CallModalProps {
+  isOpen: boolean
+  onClose: () => void
+  isMinimized: boolean
+  onMinimize: () => void
+  onMaximize: () => void
+}
+
+export interface CallNotificationProps {
+  onAccept: () => void
+  onDecline: () => void
+  onEndAndAccept?: () => void
+  isVisible: boolean
+}
+
+export interface SetupProfileFormValues {
+  firstName: string
+  lastName: string
+  password: string
+  phoneNumber: string
+  countryCode: string
+}
+
+
+export interface TypingEventData {
+  userId: string
+  userName: string
+  isTyping: boolean
+  channelId?: string
+  senderId?: string
+  recipientId?: string
+}
+export interface EmojiData {
+  emoji?: string
+  unified?: string
+  native?: string
+  [key: string]: unknown
+}
+
+export interface DeltaOperation {
+  insert?: string | { mention?: unknown; image?: unknown; video?: unknown; embed?: unknown }
+  attributes?: Record<string, unknown>
+  [key: string]: unknown
+}
+
+export interface MesageInputChannelMember {
+  user_id: string | number
+  User: {
+    name: string
+    email: string
+    avatar?: string | null
+  }
+}
+
+
+export interface SelectedMember {
+  value: string | number
+  label: string
+  data: {
+    id: string | number
+    name: string
+    email: string
+    avatar?: string | null
+    [key: string]: unknown
+  }
+}
+
+export interface AddChannelMemberProps {
+  setAddMembersModal: (value: boolean) => void
+  addMembersToChannelMutate?: UseMutateFunction< AddMembersToChannelResponse, CombinedErrorResponse, AddMembersToChannelPayload, unknown >
+  isAddingMembers?: boolean
+  channelId?: number | undefined
+}
+
+export interface SelectedUserItem {
+  value: string | number
+  label: string
+  data: {
+    id: string | number
+    type: ChatType.Channel | 'user'
+    name?: string
+    [key: string]: unknown
+  }
+}
+
+
+export interface ChannelDetailsModalProps {
+  detailsModal: boolean
+  setDetailModal: (value: boolean) => void
+  addMembersModal: boolean
+  setAddMembersModal: (value: boolean) => void
+}
+export interface ChannelAboutTabProps {
+  detailsModal: boolean
+  setDetailModal: (value: boolean) => void
+  handleLeaveChannel: () => void
+}
+
+
+export interface UserChannelOption {
+  value: string
+  label: string
+  data: {
+    id: string
+    type: string
+    avatar?: string | null
+    profile_color?: string | null
+    email?: string
+  }
+}
+
+export interface FavoriteMessageSection {
+  label: string
+  messages: Message[]
+}
+
+export interface PinMessageSection {
+  label: string
+  messages: Message[]
 }

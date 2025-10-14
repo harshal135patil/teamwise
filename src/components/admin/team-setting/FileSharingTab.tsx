@@ -3,27 +3,28 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Container } from 'reactstrap'
 import { queries } from '../../../api'
-import { TeamRole } from '../../../constants'
 import { SearchableSelectInput, TagInput, TextInput } from '../../../shared/form-fields'
-import { OptionType } from '../../../types'
+import { OptionType, SingleTeam } from '../../../types'
 import SpecifiedMembersModal from './SpecifiedMembersModal'
+import { TeamRole } from '../../../constants'
+import { TeamSettingsFormValues } from '../../../types/common'
 
 const FileSharingTab = () => {
   const { t } = useTranslation()
-  const { values, setFieldValue, touched, errors } = useFormikContext<any>()
+  const { values, setFieldValue, touched, errors } = useFormikContext<TeamSettingsFormValues>()
   const [showModal, setShowModal] = useState(false)
   const { data: memberData } = queries.useGetTeamMembersList()
   const members = memberData?.members || []
+
+  const fileScopeOptions: OptionType[] = [
+    { value: 'all', label: t('anyone') },
+    { value: 'specified_types', label: t('specified_types') },
+  ]
 
   const permissionOptions: OptionType[] = [
     { value: 'all', label: t('anyone') },
     { value: TeamRole.Admin, label: t('only_admins') },
     { value: 'specified_members', label: t('specified_members') },
-  ]
-
-  const fileScopeOptions: OptionType[] = [
-    { value: 'all', label: t('anyone') },
-    { value: 'specified_types', label: t('specified_types') },
   ]
 
   const handleModalSave = (selectedMemberIds: (string | number)[]) => {
@@ -62,7 +63,7 @@ const FileSharingTab = () => {
       selectedIds = []
     }
 
-    const matchedMembers = selectedIds.filter((id: string | number) => members.some((member: any) => member.id === id))
+    const matchedMembers = selectedIds.filter((id: string | number) => members.some((member: SingleTeam) => member.id === id))
 
     const count = matchedMembers.length
 

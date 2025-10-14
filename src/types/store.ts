@@ -1,8 +1,25 @@
-import { UserAvailabilityStatus } from '../constants'
+import { UserAvailabilityStatus, UserTeamStatus } from '../constants'
+import { TeamSettingField } from './api'
+import { ID } from './common'
 import { ChatItem, Screen } from './components'
 
 export interface ExtendedChatItem extends ChatItem {
   members?: string[]
+  description?: string | null
+  created_by?: ID | null
+  team_member_status?: UserTeamStatus
+  display_name?: string | null
+  team_role?: string | null
+  custom_field?: string | null
+}
+export interface PermissionsState {
+  teamSetting: TeamSettingField | null
+  permissionModal: {
+    isOpen: boolean
+    title: string
+    content: string
+    variant: 'info' | 'warning' | 'success' | 'danger'
+  }
 }
 
 export interface ChatSliceType {

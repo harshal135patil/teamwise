@@ -6,7 +6,6 @@ import { TextInput } from '../../../../shared/form-fields'
 import { useAppDispatch } from '../../../../store/hooks'
 import { setScreen } from '../../../../store/slices/screenSlice'
 import { CreateChannelFormValues } from '../../../../types'
-// import { toaster } from '../../../../utils/custom-functions'
 import { dynamicNameSchema, yupObject } from '../../../../utils/validation-schemas'
 
 const CreateChannelForm = () => {
@@ -34,7 +33,6 @@ const CreateChannelForm = () => {
       })}
       onSubmit={handleSubmit}
       validateOnBlur={false}
-      validateOnChange={false}
     >
       {() => (
         <Form className="login-form">

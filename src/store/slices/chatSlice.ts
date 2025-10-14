@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
-import {  ChatType, STORAGE_KEYS, UserTeamStatus } from '../../constants'
+import { ChatType, STORAGE_KEYS, UserTeamStatus } from '../../constants'
 import { ChatSliceType, ExtendedChatItem } from '../../types'
 import { Message, Reaction } from '../../types/common'
 import { getStorage, stringify } from '../../utils'
@@ -27,7 +27,6 @@ const chatSlice = createSlice({
   initialState,
   reducers: {
     setAllChats: (state, action: PayloadAction<ExtendedChatItem[]>) => {
-      // Only update if the data has actually changed
       const newChats = action.payload
       if (stringify(state.allChats) === stringify(newChats)) {
         return
@@ -41,7 +40,6 @@ const chatSlice = createSlice({
         if (typeof chat.has_unread_mentions !== 'undefined') {
           state.hasUnreadMentions[chatKey] = chat.has_unread_mentions
         }
-        // Handle mute status from API
         if (chat.is_muted && chat.muted_until && chat.mute_duration) {
           state.mutedChats[chatKey] = {
             muted_until: chat.muted_until,
@@ -51,18 +49,15 @@ const chatSlice = createSlice({
         return chat
       })
     },
-    setChatLastMessage: (
-      state,
-      action: PayloadAction<{ id: string | number; type: string; lastMessage: any | null }>,
-    ) => {
+    setChatLastMessage: (state, action) => {
       const { id, type, lastMessage } = action.payload
       const chatIndex = state.allChats.findIndex((chat) => chat.id === id && chat.type === type)
       if (chatIndex !== -1) {
-        state.allChats[chatIndex].last_message = lastMessage as any
+        state.allChats[chatIndex].last_message = lastMessage
         state.allChats[chatIndex].latest_message_at = lastMessage?.created_at || null
       }
     },
-    setAllTeamMembers: (state, action: PayloadAction<any>) => {
+    setAllTeamMembers: (state, action) => {
       state.allTeamMembers = action.payload
     },
     selectChat: (state, action: PayloadAction<ExtendedChatItem>) => {
@@ -73,19 +68,18 @@ const chatSlice = createSlice({
         storage.removeItem(STORAGE_KEYS.SELECTED_CHAT)
       }
     },
-    setSelectedChatMessages: (state, action: PayloadAction<any[]>) => {
-      // Only update if messages have actually changed
+    setSelectedChatMessages: (state, action) => {
       const newMessages = action.payload
       if (stringify(state.selectedChatMessages) === stringify(newMessages)) {
         return
       }
       state.selectedChatMessages = newMessages
     },
-    setSelectedPinMessages: (state, action: PayloadAction<any[]>) => {
+    setSelectedPinMessages: (state, action) => {
       const newMessages = action.payload
       state.selectedPinMessages = newMessages
     },
-    setSelectedFavMessages: (state, action: PayloadAction<any[]>) => {
+    setSelectedFavMessages: (state, action) => {
       const newMessages = action.payload
       state.selectedFavMessages = newMessages
     },
@@ -196,7 +190,9 @@ const chatSlice = createSlice({
               : newMessage.sender?.name || `User ${newMessage.sender_id}`,
             email: isFromCurrentUser ? newMessage.recipient?.email || null : newMessage.sender?.email || null,
             avatar: isFromCurrentUser ? newMessage.recipient?.avatar || null : newMessage.sender?.avatar || null,
-            profiler_color: isFromCurrentUser ? newMessage.recipient?.profiler_color || null : newMessage.sender?.profiler_color || null,
+            profiler_color: isFromCurrentUser
+              ? newMessage.recipient?.profiler_color || null
+              : newMessage.sender?.profiler_color || null,
             latest_message_at: newMessage.created_at || new Date().toISOString(),
             pinned: false,
             last_message: newMessage,
@@ -208,10 +204,7 @@ const chatSlice = createSlice({
         }
       }
     },
-    updateChatName: (
-      state,
-      action: PayloadAction<{ id: string | number; type: string; name: string; description?: string }>,
-    ) => {
+    updateChatName: (state, action) => {
       const { id, type, name, description } = action.payload
       const stringId = String(id) // Coerce to string
 
@@ -233,7 +226,7 @@ const chatSlice = createSlice({
       }
     },
 
-    togglePinChat: (state, action: PayloadAction<{ id: string | number; type: string; pinned: boolean }>) => {
+    togglePinChat: (state, action) => {
       const { id, type, pinned } = action.payload
 
       const updatedChats = state.allChats.map((chat) =>
@@ -253,7 +246,7 @@ const chatSlice = createSlice({
       }
     },
 
-    updateChannelMembers: (state, action: PayloadAction<{ channelId: string; memberIds: string[] }>) => {
+    updateChannelMembers: (state, action) => {
       const { channelId, memberIds } = action.payload
       if (!Array.isArray(memberIds) || memberIds.length === 0) return
 
@@ -265,7 +258,7 @@ const chatSlice = createSlice({
         channel.members = [...new Set([...channel.members, ...memberIds])]
       }
     },
-    removeChannelFromChats: (state, action: PayloadAction<{ channelId: string | number }>) => {
+    removeChannelFromChats: (state, action) => {
       const { channelId } = action.payload
       state.allChats = state.allChats.filter((chat) => !(chat.id === channelId))
 
@@ -332,7 +325,7 @@ const chatSlice = createSlice({
         return chat
       })
     },
-    markAllAsSeenBy: (state, action: PayloadAction<{ readerId: string | number; channelId?: string | number }>) => {
+    markAllAsSeenBy: (state, action) => {
       const { readerId, channelId } = action.payload
       const now = new Date().toISOString()
 
@@ -379,7 +372,7 @@ const chatSlice = createSlice({
         return chat
       })
     },
-    markChatAsRead: (state, action: PayloadAction<{ chatId: string | number; type: string }>) => {
+    markChatAsRead: (state, action) => {
       const { chatId, type } = action.payload
       const chatKey = `${type}_${chatId}`
 
@@ -399,7 +392,7 @@ const chatSlice = createSlice({
         state.allChats[chatIndex].has_unread_mentions = false
       }
     },
-    editMessage: (state, action: PayloadAction<any>) => {
+    editMessage: (state, action) => {
       const updatedMessage = action.payload
 
       state.selectedChatMessages = state.selectedChatMessages.map((section) => ({
@@ -430,16 +423,7 @@ const chatSlice = createSlice({
         return chat
       })
     },
-    deleteMessage: (
-      state,
-      action: PayloadAction<{
-        messageId: string | number
-        newPrevMessage?: any
-        deletedMessage?: any
-        hasUnreadMentions?: boolean
-        wasUnread?: boolean
-      }>,
-    ) => {
+    deleteMessage: (state, action) => {
       const { messageId, newPrevMessage, deletedMessage, hasUnreadMentions, wasUnread } = action.payload
 
       state.selectedChatMessages = state.selectedChatMessages
@@ -534,10 +518,7 @@ const chatSlice = createSlice({
         state.hasUnreadMentions[deletedMessageChatKey] = hasUnreadMentions
       }
     },
-    updateMessagePinStateWithData: (
-      state,
-      action: PayloadAction<{ messageId: number; pinned: boolean; pins?: any[] }>,
-    ) => {
+    updateMessagePinStateWithData: (state, action) => {
       const { messageId, pinned, pins } = action.payload
 
       state.selectedChatMessages = state.selectedChatMessages.map((section) => ({
@@ -561,9 +542,9 @@ const chatSlice = createSlice({
             last_message: {
               ...chat.last_message,
               isPinned: pinned,
-              pins: pinned ? pins || chat.last_message.pins || [] : [],
+              pins: pinned ? pins || chat.last_message?.pins || [] : [],
             },
-          }
+          } as ExtendedChatItem
         }
         return chat
       })
@@ -608,15 +589,7 @@ const chatSlice = createSlice({
         ),
       }))
     },
-    updateChatDndState: (
-      state,
-      action: PayloadAction<{
-        userId: string | number
-        teamId: string | number
-        do_not_disturb: boolean
-        do_not_disturb_until: string | null
-      }>,
-    ) => {
+    updateChatDndState: (state, action) => {
       const { userId, do_not_disturb, do_not_disturb_until } = action.payload
 
       // Update DM chat item for the user
@@ -628,7 +601,11 @@ const chatSlice = createSlice({
       })
 
       // Update selectedChat if it's the same user
-      if (state.selectedChat && state.selectedChat.type === ChatType.DM && String(state.selectedChat.id) === String(userId)) {
+      if (
+        state.selectedChat &&
+        state.selectedChat.type === ChatType.DM &&
+        String(state.selectedChat.id) === String(userId)
+      ) {
         state.selectedChat = {
           ...state.selectedChat,
           do_not_disturb,
@@ -686,7 +663,6 @@ const chatSlice = createSlice({
       }>,
     ) => {
       const { user_id, status, role } = action.payload
-      // Update DM chat entry matching the user
       state.allChats = state.allChats.map((chat) => {
         if (chat.type === ChatType.DM && String(chat.id) === String(user_id)) {
           return {
@@ -699,7 +675,11 @@ const chatSlice = createSlice({
       })
 
       // Update selected chat if it matches
-      if (state.selectedChat && state.selectedChat.type === ChatType.DM && String(state.selectedChat.id) === String(user_id)) {
+      if (
+        state.selectedChat &&
+        state.selectedChat.type === ChatType.DM &&
+        String(state.selectedChat.id) === String(user_id)
+      ) {
         state.selectedChat = {
           ...state.selectedChat,
           ...(status ? { team_member_status: status, status } : {}),

@@ -1,3 +1,4 @@
+import { format } from 'date-fns'
 import { FC, memo, MouseEvent, SyntheticEvent, useCallback, useMemo, useState } from 'react'
 import { ImageBaseUrl, ImagePath, MessageType } from '../../../../../constants'
 import { SvgIcon } from '../../../../../shared/icons'
@@ -6,8 +7,8 @@ import { ImageGallery } from '../../../../../shared/swiper'
 import { MessageTypeProps } from '../../../../../types/common'
 import { downloadFile } from '../../../utils/custom-functions'
 import Renderer from '../../widgets/Renderer'
-import { format } from 'date-fns'
 import MessageReactions from '../message-reactions'
+import { GalleryMedia } from '../../../../../types'
 
 const ImageMessage: FC<MessageTypeProps> = memo((props) => {
   const { message, allChatMessages, hideIcon, findMessageById } = props
@@ -15,25 +16,22 @@ const ImageMessage: FC<MessageTypeProps> = memo((props) => {
   const [showDownload, setShowDownload] = useState(false)
 
   const fileName = useMemo(() => message.file_name || 'image', [message.file_name])
+
   const galleryImages = useMemo(() => {
     if (!allChatMessages) return []
 
-    const images: Array<{
-      src: string
-      alt: string
-      messageId: string
-      fileName?: string
-    }> = []
+    const images: GalleryMedia[] = []  // Now properly typed
 
-    allChatMessages.forEach((section: any) => {
-      section.messages?.forEach((msg: any) => {
+    allChatMessages.forEach((section) => {  // TypeScript now knows section has messages property
+      section.messages?.forEach((msg:any) => {
         if (msg.message_type === MessageType.Image && msg.file_url) {
           const imageSrc = ImageBaseUrl + msg.file_url
           images.push({
             src: imageSrc,
             alt: msg.file_name || 'image',
             messageId: msg.id,
-            fileName: msg.file_name,
+            fileName: msg.file_name,  // Now accepts null
+            type: 'image',
           })
         }
       })
@@ -57,7 +55,7 @@ const ImageMessage: FC<MessageTypeProps> = memo((props) => {
   const handleDownload = useCallback(
     async (e: MouseEvent) => {
       e.preventDefault()
-      await downloadFile(message.file_url, fileName, message.file_type)
+      if (message?.file_url && message.file_type) await downloadFile(message?.file_url, fileName, message.file_type)
     },
     [message.file_url, fileName, message.file_type],
   )
@@ -111,14 +109,7 @@ const ImageMessage: FC<MessageTypeProps> = memo((props) => {
         )}
       </div>
 
-      {showModal && (
-        <ImageGallery
-          images={galleryImages}
-          initialIndex={initialImageIndex}
-          onClose={handleCloseModal}
-        // className="image-modal-overlay fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
-        />
-      )}
+      {showModal && <ImageGallery images={galleryImages} initialIndex={initialImageIndex} onClose={handleCloseModal} />}
     </>
   )
 })

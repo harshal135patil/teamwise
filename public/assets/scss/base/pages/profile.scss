@@ -41,9 +41,27 @@
 
           .profile-placeholder-text {
             font-weight: 600;
-            font-size: variables.$heading_5;
+            font-size: variables.$heading_1;
             color: rgba(var(--input-text-color), 1);
           }
+        }
+
+        .avatar-remove-btn {
+          position: absolute;
+          top: 0px;
+          right: -50px;
+          width: 20px;
+          height: 20px;
+          border-radius: 50%;
+          background-color: rgba(var(--danger-color), 1);
+          color: rgba(var(--white), 1);
+          border: none;
+          font-size: 20px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          z-index: 10;
         }
       }
 

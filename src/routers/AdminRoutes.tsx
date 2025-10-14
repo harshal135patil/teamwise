@@ -63,6 +63,7 @@ export const AdminRoutes: AdminRoutes[] = [
     element: <Error404 />,
     access: ['admin'],
   },
+
   {
     path: ROUTES.ADMIN.TEAM_PERMISSION,
     element: <TeamSetting />,

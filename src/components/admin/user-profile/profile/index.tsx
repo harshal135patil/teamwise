@@ -1,33 +1,56 @@
-import { ChangeEvent, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Col, Container, Row } from 'reactstrap';
-import { ImageBaseUrl } from '../../../../constants';
-import CardWrapper from '../../../../shared/card/CardWrapper';
-import SvgIcon from '../../../../shared/icons/SvgIcon';
-import { Image } from '../../../../shared/image';
-import { useAppSelector } from '../../../../store/hooks';
-import { getInitials } from '../../../../utils';
-import EditProfileForm from './EditProfile';
+import { ChangeEvent, useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { RiCloseLargeLine } from 'react-icons/ri'
+import { Col, Container, Row } from 'reactstrap'
+import { ImageBaseUrl } from '../../../../constants'
+import CardWrapper from '../../../../shared/card/CardWrapper'
+import SvgIcon from '../../../../shared/icons/SvgIcon'
+import { Image } from '../../../../shared/image'
+import { useAppSelector } from '../../../../store/hooks'
+import { getInitials } from '../../../../utils'
+import EditProfileForm from './EditProfile'
 
 const Profile = () => {
-  const { t } = useTranslation();
-  const { user } = useAppSelector((store) => store.auth);
+  const { t } = useTranslation()
+  const { user } = useAppSelector((store) => store.auth)
+  const [profileImageFile, setProfileImageFile] = useState<File | null>(null)
+  const [previewImage, setPreviewImage] = useState<string | null>(null)
+  const [imageError, setImageError] = useState(false)
+  const [removeAvatar, setRemoveAvatar] = useState<boolean>(false)
+  const hasAvatar = Boolean((previewImage || user?.avatar) && !removeAvatar)
 
-  const [profileImageFile, setProfileImageFile] = useState<File | null>(null);
-  const [previewImage, setPreviewImage] = useState<string | null>(null);
-  const [imageError, setImageError] = useState(false);
+  useEffect(() => {
+    setPreviewImage(null)
+    setRemoveAvatar(false)
+    setProfileImageFile(null)
+    setImageError(false)
+  }, [user?.id])
 
-  const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleImageChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
 
-    setProfileImageFile(file);
-    const reader = new FileReader();
+    setProfileImageFile(file)
+    setRemoveAvatar(false)
+    const reader = new FileReader()
     reader.onload = () => {
-      setPreviewImage(reader.result as string);
-    };
-    reader.readAsDataURL(file);
-  };
+      setPreviewImage(reader.result as string)
+      setImageError(false)
+    }
+    reader.readAsDataURL(file)
+  }, [])
+
+  const handleRemoveAvatar = useCallback(() => {
+    setProfileImageFile(null)
+    setPreviewImage(null)
+    setRemoveAvatar(true)
+    setImageError(false)
+
+    const fileInput = document.getElementById('user-avatar-upload') as HTMLInputElement
+    if (fileInput) {
+      fileInput.value = ''
+    }
+  }, [])
 
   return (
     <Col xl="12">
@@ -42,22 +65,42 @@ const Profile = () => {
             <div className="profile-bg">
               <div className="user-image">
                 <div className="avatar position-relative mb-4">
-                  <Image
-                    src={previewImage || ImageBaseUrl + '/'+ user?.avatar}
-                    alt={t('user_avatar')}
-                    className="img-fluid"
-                    onError={() => setImageError(true)}
-                    onLoad={() => setImageError(false)}
-                  />
-                  {imageError && (
+                  {hasAvatar ? (
+                    <Image
+                      src={previewImage || ImageBaseUrl + user?.avatar}
+                      alt={t('user_avatar')}
+                      className="img-fluid"
+                      onError={() => setImageError(true)}
+                      onLoad={() => setImageError(false)}
+                    />
+                  ) : (
                     <div className="profile-placeholder">
                       <span className="profile-placeholder-text">{getInitials(user?.name)}</span>
                     </div>
                   )}
-                  <input id="user-avatar-upload" type="file" accept="image/*" hidden onChange={handleImageChange} />
+
+                  {imageError && hasAvatar && (
+                    <div className="profile-placeholder">
+                      <span className="profile-placeholder-text">{getInitials(user?.name)}</span>
+                    </div>
+                  )}
+
                   <label htmlFor="user-avatar-upload" className="icon-wrapper cursor-pointer">
-                    <SvgIcon iconId={!user?.avatar ? 'table-edit' : 'camera'} />
+                    <SvgIcon iconId="camera" />
                   </label>
+                  <div className='position-relative'>
+                    <input id="user-avatar-upload" type="file" accept="image/*" hidden onChange={handleImageChange} />
+                    {hasAvatar && (
+                      <button
+                        type="button"
+                        className="avatar-remove-btn position-absolute"
+                        onClick={handleRemoveAvatar}
+                        title="Remove image"
+                      >
+                        <RiCloseLargeLine />
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
               <div className="profile-data">
@@ -83,12 +126,18 @@ const Profile = () => {
             </div>
           </Col>
           <Col lg="8">
-            <EditProfileForm profileImageFile={profileImageFile} />
+            <EditProfileForm
+              profileImageFile={profileImageFile}
+              removeAvatar={removeAvatar}
+              setProfileImageFile={setProfileImageFile}
+              setRemoveAvatar={setRemoveAvatar}
+              setPreviewImage={setPreviewImage}
+            />
           </Col>
         </Row>
       </CardWrapper>
     </Col>
-  );
-};
+  )
+}
 
-export default Profile;
+export default Profile

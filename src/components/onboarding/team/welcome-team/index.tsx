@@ -32,7 +32,7 @@ const WelcomeTeam = () => {
             <div className="content-title">
               <h1>{t('great_to_see_you')} - welcome!</h1>
             </div>
-            <p className='w-100'>{t('choose_a_team_below_to_get_back_to_working_with_your_team')}</p>
+            <p className="w-100">{t('choose_a_team_below_to_get_back_to_working_with_your_team')}</p>
             <p className="mb-2">
               {t('teams_for')}{' '}
               <a href={Href} className="email-text">

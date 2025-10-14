@@ -1,10 +1,9 @@
 import { CHAT_CONSTANTS, TeamRole } from '../../constants'
-import { FileTypes } from '../../data'
+import { fileTypes } from '../../data'
 import { useAppDispatch, useAppSelector } from '../../store/hooks'
 import { hidePermissionModal, showPermissionModal } from '../../store/slices/teamSettingSlice'
 
-// Define the type for FileTypes to ensure type safety
-type FileTypeKey = keyof typeof FileTypes
+type FileTypeKey = keyof typeof fileTypes
 
 const useTeamPermissions = () => {
   const dispatch = useAppDispatch()
@@ -20,41 +19,52 @@ const useTeamPermissions = () => {
       case 'upload_file':
         const fileAccess = teamSetting.file_sharing_access
         if (fileAccess === TeamRole.Admin && !isTeamAdmin) return false
+        const allowedMemberIds = Array.isArray(teamSetting.allowed_file_upload_member_ids) 
+          ? teamSetting.allowed_file_upload_member_ids 
+          : []
         if (
           fileAccess === 'specified_members' &&
-          !(teamSetting.allowed_file_upload_member_ids || [])?.includes(currentUserId)
+          !allowedMemberIds.includes(currentUserId)
         )
           return false
         return true
       case 'upload_file_with_limit':
         const fileAccessLimit = teamSetting.file_sharing_access
         if (fileAccessLimit === TeamRole.Admin && !isTeamAdmin) return false
+        const allowedMemberIdsLimit = Array.isArray(teamSetting.allowed_file_upload_member_ids) 
+          ? teamSetting.allowed_file_upload_member_ids 
+          : []
         if (
           fileAccessLimit === 'specified_members' &&
-          !(teamSetting.allowed_file_upload_member_ids || [])?.includes(currentUserId)
+          !allowedMemberIdsLimit.includes(currentUserId)
         )
           return false
 
-        // Check if user has a file limit configured
         const userFileLimit = teamSetting.member_file_upload_limit_mb || 0
-        if (userFileLimit <= 0) return true // No limit set means unlimited (fallback to basic upload_file permission)
+        if (userFileLimit <= 0) return true
 
-        return true // Permission granted, file size will be checked during upload
+        return true
       case 'create_public_channel':
         const pubPerm = teamSetting.public_channel_creation_permission
         if (pubPerm === TeamRole.Admin && !isTeamAdmin) return false
+        const allowedPublicCreators = Array.isArray(teamSetting.allowed_public_channel_creator_ids) 
+          ? teamSetting.allowed_public_channel_creator_ids 
+          : []
         if (
           pubPerm === 'specified_members' &&
-          !(teamSetting.allowed_public_channel_creator_ids || []).includes(currentUserId)
+          !allowedPublicCreators.includes(currentUserId)
         )
           return false
         return true
       case 'create_private_channel':
         const privPerm = teamSetting.private_channel_creation_permission
         if (privPerm === TeamRole.Admin && !isTeamAdmin) return false
+        const allowedPrivateCreators = Array.isArray(teamSetting.allowed_private_channel_creator_ids) 
+          ? teamSetting.allowed_private_channel_creator_ids 
+          : []
         if (
           privPerm === 'specified_members' &&
-          !(teamSetting.allowed_private_channel_creator_ids || [])?.includes(currentUserId)
+          !allowedPrivateCreators.includes(currentUserId)
         )
           return false
         return true
@@ -104,66 +114,15 @@ const useTeamPermissions = () => {
 
     return { validFiles, invalidFiles }
   }
-
-  // const getAllowedFileTypes = (): string[] => {
-  //   const allowedTypes = teamSetting?.allowed_file_upload_types || []
-
-  //   if (allowedTypes.length === 0) {
-  //     return Object.values(FileTypes)
-  //       .filter((type) => !type?.extensions?.startsWith('.')) // Exclude direct extensions
-  //       .flatMap((type) => type?.mime)
-  //   }
-
-  //   const mimeTypes: Set<string> = new Set()
-
-  //   allowedTypes.forEach((type: string) => {
-  //     const normalizedType = type.toLowerCase().trim()
-
-  //     if (normalizedType.includes('/')) {
-  //       mimeTypes.add(normalizedType)
-  //       return
-  //     }
-
-  //     const fileType = FileTypes[normalizedType as FileTypeKey]
-  //     if (fileType && fileType.mime) {
-  //       fileType.mime.forEach((mime: string) => mimeTypes.add(mime))
-  //       return
-  //     }
-
-  //     if (!normalizedType.startsWith('.')) {
-  //       const category = FileTypes[normalizedType as FileTypeKey]
-  //       if (category && category.mime) {
-  //         category.mime.forEach((mime: string) => mimeTypes.add(mime))
-  //         return
-  //       }
-  //     }
-
-  //     if (normalizedType.startsWith('.')) {
-  //       Object.values(FileTypes).forEach((ft) => {
-  //         if (
-  //           ft &&
-  //           ft.extensions &&
-  //           ft.mime &&
-  //           ft.extensions.split(',').some((ext: string) => ext.trim() === normalizedType)
-  //         ) {
-  //           ft.mime.forEach((mime: string) => mimeTypes.add(mime))
-  //         }
-  //       })
-  //     }
-  //   })
-
-  //   return Array.from(mimeTypes)
-  // }
-
   
   const getAllowedFileTypes = (): string[] => {
-  const allowedTypes = teamSetting?.allowed_file_upload_types || []
+  const allowedTypesRaw = teamSetting?.allowed_file_upload_types || []
+  const allowedTypes = Array.isArray(allowedTypesRaw) ? allowedTypesRaw : []
 
   if (allowedTypes.length === 0) {
-    // When no specific types are allowed, return all MIME types from FileTypes
-    return Object.values(FileTypes)
-      .flatMap((type) => type?.mime || []) // Include all MIME types, including direct extensions
-      .filter((mime, index, self) => self.indexOf(mime) === index) // Remove duplicates
+    return Object.values(fileTypes)
+      .flatMap((type) => type?.mime || [])
+      .filter((mime, index, self) => self.indexOf(mime) === index)
   }
 
   const mimeTypes: Set<string> = new Set()
@@ -172,21 +131,18 @@ const useTeamPermissions = () => {
     const normalizedType = type.toLowerCase().trim()
 
     if (normalizedType.includes('/')) {
-      // Direct MIME type
       mimeTypes.add(normalizedType)
       return
     }
 
-    const fileType = FileTypes[normalizedType as FileTypeKey]
+    const fileType = fileTypes[normalizedType as FileTypeKey]
     if (fileType && fileType.mime) {
-      // Category or specific extension
       fileType.mime.forEach((mime: string) => mimeTypes.add(mime))
       return
     }
 
     if (normalizedType.startsWith('.')) {
-      // Handle direct extensions
-      Object.values(FileTypes).forEach((ft) => {
+      Object.values(fileTypes).forEach((ft) => {
         if (
           ft &&
           ft.extensions &&
@@ -202,7 +158,8 @@ const useTeamPermissions = () => {
   return Array.from(mimeTypes)
 }
   const getAcceptAttribute = (): string => {
-    const allowedTypes = teamSetting?.allowed_file_upload_types || []
+    const allowedTypesRaw = teamSetting?.allowed_file_upload_types || []
+    const allowedTypes = Array.isArray(allowedTypesRaw) ? allowedTypesRaw : []
 
     if (allowedTypes.length === 0) {
       return CHAT_CONSTANTS.FILE_TYPE_ALLOWANCE
@@ -216,22 +173,22 @@ const useTeamPermissions = () => {
       if (normalizedType.startsWith('.')) {
         extensions.add(normalizedType)
 
-        const fileType = FileTypes[normalizedType as FileTypeKey]
+        const fileType = fileTypes[normalizedType as FileTypeKey]
         if (fileType && fileType.extensions) {
           fileType.extensions.split(',').forEach((ext: string) => extensions.add(ext.trim()))
         } else {
-          Object.values(FileTypes).forEach((ft) => {
+          Object.values(fileTypes).forEach((ft) => {
             if (ft && ft.extensions && ft.extensions.split(',').some((ext: string) => ext.trim() === normalizedType)) {
               ft.extensions.split(',').forEach((ext: string) => extensions.add(ext.trim()))
             }
           })
         }
       } else {
-        const fileType = FileTypes[normalizedType as FileTypeKey]
+        const fileType = fileTypes[normalizedType as FileTypeKey]
         if (fileType && fileType.extensions) {
           fileType.extensions.split(',').forEach((ext: string) => extensions.add(ext.trim()))
         } else if (normalizedType.includes('/')) {
-          Object.values(FileTypes).forEach((ft) => {
+          Object.values(fileTypes).forEach((ft) => {
             if (ft && ft.mime && ft.extensions && ft.mime.includes(normalizedType)) {
               ft.extensions.split(',').forEach((ext: string) => extensions.add(ext.trim()))
             }
@@ -249,7 +206,8 @@ const useTeamPermissions = () => {
     const isValid = allowedMimeTypes.some((type) => file.type.startsWith(type) || file.type === type)
 
     if (!isValid) {
-      const allowedCategories = teamSetting?.allowed_file_upload_types || []
+      const allowedCategoriesRaw = teamSetting?.allowed_file_upload_types || []
+      const allowedCategories = Array.isArray(allowedCategoriesRaw) ? allowedCategoriesRaw : []
       const categoryList = allowedCategories.length > 0 ? allowedCategories.join(', ') : 'all supported types'
 
       return {

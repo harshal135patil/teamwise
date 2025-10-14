@@ -12,6 +12,7 @@ import { setScreen } from '../../../../store/slices/screenSlice'
 import { removeTeamName, setTeam, setTeamRole } from '../../../../store/slices/teamSlice'
 import { getStorage } from '../../../../utils'
 import { toaster } from '../../../../utils/custom-functions'
+import { useCountry } from '../../../../utils/hooks/useCountry'
 import {
   dynamicNameSchema,
   passwordSchema,
@@ -19,6 +20,7 @@ import {
   verifyPasswordSchema,
   yupObject,
 } from '../../../../utils/validation-schemas'
+import { SetupProfileFormValues } from '../../../../types'
 
 const SetupProfileForm = () => {
   const dispatch = useAppDispatch()
@@ -29,6 +31,7 @@ const SetupProfileForm = () => {
   const showProfileScreenRaw = storage.getItem(STORAGE_KEYS.SHOW_PROFILE_SCREEN)
   const showProfileScreen = showProfileScreenRaw === 'true'
   const checkEmail = storage.getItem(STORAGE_KEYS.CHECK_EMAIL) || null
+  const { getCountryNameByCode } = useCountry()
 
   const [showPassword, setShowPassword] = useState({
     password: false,
@@ -39,15 +42,10 @@ const SetupProfileForm = () => {
     setShowPassword({ ...showPassword, [field]: !showPassword[field] })
   }
 
-  const handleSetupProfile = async (values: {
-    firstName: string
-    lastName: string
-    password: string
-    phoneNumber: string
-    countryCode: string
-  }) => {
+  const handleSetupProfile = async (values: SetupProfileFormValues) => {
     try {
       const fullName = `${values.firstName} ${values.lastName}`.trim()
+      const countryName = getCountryNameByCode(values.countryCode)
       if (!showProfileScreen && teamName) {
         createTeam(
           {
@@ -56,7 +54,8 @@ const SetupProfileForm = () => {
             team_name: teamName,
             password: values.password,
             country_code: values.countryCode,
-            phone: values.phoneNumber
+            country: countryName,
+            phone: values.phoneNumber,
           },
           {
             onSuccess: (response) => {
@@ -66,7 +65,6 @@ const SetupProfileForm = () => {
                 dispatch(setTeam(response.team))
                 dispatch(setScreen('inviteTeam'))
                 dispatch(removeTeamName())
-                // storage.removeItem(STORAGE_KEYS.TEAM_NAME)
               }
             },
           },
@@ -79,30 +77,13 @@ const SetupProfileForm = () => {
             password: values.password,
             phone: values.phoneNumber,
             country_code: values.countryCode,
+            country: countryName,
           },
           {
             onSuccess: (res) => {
               if (res.token) {
-                // dispatch(setTeam(res))
-                // dispatch(setTeamRole(res.teamMemberRole))
                 dispatch(loginSuccess(res))
-                // const responseWithFields = res as any
-                // if (responseWithFields.fields?.length > 0) {
-                //   dispatch(setTeam(res.teamId))
-                //   dispatch(setTeamRole(res.teamMemberRole))
-                //   dispatch(setScreen('customFields'))
-                // }
-                //  else {
-                // fetchTeams().then(() => {
-                // if (teamList?.teams?.length) {
                 dispatch(setScreen('welcome'))
-                // }
-                // else {
-                //   dispatch(setTeamRole(res.teamMemberRole))
-                //   dispatch(setScreen('webScreen'))
-                // }
-                // })
-                // }
               }
             },
           },
@@ -133,7 +114,6 @@ const SetupProfileForm = () => {
       })}
       onSubmit={handleSetupProfile}
       validateOnBlur={false}
-      validateOnChange={false}
     >
       {() => (
         <Form className="login-form">
@@ -179,7 +159,6 @@ const SetupProfileForm = () => {
               <Col xs="12">
                 <TextInput
                   layout="vertical"
-                  // formGroupClass="margin-b-19"
                   label="password"
                   iconProps={{ iconId: 'lock', className: 'form-icon form-mark' }}
                   name="password"
@@ -199,7 +178,6 @@ const SetupProfileForm = () => {
               <Col xs="12">
                 <TextInput
                   layout="vertical"
-                  // formGroupClass="margin-b-30"
                   label="confirm_password"
                   iconProps={{ iconId: 'lock', className: 'form-icon form-mark  ' }}
                   name="confirmPassword"

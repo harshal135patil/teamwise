@@ -6,6 +6,7 @@ import { SvgIcon } from '../../../../shared/icons'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setSearchInput } from '../../../../store/slices/shortCutKeySlice'
 import { Message } from '../../../../types/common'
+import { SearchMessagesParams } from '../../../../types/api'
 import { getPlainTextFromMessage } from '../../../../utils'
 import { useGlobalRedirect } from '../../../../utils/hooks/useGlobalRedirect'
 
@@ -64,10 +65,10 @@ const Search = () => {
     }
   }, [searchInput])
 
-  const getSearchParams = () => {
+  const getSearchParams = (): SearchMessagesParams | null => {
     if (!selectedChat || !debouncedSearchTerm) return null
 
-    const params: any = {
+    const params: SearchMessagesParams = {
       query: debouncedSearchTerm.trim(),
       scope: selectedChat.type === ChatType.Channel ? ChatType.Channel : ChatType.DM,
       limit: 5,
@@ -83,7 +84,7 @@ const Search = () => {
     return params
   }
 
-  const searchParams = getSearchParams()
+  const searchParams = getSearchParams() ?? { query: '', limit: 5, offset: 0 }
   const {
     data: searchResults,
     isLoading: isSearchLoading,
@@ -148,16 +149,14 @@ const Search = () => {
         {/* Search Results Dropdown */}
         {searchInput && debouncedSearchTerm.length > 0 && (
           <div className="search-results-dropdown">
-            {/* Loading State */}
             {isSearchLoading && <div className="loading">{t('searching')}</div>}
 
-            {/* Results */}
             {searchResults && searchResults?.pages?.length > 0 ? (
               <>
                 {searchResults.pages.map((page, pageIndex) => (
                   <Fragment key={pageIndex}>
                     {page.messages.length > 0 ? (
-                      page.messages.map((message: Message) => (
+                      (page.messages as unknown as Message[]).map((message) => (
                         <div
                           key={`${pageIndex}-${message.id}`}
                           className="message-result"
