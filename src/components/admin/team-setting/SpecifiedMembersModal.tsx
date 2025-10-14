@@ -6,7 +6,7 @@ import { SearchableSelectInput } from '../../../shared/form-fields'
 import { SimpleModal } from '../../../shared/modal'
 import { OptionType, SingleTeam } from '../../../types'
 import { TeamSettingsFormValues } from '../../../types/common'
-import { SpecifiedMembersModalProps } from '../../../types/components/teamSetting'
+import { SpecifiedMembersModalProps } from '../../../types'
 
 const SpecifiedMembersModal = ({ isOpen, toggle, onSave, type }: SpecifiedMembersModalProps) => {
   const { t } = useTranslation()
