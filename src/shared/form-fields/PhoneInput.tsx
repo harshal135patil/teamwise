@@ -35,7 +35,7 @@ const PhoneInput = ({
           <Select
             className="phone-input"
             options={countryCodeOptions}
-            value={selectedCode}
+            value={selectedCode || countryCodeOptions[0]}
             onChange={(option) => {
               codeHelpers.setValue(option?.value || '')
             }}
@@ -45,19 +45,17 @@ const PhoneInput = ({
             classNamePrefix="react-select"
             placeholder={t('select')}
             formatOptionLabel={(option) => (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div className="flag-icon-box">
                 {option.flag.startsWith('http') ? (
-                  <Image src={option.flag} alt={option.label} width={20} height={15} style={{ objectFit: 'cover' }} />
+                  <Image src={option.flag} alt={option.label} width={20} height={15} className="object-fit-cover" />
                 ) : (
-                  <span style={{ fontSize: '1.2rem' }}>{option.flag}</span>
+                  <span className="flag">{option.flag}</span>
                 )}
                 <span>{option.displayCode}</span> {/* Show with + */}
               </div>
             )}
           />
-          {codeMeta.touched && codeMeta.error && (
-            <FormFeedback style={{ display: 'block' }}>{codeMeta.error}</FormFeedback>
-          )}
+          {codeMeta.touched && codeMeta.error && <FormFeedback className="d-block">{codeMeta.error}</FormFeedback>}
         </Col>
         <Col xxl={xxlClass2} xl={8} sm={8} xs={8}>
           <Input
@@ -71,7 +69,10 @@ const PhoneInput = ({
             inputMode="numeric"
             onKeyDown={(e) => {
               const allowedKeys = ['Backspace', 'ArrowLeft', 'ArrowRight', 'Tab']
-              if (!/[0-9]/.test(e.key) && !allowedKeys.includes(e.key)) {
+              const isPasteShortcut = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v'
+              const isSelectAllShortcut = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a'
+
+              if (!/[0-9]/.test(e.key) && !allowedKeys.includes(e.key) && !isPasteShortcut && !isSelectAllShortcut) {
                 e.preventDefault()
               }
             }}
