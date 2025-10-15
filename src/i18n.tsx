@@ -377,15 +377,15 @@ i18n
           delete_channel_description: 'Are you sure you want to delete this channel? This action cannot be undone.',
           channel_deleted_successfully: 'Channel Deleted Successfully',
           failed_to_delete_channel: 'Failed to delete the channel',
-          delete_multiple_channels_description:
-            'Are you sure you want to delete the selected channels? This action cannot be undone.',
+          delete_multiple_channels_description: 'Are you sure you want to delete the selected channels? This action cannot be undone.',
           delete_users_title: 'Delete the selected Users?',
           delete_user_description: 'Are you sure you want to delete this user? This action cannot be undone.',
-          delete_multiple_users_description:
-            'Are you sure you want to delete the selected users? This action cannot be undone.',
+          delete_multiple_users_description: 'Are you sure you want to delete the selected users? This action cannot be undone.',
           users_deleted_successfully: 'Users deleted successfully',
           failed_to_delete_users: 'Failed to delete users',
           delete_user_title: 'Delete the selected User?',
+          approve_member_title: 'Approve the pending request?',
+          approve_member_description: 'Are you sure you want to approve the request? This action cannot be undone.',
           // Chat Header i18n variables
           muted: 'Muted',
           online: 'Online',

@@ -10,6 +10,7 @@ import {
   makeChannelAdmin,
   removeChannelMember,
   setCurrentChannel,
+  setCurrentUserRoleInChannel,
 } from '../../../../../store/slices/channelSlice'
 import { removeChannelFromChats, selectChat } from '../../../../../store/slices/chatSlice'
 import { ChannelDetailsModalProps, ExtendedChatItem } from '../../../../../types'
@@ -35,6 +36,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
     const handleMemberAddedToChannel = ({
       channelId,
       channel,
+      userIds,
     }: {
       channelId: string
       userIds?: string[]
@@ -48,12 +50,18 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
         }
 
         dispatch(setCurrentChannel(updatedChannel))
+        if (userIds?.includes(String(userData?.id))) {
+          dispatch(setCurrentUserRoleInChannel({ userId: userData?.id }))
+        }
       }
     }
 
     const handleMemberRemovedFromChannel = ({ channelId, userId }: { channelId: string; userId: string }) => {
       if (channelId === selectedChat.id) {
         dispatch(removeChannelMember(userId))
+        if (userId === userData?.id) {
+          setDetailModal(false)
+        }
       }
     }
 
@@ -71,6 +79,9 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
           dispatch(makeChannelAdmin(userId))
         } else {
           dispatch(dismissChannelAdmin(userId))
+        }
+        if (userId === userData?.id) {
+          dispatch(setCurrentUserRoleInChannel({ userId: userData?.id }))
         }
       }
     }
@@ -93,7 +104,6 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
     socket.on(SOCKET.Listeners.Member_Left_Channel, handleMemberLeftChannel)
     socket.on(SOCKET.Listeners.Channel_Left, handleChannelLeft)
 
-    // Cleanup
     return () => {
       socket.off(SOCKET.Listeners.Member_Added_To_Channel, handleMemberAddedToChannel)
       socket.off(SOCKET.Listeners.Member_Removed_From_Channel, handleMemberRemovedFromChannel)
@@ -101,7 +111,18 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
       socket.off(SOCKET.Listeners.Member_Left_Channel, handleMemberLeftChannel)
       socket.off(SOCKET.Listeners.Channel_Left, handleChannelLeft)
     }
-  }, [selectedChat?.id, currentChannel, dispatch])
+  }, [selectedChat?.id, currentChannel, dispatch, userData?.id])
+  
+  useEffect(() => {
+    if (detailsModal && currentChannel && userData?.id) {
+      dispatch(setCurrentUserRoleInChannel({ userId: userData.id }))
+    }
+  }, [detailsModal, currentChannel, currentChannel?.members, userData?.id, dispatch])
+  useEffect(() => {
+    if (activeTab === '2' && currentChannel && userData?.id) {
+      dispatch(setCurrentUserRoleInChannel({ userId: userData.id }))
+    }
+  }, [activeTab, currentChannel, userData?.id, dispatch])
 
   const handleLeaveChannel = () => {
     setConfirmLeaveOpen(true)
@@ -171,9 +192,7 @@ const ChannelDetailsModal = ({ detailsModal, setDetailModal, addMembersModal, se
         onClose={() => setAddMembersModal(false)}
         title={`Add Members to Channel (${selectedChat?.name})`}
       >
-        <AddChannelMember
-          setAddMembersModal={setAddMembersModal}
-        />
+        <AddChannelMember setAddMembersModal={setAddMembersModal} />
       </SimpleModal>
       <ConfirmModal
         isOpen={confirmLeaveOpen}

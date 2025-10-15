@@ -86,3 +86,8 @@ export interface CustomFieldFormProps {
 }
 
 export type CustomFieldFormValues = Record<string, string>
+
+export interface TermsProps {
+  isOpen: boolean
+  toggle: () => void
+}

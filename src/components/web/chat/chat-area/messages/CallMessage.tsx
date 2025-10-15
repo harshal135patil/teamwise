@@ -353,6 +353,7 @@ const CallMessage: FC<MessageTypeProps> = (props) => {
           userId: user?.id,
           name: user?.name,
           avatar: user?.avatar,
+          profile_color: user?.profile_color,
           callType: callKind,
         },
       })

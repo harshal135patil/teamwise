@@ -14,7 +14,7 @@ interface NotificationProviderProps {
 const NotificationProvider = ({ children }: NotificationProviderProps) => {
   const dispatch = useAppDispatch()
   const { data: mutedChatsData } = queries.useGetMutedChats()
-  const { favicon_url } = useAppSelector((state) => state.setting)
+  const { favicon_url, favicon_notification_logo } = useAppSelector((state) => state.setting)
 
   useTabVisibility()
 
@@ -28,13 +28,19 @@ const NotificationProvider = ({ children }: NotificationProviderProps) => {
 
   useEffect(() => {
     const completeFaviconUrl = favicon_url ? `${ImageBaseUrl}${favicon_url}` : undefined
+    const completeFaviconNotiUrl = favicon_notification_logo ? `${ImageBaseUrl}${favicon_notification_logo}` : undefined
 
     if (completeFaviconUrl) {
       setTimeout(() => {
         NotificationService.updateOriginalFavicon(completeFaviconUrl)
       }, 100)
     }
-  }, [favicon_url])
+    if (completeFaviconNotiUrl) {
+      setTimeout(() => {
+        NotificationService.updateNotificationFavicon(completeFaviconNotiUrl)
+      }, 100)
+    }
+  }, [favicon_url, favicon_notification_logo])
 
   // Initialize muted chats
   useEffect(() => {

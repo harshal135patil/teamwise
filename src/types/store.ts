@@ -61,3 +61,52 @@ export interface ShortCutKeyState {
   searchModal: boolean
   searchInput: boolean
 }
+
+export interface PublicSettingsResponse {
+  message?: string
+  settings?: SiteSettings | null
+  pages?: Page[]
+}
+
+export interface SiteSettings {
+  public_site_name?: string
+  public_site_description?: string
+  support_email?: string
+  contact_email?: string
+  contact_phone?: string
+  company_address?: string
+  public_favicon_url?: string | null
+  logo_light_url?: string
+  logo_dark_url?: string
+  sidebar_logo_url?: string | null
+  mobile_logo_url?: string | null
+  public_otp_digits?: number
+  maintenance_mode?: boolean
+  maintenance_title?: string
+  maintenance_message?: string
+  maintenance_image_url?: string | null
+  page_404_title?: string
+  page_404_content?: string
+  page_404_image_url?: string | null
+  no_internet_title?: string
+  no_internet_content?: string
+  no_internet_image_url?: string | null
+  settings?: SiteSettings | null
+  onboarding_logo?: string
+  pages: Page[] | null
+  public_loading_logo: string
+}
+
+export interface Page {
+  id?: number
+  title?: string
+  slug: string
+  content: string
+  meta_title?: string | null
+  meta_description?: string | null
+  status?: 'active' | 'inactive' | string
+  created_by?: number
+  created_at?: string
+  updated_at?: string
+  deleted_at?: string | null
+}

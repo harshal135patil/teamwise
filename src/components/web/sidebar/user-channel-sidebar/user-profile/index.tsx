@@ -11,7 +11,7 @@ import { setSidebarToggle, setToolSidebarToggle } from '../../../../../store/sli
 import { logout } from '../../../../../store/slices/authSlice'
 import { setTeam } from '../../../../../store/slices/teamSlice'
 import { Team } from '../../../../../types'
-import { getInitials, getStorage } from '../../../../../utils'
+import { getStorage } from '../../../../../utils'
 
 const UserProfile = () => {
   const { user } = useAppSelector((store) => store.auth)
@@ -106,9 +106,7 @@ const UserProfile = () => {
                     }
                   >
                     <div className="team-des">
-                      <div className="user-info">
-                        <span>{getInitials(team.name)}</span>
-                      </div>
+                      <ChatAvatar data={team} name={team} customClass="avatar" />
                       <div className="user-data">
                         <h5>{team.name}</h5>
                         <span className="divider-text">

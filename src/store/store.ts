@@ -11,6 +11,7 @@ import userStatusSlice from './slices/userStatusSlice'
 import teamSettingSlice from './slices/teamSettingSlice'
 import shortCutKeySlice from './slices/shortCutKeySlice'
 import settingSlice from './slices/settingSlice'
+import publicSettingSlice from './slices/publicSettingSlice'
 
 const Store = configureStore({
   reducer: {
@@ -26,6 +27,7 @@ const Store = configureStore({
     teamSetting: teamSettingSlice,
     shortCutKey: shortCutKeySlice,
     setting: settingSlice,
+    publicSetting: publicSettingSlice,
   },
 })
 

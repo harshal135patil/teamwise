@@ -5,7 +5,6 @@ import { Avatar } from '../../../shared/image'
 import CommonTable from '../../../shared/table'
 import { Column, SingleTeam, TableConfig } from '../../../types'
 import { useTableManager } from '../../../utils/hooks'
-import { ColumnType } from '../../../constants'
 
 const RecentJoinedMember = () => {
   const { pagination, params } = useTableManager()
@@ -25,18 +24,6 @@ const RecentJoinedMember = () => {
 
   const columns: Column<SingleTeam>[] = [
     {
-      title: 'id',
-      sortable: false,
-      sortField: 'id',
-      class: 'col-width',
-      dataField: [
-        {
-          field: 'id',
-          renderer: (data) => <span>#{data?.id}</span>,
-        },
-      ],
-    },
-    {
       title: 'name',
       sortable: false,
       sortField: 'name',
@@ -46,7 +33,7 @@ const RecentJoinedMember = () => {
           renderer: (data) => (
             <div className="d-flex align-items-center gap-2">
               <Avatar data={data} name={data} customClass="user-img img-40" />
-              <div>
+              <div className="text-start">
                 <h6 className="mb-0">{data?.name}</h6>
                 <small className="text-muted">{data?.email}</small>
               </div>
@@ -55,17 +42,7 @@ const RecentJoinedMember = () => {
         },
       ],
     },
-    {
-      title: 'join_date',
-      sortable: false,
-      sortField: 'created_at',
-      dataField: [
-        {
-          field: 'created_at',
-          type: ColumnType.DateTime,
-        },
-      ],
-    },
+
     {
       title: 'status',
       sortable: false,
@@ -129,7 +106,12 @@ const RecentJoinedMember = () => {
         </div>
       </CardHeader>
       <CardBody>
-        <CommonTable className="recent-joined-table" isRefetching={isRefetching} tableConfiguration={config} />
+        <CommonTable
+          className="recent-joined-table"
+          isRefetching={isRefetching}
+          hasChecks={false}
+          tableConfiguration={config}
+        />
       </CardBody>
     </Card>
   )

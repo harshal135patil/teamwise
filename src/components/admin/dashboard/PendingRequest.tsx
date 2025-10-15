@@ -25,18 +25,6 @@ const PendingRequest = () => {
 
   const columns: Column<SingleTeam>[] = [
     {
-      title: t('request_id'),
-      sortable: false,
-      sortField: 'id',
-      class: 'col-width',
-      dataField: [
-        {
-          field: 'id',
-          renderer: (data) => <span>#{data?.id}</span>,
-        },
-      ],
-    },
-    {
       title: t('name'),
       sortable: false,
       sortField: 'name',
@@ -46,7 +34,7 @@ const PendingRequest = () => {
           renderer: (data) => (
             <div className="d-flex align-items-center gap-2">
               <Avatar data={data} name={data} customClass="user-img img-40" />
-              <div>
+              <div className="text-start">
                 <h6 className="mb-0">{data?.name}</h6>
                 <small className="text-muted">{data?.email}</small>
               </div>
@@ -89,7 +77,7 @@ const PendingRequest = () => {
           onClick={() => handleAction(row.id, 'reject')}
           disabled={loadingStates[`approve-${row.id}`] || loadingStates[`reject-${row.id}`]}
         >
-          <SvgIcon iconId='close-icon' className='common-svg-hw' />
+          <SvgIcon iconId="close-icon" className="common-svg-hw" />
         </button>
       ),
     },
@@ -138,6 +126,7 @@ const PendingRequest = () => {
       </CardHeader>
       <CardBody className="pt-0">
         <CommonTable
+          hasChecks={false}
           className="pending-request-table custom-scrollbar"
           isRefetching={isRefetching}
           tableConfiguration={config}

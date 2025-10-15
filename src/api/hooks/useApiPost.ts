@@ -14,22 +14,21 @@ function useApiPost<TInput, TResponse>(
   callback: (input: TInput) => Promise<TResponse>,
   options?: UseMutationOptions<TResponse, CombinedErrorResponse, TInput>,
 ) {
-  
   const q = useQueryClient()
 
   return useMutation<TResponse, CombinedErrorResponse, TInput>({
     mutationKey,
     mutationFn: callback,
     ...options,
-    onSuccess: (data, variables, context) => {
+    onSuccess: (data, variables, context, mutationContext) => {
       for (let i = 1; i < mutationKey.length; i++) {
         q.invalidateQueries({ queryKey: [mutationKey[i]] } as InvalidateQueryFilters)
       }
-      options?.onSuccess?.(data, variables, context)
+      options?.onSuccess?.(data, variables, context, mutationContext)
     },
-    onError: (error: CombinedErrorResponse, variables, context) => {
+    onError: (error: CombinedErrorResponse, variables, context, mutationContext) => {
       if (options?.onError) {
-        options.onError(error, variables, context)
+        options.onError(error, variables, context, mutationContext)
       } else {
         switch (error.status) {
           case HTTP_STATUS.UNAUTHORIZED:

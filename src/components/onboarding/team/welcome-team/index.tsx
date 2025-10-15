@@ -4,12 +4,15 @@ import { Href, STORAGE_KEYS } from '../../../../constants'
 import { Image } from '../../../../shared/image'
 import { getStorage } from '../../../../utils'
 import WelcomeTeamForm from './WelcomeTeamForm'
-import { useAppDispatch } from '../../../../store/hooks'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setScreen } from '../../../../store/slices/screenSlice'
+import { SvgIcon } from '../../../../shared/icons'
 
 const WelcomeTeam = () => {
   const storage = getStorage()
   const checkEmail = storage.getItem(STORAGE_KEYS.CHECK_EMAIL) || null
+  const { logo_light_url, logo_dark_url } = useAppSelector((state) => state.publicSetting)
+  const { mixBackgroundLayout } = useAppSelector((store) => store.theme)
   const { t } = useTranslation()
   const dispatch = useAppDispatch()
   const handleJoinAddTeam = () => {
@@ -27,7 +30,18 @@ const WelcomeTeam = () => {
         <Col xl="7" className="common-flex card-flex">
           <div className="login-card text-center">
             <div className="logo">
-              <Image src="/logo/logo.png" alt="ChatLogo" />
+              {logo_light_url ? (
+                <Image
+                  src={mixBackgroundLayout == 'light' ? logo_light_url : logo_dark_url}
+                  alt="ChatLogo"
+                  height={35}
+                />
+              ) : (
+                <SvgIcon
+                  className={`full-logo ${mixBackgroundLayout === 'dark' ? 'dark' : 'light'}`}
+                  iconId={`${mixBackgroundLayout === 'dark' ? 'dark-full-logo' : 'light-full-logo'}`}
+                />
+              )}
             </div>
             <div className="content-title">
               <h1>{t('great_to_see_you')} - welcome!</h1>

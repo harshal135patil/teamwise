@@ -5,7 +5,7 @@ import { useAppSelector } from '../../../store/hooks'
 import { SvgIcon } from '../../../shared/icons'
 
 const AuthWrapper = ({ children, bg = '' }: AuthWrapperProps) => {
-  const { logo_light_url, logo_dark_url } = useAppSelector((state) => state.setting)
+  const { onboarding_logo } = useAppSelector((state) => state.publicSetting)
   const { mixBackgroundLayout } = useAppSelector((store) => store.theme)
 
   return (
@@ -18,12 +18,8 @@ const AuthWrapper = ({ children, bg = '' }: AuthWrapperProps) => {
         <Col lg="5" className="common-flex card-flex">
           <div className="login-card text-center">
             <div className="logo">
-              {logo_light_url ? (
-                <Image
-                  src={mixBackgroundLayout == 'light' ? logo_light_url : logo_dark_url}
-                  alt="ChatLogo"
-                  height={35}
-                />
+              {onboarding_logo ? (
+                <Image src={onboarding_logo} alt="ChatLogo" height={35} />
               ) : (
                 <SvgIcon
                   className={`full-logo ${mixBackgroundLayout === 'dark' ? 'dark' : 'light'}`}

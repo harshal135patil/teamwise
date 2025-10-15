@@ -24,6 +24,8 @@ const initialState: AppSettings = {
   company_address: '',
   support_email: '',
   otp_digits: 6,
+  favicon_notification_logo: '',
+  loading_logo: '',
 }
 
 const settingSlice = createSlice({
@@ -53,6 +55,8 @@ const settingSlice = createSlice({
       state.company_address = action.payload.settings.company_address
       state.support_email = action.payload.settings.support_email
       state.otp_digits = action.payload.settings.otp_digits
+      state.favicon_notification_logo = action.payload.settings.favicon_notification_logo_url
+      state.loading_logo = action.payload.settings.landing_logo_url
     },
   },
 })

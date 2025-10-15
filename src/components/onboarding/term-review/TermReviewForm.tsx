@@ -7,6 +7,9 @@ import { hideLoader, showLoader } from '../../../store/slices/loaderSlice'
 import { setScreen } from '../../../store/slices/screenSlice'
 import { removeTeamName, setTeam, setTeamRole } from '../../../store/slices/teamSlice'
 import { getStorage } from '../../../utils'
+import { useState } from 'react'
+import Terms from './Terms'
+import PrivacyPolicy from './PrivacyPolicy'
 
 const TermReviewForm = () => {
   const dispatch = useAppDispatch()
@@ -16,6 +19,10 @@ const TermReviewForm = () => {
   const isAddingTeam = storage.getItem(STORAGE_KEYS.ADDING_TEAM) || false
   const { teamName } = useAppSelector((store) => store.team)
   const { t } = useTranslation()
+  const [isTermsOpen, setIsTermsOpen] = useState(false)
+  const toggleTerms = () => setIsTermsOpen(!isTermsOpen)
+  const [isPrivacyPolicyOpen, setIsPrivacyPolicyOpen] = useState(false)
+  const togglePrivacyPolicy = () => setIsPrivacyPolicyOpen(!isPrivacyPolicyOpen)
 
   const handleSubmit = () => {
     dispatch(showLoader())
@@ -44,15 +51,23 @@ const TermReviewForm = () => {
   }
   return (
     <>
-      <p className="small">These user terms of service govern your access and use of our online workplace productivity tools and platform. Please read them carefully. Even though you are signing onto an existing workspace, these user terms apply to you-the prospective user reading these words. We are grateful you're here.</p>
+      <p className="small">
+        These user terms of service govern your access and use of our online workplace productivity tools and platform.
+        Please read them carefully. Even though you are signing onto an existing workspace, these user terms apply to
+        you-the prospective user reading these words. We are grateful you're here.
+      </p>
 
       <div className="teams-data gap-bottom text-start">
         <span className="consent-footer">By choosing “I Agree”, you understand and agree to app's</span>
         <div className="team-link">
           <div className="flex-between gap-2">
-            <div className="team-link-text">{t('terms_of_use')}</div>
+            <div className="team-link-text" onClick={toggleTerms}>
+              {t('terms_of_use')}
+            </div>
             <span>{t('and')}</span>
-            <div className="team-link-text">{t('privacy_policy')}</div>
+            <div className="team-link-text" onClick={togglePrivacyPolicy}>
+              {t('privacy_policy')}
+            </div>
           </div>
         </div>
       </div>
@@ -64,6 +79,8 @@ const TermReviewForm = () => {
         className="w-100 login-btn"
         onClick={handleSubmit}
       />
+      <Terms isOpen={isTermsOpen} toggle={toggleTerms} />
+      <PrivacyPolicy isOpen={isPrivacyPolicyOpen} toggle={togglePrivacyPolicy} />
     </>
   )
 }

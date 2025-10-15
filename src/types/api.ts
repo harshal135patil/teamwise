@@ -584,6 +584,9 @@ export interface AppSettings {
   new_user_welcome_email?: boolean
   created_at?: string
   updated_at?: string
+  favicon_notification_logo?: string
+  onboarding_logo?: string
+  loading_logo?: string
   settings: AppSettingsResponse | null
 }
 

@@ -10,6 +10,7 @@ export interface CallParticipant {
   socketId: string
   name: string
   avatar?: string
+  profile_color: string
   isVideoEnabled: boolean
   isAudioEnabled: boolean
   stream?: MediaStream | null
@@ -46,6 +47,7 @@ export interface CallState {
       userId: string
       name: string
       avatar?: string
+      profile_color: string
     }
   } | null
 }
@@ -139,6 +141,7 @@ class WebRTCService {
               userId: currentUser.id,
               name: currentUser.name,
               avatar: currentUser.avatar,
+              profile_color: currentUser.profile_color,
               callType: active.callType,
             },
           })
@@ -196,6 +199,7 @@ class WebRTCService {
         socketId: socket.id!,
         name: currentUser.name,
         avatar: currentUser.avatar,
+        profile_color: currentUser.profile_color,
         isVideoEnabled: actualVideoEnabled,
         isAudioEnabled: this.callState.isAudioEnabled,
         stream,
@@ -212,6 +216,7 @@ class WebRTCService {
             userId: currentUser.id,
             name: currentUser.name,
             avatar: currentUser.avatar,
+            profile_color: currentUser.profile_color,
             team_id: teamId,
             isAudioEnabled: this.callState.isAudioEnabled,
             isVideoEnabled: actualVideoEnabled,
@@ -274,6 +279,7 @@ class WebRTCService {
         socketId: socket.id!,
         name: currentUser.name,
         avatar: currentUser.avatar,
+        profile_color: currentUser.profile_color,
         isVideoEnabled: actualVideoEnabled,
         isAudioEnabled: this.callState.isAudioEnabled,
         stream,
@@ -287,6 +293,7 @@ class WebRTCService {
             userId: currentUser.id,
             name: currentUser.name,
             avatar: currentUser.avatar,
+            profile_color: currentUser.profile_color,
             isAudioEnabled: this.callState.isAudioEnabled,
             isVideoEnabled: actualVideoEnabled,
           },
@@ -337,6 +344,7 @@ class WebRTCService {
         socketId: p.socketId || '',
         name: p.name,
         avatar: p.avatar,
+        profile_color: p.profile_color,
         isVideoEnabled: p.isVideoEnabled || false,
         isAudioEnabled: p.isAudioEnabled !== undefined ? p.isAudioEnabled : true,
         stream: null,
@@ -350,6 +358,7 @@ class WebRTCService {
       socketId: socket.id!,
       name: user.name,
       avatar: user.avatar,
+      profile_color: user.profile_color,
       isVideoEnabled: false,
       isAudioEnabled: this.callState.isAudioEnabled,
       stream: null,
@@ -422,6 +431,7 @@ class WebRTCService {
       socketId: '',
       name: incoming.initiator.name,
       avatar: incoming.initiator.avatar,
+      profile_color: incoming.initiator.profile_color,
       isVideoEnabled: incoming.callType === 'video',
       isAudioEnabled: true,
     })
@@ -1071,6 +1081,7 @@ class WebRTCService {
             userId: initiator.userId,
             name: initiator.name,
             avatar: initiator.avatar,
+            profile_color: initiator.profile_color,
           },
         }
         NotificationService.playWaitingCallNotification()
@@ -1099,6 +1110,7 @@ class WebRTCService {
           socketId: '',
           name: initiator.name,
           avatar: initiator.avatar,
+          profile_color: initiator.profile_color,
           isVideoEnabled: initiator.isVideoEnabled || false,
           isAudioEnabled: initiator.isAudioEnabled !== undefined ? initiator.isAudioEnabled : true,
         })
@@ -1129,6 +1141,7 @@ class WebRTCService {
             socketId: participant.socketId,
             name: participant.name,
             avatar: participant.avatar,
+            profile_color: participant.profile_color,
             isVideoEnabled: participant.isVideoEnabled || false,
             isAudioEnabled: participant.isAudioEnabled !== undefined ? participant.isAudioEnabled : true,
             stream: this.callState.participants.get(participant.userId)?.stream,
@@ -1165,6 +1178,7 @@ class WebRTCService {
           socketId: '',
           name: user.name,
           avatar: user.avatar,
+          profile_color: user.profile_color,
           isVideoEnabled: user.isVideoEnabled || false,
           isAudioEnabled: user.isAudioEnabled !== undefined ? user.isAudioEnabled : true,
           joinedAt: new Date(),
@@ -1187,6 +1201,7 @@ class WebRTCService {
           socketId: user.socketId || '',
           name: user.name,
           avatar: user.avatar,
+          profile_color: user.profile_color,
           isVideoEnabled: user.isVideoEnabled || false,
           isAudioEnabled: user.isAudioEnabled !== undefined ? user.isAudioEnabled : true,
         })

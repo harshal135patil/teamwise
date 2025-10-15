@@ -1,21 +1,19 @@
 import { Formik, Form as FormikForm } from 'formik'
-import { ChangeEvent, useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Col, Container, Label, Row } from 'reactstrap'
-import { mutations, queries } from '../../../api'
+import { mutations } from '../../../api'
 import { ROUTES } from '../../../constants'
 import { SolidButton } from '../../../shared/button'
 import { CardWrapper } from '../../../shared/card'
-import { SearchableSelectInput } from '../../../shared/form-fields'
 import CheckboxInput from '../../../shared/form-fields/CheckboxInput'
 import RadioWithTagInput from '../../../shared/form-fields/RadioWithTagInput'
 import TextInput from '../../../shared/form-fields/TextInput'
-import { SvgIcon } from '../../../shared/icons'
 import { useAppSelector } from '../../../store/hooks'
 import { OptionType } from '../../../types'
-import { toaster } from '../../../utils/custom-functions'
 import { CustomFieldsFormValues, FieldCondition } from '../../../types/common'
+import { toaster } from '../../../utils/custom-functions'
 
 const CreateCustomFieldForm = () => {
   const { t } = useTranslation()
@@ -24,25 +22,9 @@ const CreateCustomFieldForm = () => {
   const customFieldData = location.state?.customField
   const isEdit = !!customFieldData?.id
   const { userTeamData } = useAppSelector((store) => store.team)
-  const { data } = queries.useGetCustomFieldList()
   const { mutate: createCustomField, isPending } = mutations.useCreateCustomField()
   const { mutate: updateCustomField } = mutations.useCustomFieldUpdate()
 
-  const fieldMap = useMemo(() => {
-    const map: Record<string, OptionType[]> = {}
-    data?.fields.forEach((field) => {
-      if (field.field_name && field.value) {
-        const valuesArray =
-          typeof field.value === 'string'
-            ? field.value.split(',').map((v: string) => ({ label: v.trim(), value: v.trim() }))
-            : []
-        map[field.field_name] = valuesArray
-      }
-    })
-    return map
-  }, [data])
-
-  const [showParentWarning, setShowParentWarning] = useState(false)
   const [showParentConditions, setShowParentConditions] = useState(false)
   const [parentConditions, setParentConditions] = useState<
     { selectedField: OptionType | null; selectedValue: OptionType | null }[]
@@ -142,7 +124,9 @@ const CreateCustomFieldForm = () => {
       : values.approved_domains
 
     if (selectedFieldType === 'list') {
-      const fieldValues = Array.isArray(values.approved_domains) ? values.approved_domains.slice(1) : values.values || []
+      const fieldValues = Array.isArray(values.approved_domains)
+        ? values.approved_domains.slice(1)
+        : values.values || []
       payload.value = fieldValues.join(',')
       payload.field_type = 'list'
       payload.allow_custom_values = values?.allow_custom_domains || false
@@ -184,51 +168,15 @@ const CreateCustomFieldForm = () => {
     }
   }
 
-  const addCondition = () => {
-    const last = parentConditions[parentConditions.length - 1]
-    if (!last.selectedField || !last.selectedValue) {
-      setShowParentWarning(true)
-      return
-    }
-    setShowParentWarning(false)
-    setParentConditions((prev) => [...prev, { selectedField: null, selectedValue: null }])
-  }
-
-  const removeCondition = (index: number) => {
-    setParentConditions((prev) => {
-      if (prev.length === 1) {
-        return [{ selectedField: null, selectedValue: null }]
-      }
-      return prev.filter((_, i) => i !== index)
-    })
-  }
-
-  const handleConditionFieldChange = (index: number, selected: OptionType | null) => {
-    setParentConditions((prev) =>
-      prev.map((item, i) => (i === index ? { ...item, selectedField: selected, selectedValue: null } : item)),
-    )
-    setShowParentWarning(false)
-  }
-
-  const handleConditionValueChange = (index: number, selected: OptionType | null) => {
-    setParentConditions((prev) => prev.map((item, i) => (i === index ? { ...item, selectedValue: selected } : item)))
-    setShowParentWarning(false)
-  }
-
   return (
     <Container fluid>
       <CardWrapper heading={{ title: isEdit ? 'edit_custom_field' : 'create_custom_field' }}>
-        <Formik
-          initialValues={initialValues}
-          onSubmit={handleSubmit}
-          enableReinitialize
-        >
-          {({ values, setFieldValue }) => {
+        <Formik initialValues={initialValues} onSubmit={handleSubmit} enableReinitialize>
+          {({ values }) => {
             useEffect(() => {
               setShowParentConditions(values.use_parent_condition || false)
               if (!values.use_parent_condition) {
                 setParentConditions([{ selectedField: null, selectedValue: null }])
-                setShowParentWarning(false)
               }
             }, [values.use_parent_condition])
 
@@ -261,7 +209,7 @@ const CreateCustomFieldForm = () => {
                     <RadioWithTagInput
                       layout="vertical"
                       name="approved_domains"
-                      label="Signup Options"
+                      label="Values"
                       radioOptions={[
                         {
                           value: 'list',
@@ -276,106 +224,12 @@ const CreateCustomFieldForm = () => {
                             show: true,
                           },
                         },
-                        {
-                          value: 'team_members',
-                          label: 'Allow users to pick other team members as a value',
-                          showTagInput: false,
-                        },
                       ]}
                     />
                   </Col>
 
                   <Col md="6">
                     <Label className="form-label">{t('additional_parameters')}</Label>
-
-                    <CheckboxInput
-                      customClass
-                      name="use_parent_condition"
-                      labelClass="custom-form-label"
-                      label="select_a_parent_for_this_field"
-                      onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                        const checked = e.target.checked
-                        setFieldValue('use_parent_condition', checked)
-                        setShowParentConditions(checked)
-                        if (!checked) {
-                          setParentConditions([{ selectedField: null, selectedValue: null }])
-                          setShowParentWarning(false)
-                          setFieldValue('parent_field_condition', '')
-                        }
-                      }}
-                    />
-
-                    {showParentConditions && (
-                      <div className="parent-conditions-container">
-                        {parentConditions.map((condition, index) => (
-                          <div key={index} className="border p-3 rounded mb-3 custom-tag-values">
-                            <Label className="form-label">{t('this_custom_field_will_only_appear_when')}</Label>
-                            <Row className="align-items-center g-2 mb-2">
-                              <Col md="5">
-                                <SearchableSelectInput
-                                  layout="vertical"
-                                  options={Object.keys(fieldMap).map((key) => ({
-                                    label: key,
-                                    value: key,
-                                  }))}
-                                  value={condition.selectedField}
-                                  isSearchable={false}
-                                  name={`parent_field_${index}`}
-                                  onOptionChange={(selected) => {
-                                    if (!Array.isArray(selected)) handleConditionFieldChange(index, selected)
-                                  }}
-                                  isClearable
-                                  className="custom-input p-0"
-                                  placeholder="Select field"
-                                />
-                              </Col>
-                              <Col md="5">
-                                <SearchableSelectInput
-                                  layout="vertical"
-                                  options={
-                                    condition.selectedField?.value ? fieldMap[condition.selectedField.value] || [] : []
-                                  }
-                                  value={condition.selectedValue}
-                                  onOptionChange={(selected) => {
-                                    if (!Array.isArray(selected)) handleConditionValueChange(index, selected)
-                                  }}
-                                  isSearchable={false}
-                                  isClearable
-                                  name={`parent_value_${index}`}
-                                  className="custom-input p-0"
-                                  placeholder="Select value"
-                                />
-                              </Col>
-                              <Col md="2">
-                                <SolidButton
-                                  className="btn-bg-danger"
-                                  disabled={parentConditions.length === 1}
-                                  onClick={() => removeCondition(index)}
-                                  type="button"
-                                >
-                                  <SvgIcon className="common-svg-hw danger-fill-stroke" iconId="table-delete" />
-                                </SolidButton>
-                              </Col>
-                            </Row>
-
-                            {index === parentConditions.length - 1 && showParentWarning && (
-                              <div className="text-danger small mt-n2 mb-2">
-                                Please first select previous field values
-                              </div>
-                            )}
-
-                            {index === parentConditions.length - 1 && (
-                              <div className="text-center mt-2">
-                                <SolidButton type="button" color="outline-bg-primary" onClick={addCondition}>
-                                  + {t('specify_another_parent_value')}
-                                </SolidButton>
-                              </div>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
                     <CheckboxInput
                       customClass
                       name="is_mandatory"

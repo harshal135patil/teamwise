@@ -272,6 +272,7 @@ export const useSocketHandlers = () => {
           type: ChatType.Channel,
           id: channel.id,
           name: channel.name,
+          profile_color: channel.profile_color,
           latest_message_at: new Date().toISOString(),
           pinned: false,
           last_message: null,

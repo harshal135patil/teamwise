@@ -216,7 +216,7 @@
           color: rgba(var(--svg-stroke-color), 1);
           justify-content: center !important;
 
-          svg{
+          svg {
             height: 26px;
             width: 26px;
             fill: none;
@@ -245,7 +245,7 @@
 
       .avatar-upload-btn {
         position: absolute;
-        top: 35px;
+        top: -23px;
         left: 40px;
         background-color: variables.$input-bg;
         padding: 5px;
@@ -1013,7 +1013,8 @@ input {
 
 /*======= Font-color css starts  ======= */
 
-$theme-colors: (primary: variables.$primary-color,
+$theme-colors: (
+  primary: variables.$primary-color,
   secondary: variables.$secondary-color,
   danger: variables.$danger-color,
 );
@@ -2298,71 +2299,65 @@ $btn-color in ((primary, variables.$primary-color),
   }
 }
 
-@each $cb-name,
-  $cb-color
-    in (
-      (primary, variables.$primary-color),
-      (secondary, variables.$secondary-color),
-      (danger, variables.$danger-color),
-      (success, variables.$success-color)
-    )
-{
-  .checkbox-#{$cb-name} {
-    .custom-checkbox-wrapper {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
+.custom-checkbox-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
 
-      input[type='checkbox'] {
-        opacity: 0;
-        transition: opacity 0.2s;
-      }
+  input[type='checkbox'] {
+    opacity: 0;
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    filter: none;
+    z-index: 1;
+    cursor: pointer;
+  }
+
+  .custom-checkbox {
+    width: 15px;
+    height: 15px;
+    border: 1px solid variables.$tab-border-color;
+    border-radius: 3px;
+    background-color: variables.$white;
+    // transition: background 0.2s ease;
+    pointer-events: none;
+
+    body.dark & {
+      background-color: unset !important;
     }
 
-    input[type='checkbox']:checked+.custom-checkbox {
-      &::before {
-        background-color: rgba(var(--white), 1);
-        border-color: rgba(var(--search-input-color), 1);
-      }
+    &::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 5px;
+      width: 5px;
+      height: 9px;
+      border-right: 2px solid variables.$white;
+      border-bottom: 2px solid variables.$white;
+      transform: rotate(45deg) scale(0);
+      opacity: 0;
+      // transition: all 0.3s ease;
+      // transition-delay: 0.15s;
+    }
+  }
 
-      .custom-checkbox {
-        width: 15px;
-        height: 15px;
-        border: 1px solid variables.$tab-border-color;
-        border-radius: 3px;
-        background-color: variables.$white;
-        // transition: background 0.2s ease;
-        pointer-events: none;
-        body.dark & {
-          background-color: unset !important;
-        }
+  input[type='checkbox']:checked~.custom-checkbox {
+    // &::before {
+    background-color: rgba(var(--primary-color), 1);
+    border-color: transparent;
+    // }
 
-        &::after {
-          content: '';
-          position: absolute;
-          top: 2px;
-          left: 5px;
-          width: 5px;
-          height: 9px;
-          border-right: 2px solid variables.$white;
-          border-bottom: 2px solid variables.$white;
-          transform: rotate(45deg) scale(0);
-          opacity: 0;
-          // transition: all 0.3s ease;
-          // transition-delay: 0.15s;
-        }
-      }
+    body.dark & {
+      border-color: transparent;
+      background-color: rgba(var(--primary-color), 1) !important;
+    }
 
-      input[type='checkbox']:checked + .custom-checkbox {
-        background-color: $cb-color !important;
-        border-color: transparent;
-        // animation: jelly 0.6s ease;
-
-        &::after {
-          transform: rotate(45deg) scale(1);
-          opacity: 1;
-        }
-      }
+    &::after {
+      transform: rotate(45deg) scale(1);
+      opacity: 1;
     }
   }
 }
@@ -3674,6 +3669,7 @@ $btn-color in ((primary, variables.$primary-color),
               .video-grid {
                 grid-template-columns: repeat(3, 1fr);
                 height: calc(100vh - 78px);
+
                 @media (max-width: 600px) {
                   grid-template-columns: repeat(2, 1fr);
                 }
@@ -3690,9 +3686,11 @@ $btn-color in ((primary, variables.$primary-color),
               .video-grid {
                 grid-template-columns: repeat(4, 1fr);
                 height: calc(100vh - 78px);
+
                 @media (max-width: 1000px) {
                   grid-template-columns: repeat(3, 1fr);
                 }
+
                 @media (max-width: 600px) {
                   grid-template-columns: repeat(2, 1fr);
                 }
@@ -3708,6 +3706,7 @@ $btn-color in ((primary, variables.$primary-color),
             .video-area {
               .video-grid {
                 height: calc(100vh - 78px);
+
                 .shared-screen {
                   height: calc(100vh - 78px) !important;
                 }
@@ -3733,6 +3732,7 @@ $btn-color in ((primary, variables.$primary-color),
   background: linear-gradient(180deg, rgb(var(--primary-color), 1) 52%, rgb(var(--primary-color), 0.7) 100%);
   color: rgba(var(--white), 1);
   position: relative;
+
   &::before {
     content: '';
     position: absolute;
@@ -3787,9 +3787,11 @@ $btn-color in ((primary, variables.$primary-color),
 
       .video-grid {
         height: calc(100vh - 78px - 1.75rem - 1.75rem);
+
         @media (max-width: 768.98px) {
           height: calc(100vh - 82px - 0.5rem - 0.5rem);
         }
+
         @media (max-width: 575.9px) {
           height: calc(100vh - 83px - 0.5rem - 0.5rem);
         }
@@ -3836,9 +3838,11 @@ $btn-color in ((primary, variables.$primary-color),
           align-items: center;
           min-height: unset;
           height: calc(100vh - 78px - 1.75rem - 1.75rem);
+
           @media (max-width: 768.98px) {
             height: calc(100vh - 82px - 0.5rem - 0.5rem);
           }
+
           @media (max-width: 575.9px) {
             height: calc(100vh - 83px - 0.5rem - 0.5rem);
           }
@@ -3868,6 +3872,7 @@ $btn-color in ((primary, variables.$primary-color),
         grid-template-columns: repeat(2, 1fr);
         padding: calc(12px + (16 - 12) * ((100vw - 320px) / (1920 - 320)));
         overflow: auto;
+
         @media (max-width: 400px) {
           grid-template-columns: repeat(1, 1fr);
         }
@@ -3877,6 +3882,7 @@ $btn-color in ((primary, variables.$primary-color),
           border-radius: 12px;
           width: 100%;
           min-height: 200px;
+
           .video-element {
             object-fit: cover;
           }
@@ -3915,9 +3921,11 @@ $btn-color in ((primary, variables.$primary-color),
         display: block !important;
         padding: 0 !important;
         height: calc(100vh - 78px - 1.75rem - 1.75rem);
+
         @media (max-width: 768.98px) {
           height: calc(100vh - 82px - 0.5rem - 0.5rem);
         }
+
         @media (max-width: 575.9px) {
           height: calc(100vh - 83px - 0.5rem - 0.5rem);
         }
@@ -3971,6 +3979,7 @@ $btn-color in ((primary, variables.$primary-color),
           @media (max-width: 768.98px) {
             height: calc(100vh - 82px - 0.5rem - 0.5rem);
           }
+
           @media (max-width: 575.9px) {
             height: calc(100vh - 83px - 0.5rem - 0.5rem);
           }
@@ -3993,13 +4002,21 @@ $btn-color in ((primary, variables.$primary-color),
     }
   }
 
-
   .both-videos-on {
     .video-container {
       width: calc(50% - 5px);
     }
   }
 
+  .call-controls{
+    .control-btn{
+      svg{
+        body.dark & {
+              fill: rgba(var(--white), 1);
+        }
+      }
+    }
+  }
 }
 
 /* Call Header */
@@ -4036,7 +4053,7 @@ $btn-color in ((primary, variables.$primary-color),
 .call-duration {
   font-size: 0.875rem;
   color: rgba(var(--white), 0.8);
-  font-family: 'Courier New', monospace;
+  font-family: variables.$dm-Sans-font;
 }
 
 .participants-count {
@@ -4163,6 +4180,12 @@ $btn-color in ((primary, variables.$primary-color),
     height: calc(30px + (34 - 30) * ((100vw - 320px) / (1920 - 320)));
     padding: calc(6px + (8 - 6) * ((100vw - 320px) / (1920 - 320)));
   }
+
+  .avatar-img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 }
 
 .avatar-placeholder {
@@ -4247,9 +4270,11 @@ $btn-color in ((primary, variables.$primary-color),
   gap: 1.25rem;
   align-items: center;
   justify-content: center;
-  height: 200px;
+  min-height: 200px;
   width: 100%;
-  overflow: unset auto;
+  overflow-x: unset;
+  overflow-y: auto;
+  max-height: calc(100vh - 66px - 78px - 1.75rem - 1.75rem - 2rem);
 }
 
 .participant-avatar {
@@ -4501,10 +4526,6 @@ $btn-color in ((primary, variables.$primary-color),
 .minimize-btn {
   svg {
     fill: rgba(var(--white), 1);
-
-    body.dark & {
-      fill: rgba(var(--darkest-color), 1);
-    }
   }
 }
 
@@ -5165,7 +5186,7 @@ $btn-color in ((primary, variables.$primary-color),
           .rounded-circle {
             height: 40px !important;
             width: 40px !important;
-            background-color: rgba(var(--primary-color), 1) !important;
+            background-color: rgba(var(--primary-color), 1);
           }
         }
       }
@@ -7291,6 +7312,7 @@ $btn-color in ((primary, variables.$primary-color),
   font-size: 13px;
   opacity: 0.8;
 }
+
 .answered-call {
   background-color: #e3f2fd;
   color: #1976d2;
@@ -8799,10 +8821,12 @@ $btn-color in ((primary, variables.$primary-color),
     opacity: 0.4;
   }
 }
+
 .video-element[style*='cursor: pointer']:hover {
   filter: brightness(1.1);
   transition: filter 0.2s;
 }
+
 @media (max-width: 768px) {
   .screen-share-pip-modal {
     width: calc(100vw - 20px);
@@ -9606,11 +9630,13 @@ $btn-color in ((primary, variables.$primary-color),
             stroke: none !important;
           }
         }
+
         &.dropdown {
           .dropdown-toggle {
             color: rgba(var(--darkest-color-3), 1) !important;
             border-color: rgba(var(--darkest-color-3), 1) !important;
           }
+
           .dropdown-menu {
             .faq-dropdown-item {
               .faq-dropdown {
@@ -9998,6 +10024,7 @@ body {
   span {
     font-size: 18px;
     font-weight: 500;
+
     body.dark & {
       color: rgba(var(--white), 1) !important;
     }
@@ -10065,6 +10092,7 @@ body {
 
 .faq-dropdown-item {
   cursor: default;
+
   &:hover {
     background-color: unset !important;
     color: rgba(var(--gray-medium), 1) !important;
@@ -10075,6 +10103,7 @@ body {
     flex-direction: column;
     padding: 0;
     gap: 20px;
+
     body.dark & {
       color: rgba(var(--white), 1);
     }
@@ -10082,6 +10111,7 @@ body {
     svg {
       fill: rgba(var(--primary-color), 0.9) !important;
       stroke: none !important;
+
       body.dark & {
         fill: rgba(var(--white), 1) !important;
       }
@@ -10114,10 +10144,12 @@ body {
     }
   }
 }
+
 .invite-members-height {
   max-height: 220px;
   overflow: auto;
 }
+
 .create-channel-scroll {
   .react-select__control {
     .react-select__value-container {
@@ -10126,10 +10158,12 @@ body {
     }
   }
 }
+
 .sidebar-header {
   &:has(.no-data-found-svg) {
     margin: 0;
   }
+
   .no-data-found-svg {
     display: flex;
     flex-direction: column;

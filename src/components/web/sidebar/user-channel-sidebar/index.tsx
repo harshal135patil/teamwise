@@ -15,6 +15,7 @@ import { SvgIcon } from '../../../../shared/icons'
 
 const UserChannelSidebar = () => {
   const { allChats, selectedChat, unreadCounts } = useAppSelector((store) => store.chat)
+  console.log("🚀 ~ UserChannelSidebar ~ allChats:", allChats)
   const dispatch = useAppDispatch()
   const storage = getStorage()
   const [searchResults, setSearchResults] = useState<any[]>([])

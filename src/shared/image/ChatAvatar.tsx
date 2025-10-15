@@ -5,15 +5,7 @@ import { getInitials } from '../../utils'
 import Image from './Image'
 import { SvgIcon } from '../icons'
 
-const ChatAvatar: FC<AvatarProps> = ({
-  data,
-  placeHolder,
-  name,
-  customClass = '',
-  height = 50,
-  width = 50,
-  adminProfileColor,
-}) => {
+const ChatAvatar: FC<AvatarProps> = ({ data, placeHolder, name, customClass = '', height = 50, width = 50 }) => {
   const [hasError, setHasError] = useState(false)
   const initials = getInitials(name?.name)
   const displayName = initials ? initials : name?.name || name?.first_name || ''
@@ -24,11 +16,7 @@ const ChatAvatar: FC<AvatarProps> = ({
       {data?.type !== ChatType.Channel ? (
         <div
           style={{
-            backgroundColor: data?.profile_color
-              ? data?.profile_color
-              : adminProfileColor
-                ? adminProfileColor
-                : '#5579F8',
+            backgroundColor: data?.profile_color ? data?.profile_color : '#5579F8',
           }}
           className={`user-info img-fluid  user-placeholder-primary d-flex align-items-center justify-content-center ${customClass}`}
         >
@@ -37,11 +25,7 @@ const ChatAvatar: FC<AvatarProps> = ({
       ) : (
         <div
           style={{
-            backgroundColor: data?.profile_color
-              ? data?.profile_color
-              : adminProfileColor
-                ? adminProfileColor
-                : '#5579F8',
+            backgroundColor: data?.profile_color ? data?.profile_color : '#5579F8',
           }}
           className={`user-info img-fluid  user-placeholder-primary d-flex align-items-center justify-content-center ${customClass}`}
         >

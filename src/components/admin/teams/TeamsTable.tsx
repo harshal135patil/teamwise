@@ -36,7 +36,7 @@ const TeamsTable = () => {
   const [confirmModal, setConfirmModal] = useState({
     isOpen: false,
     isLoading: false,
-    onConfirm: () => {},
+    onConfirm: () => { },
     title: '',
     subtitle: '',
     confirmText: 'confirm',
@@ -151,12 +151,23 @@ const TeamsTable = () => {
                 <SolidButton
                   title="approve"
                   className="btn-outline-success"
-                  onClick={() =>
-                    handleActionPerform?.({
-                      actionToPerform: 'request',
-                      data: { id: row?.id, action: 'approve' },
+                  onClick={() => {
+                    showConfirmModal({
+                      variant: 'info',
+                      iconId: 'confirmation',
+                      title: t('approve_member_title'),
+                      subtitle: `${t('approve_member_description')}`,
+                      confirmText: t('approve'),
+                      onConfirm: async () => {
+                        setConfirmModal((prev) => ({ ...prev, isLoading: true }))
+                        await handleActionPerform?.({
+                          actionToPerform: 'request',
+                          data: { user_id: row?.id, action: 'approve' },
+                        })
+                        hideConfirmModal()
+                      },
                     })
-                  }
+                  }}
                   loading={loadingStates[`request-${row.id}-approve`]}
                   disabled={loadingStates[`request-${row.id}-approve`]}
                 />

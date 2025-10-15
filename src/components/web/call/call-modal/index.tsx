@@ -1,7 +1,7 @@
 import { FC, useCallback, useEffect, useRef, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { Button, Modal, ModalBody } from 'reactstrap'
-import { CHAT_CONSTANTS, ChatType } from '../../../../constants'
+import { CHAT_CONSTANTS, ChatType, ImageBaseUrl } from '../../../../constants'
 import { NotificationService } from '../../../../services/notification.service'
 import { CallParticipant, CallState, webrtcService } from '../../../../services/webrtc.service'
 import { SvgIcon } from '../../../../shared/icons'
@@ -9,6 +9,7 @@ import { useAppSelector } from '../../../../store/hooks'
 import { setCallParticipants, setCurrentCallStatus } from '../../../../store/slices/chatSlice'
 import { CallModalProps } from '../../../../types'
 import CallControls from './CallControls'
+import { Image } from '../../../../shared/image'
 
 const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimize, onMaximize }) => {
   const [callState, setCallState] = useState<CallState>(webrtcService.getCallState())
@@ -403,7 +404,16 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
                   ) : null}
                   {!callState.isVideoEnabled && !callState.isScreenSharing && (
                     <div className="video-placeholder">
-                      <div className="avatar-placeholder">{user?.name?.charAt(0)}</div>
+                      {user?.avatar ? (
+                        <Image src={ImageBaseUrl + user.avatar} alt={user.name} className="avatar-img" />
+                      ) : (
+                        <div
+                          className="avatar-placeholder"
+                          style={{ backgroundColor: user?.profile_color }}
+                        >
+                          {user?.name?.charAt(0)}
+                        </div>
+                      )}
                       {!callState.isAudioEnabled && <SvgIcon iconId="mic-off" className="muted-indicator" />}
                       {callState.callType === 'video' && !callState.isVideoEnabled && !callState.isScreenSharing && (
                         <SvgIcon iconId="video-off" className="video-off-indicator" />
@@ -438,7 +448,16 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
                     ) : null}
                     {(!participant.isVideoEnabled || !participant.stream?.getVideoTracks().length) && (
                       <div className="video-placeholder">
-                        <div className="avatar-placeholder">{participant.name.charAt(0)}</div>
+                        {participant?.avatar ? (
+                          <Image src={ImageBaseUrl + participant.avatar} alt={participant.name} className="avatar-img" />
+                        ) : (
+                          <div
+                            className="avatar-placeholder"
+                            style={{ backgroundColor: participant?.profile_color }}
+                          >
+                            {participant?.name?.charAt(0)}
+                          </div>
+                        )}
                         {!participant.isAudioEnabled && <SvgIcon iconId="mic-off" className="muted-indicator" />}
                         {callState.callType === 'video' && !participant.isVideoEnabled && (
                           <SvgIcon iconId="video-off" className="video-off-indicator" />
@@ -461,17 +480,28 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
               <div className="audio-call-ui">
                 <div className="audio-participants custom-scrollbar-side-panel">
                   <div className="participant-avatar local">
-                    <div className="avatar-circle">{user?.name?.charAt(0)}</div>
+                      <div className="avatar-circle" style={{ backgroundColor: user?.avatar ? 'transparent' : user?.profile_color }}>
+                        {user?.avatar ? (
+                          <Image src={ImageBaseUrl + user.avatar} alt={user.name} />
+                        ) : (
+                          user?.name?.charAt(0)
+                        )}
+                      </div>
                     <span className="participant-name">You</span>
-                    {!callState.isAudioEnabled && <SvgIcon iconId="mic-off" className="muted-indicator" />}
+                    {!callState.isAudioEnabled && (
+                      <SvgIcon iconId="mic-off" className="muted-indicator" />
+                    )}
                   </div>
                   {remoteParticipants.map((participant) => (
                     <div key={participant.userId} className="participant-avatar remote">
-                      <div className="avatar-circle">
-                        {participant.avatar ? (
-                          <img src={participant?.avatar} alt={participant.name} />
+                      <div
+                        className="avatar-circle"
+                        style={{ backgroundColor: participant?.avatar ? 'transparent' : participant?.profile_color }}
+                      >
+                        {participant?.avatar ? (
+                          <Image src={ImageBaseUrl + participant.avatar} alt={participant.name} />
                         ) : (
-                          participant.name.charAt(0)
+                          participant?.name?.charAt(0)
                         )}
                       </div>
                       <span className="participant-name">{participant.name}</span>

@@ -21,14 +21,18 @@ export class NotificationService {
   private static isTabHighlighted = false
   private static blinkInterval?: NodeJS.Timeout
   private static originalTitle = document.title
-  private static originalFavicon = '' // Will be set dynamically
-  private static notificationFavicon = `/assets/images/hand.gif`
+  private static originalFavicon = '' 
+  private static notificationFavicon = ''
 
   private static captureOriginalFavicon() {
     const existingFavicon = document.querySelector("link[rel*='icon']") as HTMLLinkElement
     if (existingFavicon) {
       this.originalFavicon = existingFavicon.href
     }
+  }
+
+  static updateNotificationFavicon(newFaviconUrl: string) {
+    this.notificationFavicon = newFaviconUrl
   }
 
   static {

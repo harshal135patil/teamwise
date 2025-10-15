@@ -5,7 +5,7 @@ import { useAppSelector } from '../../store/hooks'
 
 const OtpInput: FC<OtpInputProps> = ({ val, setVal, submitForm }) => {
   const inputRefs = useRef<(HTMLInputElement | null)[]>([])
-  const { otp_digits } = useAppSelector((state) => state.setting)
+  const { public_otp_digits } = useAppSelector((state) => state.publicSetting)
 
   useEffect(() => {
     inputRefs.current[0]?.focus()
@@ -39,12 +39,12 @@ const OtpInput: FC<OtpInputProps> = ({ val, setVal, submitForm }) => {
 
     if (e.key === 'Backspace') {
       if (val[index]) {
-        updated[index] = "";
-        setVal(updated);
+        updated[index] = ''
+        setVal(updated)
       } else if (index > 0) {
-        inputRefs.current[index - 1]?.focus();
-        updated[index - 1] = "";
-        setVal(updated);
+        inputRefs.current[index - 1]?.focus()
+        updated[index - 1] = ''
+        setVal(updated)
       }
     } else if (e.key === 'ArrowLeft' && index > 0) {
       inputRefs.current[index - 1]?.focus()
@@ -67,7 +67,7 @@ const OtpInput: FC<OtpInputProps> = ({ val, setVal, submitForm }) => {
 
   return (
     <div className="otp-input-wrapper">
-      {[...Array(otp_digits)].map((_, index) => (
+      {[...Array(public_otp_digits)].map((_, index) => (
         <input
           key={index}
           value={val[index] || ''}

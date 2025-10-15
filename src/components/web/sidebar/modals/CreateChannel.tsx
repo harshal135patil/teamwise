@@ -81,6 +81,7 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
         validateOnBlur={false}
+        validateOnChange={false}
       >
         {({ setFieldValue, values, touched, errors }) => {
           return (

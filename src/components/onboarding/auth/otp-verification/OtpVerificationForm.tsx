@@ -14,8 +14,8 @@ import { otpSchema } from '../../../../utils/validation-schemas'
 
 const VerifyOtpForm = () => {
   const coolDownSeconds = 60
-  const { otp_digits } = useAppSelector((state) => state.setting)
-  const [otpValues, setOtpValues] = useState<string[]>(Array(otp_digits).fill(''))
+  const { public_otp_digits } = useAppSelector((state) => state.publicSetting)
+  const [otpValues, setOtpValues] = useState<string[]>(Array(public_otp_digits).fill(''))
   const [resendDisabled, setResendDisabled] = useState(false)
   const [coolDown, setCoolDown] = useState(0)
   const dispatch = useAppDispatch()

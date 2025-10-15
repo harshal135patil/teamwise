@@ -20,7 +20,6 @@ const MembersTab = ({ handleLeaveChannel }: any) => {
   const { mutate: removeMemberMutate } = mutations.useRemoveMemberFromChannel()
   const { mutate: updateRoleMutate } = mutations.useUpdateChannelMemberRole()
   const dispatch = useAppDispatch()
-  const owner = currentChannel?.members.find((member) => currentChannel?.created_by === member.user_id)
   const { user } = useAppSelector((store) => store.auth)
 
   const handleRemoveMember = (user: ChatItem) => {
@@ -99,43 +98,45 @@ const MembersTab = ({ handleLeaveChannel }: any) => {
             if (b.role === ChannelRole.Admin && a.role !== ChannelRole.Admin) return 1
             return a.User.name.localeCompare(b.User.name)
           })
-          .map((member: ChannelMember) => (
-            <div className="member-item d-flex align-items-center justify-content-between py-2" key={member.user_id}>
-              <div className={`member-info d-flex align-items-center flex-grow-1`}>
-                <UserItem chat={member?.User} />
-                {member?.role === ChannelRole.Admin && <span className="badge bg-light text-dark ms-2">Admin</span>}
-              </div>
+          .map((member: ChannelMember) => {
+            const isCurrentUser = member.user_id === userData?.id
+            const isCurrentUserAdmin = currentUserRole === ChannelRole.Admin
+            const shouldShowMenu = isCurrentUserAdmin && !isCurrentUser
 
-              <div className="member-actions d-flex gap-2">
-                {member.user_id !== owner?.user_id && currentUserRole == ChannelRole.Admin ? (
-                  <>
-                    {member.user_id !== owner?.user_id && (
-                      <UncontrolledDropdown direction="start">
-                        <DropdownToggle tag="li" className="list-unstyled" caret={false}>
-                          <SvgIcon className="common-svg-hw-btn" iconId="more-horizontal" />
-                        </DropdownToggle>
+            return (
+              <div className="member-item d-flex align-items-center justify-content-between py-2" key={member.user_id}>
+                <div className={`member-info d-flex align-items-center flex-grow-1`}>
+                  <UserItem chat={member?.User} />
+                  {member?.role === ChannelRole.Admin && <span className="badge bg-light text-dark ms-2">Admin</span>}
+                </div>
 
-                        <DropdownMenu>
-                          <DropdownItem onClick={() => updateChannelMemberRole(member)}>
-                            {member.role !== ChannelRole.Admin ? 'Make admin' : 'Remove as admin'}
-                          </DropdownItem>
-                          <DropdownItem onClick={() => handleRemoveMember(member?.User)}>
-                            Remove from channel
-                          </DropdownItem>
-                        </DropdownMenu>
-                      </UncontrolledDropdown>
-                    )}
-                  </>
-                ) : (
-                  member.user_id == userData.id && (
-                    <button className="btn btn-link btn-sm text-danger p-0" onClick={handleLeaveChannel}>
-                      <SvgIcon iconId="log-out" className="common-svg-hw" />
-                    </button>
-                  )
-                )}
+                <div className="member-actions d-flex gap-2">
+                  {shouldShowMenu ? (
+                    <UncontrolledDropdown direction="start">
+                      <DropdownToggle tag="li" className="list-unstyled" caret={false}>
+                        <SvgIcon className="common-svg-hw-btn" iconId="more-horizontal" />
+                      </DropdownToggle>
+
+                      <DropdownMenu>
+                        <DropdownItem onClick={() => updateChannelMemberRole(member)}>
+                          {member.role !== ChannelRole.Admin ? 'Make admin' : 'Remove as admin'}
+                        </DropdownItem>
+                        <DropdownItem onClick={() => handleRemoveMember(member?.User)}>
+                          Remove from channel
+                        </DropdownItem>
+                      </DropdownMenu>
+                    </UncontrolledDropdown>
+                  ) : (
+                    isCurrentUser && (
+                      <button className="btn btn-link btn-sm text-danger p-0" onClick={handleLeaveChannel}>
+                        <SvgIcon iconId="log-out" className="common-svg-hw" />
+                      </button>
+                    )
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
       </div>
       <ConfirmModal
         isOpen={confirmRemoveMemberOpen}

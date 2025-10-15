@@ -213,7 +213,6 @@ export interface AvatarProps {
   noPrevClass?: boolean
   nameWithRound?: boolean
   type?: string
-  adminProfileColor?:string | null
 }
 
 export type ImageProps = ImgHTMLAttributes<HTMLImageElement> & {
@@ -779,7 +778,7 @@ export interface UserChannelOptionType {
     type: string
     avatar: string | null
     profile_color?: string | null
-    email?: string |null
+    email?: string | null
   }
   label: string
   value: any

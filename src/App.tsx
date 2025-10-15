@@ -25,6 +25,7 @@ import { getStorage } from './utils'
 import { useAccountSockets } from './utils/hooks'
 import { useDynamicFavicon } from './utils/hooks/useDynamicFavicon'
 import { useDynamicMeta } from './utils/hooks/useDynamicMeta'
+import { setPublicSetting } from './store/slices/publicSettingSlice'
 
 function AppContent() {
   const isAdminRoute = window.location.pathname.startsWith('/admin')
@@ -36,8 +37,11 @@ function AppContent() {
   const { team } = useAppSelector((store) => store.team)
   const { mixBackgroundLayout } = useAppSelector((store) => store.theme)
   const { toolSidebarToggle } = useAppSelector((store) => store.admin_layout)
-  const { favicon_url, maintenance_mode, site_name, site_description } = useAppSelector((state) => state.setting)
-
+  const { maintenance_mode, site_name, site_description, favicon_url } = useAppSelector((state) => state.setting)
+  const { public_favicon_url, public_site_name, public_site_description } = useAppSelector(
+    (state) => state.publicSetting,
+  )
+  const { data: publicSettings } = queries.useGetPublicSettings()
   const { data } = queries.useGetUserDetails({ enabled: !!team?.id })
   const { data: teamData, refetch: refetchCurrentTeam } = queries.useGetTeamDetails({
     enabled: false,
@@ -45,10 +49,18 @@ function AppContent() {
   const { data: settingData } = queries.useGetSettings()
   const { data: teamSettingData, refetch: refetchTeamSettings } = queries.useGetTeamSetting({ enabled: false })
 
-  const completeFaviconUrl = favicon_url ? `${ImageBaseUrl}${favicon_url}` : undefined
+  const completeFaviconUrl =
+    public_favicon_url || favicon_url ? `${ImageBaseUrl}${public_favicon_url || favicon_url}` : undefined
 
   useDynamicFavicon(completeFaviconUrl)
-  useDynamicMeta({ title: site_name, description: site_description })
+  useDynamicMeta({ title: site_name || public_site_name, description: public_site_description || site_description })
+
+  useEffect(() => {
+    console.log("🚀 ~ AppContent ~ publicSettings:", publicSettings)
+    if (publicSettings) {
+      dispatch(setPublicSetting(publicSettings))
+    }
+  }, [publicSettings, settingData])
 
   useEffect(() => {
     const storedTeam = storage.getItem(STORAGE_KEYS.Team)

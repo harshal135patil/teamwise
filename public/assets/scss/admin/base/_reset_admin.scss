@@ -678,6 +678,19 @@ $page-colors: (
                 }
               }
 
+              .btn-outline-danger {
+                &:hover {
+                  .common-svg-hw {
+                    stroke: rgba(var(--white), 1);
+                  }
+                }
+              }
+
+              .common-svg-hw {
+                height: 18px;
+                width: 18px;
+              }
+
               svg {
                 fill: none;
                 stroke: rgba(var(--text-color), 1);
@@ -734,12 +747,6 @@ $page-colors: (
       &.invited-members-table {
         tbody {
           tr {
-            &:first-child {
-              td {
-                padding-top: 0 !important;
-              }
-            }
-
             td {
               &:first-child {
                 min-width: 80px;
@@ -798,7 +805,6 @@ $page-colors: (
             th {
               &:nth-child(2) {
                 min-width: 80px;
-                max-width: 100px;
                 width: 100px;
               }
 
@@ -814,7 +820,6 @@ $page-colors: (
             td {
               &:nth-child(2) {
                 min-width: 80px;
-                max-width: 100px;
                 width: 100px;
               }
 
@@ -953,6 +958,10 @@ $page-colors: (
     background-color: rgba(var(--primary-color), 1);
     border-color: rgba(var(--primary-color), 1);
 
+    body.dark & {
+      background-color: rgba(var(--primary-color), 1) !important;
+    }
+
     &::before {
       transform: translateX(16px);
       border: 1.5px solid rgba(var(--primary-color), 1);
@@ -1070,7 +1079,7 @@ $page-colors: (
   }
 
   svg {
-    stroke: rgba(var(--white), 1) !important;
+    stroke: rgba(var(--darkest-color), 1) !important;
     fill: none;
     height: 18px;
     width: 18px;
@@ -1315,6 +1324,10 @@ $page-colors: (
   align-items: center;
   justify-content: center;
 
+  body.dark & {
+    background-color: rgba(29, 33, 48, 0.6);
+  }
+
   .loader-wrapper {
     .loader {
       font-weight: 600;
@@ -1324,6 +1337,10 @@ $page-colors: (
       display: flex;
       align-items: center;
       background-color: unset;
+
+      body.dark & {
+        color: rgba(var(--white), 1);
+      }
 
       &::before {
         content: 'Loading';
@@ -2065,6 +2082,7 @@ li {
     }
   }
 }
+
 .form-section {
   margin-bottom: 24px;
 
@@ -2608,6 +2626,9 @@ li {
 .end-call-btns {
   svg {
     fill: rgba(var(--white), 1);
+    body.dark & {
+      fill: rgba(var(--white), 1);
+    }
   }
 }
 
