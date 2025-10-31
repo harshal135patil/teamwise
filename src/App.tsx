@@ -56,7 +56,6 @@ function AppContent() {
   useDynamicMeta({ title: site_name || public_site_name, description: public_site_description || site_description })
 
   useEffect(() => {
-    console.log("🚀 ~ AppContent ~ publicSettings:", publicSettings)
     if (publicSettings) {
       dispatch(setPublicSetting(publicSettings))
     }

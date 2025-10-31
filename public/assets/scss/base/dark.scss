@@ -157,7 +157,7 @@ body {
                     &.received {
                       .chat-content {
                         .message-title {
-                          color: rgba(var(--white), 1);
+                          color: rgba(var(--white), 0.8);
                         }
 
                         .chat-messages {
@@ -348,21 +348,8 @@ body {
                           .message-audio {
                             audio {
                               &::-webkit-media-controls-enclosure {
-                                background: linear-gradient(rgb(29, 29, 29), #1d1d1d, rgba(255, 255, 255, 0));
-                                border: unset;
-                                border-image: linear-gradient(
-                                    135deg,
-                                    rgba(255, 255, 255, 0.4) 0%,
-                                    rgba(255, 255, 255, 0) 30%
-                                  )
-                                  1;
-                                backdrop-filter: blur(36px);
-                                box-shadow:
-                                  0 0 30px rgba(242, 242, 242, 0.1019607843) inset,
-                                  0px 0px 1.5px -3px #b3b3b3 inset,
-                                  0px 0px 1.5px -3px rgba(179, 179, 179, 0.2) inset,
-                                  0px 0px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset,
-                                  0px 0px 1.5px -5.25px rgba(255, 255, 255, 0.5019607843) inset;
+                                background: rgba(var(--darkest-color-1), 1);
+                                
                               }
 
                               &::-webkit-media-controls-play-button,
@@ -602,10 +589,10 @@ body {
                 .chat-item {
                   .chat-text {
                     .chat-message {
-                      color: rgba(var(--white), 0.72);
+                      color: rgba(var(--white), 0.5);
 
                       .chat-icon {
-                        fill: rgba(var(--white), 0.72);
+                        fill: rgba(var(--white), 0.5);
                       }
                     }
                   }
@@ -642,7 +629,7 @@ body {
 
                     .chat-text {
                       .chat-name {
-                        color: rgba(var(--white), 1);
+                        color: rgba(var(--white), 0.9);
                       }
                     }
                   }
@@ -813,7 +800,6 @@ body {
 
                       button {
                         background: rgba(var(--darkest-color), 1);
-                        border: 1px solid transparent;
                         backdrop-filter: blur(36px);
                         box-shadow:
                           0 0 30px rgba(242, 242, 242, 0.1019607843) inset,

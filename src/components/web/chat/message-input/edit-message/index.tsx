@@ -16,7 +16,7 @@ const EditMessageInput: FC<EditMessageInputProps> = ({ message, onCancel, onSave
 
       setTimeout(() => {
         if (editorRef.current && 'setCursorToEnd' in editorRef.current) {
-          ;(editorRef.current as any).setCursorToEnd()
+           (editorRef.current as any).setCursorToEnd()
         } else {
           try {
             const editableElements = document.querySelectorAll('[contenteditable="true"]')

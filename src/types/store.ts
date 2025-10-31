@@ -27,7 +27,7 @@ export interface ChatSliceType {
   allChats: ExtendedChatItem[]
   allTeamMembers: any
   selectedChatMessages: any[]
-  selectedPinMessages: any[]
+  selectedPinMessages: any[] 
   selectedFavMessages: any[]
   unreadCounts: any
   lastReadTimestamps: Record<string, string>

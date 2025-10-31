@@ -476,7 +476,6 @@ const ChatArea = ({
   }
 
   const isMyChat = user?.id == selectedChat?.id && selectedChat?.type != ChatType.Channel
-  // const isScrollActive = useScrollActive(containerRef, [selectedChatMessages])
 
   useEffect(() => {
     const handleCopy = (e: ClipboardEvent) => {

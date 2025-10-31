@@ -68,36 +68,33 @@ const Header = ({ activeTab, setActiveTab, tabArray }: HelpHeaderProps) => {
                     )}
                   </a>
                 </li>
-                <li>
-                  <UncontrolledDropdown nav>
-                    <DropdownToggle color="transparent" className="btn border-light mode text-white" caret>
-                      Contact
-                    </DropdownToggle>
-                    <DropdownMenu>
-                      <DropdownItem href="#" className="faq-dropdown-item">
-                        <ul className="faq-dropdown">
-                          <li>
-                            <SvgIcon className="common-svg-hw" iconId="faq-address" />
-                            <span>{contact_email}</span>
-                          </li>
-                          <li>
-                            <SvgIcon className="common-svg-hw" iconId="faq-email" />
-                            <span>{contact_phone}</span>
-                          </li>
-                          <li>
-                            <SvgIcon className="common-svg-hw" iconId="faq-profile" />
-                            <span>{company_address}</span>
-                          </li>
-                          <li>
-                            <SvgIcon className="common-svg-hw" iconId="faq-profile" />
-                            <span>{support_email}</span>
-                          </li>
-                        </ul>
-                      </DropdownItem>
-
-                    </DropdownMenu>
-                  </UncontrolledDropdown>
-                </li>
+                <UncontrolledDropdown nav>
+                  <DropdownToggle color="transparent" className="btn border-light mode text-white" caret>
+                    Contact
+                  </DropdownToggle>
+                  <DropdownMenu>
+                    <DropdownItem href="#" className="faq-dropdown-item">
+                      <ul className="faq-dropdown">
+                        <li>
+                          <SvgIcon className="common-svg-hw" iconId="faq-address" />
+                          <span>{contact_email}</span>
+                        </li>
+                        <li>
+                          <SvgIcon className="common-svg-hw" iconId="faq-email" />
+                          <span>{contact_phone}</span>
+                        </li>
+                        <li>
+                          <SvgIcon className="common-svg-hw" iconId="faq-profile" />
+                          <span>{company_address}</span>
+                        </li>
+                        <li>
+                          <SvgIcon className="common-svg-hw" iconId="faq-profile" />
+                          <span>{support_email}</span>
+                        </li>
+                      </ul>
+                    </DropdownItem>
+                  </DropdownMenu>
+                </UncontrolledDropdown>
               </ul>
             </div>
           </Container>
@@ -109,7 +106,7 @@ const Header = ({ activeTab, setActiveTab, tabArray }: HelpHeaderProps) => {
         <div className="bottom-header">
           <Nav tabs className="border-0">
             {mainTabs.map((tab) => (
-              <NavItem key={tab.id} className="mx-2">
+              <NavItem key={tab.id} className="mx-sm-2">
                 <NavLink
                   className={tab.id === activeTab ? 'active' : ''}
                   onClick={() => setActiveTab(tab.id)}

@@ -122,6 +122,8 @@ export interface MessageActionsProps {
   onReply: (message: Message) => void
   onEdit: (message: Message) => void
   onMessageHoverChange?: (isHovered: boolean) => void
+  dropdownOpen: boolean
+  setDropdownOpen: (prev: any) => void
 }
 
 export interface ChannelsTabProps {
@@ -150,7 +152,7 @@ export interface MembersTabProps {
 
 export interface DateLabelProps {
   section: Section
-  containerRef: RefObject<HTMLElement  | null>
+  containerRef: RefObject<HTMLElement | null>
   forceScrollToBottom: () => void
 }
 
@@ -470,7 +472,6 @@ export interface SetupProfileFormValues {
   countryCode: string
 }
 
-
 export interface TypingEventData {
   userId: string
   userName: string
@@ -501,7 +502,6 @@ export interface MesageInputChannelMember {
   }
 }
 
-
 export interface SelectedMember {
   value: string | number
   label: string
@@ -516,7 +516,12 @@ export interface SelectedMember {
 
 export interface AddChannelMemberProps {
   setAddMembersModal: (value: boolean) => void
-  addMembersToChannelMutate?: UseMutateFunction< AddMembersToChannelResponse, CombinedErrorResponse, AddMembersToChannelPayload, unknown >
+  addMembersToChannelMutate?: UseMutateFunction<
+    AddMembersToChannelResponse,
+    CombinedErrorResponse,
+    AddMembersToChannelPayload,
+    unknown
+  >
   isAddingMembers?: boolean
   channelId?: number | undefined
 }
@@ -532,7 +537,6 @@ export interface SelectedUserItem {
   }
 }
 
-
 export interface ChannelDetailsModalProps {
   detailsModal: boolean
   setDetailModal: (value: boolean) => void
@@ -544,7 +548,6 @@ export interface ChannelAboutTabProps {
   setDetailModal: (value: boolean) => void
   handleLeaveChannel: () => void
 }
-
 
 export interface UserChannelOption {
   value: string

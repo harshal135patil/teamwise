@@ -5,7 +5,7 @@ import { Action } from '../../../types'
 import { SolidButton } from '../../button'
 import { SvgIcon } from '../../icons'
 
-export const ActionRenderer = <T extends Record<string, any>>({
+export const ActionRenderer = <T extends Record<string, string>>({
   action,
   row,
   onActionPerform,
@@ -17,7 +17,7 @@ export const ActionRenderer = <T extends Record<string, any>>({
   const { t } = useTranslation()
   const navigate = useNavigate()
 
-  const getButtonClasses = <T extends Record<string, any>>(action: Action<T>) => {
+  const getButtonClasses = <T extends Record<string, string>>(action: Action<T>) => {
     if (action?.className) return action.className
     switch (action.actionToPerform) {
       case 'edit':

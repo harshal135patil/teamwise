@@ -7,7 +7,7 @@ import { useAppDispatch, useAppSelector } from '../../../../../store/hooks'
 import { removeChannelFromChats, selectChat } from '../../../../../store/slices/chatSlice'
 import { ChannelMember, ExtendedChatItem } from '../../../../../types'
 
-const SettingsTab = ({ setDetailModal }: any) => {
+const SettingsTab = ({ setDetailModal }: { setDetailModal: (val: boolean) => void }) => {
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { currentChannel } = useAppSelector((store) => store.channel)
   const { user: userData } = useAppSelector((store) => store.auth)
@@ -35,8 +35,7 @@ const SettingsTab = ({ setDetailModal }: any) => {
           setDetailModal(false)
           setConfirmDeleteOpen(false)
         },
-        onError: (error) => {
-          console.error('Failed to delete channel:', error)
+        onError: () => {
           setConfirmDeleteOpen(false)
         },
       },
@@ -46,32 +45,6 @@ const SettingsTab = ({ setDetailModal }: any) => {
   return (
     <>
       <div className="settings-section">
-        <div className="setting-group mb-4">
-          <h6 className="setting-group-title">Channel Settings</h6>
-          <div className="setting-item d-flex align-items-center justify-content-between py-2">
-            <div>
-              <label className="mb-0">Channel visibility</label>
-              <div className="text-muted small">Control who can access this channel</div>
-            </div>
-            <select className="form-select w-auto">
-              <option>Public</option>
-              <option>Private</option>
-            </select>
-          </div>
-        </div>
-        <div className="setting-group mb-4">
-          <h6 className="setting-group-title">Permissions</h6>
-          <div className="setting-item d-flex align-items-center justify-content-between py-2">
-            <div>
-              <label className="mb-0">Who can add/remove members to this channel?</label>
-            </div>
-            <select className="form-select w-auto">
-              <option>Any channel members</option>
-              <option>Only channel admins</option>
-            </select>
-          </div>
-        </div>
-
         {isCurrentUserAdmin && (
           <div className="d-flex align-items-center justify-content-between p-3 danger-zone">
             <div className="d-flex align-items-center">

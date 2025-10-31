@@ -83,7 +83,7 @@ const UserCustomFields = ({ customFieldValues, toggle }: UserCustomFieldsProps) 
             const field = getFieldByName(fieldKey)
             const hasPredefinedValues = field?.value && field.value.trim() !== ''
             const currentFormValue = values[fieldKey]
-            const isMandatory = (field as any)?.is_mandatory || false
+            const isMandatory = (field)?.is_mandatory || false
             const fieldError = errors[fieldKey] as string | undefined
             const fieldTouched = touched[fieldKey] as boolean | undefined
 

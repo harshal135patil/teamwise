@@ -41,6 +41,7 @@ export enum UserStatus {
 
 export enum UserTeamStatus {
   Active = 'active',
+  Pending = 'pending',
   Deactivated = 'deactivated',
   Requested = 'requested',
   Rejected = 'rejected',

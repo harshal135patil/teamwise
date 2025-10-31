@@ -49,7 +49,7 @@ const ChatSidebar = () => {
       // Hide loader after a short delay to allow component to mount
       setTimeout(() => {
         setIsTabChanging(false)
-      }, 300) // Adjust timing as needed
+      }, 300) 
     }
   }, [searchParams, dispatch, currentTab])
 

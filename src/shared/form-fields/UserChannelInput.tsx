@@ -3,7 +3,7 @@ import { FC, useCallback, useEffect, useMemo, useState } from 'react'
 import { queries } from '../../api'
 import { ChatType } from '../../constants'
 import { useAppSelector } from '../../store/hooks'
-import { ChatItem, UserChannelOptionType } from '../../types'
+import { ChatItem, User, UserChannelOptionType } from '../../types'
 import { ID } from '../../types/common'
 import ChatAvatar from '../image/ChatAvatar'
 import SearchableSelectInput from './SearchableSelectInput'
@@ -38,7 +38,7 @@ export interface UserChannelSelectorProps {
   className?: string
 }
 
-const isChannelType = (value: any) => {
+const isChannelType = (value: ChatType.Channel | ChatType.DM |string) => {
   return value === ChatType.Channel
 }
 
@@ -96,7 +96,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
   const searchedUsers: any[] = useMemo(() => {
     if (!searchedUsersRaw) return []
     if (Array.isArray(searchedUsersRaw)) return searchedUsersRaw
-    if (Array.isArray(searchedUsersRaw.members)) return (searchedUsersRaw as any).members
+    if (Array.isArray(searchedUsersRaw.members)) return (searchedUsersRaw)?.members
     if (Array.isArray(searchedUsersRaw.data)) return searchedUsersRaw.data
     return []
   }, [searchedUsersRaw])
@@ -153,7 +153,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
       if (searchTerm) {
         teamMembers
           .filter(
-            (m: any) =>
+            (m: User) =>
               m.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
               m.email?.toLowerCase().includes(searchTerm.toLowerCase()),
           )
@@ -166,7 +166,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
     // Add searched users (avoiding duplicates)
     if (includeUsers && debouncedSearchTerm) {
       searchedUsers
-        .filter((u) => !isChannelType(u.type)) // users only
+        .filter((u) => !isChannelType(u.type)) 
         .forEach(addUniqueItem)
     }
 
@@ -222,7 +222,7 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
   )
 
   const formatOptionLabel = useCallback((option: any) => {
-    console.log("🚀 ~ UserChannelSelector ~ option:", option)
+    console.log('🚀 ~ UserChannelSelector ~ option:', option)
     const isChannel = option.data?.type === ChatType.Channel
     return (
       <div className="d-flex align-items-center">

@@ -1,4 +1,4 @@
-import { FC, useMemo, useState } from 'react'
+import { FC, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from 'reactstrap'
 import { MessageType } from '../../../../../constants'
@@ -11,12 +11,20 @@ import MessageReadByModal from '../../modals/MessageReadBy'
 import UserSelectionModal from '../../modals/UserSelectionModal'
 import { useMessageActions } from './useMessageActions'
 
-const MessageActions: FC<MessageActionsProps> = ({ message, onReply, onEdit, onMessageHoverChange }) => {
-  const [dropdownOpen, setDropdownOpen] = useState(false)
-  const toggleDropdown = () => setDropdownOpen((prev) => !prev)
+const MessageActions: FC<MessageActionsProps> = ({
+  message,
+  onReply,
+  onEdit,
+  onMessageHoverChange,
+  dropdownOpen,
+  setDropdownOpen,
+}) => {
+  const toggleDropdown = () => {
+    setDropdownOpen((prev: boolean) => !prev)
+  }
   const { t } = useTranslation()
   const { user } = useAppSelector((store) => store.auth)
-  const isMyMessage = useMemo(() => message.sender_id == user.id, [message.sender_id, user.id])
+  const isMyMessage = useMemo(() => message.sender_id === user.id, [message.sender_id, user.id])
   const {
     permissions,
     copyStatus,
@@ -36,19 +44,31 @@ const MessageActions: FC<MessageActionsProps> = ({ message, onReply, onEdit, onM
     handleForward,
   } = useMessageActions(message)
 
+
+  const handleMouseEnter = () => {
+    setDropdownOpen(true);
+  };
+
+  const handleMouseLeave = () => {
+    setDropdownOpen(false);
+  };
   return (
     <>
       <ul className="chat-messages-icon">
+        {/* Reply Action */}
         <li>
-          <SvgIcon className="common-svg-hw-btn" iconId="reply" onClick={() => onReply(message)} />
+          <SvgIcon className="common-svg-hw-btn replymsgs" iconId="reply" onClick={() => onReply(message)} />
         </li>
 
+        {/* Reaction Action */}
         {permissions.canReact && (
           <li>
             <EmojiWrapper
               position={message.sender_id === user.id ? 'left' : 'right'}
               id={`emoji-reaction-${message.id}`}
-              onEmojiSelect={handleReaction}
+              onEmojiSelect={(emoji) => {
+                handleReaction(emoji)
+              }}
               onPickerStateChange={onMessageHoverChange}
             >
               <SvgIcon className="common-svg-hw-btn" iconId="emoji-round-plus" />
@@ -56,62 +76,95 @@ const MessageActions: FC<MessageActionsProps> = ({ message, onReply, onEdit, onM
           </li>
         )}
 
+        {/* Copy Action */}
+        {permissions.canCopy && (
+          <li>
+            <SvgIcon
+              className={`common-svg-hw-btn ${copyStatus === 'copied' ? 'copied-success' : ''}`}
+              iconId={copyStatus === 'copied' ? 'copied-icon' : 'copy-icon'}
+              onClick={() => {
+                handleCopy()
+              }}
+            />
+          </li>
+        )}
+
+        {/* Forward Action */}
+        {permissions.canForward && (
+          <li>
+            <SvgIcon
+              className="common-svg-hw-btn"
+              iconId="forward-icon"
+              onClick={() => {
+                setSelectedMessage(message)
+                setForwardModalOpen(true)
+              }}
+            />
+          </li>
+        )}
+
+        
+
+        {/* Dropdown for remaining actions */}
         {(message.message_type !== MessageType.Call || isMyMessage) && (
-          <Dropdown isOpen={dropdownOpen} toggle={toggleDropdown} direction="up">
-            <DropdownToggle tag="li" className="list-unstyled" caret={false}>
+          <Dropdown isOpen={dropdownOpen} 
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
+           direction="up">
+            <DropdownToggle  tag="li" className="list-unstyled" caret={false}>
               <SvgIcon className="common-svg-hw-btn" iconId="more-horizontal" />
             </DropdownToggle>
 
             <DropdownMenu container="body">
               {permissions.canEdit && (
-                <DropdownItem onClick={() => onEdit(message)}>
+                <DropdownItem
+                  onClick={() => {
+                    onEdit(message)
+                    setDropdownOpen(false) // Close dropdown on edit
+                  }}
+                >
                   <SvgIcon className="common-svg-hw-btn" iconId="edit" /> {t('edit')}
-                </DropdownItem>
-              )}
-
-              {permissions.canForward && (
-                <DropdownItem onClick={handlePinToggle}>
-                  <SvgIcon className="common-svg-hw-btn" iconId="dropdown-pin" />
-                  {message.isPinned ? t('unpin') : t('pin')}
-                </DropdownItem>
-              )}
-
-              {permissions.canForward && (
-                <DropdownItem onClick={handleFavoriteToggle}>
-                  <SvgIcon className="common-svg-hw-btn" iconId="dropdown-star" />
-                  {message.isFavorite ? t('unfavorite') : t('favorite')}
-                </DropdownItem>
-              )}
-
-              {permissions.canCopy && (
-                <DropdownItem onClick={handleCopy}>
-                  <SvgIcon
-                    className={`common-svg-hw-btn ${copyStatus === 'copied' ? 'copied-success' : ''}`}
-                    iconId={copyStatus === 'copied' ? 'copied-icon' : 'copy-icon'}
-                  />
-                  {t('copy')}
-                </DropdownItem>
-              )}
-
-              {permissions.canDelete && (
-                <DropdownItem onClick={() => setConfirmDeleteOpen(true)}>
-                  <SvgIcon className="common-svg-hw-btn delete" iconId="trash-icon" /> {t('delete')}
                 </DropdownItem>
               )}
 
               {permissions.canForward && (
                 <DropdownItem
                   onClick={() => {
-                    setSelectedMessage(message)
-                    setForwardModalOpen(true)
+                    handlePinToggle()
                   }}
                 >
-                  <SvgIcon className="common-svg-hw-btn" iconId="forward-icon" /> {t('forward')}
+                  <SvgIcon className="common-svg-hw-btn" iconId="dropdown-pin" />
+                  {message.isPinned ? t('unpin') : t('pin')}
+                </DropdownItem>
+              )}
+
+              {permissions.canForward && (
+                <DropdownItem
+                  onClick={() => {
+                    handleFavoriteToggle()
+                  }}
+                >
+                  <SvgIcon className="common-svg-hw-btn" iconId="dropdown-star" />
+                  {message.isFavorite ? t('unfavorite') : t('favorite')}
+                </DropdownItem>
+              )}
+
+              {permissions.canDelete && (
+                <DropdownItem
+                  onClick={() => {
+                    setConfirmDeleteOpen(true)
+                  }}
+                >
+                  <SvgIcon className="common-svg-hw-btn delete" iconId="trash-icon" /> {t('delete')}
                 </DropdownItem>
               )}
 
               {permissions.canSeeReadBy && (
-                <DropdownItem onClick={() => setInfoModalOpen(true)}>
+                <DropdownItem
+                  onClick={() => {
+                    setInfoModalOpen(true)
+                  }}
+                >
                   <SvgIcon className="common-svg-hw-btn read-by" iconId="read-by-close" /> {t('read_by')}
                 </DropdownItem>
               )}
@@ -124,8 +177,14 @@ const MessageActions: FC<MessageActionsProps> = ({ message, onReply, onEdit, onM
       <ConfirmModal
         isLoading={isPending}
         isOpen={confirmDeleteOpen}
-        onClose={() => setConfirmDeleteOpen(false)}
-        onConfirm={handleDelete}
+        onClose={() => {
+          setConfirmDeleteOpen(false)
+          setDropdownOpen(false)
+        }}
+        onConfirm={() => {
+          handleDelete()
+          setDropdownOpen(false)
+        }}
         title={t('delete_message')}
         subtitle={t('action_cannot_be_undone')}
         confirmText={t('delete')}
@@ -134,14 +193,27 @@ const MessageActions: FC<MessageActionsProps> = ({ message, onReply, onEdit, onM
       />
       <UserSelectionModal
         isOpen={forwardModalOpen}
-        onClose={() => setForwardModalOpen(false)}
+        onClose={() => {
+          setForwardModalOpen(false)
+          setDropdownOpen(false)
+        }}
         title={t('forward_to')}
         submitButtonText={t('forward')}
-        onSubmit={handleForward}
+        onSubmit={(selectedUsers) => {
+          handleForward(selectedUsers)
+          setDropdownOpen(false)
+        }}
         isMulti
         excludeUsers={[user.id]}
       />
-      <MessageReadByModal isOpen={infoModalOpen} onClose={() => setInfoModalOpen(false)} message={message} />
+      <MessageReadByModal
+        isOpen={infoModalOpen}
+        onClose={() => {
+          setInfoModalOpen(false)
+          setDropdownOpen(false)
+        }}
+        message={message}
+      />
     </>
   )
 }

@@ -68,6 +68,7 @@ const URL = {
   Reminders: {
     SetReminder: 'reminder/set',
     CancelReminder: 'reminder/cancel',
+    DeleteReminder: 'reminder/delete',
     GetReminder: 'reminder',
   },
   Channel: {

@@ -158,6 +158,7 @@ i18n
           reactivate: 'Reactivate',
           reject: 'Reject',
           remember_me: 'Remember me',
+          delete_reminder: 'Delete reminder',
           remind_me_later: 'Remind Me Later',
           reports: 'Reports',
           request_a_feature: 'Request a feature',

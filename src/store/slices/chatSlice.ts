@@ -593,7 +593,7 @@ const chatSlice = createSlice({
       // Update DM chat item for the user
       state.allChats = state.allChats.map((chat) => {
         if (chat.type === ChatType.DM && String(chat.id) === String(userId)) {
-          return { ...chat, do_not_disturb, do_not_disturb_until } as any
+          return { ...chat, do_not_disturb, do_not_disturb_until } 
         }
         return chat
       })

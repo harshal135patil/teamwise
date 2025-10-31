@@ -66,7 +66,9 @@ const mutations = {
     ),
 
   useSetupProfile: () =>
-    useApiPost<SetupProfile, SetupProfileResponse>([KEYS.SETUP_PROFILE], (input) => put(URL_KEYS.Team.SetupProfile, input)),
+    useApiPost<SetupProfile, SetupProfileResponse>([KEYS.SETUP_PROFILE], (input) =>
+      put(URL_KEYS.Team.SetupProfile, input),
+    ),
 
   useJoinTeam: () =>
     useApiPost<{ email: string; team_id: number }, { isProfileUpdated: boolean }>(
@@ -92,7 +94,7 @@ const mutations = {
     ),
 
   useUpdatePassword: () =>
-    useApiPost<UpdatePasswordPayload, {message:string}>([KEYS.PASSWORD_UPDATE], (input) =>
+    useApiPost<UpdatePasswordPayload, { message: string }>([KEYS.PASSWORD_UPDATE], (input) =>
       put(URL_KEYS.Profile.UpdatePassword, input),
     ),
 
@@ -207,7 +209,10 @@ const mutations = {
     ),
 
   useUpdateTeam: () =>
-    useApiPost<{ team_name: string } | FormData, UpdateTeamResponse>([KEYS.TEAM_UPDATE, KEYS.GET_CURRENT_TEAM], (input) => put(URL_KEYS.Team.UpdateTeam, input)),
+    useApiPost<{ team_name: string } | FormData, UpdateTeamResponse>(
+      [KEYS.TEAM_UPDATE, KEYS.GET_CURRENT_TEAM],
+      (input) => put(URL_KEYS.Team.UpdateTeam, input),
+    ),
 
   useUpdateChannel: () =>
     useApiPost<FormData, UpdateChannelResponse>([URL_KEYS.Channel.UpdateChannel, KEYS.GET_CONVERSATIONS], (input) => {
@@ -217,7 +222,8 @@ const mutations = {
       return put<FormData, UpdateChannelResponse>(url, formData)
     }),
 
-  useDeleteChannel: () => useApiPost([KEYS.DELETE_CHANNEL], (input: { ids: number[] }) => del(URL_KEYS.Channel.DeleteChannel, input)),
+  useDeleteChannel: () =>
+    useApiPost([KEYS.DELETE_CHANNEL], (input: { ids: number[] }) => del(URL_KEYS.Channel.DeleteChannel, input)),
 
   // Reminders
   useSetReminder: () =>
@@ -228,6 +234,11 @@ const mutations = {
   useCancelReminder: () =>
     useApiPost<CancelReminderPayload, void>([KEYS.CANCEL_REMINDER, KEYS.GET_REMINDERS], (input) =>
       post(URL_KEYS.Reminders.CancelReminder, input),
+    ),
+
+  useDeleteCompletedReminder: () =>
+    useApiPost<{ id: ID }, void>([KEYS.DELETE_REMINDER, KEYS.GET_REMINDERS], ({ id }) =>
+      del(`${URL_KEYS.Reminders.DeleteReminder}/${id}`),
     ),
 
   useAddMembersToChannel: () =>

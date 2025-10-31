@@ -42,7 +42,7 @@ const ChatListItem = memo(
 
     return (
       <li
-        className={`chat-item ${isActive ? 'active' : ''} ${callHighLightChannel && chat.id !== user.id ? 'call-highlight-class' : ''}`}
+        className={`chat-item ${isActive ? 'active' : ''} ${(chat.unread_count ?? 0) > 0 && user.id !== chat.id ? 'unread-message':''} ${callHighLightChannel && chat.id !== user.id ? 'call-highlight-class' : ''}`}
         onClick={onSelect}
       >
         <div className="avatar-container">

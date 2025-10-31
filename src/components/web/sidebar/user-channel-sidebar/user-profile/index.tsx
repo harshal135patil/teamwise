@@ -123,9 +123,14 @@ const UserProfile = () => {
                           }}
                         />
                       )}
-                      {team.status == 'pending' && (
+                      {team.status == UserTeamStatus.Pending && (
                         <div className="team-link-text lock-btn gap-2 flex-between">
-                          <SvgIcon className="base-svg-hw" iconId="reminder" />
+                          <SvgIcon className="common-svg-hw reminderid" iconId="reminder" />
+                        </div>
+                      )}
+                      {team.status == UserTeamStatus.Deactivated && (
+                        <div className="team-link-text lock-btn gap-2 flex-between">
+                          <SvgIcon className="common-svg-hw lockid" iconId="lock" />
                         </div>
                       )}
                     </div>

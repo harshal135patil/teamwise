@@ -96,7 +96,8 @@
     .nav-link {
       background-color: rgba(var(--gray-light), 1);
       color: rgba(var(--svg-stroke-color), 1);
-      padding: calc(6px + (10 - 6) * ((100vw - 320px) / (1920 - 320))) calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320)));
+      padding: calc(6px + (10 - 6) * ((100vw - 320px) / (1920 - 320)))
+        calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320)));
       cursor: pointer;
       font-size: calc(14px + (15 - 14) * ((100vw - 320px) / (1920 - 320)));
       display: flex;
@@ -130,7 +131,7 @@
     }
 
     .show {
-      >.nav-link {
+      > .nav-link {
         color: rgba(var(--white), 1);
         background-color: rgba(var(--primary-color), 1);
       }
@@ -377,7 +378,7 @@
     align-items: center;
     gap: 15px;
 
-    +li {
+    + li {
       margin-top: 10px;
       padding-top: 10px;
       border-top: 1px solid rgba(var(--light-border-color), 1);
@@ -663,9 +664,7 @@
 
 /*=========== Outline Button Styles ===========*/
 
-@each $btn-name,
-$btn-color in (primary, variables.$primary-color),
-(secondary, variables.$secondary-color) {
+@each $btn-name, $btn-color in (primary, variables.$primary-color), (secondary, variables.$secondary-color) {
   .btn-outline-#{$btn-name} {
     border-color: $btn-color;
     color: $btn-color;
@@ -688,9 +687,7 @@ $btn-color in (primary, variables.$primary-color),
 
 /*=========== Outline Button bg-light Styles ===========*/
 
-@each $btn-name,
-$btn-color in (primary, variables.$primary-color),
-(secondary, variables.$secondary-color) {
+@each $btn-name, $btn-color in (primary, variables.$primary-color), (secondary, variables.$secondary-color) {
   .btn-outline-bg-#{$btn-name} {
     border-color: $btn-color !important;
     color: $btn-color !important;
@@ -719,7 +716,9 @@ $btn-color in (primary, variables.$primary-color),
 
 /*======= Button-color  ======= */
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color)) {
+  $btn-color
+    in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color))
+{
   .btn-#{$btn-name} {
     border-color: $btn-color;
     color: rgba(var(--white), 1);
@@ -742,7 +741,9 @@ $btn-color in ((primary, variables.$primary-color), (secondary, variables.$secon
 
 /*======= Button-lg-settings ======= */
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color)) {
+  $btn-color
+    in ((primary, variables.$primary-color), (secondary, variables.$secondary-color), (danger, variables.$danger-color))
+{
   .btn-lg-#{$btn-name} {
     border-color: $btn-color;
     color: rgba(var(--white), 1) !important;
@@ -797,26 +798,26 @@ $btn-color in ((primary, variables.$primary-color), (secondary, variables.$secon
     display: none;
     appearance: none;
 
-    &:checked+.radio-label::before {
+    &:checked + .radio-label::before {
       border-color: variables.$secondary-color;
       box-shadow: 0 0 0 1px variables.$secondary-color;
     }
 
-    &:checked+.radio-label::after {
+    &:checked + .radio-label::after {
       transform: translateY(-50%) scale(1);
       opacity: 1;
     }
 
-    &:focus+.radio-label::before {
+    &:focus + .radio-label::before {
       border-color: variables.$secondary-color;
     }
 
-    &:disabled+.radio-label::before {
+    &:disabled + .radio-label::before {
       background-color: rgba(var(--light-gray-color), 1);
       border-color: rgba(var(--light-gray-color), 1);
     }
 
-    &:disabled+.radio-label::after {
+    &:disabled + .radio-label::after {
       background-color: variables.$white;
       opacity: 0.5;
     }
@@ -859,61 +860,61 @@ $btn-color in ((primary, variables.$primary-color), (secondary, variables.$secon
   }
 
   &.radio-secondary {
-    .radio-input:checked+.radio-label::before {
+    .radio-input:checked + .radio-label::before {
       border-color: variables.$secondary-color;
       box-shadow: 0 0 0 1px variables.$secondary-color;
     }
 
-    .radio-input:checked+.radio-label::after {
+    .radio-input:checked + .radio-label::after {
       background-color: variables.$secondary-color;
     }
 
-    .radio-input:focus+.radio-label::before {
+    .radio-input:focus + .radio-label::before {
       border-color: variables.$secondary-color;
     }
   }
 
   &.radio-primary {
-    .radio-input:checked+.radio-label::before {
+    .radio-input:checked + .radio-label::before {
       border-color: rgba(var(--primary-color), 1);
       box-shadow: 0 0 0 1px rgba(var(--primary-color), 1);
     }
 
-    .radio-input:checked+.radio-label::after {
+    .radio-input:checked + .radio-label::after {
       background-color: rgba(var(--primary-color), 1);
     }
 
-    .radio-input:focus+.radio-label::before {
+    .radio-input:focus + .radio-label::before {
       border-color: rgba(var(--primary-color), 1);
     }
   }
 
   &.radio-danger {
-    .radio-input:checked+.radio-label::before {
+    .radio-input:checked + .radio-label::before {
       border-color: variables.$danger-color;
       box-shadow: 0 0 0 1px variables.$danger-color;
     }
 
-    .radio-input:checked+.radio-label::after {
+    .radio-input:checked + .radio-label::after {
       background-color: variables.$danger-color;
     }
 
-    .radio-input:focus+.radio-label::before {
+    .radio-input:focus + .radio-label::before {
       border-color: variables.$danger-color;
     }
   }
 
   &.radio-success {
-    .radio-input:checked+.radio-label::before {
+    .radio-input:checked + .radio-label::before {
       border-color: variables.$success-color;
       box-shadow: 0 0 0 1px variables.$success-color;
     }
 
-    .radio-input:checked+.radio-label::after {
+    .radio-input:checked + .radio-label::after {
       background-color: variables.$success-color;
     }
 
-    .radio-input:focus+.radio-label::before {
+    .radio-input:focus + .radio-label::before {
       border-color: variables.$success-color;
     }
   }
@@ -1019,8 +1020,7 @@ $theme-colors: (
   danger: variables.$danger-color,
 );
 
-@each $name,
-$color in $theme-colors {
+@each $name, $color in $theme-colors {
   .text-#{$name} {
     color: $color;
   }
@@ -1160,10 +1160,14 @@ $color in $theme-colors {
 /*=========== Button Opacity Styles ===========*/
 
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $btn-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .btn-bg-#{$btn-name} {
     color: $btn-color;
     background-color: rgba($btn-color, 0.07);
@@ -1191,7 +1195,6 @@ $btn-color in ((primary, variables.$primary-color),
   --toastify-color-error: rgba(var(--danger-color), 1);
 
   @media only screen and (max-width: 480px) {
-
     &--top-left,
     &--top-center,
     &--top-right {
@@ -1490,7 +1493,6 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   .btn-danger {
-
     &:active &:focus-visible,
     &:focus,
     &.disable {
@@ -1635,7 +1637,8 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   .react-select__value-container {
-    padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
+    padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)))
+      calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
     cursor: pointer;
     font-size: calc(11px + (13 - 11) * ((100vw - 320px) / (1920 - 320)));
 
@@ -1774,7 +1777,6 @@ $btn-color in ((primary, variables.$primary-color),
       border-radius: 6px;
       gap: 12px;
       max-width: 450px;
-      width: 450px;
       min-width: 250px;
 
       .file-preview-container {
@@ -2137,7 +2139,8 @@ $btn-color in ((primary, variables.$primary-color),
       display: flex;
       align-items: center;
       background-color: rgba(var(--input-border-color), 1);
-      padding: calc(3px + (6 - 3) * ((100vw - 320px) / (1920 - 320))) calc(6px + (12 - 6) * ((100vw - 320px) / (1920 - 320)));
+      padding: calc(3px + (6 - 3) * ((100vw - 320px) / (1920 - 320)))
+        calc(6px + (12 - 6) * ((100vw - 320px) / (1920 - 320)));
 
       span {
         color: rgba(var(--text-color), 1);
@@ -2205,13 +2208,13 @@ $btn-color in ((primary, variables.$primary-color),
     }
   }
 
-  >.login-form {
-    >.login-input {
+  > .login-form {
+    > .login-input {
       &::before {
         left: 46px;
       }
 
-      >.text-start {
+      > .text-start {
         .form-control {
           padding-inline: 60px calc(9px + 3 * (100vw - 320px) / 1600) !important;
         }
@@ -2276,7 +2279,6 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 @keyframes right {
-
   0%,
   100% {
     transform: translateY(-10px);
@@ -2288,7 +2290,6 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 @keyframes left {
-
   0%,
   100% {
     transform: translateY(10px);
@@ -2344,7 +2345,7 @@ $btn-color in ((primary, variables.$primary-color),
     }
   }
 
-  input[type='checkbox']:checked~.custom-checkbox {
+  input[type='checkbox']:checked ~ .custom-checkbox {
     // &::before {
     background-color: rgba(var(--primary-color), 1);
     border-color: transparent;
@@ -2800,7 +2801,6 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   @keyframes typing-bounce {
-
     0%,
     80%,
     100% {
@@ -2857,10 +2857,14 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $btn-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .btn-outline-badge-#{$btn-name} {
     color: $btn-color;
     background-color: rgba($btn-color, 0.09) !important;
@@ -2933,7 +2937,9 @@ $btn-color in ((primary, variables.$primary-color),
           .chat-messages {
             .chat-messages-width {
               flex-direction: column;
-              max-width: 100%;
+              max-width: calc(
+                calc(18.75rem + 29.125 * (100vw - 37.5rem) / 82.5) - calc(35px + 10 * (100vw - 320px) / 1600)
+              );
               margin-left: auto;
             }
           }
@@ -2947,7 +2953,9 @@ $btn-color in ((primary, variables.$primary-color),
           .chat-messages {
             .chat-messages-width {
               flex-direction: column;
-              max-width: 100%;
+              max-width: calc(
+                calc(18.75rem + 29.125 * (100vw - 37.5rem) / 82.5) - calc(35px + 10 * (100vw - 320px) / 1600)
+              );
               margin-left: auto;
             }
           }
@@ -3420,7 +3428,7 @@ $btn-color in ((primary, variables.$primary-color),
                 background-color: rgba(var(--primary-color), 0.09);
               }
 
-              +li {
+              + li {
                 border-top: 1px solid rgba(var(--input-border), 0.5);
               }
             }
@@ -3562,10 +3570,8 @@ $btn-color in ((primary, variables.$primary-color),
         }
 
         .react-datepicker__header__dropdown {
-
           .react-datepicker__month-dropdown-container,
           .react-datepicker__year-dropdown-container {
-
             .react-datepicker__month-select,
             .react-datepicker__year-select {
               padding: 10px;
@@ -3614,7 +3620,7 @@ $btn-color in ((primary, variables.$primary-color),
         .react-datepicker__week {
           gap: 8px;
 
-          +.react-datepicker__week {
+          + .react-datepicker__week {
             margin-top: 8px;
           }
         }
@@ -3769,7 +3775,8 @@ $btn-color in ((primary, variables.$primary-color),
 
       .name-aligns {
         background-color: rgba(0, 0, 0, 0.4588235294);
-        padding: calc(6px + (9 - 6) * ((100vw - 320px) / (1920 - 320))) calc(12px + (20 - 12) * ((100vw - 320px) / (1920 - 320)));
+        padding: calc(6px + (9 - 6) * ((100vw - 320px) / (1920 - 320)))
+          calc(12px + (20 - 12) * ((100vw - 320px) / (1920 - 320)));
         z-index: 1;
         border-radius: calc(6px + (7 - 6) * ((100vw - 320px) / (1920 - 320)));
 
@@ -3901,7 +3908,8 @@ $btn-color in ((primary, variables.$primary-color),
 
       .name-aligns {
         background-color: rgba(0, 0, 0, 0.4588235294);
-        padding: calc(6px + (9 - 6) * ((100vw - 320px) / (1920 - 320))) calc(12px + (20 - 12) * ((100vw - 320px) / (1920 - 320)));
+        padding: calc(6px + (9 - 6) * ((100vw - 320px) / (1920 - 320)))
+          calc(12px + (20 - 12) * ((100vw - 320px) / (1920 - 320)));
         z-index: 1;
         border-radius: calc(6px + (7 - 6) * ((100vw - 320px) / (1920 - 320)));
 
@@ -3964,7 +3972,6 @@ $btn-color in ((primary, variables.$primary-color),
         }
 
         .shared-screen {
-
           height: calc(100vh - 78px - 1.75rem - 1.75rem) !important;
           min-width: unset;
           display: flex;
@@ -4008,11 +4015,11 @@ $btn-color in ((primary, variables.$primary-color),
     }
   }
 
-  .call-controls{
-    .control-btn{
-      svg{
+  .call-controls {
+    .control-btn {
+      svg {
         body.dark & {
-              fill: rgba(var(--white), 1);
+          fill: rgba(var(--white), 1);
         }
       }
     }
@@ -4181,7 +4188,7 @@ $btn-color in ((primary, variables.$primary-color),
     padding: calc(6px + (8 - 6) * ((100vw - 320px) / (1920 - 320)));
   }
 
-  .avatar-img{
+  .avatar-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -4642,8 +4649,8 @@ $btn-color in ((primary, variables.$primary-color),
   gap: calc(8px + (11 - 8) * ((100vw - 320px) / (1920 - 320)));
   margin-left: auto;
 
-  >* {
-    +* {
+  > * {
+    + * {
       &::after {
         content: '';
         position: absolute;
@@ -4920,7 +4927,8 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   .Typeahead {
-    padding: calc(10px + (14 - 10) * ((100vw - 320px) / (1920 - 320))) calc(14px + (19 - 14) * ((100vw - 320px) / (1920 - 320)));
+    padding: calc(10px + (14 - 10) * ((100vw - 320px) / (1920 - 320)))
+      calc(14px + (19 - 14) * ((100vw - 320px) / (1920 - 320)));
 
     .u-posRelative {
       position: relative;
@@ -4954,7 +4962,9 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   .search-results-dropdown {
-    padding: calc(0px + (14 - 0) * ((100vw - 320px) / (1920 - 320))) calc(14px + (19 - 14) * ((100vw - 320px) / (1920 - 320))) calc(10px + (14 - 10) * ((100vw - 320px) / (1920 - 320)));
+    padding: calc(0px + (14 - 0) * ((100vw - 320px) / (1920 - 320)))
+      calc(14px + (19 - 14) * ((100vw - 320px) / (1920 - 320)))
+      calc(10px + (14 - 10) * ((100vw - 320px) / (1920 - 320)));
     height: calc(100vh - calc(66px + (78 - 66) * ((100vw - 320px) / (1920 - 320))));
     overflow: auto;
     display: flex;
@@ -5291,7 +5301,7 @@ $btn-color in ((primary, variables.$primary-color),
         justify-content: space-between;
         gap: 10px;
 
-        >div {
+        > div {
           width: 100%;
         }
 
@@ -5562,7 +5572,8 @@ $btn-color in ((primary, variables.$primary-color),
         }
 
         .form-control {
-          padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
+          padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)))
+            calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
           border: 1px solid rgba(var(--search-input-color), 1);
           border-radius: calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320)));
           font-size: calc(13px + (15 - 13) * ((100vw - 320px) / (1920 - 320)));
@@ -5768,9 +5779,11 @@ $btn-color in ((primary, variables.$primary-color),
 
     input {
       width: 100%;
-      padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
+      padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)))
+        calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
       border: 1px solid rgba(var(--light-border-color), 1);
-      border-radius: calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320))) 0 0 calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320)));
+      border-radius: calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320))) 0 0
+        calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320)));
       background-color: rgba(var(--white), 1);
       color: rgba(var(--title-color), 1);
       font-size: calc(13px + (15 - 13) * ((100vw - 320px) / (1920 - 320)));
@@ -5787,8 +5800,10 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   button {
-    border-radius: 0 calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320))) calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320))) 0;
-    padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
+    border-radius: 0 calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320)))
+      calc(4px + (6 - 4) * ((100vw - 320px) / (1920 - 320))) 0;
+    padding: calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)))
+      calc(8px + (10 - 8) * ((100vw - 320px) / (1920 - 320)));
     margin-left: -1px;
     background-color: rgba(var(--primary-color), 1) !important;
     border-color: rgba(var(--primary-color), 1) !important;
@@ -5904,10 +5919,13 @@ $btn-color in ((primary, variables.$primary-color),
   display: inline-block;
   max-width: 100%;
   margin: 0px;
-  background-color: rgba(var(--primary-color), 0.08);
+  background-color: rgba(var(--white-bg-header), 1);
   padding: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320)));
   border-radius: calc(6px + (10 - 6) * ((100vw - 320px) / (1920 - 320)));
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  body.dark & {
+    background-color: rgba(var(--darkest-color), 1);
+  }
 
   .chat-media-image {
     &[style*='width'] {
@@ -6868,6 +6886,7 @@ $btn-color in ((primary, variables.$primary-color),
 .file-grid-item:hover {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   border-color: rgba(var(--input-border), 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .file-grid-item:hover .file-overlay {
@@ -7254,7 +7273,6 @@ $btn-color in ((primary, variables.$primary-color),
     border-color: rgba(var(--white), 0.2);
 
     .ql-mention-list-item {
-
       &.selected,
       &:hover {
         background-color: rgba(var(--primary-color), 0.1);
@@ -7329,7 +7347,8 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 .call-message {
-  padding: calc(8px + (12 - 8) * ((100vw - 320px) / (1920 - 320))) calc(10px + (12 - 10) * ((100vw - 320px) / (1920 - 320)));
+  padding: calc(8px + (12 - 8) * ((100vw - 320px) / (1920 - 320)))
+    calc(10px + (12 - 10) * ((100vw - 320px) / (1920 - 320)));
   border-radius: 8px;
   margin: 4px 0;
   border-left: 2px solid;
@@ -7637,7 +7656,8 @@ $btn-color in ((primary, variables.$primary-color),
       background-color: rgba(var(--danger-color), 1);
       border: none;
       cursor: pointer;
-      padding: calc(6px + (7 - 6) * ((100vw - 320px) / (1920 - 320))) calc(15px + (20 - 15) * ((100vw - 320px) / (1920 - 320)));
+      padding: calc(6px + (7 - 6) * ((100vw - 320px) / (1920 - 320)))
+        calc(15px + (20 - 15) * ((100vw - 320px) / (1920 - 320)));
       border-radius: 100px;
 
       &:hover {
@@ -7648,7 +7668,8 @@ $btn-color in ((primary, variables.$primary-color),
     .audio-send-btn {
       background-color: rgba(var(--success-color), 1);
       border-color: transparent;
-      padding: calc(6px + (7 - 6) * ((100vw - 320px) / (1920 - 320))) calc(15px + (20 - 15) * ((100vw - 320px) / (1920 - 320)));
+      padding: calc(6px + (7 - 6) * ((100vw - 320px) / (1920 - 320)))
+        calc(15px + (20 - 15) * ((100vw - 320px) / (1920 - 320)));
       border-radius: 100px;
       color: rgba(var(--white), 1);
       cursor: pointer;
@@ -7666,7 +7687,8 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   .audio-replay-btn {
-    padding: calc(6px + (7 - 6) * ((100vw - 320px) / (1920 - 320))) calc(15px + (20 - 15) * ((100vw - 320px) / (1920 - 320)));
+    padding: calc(6px + (7 - 6) * ((100vw - 320px) / (1920 - 320)))
+      calc(15px + (20 - 15) * ((100vw - 320px) / (1920 - 320)));
     border-radius: 100px;
   }
 
@@ -7700,7 +7722,8 @@ $btn-color in ((primary, variables.$primary-color),
     @media (max-width: 575.98px) {
       position: relative;
       inset: unset;
-      padding: calc(6px + (7 - 6) * ((100vw - 320px) / (1920 - 320))) calc(15px + (20 - 15) * ((100vw - 320px) / (1920 - 320)));
+      padding: calc(6px + (7 - 6) * ((100vw - 320px) / (1920 - 320)))
+        calc(15px + (20 - 15) * ((100vw - 320px) / (1920 - 320)));
       background: rgba(var(--white-bg-header), 1);
       color: rgba(var(--text-title-color), 1);
       border-radius: 100px;
@@ -7790,20 +7813,20 @@ $btn-color in ((primary, variables.$primary-color),
       }
     }
 
-    .chat-item {
-      .chat-content {
-        .chat-messages {
-          &.replied-message {
-            .chat-messages-width {
-              max-width: 100%;
-            }
-          }
-        }
-      }
-    }
+    // .chat-item {
+    //   .chat-content {
+    //     .chat-messages {
+    //       &.replied-message {
+    //         .chat-messages-width {
+    //           max-width: 100%;
+    //         }
+    //       }
+    //     }
+    //   }
+    // }
 
     .mention {
-      font-weight: 600;
+      font-weight: 500;
       color: rgba(var(--input-text-color), 1);
       background-color: unset !important;
       font-size: calc(15px + (17 - 15) * ((100vw - 320px) / (1920 - 320)));
@@ -7822,8 +7845,6 @@ $btn-color in ((primary, variables.$primary-color),
         fill: rgba(var(--primary-color), 1);
       }
     }
-
-
   }
 
   &.sent {
@@ -7943,7 +7964,7 @@ $btn-color in ((primary, variables.$primary-color),
 
             .chat-item-data {
               &.sent {
-                +.sent {
+                + .sent {
                   margin-top: 2px;
                 }
               }
@@ -8020,8 +8041,8 @@ $btn-color in ((primary, variables.$primary-color),
             }
           }
 
-          >.common-flex {
-            >.d-flex {
+          > .common-flex {
+            > .d-flex {
               &:empty {
                 display: none !important;
               }
@@ -8186,7 +8207,7 @@ $btn-color in ((primary, variables.$primary-color),
   .call-message {
     width: 195px;
 
-    ~.message-reactions {
+    ~ .message-reactions {
       position: relative;
       inset: unset;
     }
@@ -8226,9 +8247,10 @@ $btn-color in ((primary, variables.$primary-color),
 .favmsg {
   overflow-y: auto;
   height: calc(100vh - 66px);
-  padding: calc(8px + (20 - 8) * ((100vw - 320px) / (1920 - 320))) calc(10px + (14 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
+  padding: calc(8px + (20 - 8) * ((100vw - 320px) / (1920 - 320)))
+    calc(10px + (14 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
 
-  >.fw-medium {
+  > .fw-medium {
     padding: 10px 10px;
     margin: 10px 0;
     border-radius: 8px;
@@ -8248,6 +8270,11 @@ $btn-color in ((primary, variables.$primary-color),
       border-radius: calc(6px + (8 - 6) * ((100vw - 320px) / (1920 - 320)));
       border-left: calc(3px + (4 - 3) * ((100vw - 320px) / (1920 - 320))) solid rgba(var(--primary-color), 1);
 
+      ~.file-aligns{
+        .file-attachment{
+          padding: 12px 16px;
+        }
+      }
       .profile-aligns {
         display: flex;
         justify-content: center;
@@ -8313,7 +8340,7 @@ $btn-color in ((primary, variables.$primary-color),
     }
   }
 
-  >.text-center {
+  > .text-center {
     P {
       &.text-muted {
         font-size: 15px;
@@ -8341,9 +8368,10 @@ $btn-color in ((primary, variables.$primary-color),
 .pin-message {
   overflow-y: auto;
   height: calc(100vh - 66px);
-  padding: calc(8px + (20 - 8) * ((100vw - 320px) / (1920 - 320))) calc(10px + (14 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
+  padding: calc(8px + (20 - 8) * ((100vw - 320px) / (1920 - 320)))
+    calc(10px + (14 - 10) * ((100vw - 320px) / (1920 - 320))) !important;
 
-  >.text-center {
+  > .text-center {
     P {
       &.text-muted {
         font-size: 15px;
@@ -8352,7 +8380,7 @@ $btn-color in ((primary, variables.$primary-color),
     }
   }
 
-  >.fw-medium {
+  > .fw-medium {
     padding: 10px 10px;
     margin: 10px 0;
     border-radius: 8px;
@@ -8450,11 +8478,18 @@ $btn-color in ((primary, variables.$primary-color),
   display: inline-block;
   max-width: 100%;
   margin: 0px;
-  background-color: rgba(var(--primary-color), 0.08);
-  padding: 16px;
+  background-color: rgba(var(--white-bg-header), 1);
+  border: 1px solid #e1e5e9;
   border-radius: 10px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 
+  body.dark & {
+    background-color: rgba(var(--darkest-color), 1);
+    border-color: rgba(var(--white), 20%);
+  }
+
+  .chat-pinned-box {
+    margin: 3px 6px 6px;
+  }
   .visible-chat-time {
     margin-top: 5px;
     color: rgba(var(--input-text-color), 1) !important;
@@ -8580,14 +8615,17 @@ $btn-color in ((primary, variables.$primary-color),
           &:last-child {
             .chat-content {
               .message-sub-title {
-                border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) !important;
+                border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px
+                  calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320)))
+                  calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) !important;
               }
             }
           }
 
           .chat-content {
             .message-sub-title {
-              border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px 4px calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) !important;
+              border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px 4px
+                calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) !important;
             }
           }
         }
@@ -8596,7 +8634,9 @@ $btn-color in ((primary, variables.$primary-color),
       .chat-item {
         .chat-content {
           .message-sub-title {
-            border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) !important;
+            border-radius: calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320)))
+              calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) 4px
+              calc(8px + (16 - 8) * ((100vw - 320px) / (1920 - 320))) !important;
           }
         }
       }
@@ -8768,7 +8808,6 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 @keyframes pulse {
-
   0%,
   100% {
     opacity: 1;
@@ -8811,7 +8850,6 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 @keyframes fadeInOut {
-
   0%,
   100% {
     opacity: 0.8;
@@ -9078,7 +9116,7 @@ $btn-color in ((primary, variables.$primary-color),
   height: calc(28px + (38 - 28) * ((100vw - 320px) / (1920 - 320)));
   font-size: 14px;
 
-  >.rounded-circle {
+  > .rounded-circle {
     width: 24px;
     height: 24px;
     font-size: 10px;
@@ -9212,6 +9250,7 @@ $btn-color in ((primary, variables.$primary-color),
 .message-sub-title {
   &.emoji-only-message {
     background-color: unset !important;
+    padding: 0 !important;
 
     .chat-pinned-box {
       .common-svg-hw-btn {
@@ -9226,23 +9265,23 @@ $btn-color in ((primary, variables.$primary-color),
 }
 
 .chat-item-data {
-  >.chat-item {
+  > .chat-item {
     &.common-flex-start {
       padding-bottom: 4px !important;
     }
   }
 
   .grouped-messages {
-    >.chat-item {
+    > .chat-item {
       padding-bottom: unset !important;
     }
   }
 }
 
 .profile-phone {
-  >.text-start {
-    >.row {
-      >div {
+  > .text-start {
+    > .row {
+      > div {
         &:first-child {
           width: 33.33333333%;
         }
@@ -9269,6 +9308,14 @@ $btn-color in ((primary, variables.$primary-color),
   font-weight: 500;
   padding: calc(5px + (7 - 5) * ((100vw - 320px) / (1920 - 320)));
   border-radius: calc(8px + (11 - 8) * ((100vw - 320px) / (1920 - 320)));
+
+  body.dark & {
+    color: rgba(var(--white), 1);
+    background-color: rgba(var(--darkest-color-3), 1);
+    svg{
+      fill: rgba(var(--white), 1);
+    }
+  }
 
   svg {
     width: calc(34px + (40 - 34) * ((100vw - 320px) / (1920 - 320)));
@@ -9354,7 +9401,7 @@ $btn-color in ((primary, variables.$primary-color),
           transform: translate(-50%, -50%) scale(1);
         }
 
-        ~.form-check-label {
+        ~ .form-check-label {
           color: rgba(var(--primary-color), 1);
         }
       }
@@ -9442,7 +9489,7 @@ $btn-color in ((primary, variables.$primary-color),
 //faqs
 .home-section {
   background-image: url('/assets/images/bg-mobile.jpg');
-  height: 340px;
+  height: calc(200px + (340 - 200) * ((100vw - 320px) / (1920 - 320)));
   background-position: bottom;
   display: flex;
   align-items: center;
@@ -9485,7 +9532,7 @@ $btn-color in ((primary, variables.$primary-color),
 
   .document {
     text-align: center;
-    font-size: calc(30px + (40 - 30) * ((100vw - 320px) / (1920 - 320)));
+    font-size: calc(20px + (40 - 20) * ((100vw - 320px) / (1920 - 320)));
     font-weight: 600;
 
     body.dark & {
@@ -9510,7 +9557,7 @@ $btn-color in ((primary, variables.$primary-color),
 
     .nav-tabs .nav-item .nav-link {
       color: rgba(var(--white), 1);
-      font-size: calc(10px + (40 - 30) * ((100vw - 320px) / (1920 - 320)));
+      font-size: calc(11px + (20 - 11) * ((100vw - 320px) / (1920 - 320)));
       cursor: pointer;
 
       body.dark & {
@@ -9521,7 +9568,7 @@ $btn-color in ((primary, variables.$primary-color),
 
     .nav-tabs .nav-item .nav-link.active {
       color: #4c60a7;
-      font-size: calc(10px + (40 - 30) * ((100vw - 320px) / (1920 - 320)));
+      font-size: calc(11px + (20 - 11) * ((100vw - 320px) / (1920 - 320)));
       cursor: pointer;
 
       body.dark & {
@@ -9575,15 +9622,16 @@ $btn-color in ((primary, variables.$primary-color),
   display: flex;
   align-items: center;
   width: 100%;
-  padding: 15px 0;
+  padding: calc(5px + (15 - 5) * ((100vw - 320px) / (1920 - 320))) 0;
+  flex-wrap: wrap;
 
   .d-flex {
     align-items: center;
-    gap: 10px;
+    gap: calc(5px + (10 - 5) * ((100vw - 320px) / (1920 - 320)));
 
     p {
       margin-bottom: 0;
-      padding-left: 10px;
+      padding-left: calc(5px + (10 - 5) * ((100vw - 320px) / (1920 - 320)));
       border-left: 1px solid rgba(var(--white), 0.5);
 
       body.dark & {
@@ -9651,8 +9699,17 @@ $btn-color in ((primary, variables.$primary-color),
         }
       }
 
-      &+li {
-        margin-left: 20px;
+      & + li {
+        margin-left: calc(5px + (20 - 5) * ((100vw - 320px) / (1920 - 320)));
+      }
+      a,
+      button {
+        padding: calc(2px + (4 - 2) * ((100vw - 320px) / (1920 - 320)))
+          calc(6px + (12 - 6) * ((100vw - 320px) / (1920 - 320)));
+        svg {
+          height: calc(18px + (22 - 18) * ((100vw - 320px) / (1920 - 320)));
+          width: calc(18px + (22 - 18) * ((100vw - 320px) / (1920 - 320)));
+        }
       }
     }
 
@@ -9675,15 +9732,15 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   /* Set order for all columns after the stat widgets */
-  .dashboard-admin .row>*:nth-child(9) {
+  .dashboard-admin .row > *:nth-child(9) {
     order: 1;
   }
 
-  .dashboard-admin .row>*:nth-child(10) {
+  .dashboard-admin .row > *:nth-child(10) {
     order: 2;
   }
 
-  .dashboard-admin .row>*:nth-child(11) {
+  .dashboard-admin .row > *:nth-child(11) {
     order: 3;
   }
 
@@ -9695,11 +9752,11 @@ $btn-color in ((primary, variables.$primary-color),
     order: 5;
   }
 
-  .dashboard-admin .row>*:nth-child(14) {
+  .dashboard-admin .row > *:nth-child(14) {
     order: 6;
   }
 
-  .dashboard-admin .row>*:nth-child(15) {
+  .dashboard-admin .row > *:nth-child(15) {
     order: 7;
   }
 }
@@ -9747,7 +9804,7 @@ $btn-color in ((primary, variables.$primary-color),
   }
 
   .image-container {
-    >div {
+    > div {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -9761,7 +9818,8 @@ $btn-color in ((primary, variables.$primary-color),
 
 .navbar-brand {
   img {
-    width: 150px;
+    width: calc(105px + (150 - 105) * ((100vw - 320px) / (1920 - 320)));
+    height: calc(25px + (35 - 25) * ((100vw - 320px) / (1920 - 320)));
 
     + {
       img {
@@ -9769,11 +9827,17 @@ $btn-color in ((primary, variables.$primary-color),
       }
     }
   }
+  p{
+    font-size: calc(14px + (20 - 14) * ((100vw - 320px) / (1920 - 320)));
+    @media (max-width: 386px) {
+      display: none;
+    }
+  }
 }
 
 .full-logo-navbar {
-  height: 30px;
-  width: 150px;
+  height: calc(22px + (30 - 22) * ((100vw - 320px) / (1920 - 320)));
+  width: calc(100px + (150 - 100) * ((100vw - 320px) / (1920 - 320)));
 }
 
 .pages-section {
@@ -9954,11 +10018,14 @@ $btn-color in ((primary, variables.$primary-color),
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 1rem 1.25rem;
+        padding: calc(0px + (16 - 0) * ((100vw - 320px) / (1920 - 320))) calc(0px + (20 - 0) * ((100vw - 320px) / (1920 - 320)));
         font-weight: 500;
         color: var(--bs-dark);
         cursor: pointer;
         transition: color 0.2s ease;
+        .faq-question{
+          font-size: calc(13px + (16 - 13) * ((100vw - 320px) / (1920 - 320)));
+        }
 
         &:hover {
           color: var(--bs-secondary);
@@ -9986,7 +10053,7 @@ $btn-color in ((primary, variables.$primary-color),
         margin: 0;
         color: #555;
         line-height: 1.6;
-        font-size: 0.95rem;
+        font-size: calc(13px + (15 - 13) * ((100vw - 320px) / (1920 - 320)));
 
         body.dark & {
           color: rgba(var(--white), 1);
@@ -10006,7 +10073,6 @@ $btn-color in ((primary, variables.$primary-color),
   }
 }
 
-
 body {
   &:has(.internet-connection-loading) {
     overflow: hidden;
@@ -10022,7 +10088,7 @@ body {
   height: calc(100vh - 340px - 72px);
 
   span {
-    font-size: 18px;
+    font-size: calc(14px + (18 - 14) * ((100vw - 320px) / (1920 - 320)));
     font-weight: 500;
 
     body.dark & {
@@ -10038,6 +10104,7 @@ body {
   z-index: 3;
   background: rgba(var(--white), 1);
   box-shadow: 0px 4px 40px rgba(var(--primary-color), 0.1);
+  font-size: calc(13px + (16 - 13) * ((100vw - 320px) / (1920 - 320)));
 
   body.dark & {
     background-color: rgba(var(--darkest-color-3), 1);
@@ -10102,8 +10169,10 @@ body {
     display: flex;
     flex-direction: column;
     padding: 0;
-    gap: 20px;
-
+    gap: calc(8px + (20 - 8) * ((100vw - 320px) / (1920 - 320)));
+    span {
+      font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
+    }
     body.dark & {
       color: rgba(var(--white), 1);
     }
@@ -10120,13 +10189,13 @@ body {
     li {
       display: flex !important;
       align-items: center;
-      gap: 10px;
+      gap: calc(6px + (10 - 6) * ((100vw - 320px) / (1920 - 320)));
 
       label {
         margin: 0;
       }
 
-      +li {
+      + li {
         margin: 0 !important;
       }
     }
@@ -10171,4 +10240,17 @@ body {
     align-items: center;
     gap: 6px;
   }
+}
+
+.lockid {
+  fill: none;
+  stroke: rgba(var(--text-title-color), 1);
+}
+.reminderid {
+  fill: none;
+  stroke: rgba(var(--text-title-color), 1);
+}
+.replymsgs{
+  height: 20px;
+  width: 20px;
 }

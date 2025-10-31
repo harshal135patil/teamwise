@@ -20,7 +20,7 @@ import RestrictChatWrapper from './widgets/RestrictChatWrapper'
 
 const ChatSection = () => {
   const { data: conversationsData } = queries.useGetConversations()
-  console.log("🚀 ~ ChatSection ~ conversationsData:", conversationsData)
+  console.log('🚀 ~ ChatSection ~ conversationsData:', conversationsData)
   const { selectedChat, targetMessageId } = useAppSelector((store) => store.chat)
   const [editingMessage, setEditingMessage] = useState<any>(null)
   const [replyingTo, setReplyingTo] = useState<ReplyMessage | null>(null)
@@ -46,9 +46,11 @@ const ChatSection = () => {
     setReplyingTo(null)
   }
 
-  const handleEdit = (message: any) => {
-    setEditingMessage(message)
-    setReplyingTo(null)
+  const handleEdit = (message: Message | null) => {
+    if (message) {
+      setEditingMessage(message)
+      setReplyingTo(null)
+    }
   }
 
   const handleCancelEdit = () => {

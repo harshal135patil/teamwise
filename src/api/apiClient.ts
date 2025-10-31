@@ -6,7 +6,23 @@ import { ErrorResponseData, Screen, TeamData } from '../types'
 import { getStorage, getToken } from '../utils'
 import { toaster } from '../utils/custom-functions'
 
-const excludeScreen = [ 'email', 'forgotPassword',  'password', 'otp', 'resetPassword', 'createTeam', 'setupProfile', 'discoverTeam', 'welcome', 'termsAndConditions', 'redirectScreen', 'customFields', 'channelBanner',  'createChannel', 'inviteTeam']
+const excludeScreen = [
+  'email',
+  'forgotPassword',
+  'password',
+  'otp',
+  'resetPassword',
+  'createTeam',
+  'setupProfile',
+  'discoverTeam',
+  'welcome',
+  'termsAndConditions',
+  'redirectScreen',
+  'customFields',
+  'channelBanner',
+  'createChannel',
+  'inviteTeam',
+]
 
 const bypassMiddlewareEndpoints = ['/settings', '/maintenance'] as const
 
@@ -75,10 +91,12 @@ apiClient.interceptors.response.use(
   (response: AxiosResponse) => response,
   (error: AxiosError<ErrorResponseData>) => {
     const storage = getStorage()
+    const team = storage.getItem(STORAGE_KEYS.Team) as TeamData | null
+    const teamId = team?.teamId || team?.id || team?.team?.teamId
     const currentScreen = storage.getItem('currentScreen') as Screen | null
 
-    if (error.response?.status === 401 && currentScreen && !excludeScreen.includes(currentScreen)) {
-      storage.clear()
+    if (!teamId || error.response?.status === 401 && currentScreen && !excludeScreen.includes(currentScreen)) {
+      Store.dispatch(logout())
       window.location.href = '/'
       console.warn('Session expired. Please login again.')
     }

@@ -76,7 +76,7 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
           name: '',
           description: '',
           type: 'public',
-          members: [] as any[],
+          members: [],
         }}
         validationSchema={validationSchema}
         onSubmit={handleSubmit}

@@ -5,7 +5,7 @@ import { ChatType, STORAGE_KEYS } from '../../../../constants'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setSidebarToggle } from '../../../../store/slices/admin/layoutSlice'
 import { addNewChat, selectChat, togglePinChat } from '../../../../store/slices/chatSlice'
-import { ChatItem, ExtendedChatItem } from '../../../../types'
+import { ChatItem, ExtendedChatItem, User } from '../../../../types'
 import { getStorage } from '../../../../utils'
 import { useClickOutside, useDebounce } from '../../../../utils/hooks'
 import ChatListItem from './ChatListItem'
@@ -15,7 +15,6 @@ import { SvgIcon } from '../../../../shared/icons'
 
 const UserChannelSidebar = () => {
   const { allChats, selectedChat, unreadCounts } = useAppSelector((store) => store.chat)
-  console.log("🚀 ~ UserChannelSidebar ~ allChats:", allChats)
   const dispatch = useAppDispatch()
   const storage = getStorage()
   const [searchResults, setSearchResults] = useState<any[]>([])
@@ -73,7 +72,7 @@ const UserChannelSidebar = () => {
   const totalFiltered = filteredPinned.length + filteredUnpinned.length
 
   const handleStartNewChat = useCallback(
-    (user: any) => {
+    (user: User) => {
       const newChat: ExtendedChatItem = {
         type: ChatType.DM,
         id: user.id,
@@ -230,7 +229,7 @@ const UserChannelSidebar = () => {
           {filteredPinned.length > 0 && (
             <>
               <div className="sidebar-header">
-                <span>Pinned Channel and Chat</span>
+                <span>Pinned</span>
               </div>
               <ul className="chat-list custom-scrollbar">
                 {filteredPinned.map((chat, i) => (
@@ -249,7 +248,7 @@ const UserChannelSidebar = () => {
           {filteredUnpinned.length > 0 && (
             <>
               <div className="sidebar-header">
-                <span>Explore Chats & Channels</span>
+                <span>Chats & Channels</span>
               </div>
               <ul className="chat-list custom-scrollbar">
                 {filteredUnpinned.map((chat, i) => (

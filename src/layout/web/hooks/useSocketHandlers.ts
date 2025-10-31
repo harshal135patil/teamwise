@@ -442,7 +442,7 @@ export const useSocketHandlers = () => {
       role?: string
     }) => {
       if (role && user?.id && String(user.id) === String(user_id)) {
-        dispatch(updateMemberRoleLocal({ userId: user_id, role: role as any }))
+        dispatch(updateMemberRoleLocal({ userId: user_id, role: role}))
       }
 
       dispatch(

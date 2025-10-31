@@ -358,15 +358,14 @@ body,
 /* File Message Styles - like design */
 .file-message-container {
   max-width: calc(200px + (320 - 200) * ((100vw - 320px) / (1920 - 320)));
-  margin: 4px 0;
+  margin: 0;
 }
 
 .file-attachment {
   display: flex;
   align-items: center;
-  padding: 12px 16px;
-  background: #ffffff;
-  border: 1px solid #e1e5e9;
+  padding: 12px 12px 0;
+  background: rgba(var(--white-bg-header),1);
   border-radius: 8px;
   transition: all 0.3s ease-in-out;
   gap: 12px;

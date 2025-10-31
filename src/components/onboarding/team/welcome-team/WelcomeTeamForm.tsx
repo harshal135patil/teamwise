@@ -51,7 +51,7 @@ const WelcomeTeamForm = () => {
                 <SvgIcon className="base-svg-hw" iconId="lock" />
               </div>
             </Hint>
-          ) : team.status == 'pending' ? (
+          ) : team.status == UserTeamStatus.Pending ? (
             <Hint label="Team admin haven't accepted your invitation">
               <div className="team-link-text lock-btn gap-2 flex-between">
                 <SvgIcon className="base-svg-hw" iconId="reminder" />
@@ -59,7 +59,8 @@ const WelcomeTeamForm = () => {
             </Hint>
           ) : (
             <Button
-              className="team-link-text btn-outline-primary gap-2 flex-between"
+              color='unset'
+              className="team-link-text btn-outline-primary gap-1 flex-between"
               disabled={team.status == UserTeamStatus.Deactivated}
               onClick={() => handleOpenTeam(team)}
             >

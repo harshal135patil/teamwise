@@ -2580,7 +2580,7 @@ li {
 .caller-name {
   font-weight: 600;
   margin-bottom: 2px;
-  font-size: calc(15px + (16 - 15) * ((100vw - 320px) / (1920 - 320)));
+  font-size: calc(14px + (15 - 14) * ((100vw - 320px) / (1920 - 320)));
 
   @media (max-width: 380.98px) {
     line-height: 1.3;

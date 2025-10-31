@@ -912,8 +912,9 @@
           }
 
           .team-link-text {
-            font-weight: 600;
+            font-weight: 500;
             font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
+            line-height: 1;
 
             &:hover {
               cursor: pointer;
@@ -939,8 +940,8 @@
             svg {
               fill: none !important;
               stroke: rgba(var(--primary-color), 1);
-              height: calc(20px + (24 - 20) * ((100vw - 320px) / (1920 - 320))) !important;
-              width: calc(20px + (24 - 20) * ((100vw - 320px) / (1920 - 320))) !important;
+              height: calc(14px + (18 - 14) * ((100vw - 320px) / (1920 - 320))) !important;
+              width: calc(14px + (18 - 14) * ((100vw - 320px) / (1920 - 320))) !important;
             }
           }
 

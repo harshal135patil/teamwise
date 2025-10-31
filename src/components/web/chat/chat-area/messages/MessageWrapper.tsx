@@ -1,15 +1,15 @@
-import { FC, memo, useMemo, useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { ChatType } from '../../../../../constants'
-import { SvgIcon } from '../../../../../shared/icons'
-import { useAppSelector } from '../../../../../store/hooks'
-import { MessageWrapperProps } from '../../../../../types'
-import { getMetadata } from '../../../utils/custom-functions'
-import EditMessageInput from '../../message-input/edit-message'
-import MessageActions from '../message-actions'
-import { SenderName, UserChatAvatar } from '../message-sender-info'
-import MessageStatus from '../message-status'
-import RepliedMessage from './RepliedMessage'
+import { FC, memo, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ChatType } from '../../../../../constants';
+import { SvgIcon } from '../../../../../shared/icons';
+import { useAppSelector } from '../../../../../store/hooks';
+import { MessageWrapperProps } from '../../../../../types';
+import { getMetadata } from '../../../utils/custom-functions';
+import EditMessageInput from '../../message-input/edit-message';
+import MessageActions from '../message-actions';
+import { SenderName, UserChatAvatar } from '../message-sender-info';
+import MessageStatus from '../message-status';
+import RepliedMessage from './RepliedMessage';
 
 const MessageWrapper: FC<MessageWrapperProps> = memo(
   ({
@@ -30,12 +30,13 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
     hideActions = false,
     hideStatus = false,
   }) => {
-    const { user } = useAppSelector((store) => store.auth)
-    const { selectedChat } = useAppSelector((store) => store.chat)
-    const [, setIsHovered] = useState(false)
-    const { t } = useTranslation()
-    const messageMetaData = useMemo(() => getMetadata(message), [message])
-    const isForwarded = useMemo(() => (messageMetaData && messageMetaData?.forwarded) || false, [messageMetaData])
+    const { user } = useAppSelector((store) => store.auth);
+    const { selectedChat } = useAppSelector((store) => store.chat);
+    const [isHovered, setIsHovered] = useState(false);
+    const [dropdownOpen, setDropdownOpen] = useState(false);
+    const { t } = useTranslation();
+    const messageMetaData = useMemo(() => getMetadata(message), [message]);
+    const isForwarded = useMemo(() => (messageMetaData && messageMetaData?.forwarded) || false, [messageMetaData]);
 
     return (
       <div
@@ -44,8 +45,12 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
         } ${message?.isFavorite ? 'message-favorite' : ''} ${!groupWithPrevious ? 'message-align' : ''} msg-hover chat-item ${
           groupWithPrevious ? 'chat-content-list' : ''
         } ${isEditing ? 'message-editor' : ''}`}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
+        onMouseEnter={() => {
+          setIsHovered(true);
+        }}
+        onMouseLeave={() => {
+          setIsHovered(false);
+        }}
       >
         {!groupWithPrevious && !hideAvatar && <UserChatAvatar message={message} customIcon={customIcon} />}
 
@@ -75,14 +80,16 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
             {isEditing ? (
               <EditMessageInput message={message} onCancel={handleCancelEdit} onSave={handleCancelEdit} />
             ) : (
-              <div className="chat-messages-width">
+              <div className={`chat-messages-width ${(dropdownOpen || isHovered) ?'action-hovered':''}`}>
                 {children}
-                  {!isEditing && !hideActions && (
+                {!isEditing && !hideActions && (
                   <MessageActions
                     onReply={onReply}
                     onEdit={handleEditMessage}
                     message={message}
                     onMessageHoverChange={setIsHovered}
+                    dropdownOpen={dropdownOpen}
+                    setDropdownOpen={setDropdownOpen}
                   />
                 )}
               </div>
@@ -90,7 +97,7 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
 
             {!hideStatus && (
               <div className="common-flex gap-2 dilivery-box">
-                {user?.id == message?.sender_id && user?.id !== selectedChat?.id && (
+                {user?.id === message?.sender_id && user?.id !== selectedChat?.id && (
                   <MessageStatus message={message} isLastMessage={isLastMessage} />
                 )}
               </div>
@@ -98,8 +105,8 @@ const MessageWrapper: FC<MessageWrapperProps> = memo(
           </div>
         </div>
       </div>
-    )
+    );
   },
-)
+);
 
-export default MessageWrapper
+export default MessageWrapper;

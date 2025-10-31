@@ -27,7 +27,7 @@ const UserItem = memo(
       <li className="chat-item" onClick={onSelect}>
         <div className="custom-avatar-img avatar-container">
           <div className="custom-avatar-img-container">
-            <ChatAvatar data={chat} name={chat} customClass="avtar-sm" />
+            <ChatAvatar data={chat} name={chat} customClass="user-info avtar-sm" />
             {chat.type !== ChatType.Channel && user?.id != chat.id && !hideDot && (
               <span className={`status-dot ${status || 'offline'}`} />
             )}

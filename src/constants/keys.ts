@@ -66,6 +66,7 @@ export const KEYS = {
   // Reminders
   SET_REMINDER: 'reminder/set',
   CANCEL_REMINDER: 'reminder/cancel',
+  DELETE_REMINDER:'reminder/delete/:id',
   GET_REMINDERS: 'reminder/get',
   // Mute Chat
   MUTE_CHAT: 'mute-chat',

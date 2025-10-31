@@ -34,7 +34,7 @@ const EditProfileModal: FC<EditProfileModalProps> = ({ isOpen, toggle }) => {
   const { selectedChat, allChats } = useAppSelector((store) => store.chat)
   const { getCountryNameByCode } = useCountry()
 
-  const rawCustomField = (userTeamData as any)?.custom_field as unknown
+  const rawCustomField = (userTeamData)?.custom_field
   const customFieldValues = useMemo<Record<string, string>>(() => {
     if (!rawCustomField) return {}
     if (typeof rawCustomField === 'object') {
