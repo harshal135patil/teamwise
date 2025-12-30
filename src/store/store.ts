@@ -12,6 +12,9 @@ import teamSettingSlice from './slices/teamSettingSlice'
 import shortCutKeySlice from './slices/shortCutKeySlice'
 import settingSlice from './slices/settingSlice'
 import publicSettingSlice from './slices/publicSettingSlice'
+import subscriptionSlice from './slices/subscriptionSlice'
+import messageSelectionSlice from './slices/messageSelectionSlice'
+
 
 const Store = configureStore({
   reducer: {
@@ -28,6 +31,9 @@ const Store = configureStore({
     shortCutKey: shortCutKeySlice,
     setting: settingSlice,
     publicSetting: publicSettingSlice,
+    subscription: subscriptionSlice,
+    messageSelection: messageSelectionSlice,
+
   },
 })
 

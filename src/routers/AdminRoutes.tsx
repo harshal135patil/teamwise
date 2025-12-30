@@ -5,6 +5,10 @@ import ChannelMembers from '../components/admin/channel/ChannelMember'
 import CustomFields from '../components/admin/custom-fields'
 import CreateCustomFieldForm from '../components/admin/custom-fields/CreateCustomFieldForm'
 import Dashboard from '../components/admin/dashboard'
+import Plans from '../components/admin/plans'
+import PlanSubscribe from '../components/admin/plans/PlanSubscribe'
+import SubscriptionManagement from '../components/admin/subscription'
+import Wallet from '../components/admin/wallet'
 import TeamSetting from '../components/admin/team-setting'
 import ManageTeams from '../components/admin/teams'
 import UserProfileContainer from '../components/admin/user-profile'
@@ -27,16 +31,19 @@ export const AdminRoutes: AdminRoutes[] = [
     element: <UserProfileContainer />,
     access: ['admin'],
   },
+
   {
     path: ROUTES.ADMIN.CUSTOM_FIELDS,
     element: <CustomFields />,
     access: ['admin'],
   },
+
   {
     path: ROUTES.ADMIN.CREATE_CUSTOM_FIELD,
     element: <CreateCustomFieldForm />,
     access: ['admin'],
   },
+
 
   {
     path: ROUTES.ADMIN.DASHBOARD,
@@ -51,6 +58,26 @@ export const AdminRoutes: AdminRoutes[] = [
   {
     path: ROUTES.ADMIN.MANAGE_CHANNEL,
     element: <ManageChannel />,
+    access: ['admin'],
+  },
+  {
+    path: ROUTES.ADMIN.WALLET,
+    element: <Wallet />,
+    access: ['admin'],
+  },
+  {
+    path: ROUTES.ADMIN.PLANS,
+    element: <Plans />,
+    access: ['admin'],
+  },
+  {
+    path: ROUTES.ADMIN.PLAN_SUBSCRIBE,
+    element: <PlanSubscribe />,
+    access: ['admin'],
+  },
+  {
+    path: ROUTES.ADMIN.SUBSCRIPTION,
+    element: <SubscriptionManagement />,
     access: ['admin'],
   },
   {

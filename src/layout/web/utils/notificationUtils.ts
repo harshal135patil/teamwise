@@ -2,6 +2,7 @@ import Quill from 'quill'
 import { ImageBaseUrl, ImagePath } from '../../../constants'
 import { Message } from '../../../types/common'
 import { getInitials } from '../../../utils'
+import { getMessagePreviewText } from '../../../components/web/utils/custom-functions'
 
 interface SenderData {
   name?: string
@@ -92,3 +93,6 @@ export const getPlainTextFromContent = (value: string): string => {
   }
   return value.replace(/<[^>]*>/g, '')
 }
+
+// Re-export getMessagePreviewText from custom-functions for convenience
+export { getMessagePreviewText }

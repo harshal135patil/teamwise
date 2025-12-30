@@ -73,6 +73,7 @@ export interface Message {
     | MessageType.Call
     | MessageType.Image
     | MessageType.Link
+    | MessageType.Location
   isEdited: boolean
   updated_at: string
   pins: MessagePin[]
@@ -150,6 +151,9 @@ export interface BaseMessageProps {
   handleEditMessage: (message: Message) => void
   handleCancelEdit: () => void
   hideTime?: boolean
+  isMultiSelectMode?: boolean
+  isSelected?: boolean
+  onSelect?: (messageId: string) => void
 }
 export interface MessageTypeProps {
   message: Message

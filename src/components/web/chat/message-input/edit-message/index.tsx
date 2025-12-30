@@ -1,5 +1,6 @@
-import { FC, useEffect, useRef } from 'react'
-import { mutations } from '../../../../../api'
+import { FC, useEffect, useRef, useState } from 'react'
+import { mutations, queries } from '../../../../../api'
+import { messageEncryptionService } from '../../../../../services/message-encryption.service'
 import { useAppSelector } from '../../../../../store/hooks'
 import { EditMessageInputProps, EditorRef } from '../../../../../types'
 import { safeJsonParse } from '../../../utils/custom-functions'
@@ -9,6 +10,12 @@ const EditMessageInput: FC<EditMessageInputProps> = ({ message, onCancel, onSave
   const editorRef = useRef<EditorRef>(null)
   const { mutate: editMessage, isPending } = mutations.useEditMessage()
   const { teamSetting } = useAppSelector((store) => store.teamSetting)
+  const { data: e2eStatus } = queries.useGetE2EStatus()
+  const { data: senderKeyData } = queries.useGetUserPublicKey(
+    message.sender.id,
+    { enabled: e2eStatus?.e2e_enabled || false }
+  )
+  const isE2EEnabled = e2eStatus?.e2e_enabled || false
 
   useEffect(() => {
     if (editorRef.current) {
@@ -69,8 +76,11 @@ const EditMessageInput: FC<EditMessageInputProps> = ({ message, onCancel, onSave
       if (trimmedBody.length === 0) return
     }
 
+    // Encrypt content if E2E is enabled
+    const contentToSave = isE2EEnabled ? messageEncryptionService.encryptMessage(body) : body
+
     editMessage(
-      { message_id: message.id, content: body },
+      { message_id: message.id, content: contentToSave },
       {
         onSuccess: () => {
           onSave(body)
@@ -82,12 +92,53 @@ const EditMessageInput: FC<EditMessageInputProps> = ({ message, onCancel, onSave
     )
   }
 
+  // Decrypt message content if E2E is enabled
+  const [decryptedContent, setDecryptedContent] = useState<string>(message.content || '')
+  const [isDecrypting, setIsDecrypting] = useState(isE2EEnabled && !!message.content)
+
+  useEffect(() => {
+    const decrypt = async () => {
+      if (!isE2EEnabled || !message.content) {
+        setDecryptedContent(message.content || '')
+        setIsDecrypting(false)
+        return
+      }
+
+      setIsDecrypting(true)
+      
+      try {
+        // Decrypt using sender's public key (if available) or fallback to own key
+        const decrypted = messageEncryptionService.decryptMessage(
+          message.content,
+          senderKeyData?.public_key || null
+        )
+        setDecryptedContent(decrypted)
+      } catch (error) {
+        console.error('Error decrypting message for edit:', error)
+        setDecryptedContent(message.content || '')
+      } finally {
+        setIsDecrypting(false)
+      }
+    }
+
+    decrypt()
+  }, [message.content, isE2EEnabled, senderKeyData?.public_key])
+
   const getInitialContent = () => {
     try {
-      return safeJsonParse(message.content)
+      return safeJsonParse(decryptedContent)
     } catch {
-      return [{ insert: message.content }, { insert: '\n' }]
+      return [{ insert: decryptedContent }, { insert: '\n' }]
     }
+  }
+
+  // Don't render editor until decryption is complete
+  if (isDecrypting) {
+    return (
+      <div className="edit-message-container">
+        <div style={{ padding: '8px', color: '#666' }}>Loading...</div>
+      </div>
+    )
   }
 
   return (

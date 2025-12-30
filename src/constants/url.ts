@@ -14,6 +14,8 @@ const URL = {
     UpdateDetails: 'account/updateProfile',
     Details: 'account/getUserDetails',
     UpdatePassword: 'account/updatePassword',
+    Logout: 'account/logout',
+    LogoutAllDevices: 'account/logout-all-devices',
   },
   Settings: {
     GetSettings: 'setting',
@@ -68,7 +70,7 @@ const URL = {
   Reminders: {
     SetReminder: 'reminder/set',
     CancelReminder: 'reminder/cancel',
-    DeleteReminder: 'reminder/delete',
+    DeleteReminder: 'reminder/deletee',
     GetReminder: 'reminder',
   },
   Channel: {
@@ -95,6 +97,35 @@ const URL = {
     UpdatePage: 'page/update/:id',
     UpdatePageStatus: 'page/status/:id',
     DeletePage: 'page/delete',
+  },
+  Wallet: {
+    GetWallet: 'wallet',
+    GetWalletBalance: 'wallet/balance',
+    GetWalletTransactions: 'wallet/transactions',
+    InitiatePayment: 'payment/initiate',
+    VerifyPayment: 'payment/verify',
+  },
+  Plan: {
+    GetPlans: 'plan',
+    GetPlanBySlug: 'plan/slug/:slug',
+    GetPlanById: 'plan/:id',
+  },
+  Subscription: {
+    Calculate: 'subscription/calculate',
+    Subscribe: 'subscription/subscribe',
+    Current: 'subscription/current',
+    History: 'subscription/history',
+    Cancel: 'subscription/:id/cancel',
+    PreviewChange: 'subscription/preview-change',
+    Change: 'subscription/change',
+  },
+  E2E: {
+    GetStatus: 'e2e/status',
+    Toggle: 'e2e/toggle',
+    SaveKey: 'e2e/keys',
+    GetMyKey: 'e2e/keys',
+    GetUserKey: 'e2e/keys/:user_id',
+    DeleteKey: 'e2e/keys',
   },
 } as const
 

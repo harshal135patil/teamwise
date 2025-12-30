@@ -20,6 +20,7 @@ import { setSetting } from './store/slices/settingSlice'
 import { setSearchInput, setSearchModal } from './store/slices/shortCutKeySlice'
 import { hidePermissionModal, setTeamSetting } from './store/slices/teamSettingSlice'
 import { setTeam, setUserTeamData } from './store/slices/teamSlice'
+import { setSubscription, clearSubscription } from './store/slices/subscriptionSlice'
 import Store from './store/store'
 import { getStorage } from './utils'
 import { useAccountSockets } from './utils/hooks'
@@ -48,6 +49,11 @@ function AppContent() {
   })
   const { data: settingData } = queries.useGetSettings()
   const { data: teamSettingData, refetch: refetchTeamSettings } = queries.useGetTeamSetting({ enabled: false })
+  const {
+    data: subscriptionData,
+    refetch: refetchSubscription,
+    isError: subscriptionError,
+  } = queries.useGetCurrentSubscription({ enabled: !!team?.id, retry: false })
 
   const completeFaviconUrl =
     public_favicon_url || favicon_url ? `${ImageBaseUrl}${public_favicon_url || favicon_url}` : undefined
@@ -81,6 +87,7 @@ function AppContent() {
     if (teamData?.team) {
       dispatch(setTeam(teamData.team))
       refetchTeamSettings()
+      refetchSubscription()
     } else if (teamData && !teamData.team) {
       dispatch(logout())
     }
@@ -88,6 +95,15 @@ function AppContent() {
       dispatch(setTeamSetting(teamSettingData?.teamSetting))
     }
   }, [data, teamData, teamSettingData])
+
+  useEffect(() => {
+    if (subscriptionData?.data) {
+      dispatch(setSubscription(subscriptionData.data))
+    }
+    if (subscriptionError) {
+      dispatch(clearSubscription())
+    }
+  }, [dispatch, subscriptionData, subscriptionError])
 
   useEffect(() => {
     if (settingData) {

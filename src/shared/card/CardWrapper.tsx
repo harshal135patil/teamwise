@@ -61,8 +61,10 @@ const CardWrapper: FC<CardWrapperProps> = ({
                 <SvgIcon iconId="back-arrow-icon" />
               </div>
             )}
-            {heading?.title && <h4 className="card-title">{t(heading.title)}</h4>}
-            {heading?.subtitle && <span className="card-subtitle">{t(heading.subtitle)}</span>}
+            <div>
+              {heading?.title && <h4 className="card-title">{t(heading.title)}</h4>}
+              {heading?.subtitle && <span className="card-subtitle">{t(heading.subtitle)}</span>}
+            </div>
           </div>
           <div className="d-flex flex-btns gap-3">
             {headerActions && headerActions?.showExport && (

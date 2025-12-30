@@ -64,6 +64,18 @@ export interface DashboardResponse {
         }
       }
     }
+    storage?: {
+      current_usage_mb: number
+      max_storage_mb: number | null
+      usage_percentage: string | null
+      is_unlimited: boolean
+      breakdown?: {
+        image: number
+        video: number
+        file: number
+        audio: number
+      }
+    }
   }
 }
 

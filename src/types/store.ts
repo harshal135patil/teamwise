@@ -36,6 +36,8 @@ export interface ChatSliceType {
   mutedChats: Record<string, { muted_until: string | null; duration: string }>
   currentCallStatus: string
   callParticipants: { participants: any[]; channelId: number | null; chatType: string }
+  isMultiSelectMode: boolean
+  selectedMessageIds: string[]
 }
 
 export interface LoaderState {

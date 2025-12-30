@@ -96,13 +96,14 @@ const UserChannelSidebar = () => {
     (e: MouseEvent, chat: ChatItem) => {
       e.stopPropagation()
       const updatedPinStatus = !chat.pinned
-      dispatch(
-        togglePinChat({
-          id: chat.id,
-          type: chat.type,
-          pinned: updatedPinStatus,
-        }),
-      )
+      // dispatch(
+      //   toggleP
+      // inChat({
+      //     id: chat.id,
+      //     type: chat.type,
+      //     pinned: updatedPinStatus,
+      //   }),
+      // )
 
       pinUnpinChat(
         {

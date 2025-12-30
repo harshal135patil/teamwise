@@ -52,10 +52,15 @@ const useAccountSockets = () => {
       }
     }
 
+    const handleLogoutFromAllDevices = () => {
+      Store.dispatch(logout())
+    }
+
     socket.on(SOCKET.Listeners.Account_Deactivated, handleAccountDeactivation)
     socket.on(SOCKET.Listeners.Admin_Deactivation, handleAdminDeactivation)
     socket.on(SOCKET.Listeners.Admin_Deletion, handleAdminDeletion)
     socket.on(SOCKET.Listeners.Password_Updated, handlePasswordUpdate)
+    socket.on(SOCKET.Listeners.Logout_From_All_Devices, handleLogoutFromAllDevices)
     socket.on(SOCKET.Listeners.Team_Deletion, handleTeamDeletion)
     socket.on(SOCKET.Listeners.Admin_Settings_Updated, handleAdminSettingUpdate)
 
@@ -64,6 +69,7 @@ const useAccountSockets = () => {
       socket.off(SOCKET.Listeners.Admin_Deactivation, handleAdminDeactivation)
       socket.off(SOCKET.Listeners.Admin_Deletion, handleAdminDeletion)
       socket.off(SOCKET.Listeners.Password_Updated, handlePasswordUpdate)
+      socket.off(SOCKET.Listeners.Logout_From_All_Devices, handleLogoutFromAllDevices)
       socket.off(SOCKET.Listeners.Team_Deletion, handleTeamDeletion)
       socket.off(SOCKET.Listeners.Admin_Settings_Updated, handleAdminSettingUpdate)
     }

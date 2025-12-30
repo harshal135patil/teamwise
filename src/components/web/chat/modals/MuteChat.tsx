@@ -3,13 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { mutations } from '../../../../api'
 import { SolidButton } from '../../../../shared/button'
 import { SimpleModal } from '../../../../shared/modal'
-import { useAppDispatch } from '../../../../store/hooks'
-import { muteChat } from '../../../../store/slices/chatSlice'
 import { MuteChatModalProps } from '../../../../types'
 
 const MuteChatModal = ({ isOpen, toggle, targetId, targetType, onMuteSuccess }: MuteChatModalProps) => {
   const { t } = useTranslation()
-  const dispatch = useAppDispatch()
   const { mutate: muteChatMutate, isPending } = mutations.useMuteChat()
   const [selectedDuration, setSelectedDuration] = useState<'1h' | '8h' | '1w' | 'forever'>('1h')
 
@@ -30,27 +27,27 @@ const MuteChatModal = ({ isOpen, toggle, targetId, targetType, onMuteSuccess }: 
       },
       {
         onSuccess: () => {
-          const now = new Date()
-          let mutedUntil: string
+          // const now = new Date()
+          // let mutedUntil: string
 
-          if (selectedDuration === '1h') {
-            mutedUntil = new Date(now.getTime() + 1 * 60 * 60 * 1000).toISOString()
-          } else if (selectedDuration === '8h') {
-            mutedUntil = new Date(now.getTime() + 8 * 60 * 60 * 1000).toISOString()
-          } else if (selectedDuration === '1w') {
-            mutedUntil = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString()
-          } else {
-            mutedUntil = new Date('2100-01-01T00:00:00Z').toISOString()
-          }
+          // if (selectedDuration === '1h') {
+          //   mutedUntil = new Date(now.getTime() + 1 * 60 * 60 * 1000).toISOString()
+          // } else if (selectedDuration === '8h') {
+          //   mutedUntil = new Date(now.getTime() + 8 * 60 * 60 * 1000).toISOString()
+          // } else if (selectedDuration === '1w') {
+          //   mutedUntil = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString()
+          // } else {
+          //   mutedUntil = new Date('2100-01-01T00:00:00Z').toISOString()
+          // }
 
-          dispatch(
-            muteChat({
-              target_id: targetId,
-              target_type: targetType,
-              muted_until: mutedUntil,
-              duration: selectedDuration,
-            }),
-          )
+          // dispatch(
+          //   muteChat({
+          //     target_id: targetId,
+          //     target_type: targetType,
+          //     muted_until: mutedUntil,
+          //     duration: selectedDuration,
+          //   }),
+          // )
           onMuteSuccess?.()
           toggle()
         },

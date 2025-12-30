@@ -402,6 +402,7 @@ export interface MessagePayload {
   statuses?: Status[]
   sender?: User
   mentions?: string[]
+  is_encrypted?: boolean
 }
 
 export interface PinConversationPayload {
@@ -496,7 +497,7 @@ export interface AddMembersToChannelResponse {
   skipped: Array<string | number>
 }
 
-export interface Reminder {
+export interface ApiReminder {
   id: number
   note: string
   remind_at: string
@@ -528,7 +529,7 @@ export interface CustomFieldPayload {
 
 export interface ReminderApiResponse {
   message: string
-  data: Reminder[]
+  data: ApiReminder[]
 }
 
 export interface AppSettingsResponse {

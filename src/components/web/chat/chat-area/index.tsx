@@ -1,13 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { queries } from '../../../../api'
 import { ChatType, MessageType, SOCKET } from '../../../../constants'
 import { socket } from '../../../../services/socket-setup'
+import { messageEncryptionService } from '../../../../services/message-encryption.service'
 import { SvgIcon } from '../../../../shared/icons'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import {
+  clearSelectedMessages,
+  filterSelectedMessages,
   markAllAsSeenBy,
   markChatAsRead,
+  setMultiSelectMode,
   setTargetMessageId,
+  toggleMessageSelection,
   updateMessagePinState,
   updateMessagePinStateWithData,
   updateMessageStatus,
@@ -29,9 +34,15 @@ const ChatArea = ({
   scrollToMessageRef,
   scrollToBottomRef,
 }: ExtendedChatAreaProps) => {
-  const { selectedChatMessages, selectedChat, targetMessageId, unreadCounts, hasUnreadMentions } = useAppSelector(
-    (store) => store.chat,
-  )
+  const {
+    selectedChatMessages,
+    selectedChat,
+    targetMessageId,
+    unreadCounts,
+    hasUnreadMentions,
+    isMultiSelectMode,
+    selectedMessageIds,
+  } = useAppSelector((store) => store.chat)
   const { typingUsers } = useTypingIndicator()
   const { user } = useAppSelector((store) => store.auth)
   const dispatch = useAppDispatch()
@@ -87,6 +98,8 @@ const ChatArea = ({
     { id: selectedChat?.id },
     { enabled: selectedChat?.type === ChatType.Channel && !!selectedChat?.id },
   )
+  const { data: e2eStatus } = queries.useGetE2EStatus()
+  const isE2EEnabled = e2eStatus?.e2e_enabled || false
 
   const getUserName = useCallback(
     (uid: string | number): string => {
@@ -347,7 +360,76 @@ const ChatArea = ({
   useEffect(() => {
     seenMessagesRef.current.clear()
     setIsScrolling(false)
-  }, [selectedChat?.id])
+    if (isMultiSelectMode) {
+      dispatch(setMultiSelectMode(false))
+      dispatch(clearSelectedMessages())
+    }
+  }, [selectedChat?.id, dispatch])
+
+  // Clean up selectedMessageIds when messages are deleted and exit multi-select if no selections remain
+  useEffect(() => {
+    if (isMultiSelectMode && selectedChatMessages) {
+      const existingMessageIds: string[] = []
+      selectedChatMessages.forEach((section: any) => {
+        section.messages.forEach((msg: Message) => {
+          existingMessageIds.push(String(msg.id))
+        })
+      })
+
+      // Filter out deleted message IDs from selection
+      const validSelectedIds = selectedMessageIds.filter((id) => existingMessageIds.includes(id))
+      
+      // If some selected messages were deleted, update the selection
+      if (validSelectedIds.length !== selectedMessageIds.length) {
+        if (validSelectedIds.length === 0) {
+          // All selected messages were deleted, exit multi-select mode immediately
+          dispatch(clearSelectedMessages())
+          dispatch(setMultiSelectMode(false))
+          hasSelectedMessagesRef.current = false
+        } else {
+          // Some messages were deleted, filter selection to only valid IDs
+          dispatch(filterSelectedMessages(validSelectedIds))
+        }
+      }
+    }
+  }, [selectedChatMessages, isMultiSelectMode, selectedMessageIds, dispatch])
+
+  // Additional safety check: if multi-select mode is on but no valid selections exist, exit mode
+  useEffect(() => {
+    if (isMultiSelectMode && selectedChatMessages && selectedMessageIds.length > 0) {
+      const existingMessageIds = new Set<string>()
+      selectedChatMessages.forEach((section: any) => {
+        section.messages.forEach((msg: Message) => {
+          existingMessageIds.add(String(msg.id))
+        })
+      })
+
+      const hasValidSelections = selectedMessageIds.some((id) => existingMessageIds.has(id))
+      
+      if (!hasValidSelections) {
+        // No valid selections exist, exit multi-select mode
+        dispatch(clearSelectedMessages())
+        dispatch(setMultiSelectMode(false))
+        hasSelectedMessagesRef.current = false
+      }
+    }
+  }, [selectedChatMessages, isMultiSelectMode, selectedMessageIds, dispatch])
+
+  // Exit multi-select mode if no messages are selected (but only after user has interacted)
+  // We use a ref to track if user has selected any messages to avoid exiting immediately on entry
+  const hasSelectedMessagesRef = useRef(false)
+  
+  useEffect(() => {
+    if (selectedMessageIds.length > 0) {
+      hasSelectedMessagesRef.current = true
+    } else if (selectedMessageIds.length === 0 && hasSelectedMessagesRef.current) {
+      // User had selected messages but now all are deselected - exit mode
+      if (isMultiSelectMode) {
+        dispatch(setMultiSelectMode(false))
+        hasSelectedMessagesRef.current = false
+      }
+    }
+  }, [selectedMessageIds.length, isMultiSelectMode, dispatch])
 
   useEffect(() => {
     return () => {
@@ -407,6 +489,36 @@ const ChatArea = ({
     return unreadMessagesCount > 0 && hasUnreadMention
   }, [unreadMessagesCount, hasUnreadMention])
 
+  const handleMessageSelect = useCallback(
+    (messageId: string, e?: React.MouseEvent) => {
+      if (e) {
+        e.stopPropagation()
+      }
+      if (isMultiSelectMode) {
+        dispatch(toggleMessageSelection(messageId))
+      }
+    },
+    [isMultiSelectMode, dispatch],
+  )
+
+  const handleToggleMultiSelect = useCallback(
+    (e?: React.MouseEvent) => {
+      if (e) {
+        e.preventDefault()
+        e.stopPropagation()
+      }
+      const newMode = !isMultiSelectMode
+      dispatch(setMultiSelectMode(newMode))
+      if (!newMode) {
+        dispatch(clearSelectedMessages())
+        hasSelectedMessagesRef.current = false
+      } else {
+        hasSelectedMessagesRef.current = false
+      }
+    },
+    [isMultiSelectMode, dispatch],
+  )
+
   const renderMessageItem = (message: Message, sectionLabel: string, msgIndex: number, messages: Message[]) => {
     const prevMessage = messages[msgIndex - 1]
     const groupWithPrevious = shouldGroupWithPrevious(prevMessage, message)
@@ -414,7 +526,8 @@ const ChatArea = ({
     const isLastMessage = msgIndex === messages.length - 1
     const isEditing = editingMessage?.id === message.id
     const isMyMessage = message.sender_id == user.id
-
+    const isSelected = selectedMessageIds.includes(String(message.id))
+    
     const messageContent = (
       <MessageRenderer
         message={message}
@@ -435,6 +548,9 @@ const ChatArea = ({
         handleCancelEdit={handleCancelEdit}
         allChatMessages={selectedChatMessages}
         sectionMessages={messages}
+        isMultiSelectMode={isMultiSelectMode}
+        isSelected={isSelected}
+        onSelect={handleMessageSelect}
       />
     )
 
@@ -443,7 +559,8 @@ const ChatArea = ({
         <li
           key={`message-${message.id}-${sectionLabel}-${msgIndex}`}
           data-message-id={message.id}
-          className={`chat-item-data flex-items-end msg-hover ${message.reactions.length ? 'message-reactions-added' : ''} ${message.isFavorite ? 'message-favorite' : ''} ${message.isPinned ? 'message-pinned' : ''}`}
+          className={`chat-item-data flex-items-end msg-hover ${message.reactions.length ? 'message-reactions-added' : ''} ${message.isFavorite ? 'message-favorite' : ''} ${message.isPinned ? 'message-pinned' : ''} ${isSelected ? 'message-selected' : ''}`}
+          onClick={(e) => isMultiSelectMode && handleMessageSelect(String(message.id), e)}
         >
           {messageContent}
         </li>
@@ -461,7 +578,8 @@ const ChatArea = ({
       <li
         key={`message-${message.id}-${sectionLabel}-${msgIndex}`}
         data-message-id={message.id}
-        className={`chat-item-data flex-items-end msg-hover ${message.reactions.length ? 'message-reactions-added' : ''} ${isMyMessage ? 'sent' : 'received'} ${message.message_type == MessageType.Reminder ? 'reminder-message' : ''} ${message.isPinned ? 'message-pinned' : ''} chat-content-list`}
+        className={`chat-item-data flex-items-end msg-hover ${message.reactions.length ? 'message-reactions-added' : ''} ${isMyMessage ? 'sent' : 'received'} ${message.message_type == MessageType.Reminder ? 'reminder-message' : ''} ${message.isPinned ? 'message-pinned' : ''} ${isSelected ? 'message-selected' : ''} chat-content-list`}
+        onClick={(e) => isMultiSelectMode && handleMessageSelect(String(message.id), e)}
       >
         {messageContent}
         {children.length > 0 && (
@@ -476,6 +594,19 @@ const ChatArea = ({
   }
 
   const isMyChat = user?.id == selectedChat?.id && selectedChat?.type != ChatType.Channel
+
+  const hasMessages = useMemo(() => {
+    if (!selectedChatMessages || selectedChatMessages.length === 0) return false
+    return selectedChatMessages.some((section) => section.messages && section.messages.length > 0)
+  }, [selectedChatMessages])
+
+  useEffect(() => {
+    if (isMultiSelectMode && !hasMessages) {
+      dispatch(clearSelectedMessages())
+      dispatch(setMultiSelectMode(false))
+      hasSelectedMessagesRef.current = false
+    }
+  }, [isMultiSelectMode, hasMessages, dispatch])
 
   useEffect(() => {
     const handleCopy = (e: ClipboardEvent) => {
@@ -500,8 +631,19 @@ const ChatArea = ({
 
       if (selectedMessages.length > 0) {
         e.preventDefault()
-        const plainText = formatMessagesForCopy(selectedMessages, getUserNameForPin)
-        const htmlText = formatMessagesForHTMLCopy(selectedMessages, getUserNameForPin)
+        
+        const decryptForCopy = (content: string) => {
+          if (!isE2EEnabled || !content) return content
+          try {
+            return messageEncryptionService.decryptMessage(content)
+          } catch (error) {
+            console.error('Error decrypting message for copy:', error)
+            return content
+          }
+        }
+        
+        const plainText = formatMessagesForCopy(selectedMessages, getUserNameForPin, decryptForCopy)
+        const htmlText = formatMessagesForHTMLCopy(selectedMessages, getUserNameForPin, decryptForCopy)
 
         if (navigator.clipboard && window.ClipboardItem) {
           navigator.clipboard
@@ -543,9 +685,37 @@ const ChatArea = ({
     </div>
   ) : (
     <div className="contact-chat">
+      {isMultiSelectMode && hasMessages && (
+        <div className="multi-select-header">
+          <button
+            className="btn-toggle-select"
+            onClick={(e) => handleToggleMultiSelect(e)}
+            type="button"
+          >
+            <SvgIcon iconId="close" className="common-svg-md" />
+          </button>
+          <span className="select-mode-label">
+            {selectedMessageIds.length > 0
+              ? `${selectedMessageIds.length} selected`
+              : 'Select messages'}
+          </span>
+        </div>
+      )}
+      {/* {!isMultiSelectMode && hasMessages && (
+        <div className="multi-select-toggle">
+          <button
+            className="btn-toggle-select"
+            onClick={(e) => handleToggleMultiSelect(e)}
+            title="Select messages"
+            type="button"
+          >
+            <SvgIcon iconId="more-horizontal" className="common-svg-md" />
+          </button>
+        </div>
+      )} */}
       <div className="contact-talk-section custom-scrollbar">
         <div className="contact-chat-end contact-chat-sub">
-          <ul className="chat-list custom-scrollbar" ref={containerRef} onScroll={handleScroll}>
+          <ul className={`chat-list custom-scrollbar ${isMultiSelectMode ? 'multi-select-mode' : ''}`} ref={containerRef} onScroll={handleScroll}>
             {!hasMore && (
               <li className="chat-date-description">
                 <p>

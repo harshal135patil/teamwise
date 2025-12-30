@@ -148,7 +148,7 @@ const ChatInformation = ({ setDetailModal }: { setDetailModal: (value: boolean) 
       {shouldShowPopover ? (
         <DynamicPopover
           triggerType="click"
-          placement="bottom"
+          // placement="left"
           trigger={
             <div className="user-info avatar-container">
               <div className="user-profile">

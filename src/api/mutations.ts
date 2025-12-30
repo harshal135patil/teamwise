@@ -10,6 +10,8 @@ import {
   DoNotDisturbPayload,
   ExportCsvParams,
   ImportCsvResponse,
+  InitiatePaymentPayload,
+  InitiatePaymentResponse,
   MessagePayload,
   MuteChatPayload,
   PinConversationPayload,
@@ -17,6 +19,10 @@ import {
   SetReminderPayload,
   SetupProfile,
   SetupProfileResponse,
+  SubscribePayload,
+  SubscribeResponse,
+  SubscriptionQuotePayload,
+  SubscriptionQuoteResponse,
   TeamCreate,
   TeamCreateResponse,
   TeamSettingFormValues,
@@ -25,8 +31,16 @@ import {
   UpdatePasswordPayload,
   UpdateProfileResponse,
   UpdateTeamResponse,
+  VerifyPaymentPayload,
+  VerifyPaymentResponse,
 } from '../types'
 import { ID } from '../types/common'
+import {
+  CancelSubscriptionResponse,
+  PlanChangePayload,
+  PlanChangePreviewResponse,
+  PlanChangeResponse,
+} from '../types/components/plan'
 import del from './delete'
 import { useApiPost } from './hooks'
 import post from './post'
@@ -97,6 +111,12 @@ const mutations = {
     useApiPost<UpdatePasswordPayload, { message: string }>([KEYS.PASSWORD_UPDATE], (input) =>
       put(URL_KEYS.Profile.UpdatePassword, input),
     ),
+
+  useLogout: () =>
+    useApiPost<void, { message: string }>([], () => post(URL_KEYS.Profile.Logout, undefined)),
+
+  useLogoutFromAllDevices: () =>
+    useApiPost<void, { message: string }>([], () => post(URL_KEYS.Profile.LogoutAllDevices, undefined)),
 
   //team-admin
   useTeamStatusUpdate: () =>
@@ -265,6 +285,64 @@ const mutations = {
 
   useUpdateCustomFields: () =>
     useApiPost<CustomFieldPayload, void>([KEYS.CUSTOM_FIELDS], (input) => put(URL_KEYS.Team.UserCustomFields, input)),
+
+  // Payment
+  useInitiatePayment: () =>
+    useApiPost<InitiatePaymentPayload, InitiatePaymentResponse>([KEYS.INITIATE_PAYMENT], (input) =>
+      post(URL_KEYS.Wallet.InitiatePayment, input),
+    ),
+
+  useVerifyPayment: () =>
+    useApiPost<VerifyPaymentPayload, VerifyPaymentResponse>(
+      [KEYS.VERIFY_PAYMENT, KEYS.WALLET, KEYS.WALLET_BALANCE, KEYS.WALLET_TRANSACTIONS],
+      (input) => post(URL_KEYS.Wallet.VerifyPayment, input),
+    ),
+  useCalculateSubscription: () =>
+    useApiPost<SubscriptionQuotePayload, SubscriptionQuoteResponse>([KEYS.SUBSCRIPTION_QUOTE], (input) =>
+      post(URL_KEYS.Subscription.Calculate, input),
+    ),
+  useSubscribeToPlan: () =>
+    useApiPost<SubscribePayload, SubscribeResponse>(
+      [KEYS.SUBSCRIPTION_SUBSCRIBE, KEYS.CURRENT_SUBSCRIPTION],
+      (input) => post(URL_KEYS.Subscription.Subscribe, input),
+    ),
+
+  useCancelSubscription: () =>
+    useApiPost<{ id: ID }, CancelSubscriptionResponse>(
+      [KEYS.CURRENT_SUBSCRIPTION, KEYS.SUBSCRIPTION_HISTORY],
+      ({ id }) => put(URL_KEYS.Subscription.Cancel.replace(':id', String(id))),
+    ),
+
+  usePreviewPlanChange: () =>
+    useApiPost<PlanChangePayload, PlanChangePreviewResponse>(
+      [KEYS.SUBSCRIPTION_QUOTE],
+      (input) => post(URL_KEYS.Subscription.PreviewChange, input),
+    ),
+
+  useChangePlan: () =>
+    useApiPost<PlanChangePayload, PlanChangeResponse>(
+      [KEYS.CURRENT_SUBSCRIPTION, KEYS.SUBSCRIPTION_HISTORY, KEYS.WALLET_BALANCE],
+      (input) => post(URL_KEYS.Subscription.Change, input),
+    ),
+
+  // E2E Encryption
+  useToggleE2E: () =>
+    useApiPost<{ enabled: boolean }, { success: boolean; message: string; e2e_enabled: boolean }>(
+      [KEYS.E2E_TOGGLE, KEYS.E2E_STATUS],
+      (input) => post(URL_KEYS.E2E.Toggle, input),
+    ),
+
+  useSavePublicKey: () =>
+    useApiPost<{ public_key: string }, { success: boolean; message: string }>(
+      [KEYS.E2E_MY_KEY],
+      (input) => post(URL_KEYS.E2E.SaveKey, input),
+    ),
+
+  useDeletePublicKey: () =>
+    useApiPost<void, { success: boolean; message: string }>(
+      [KEYS.E2E_MY_KEY],
+      () => del(URL_KEYS.E2E.DeleteKey),
+    ),
 }
 
 export default mutations

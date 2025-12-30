@@ -74,4 +74,22 @@ export const KEYS = {
   GET_MUTED_CHATS: 'get-muted-chats',
   //DND
   DO_NOT_DISTURB: 'do-not-disturb',
+  // Wallet
+  WALLET: 'wallet',
+  WALLET_BALANCE: 'wallet-balance',
+  WALLET_TRANSACTIONS: 'wallet-transactions',
+  // Payment
+  INITIATE_PAYMENT: 'initiate-payment',
+  VERIFY_PAYMENT: 'verify-payment',
+  PLANS: 'plans',
+  PLAN_DETAILS: 'plan-details',
+  SUBSCRIPTION_QUOTE: 'subscription-quote',
+  SUBSCRIPTION_SUBSCRIBE: 'subscription-subscribe',
+  CURRENT_SUBSCRIPTION: 'current-subscription',
+  SUBSCRIPTION_HISTORY: 'subscription-history',
+  // E2E Encryption
+  E2E_STATUS: 'e2e-status',
+  E2E_TOGGLE: 'e2e-toggle',
+  E2E_MY_KEY: 'e2e-my-key',
+  E2E_USER_KEY: 'e2e-user-key',
 } as const

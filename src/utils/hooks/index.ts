@@ -9,6 +9,7 @@ import useTeamPermissions from './useTeamPermissions'
 import useAccountSockets from './useAccountSockets'
 import useClickOutside from './useClickOutside'
 import useTableManager from './useTableManager'
+import usePlanFeatures from './usePlanFeatures'
 
 export {
   useBasicTableFilterHelper,
@@ -22,4 +23,5 @@ export {
   useToggle,
   useTeamPermissions,
   useAccountSockets,
+  usePlanFeatures,
 }

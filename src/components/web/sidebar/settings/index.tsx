@@ -4,6 +4,7 @@ import { useAppSelector } from '../../../../store/hooks'
 import DoNotDisturb from './DoNotDisturb'
 import EditProfile from './EditProfile'
 import InviteTeam from './InviteTeam'
+import LogoutFromAllDevices from './LogoutFromAllDevices'
 import Shortcuts from './Shortcuts'
 import SignOut from './SignOut'
 import ThemeMode from './ThemeMode'
@@ -36,6 +37,7 @@ const Settings = () => {
           <span className="d-flex justify-content-end flex-grow-1 text-secondary me-1">1.0.0</span>
         </li>
         <SignOut />
+        <LogoutFromAllDevices />
       </ul>
     </div>
   )

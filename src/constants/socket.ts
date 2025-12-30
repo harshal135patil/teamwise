@@ -25,8 +25,11 @@ export const SOCKET = {
     Admin_Deletion: 'admin-deletion',
     Team_Deletion: 'team-deleted',
     Admin_Settings_Updated: 'admin-settings-updated',
-
+    Chat_Pin_Updated: 'chat-pin-updated',
+    Chat_Muted:'chat-muted',  
+    Chat_Unmuted:'chat-unmuted',
     Password_Updated: 'password-updated',
+    Logout_From_All_Devices: 'logout-from-all-devices',
     Message_Favorite: 'message-favorite',
     Member_Removed_From_Channel: 'member-removed-from-channel',
     Member_Added_To_Channel: 'member-added-to-channel',
@@ -68,5 +71,8 @@ export const SOCKET = {
     Webrtc_Offer: 'webrtc-offer',
     Webrtc_Answer: 'webrtc-answer',
     Sync_Participant_State: 'sync-participant-state',
+    // e2e encryption
+    Exchange_Encryption_Key: 'exchange-encryption-key',
+    Encryption_Key_Received: 'encryption-key-received',
   },
 }

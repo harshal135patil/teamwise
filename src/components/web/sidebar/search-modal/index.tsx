@@ -3,6 +3,7 @@ import DatePicker from 'react-datepicker'
 import { Col, Row } from 'reactstrap'
 import { queries } from '../../../../api'
 import { ChatType } from '../../../../constants'
+import { messageEncryptionService } from '../../../../services/message-encryption.service'
 import UserChannelSelector from '../../../../shared/form-fields/UserChannelInput'
 import { SimpleModal } from '../../../../shared/modal'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
@@ -36,6 +37,22 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
 
   const { user } = useAppSelector((store) => store.auth)
   const { redirectToMessage } = useGlobalRedirect()
+  const { data: e2eStatus } = queries.useGetE2EStatus()
+  const isE2EEnabled = e2eStatus?.e2e_enabled || false
+
+  // Helper function to decrypt message content for search results
+  const decryptMessageContent = (message: SearchMessage): string => {
+    if (!isE2EEnabled || !message.content) {
+      return message.content || ''
+    }
+
+    try {
+      return messageEncryptionService.decryptMessage(message.content)
+    } catch (error) {
+      console.error('Error decrypting search message content:', error)
+      return message.content || ''
+    }
+  }
 
   useEffect(() => {
     if (!searchModal) {
@@ -302,7 +319,7 @@ const SearchModal = ({ searchModal }: { searchModal: boolean }) => {
                       <span className="message-time">{formatDate(message?.created_at)}</span>
                     </div>
                     <div className="message-content">
-                      {highlightSearchTerm(getPlainTextFromMessage(message?.content))}
+                      {highlightSearchTerm(getPlainTextFromMessage(decryptMessageContent(message)))}
                     </div>
                     {message.channel && <div className="message-channel">In: {message?.channel?.name}</div>}
                     {message.sender_id == user.id && (

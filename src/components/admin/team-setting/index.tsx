@@ -7,7 +7,9 @@ import { SolidButton } from '../../../shared/button'
 import { CardWrapper } from '../../../shared/card'
 import { TeamSettingFormValues } from '../../../types'
 import { toaster } from '../../../utils/custom-functions'
+import { usePlanFeatures } from '../../../utils/hooks'
 import ChannelManagement from './ChannelManagement'
+import E2EEncryptionTab from './E2EEncryptionTab'
 import FileSharingTab from './FileSharingTab'
 import GeneralTab from './GeneralTab'
 import InviteMembers from './InviteMembers'
@@ -19,6 +21,7 @@ const TeamSetting = () => {
   const [open, setOpen] = useState<string>('1')
   const { data } = queries.useGetTeamSetting()
   const { mutate, isPending } = mutations.useUpdateTeamSetting()
+  const { allowsFileSharing } = usePlanFeatures()
 
   const handleSubmit = (values: TeamSettingFormValues) => {
     mutate(values, {
@@ -118,12 +121,14 @@ const TeamSetting = () => {
                     </Col>
                     <Col xl="6">
                       <Accordion open={open} toggle={toggle}>
-                        <AccordionItem>
-                          <AccordionHeader targetId="6">File sharing permissions</AccordionHeader>
-                          <AccordionBody accordionId="6">
-                            <FileSharingTab />
-                          </AccordionBody>
-                        </AccordionItem>
+                        {allowsFileSharing() && (
+                          <AccordionItem>
+                            <AccordionHeader targetId="6">File sharing permissions</AccordionHeader>
+                            <AccordionBody accordionId="6">
+                              <FileSharingTab />
+                            </AccordionBody>
+                          </AccordionItem>
+                        )}
 
                         <AccordionItem>
                           <AccordionHeader targetId="7">Notifications & Messages</AccordionHeader>
@@ -135,6 +140,12 @@ const TeamSetting = () => {
                           <AccordionHeader targetId="8">General</AccordionHeader>
                           <AccordionBody accordionId="8">
                             <GeneralTab />
+                          </AccordionBody>
+                        </AccordionItem>
+                        <AccordionItem>
+                          <AccordionHeader targetId="9">E2E Encryption</AccordionHeader>
+                          <AccordionBody accordionId="9">
+                            <E2EEncryptionTab />
                           </AccordionBody>
                         </AccordionItem>
                       </Accordion>

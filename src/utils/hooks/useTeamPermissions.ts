@@ -1,6 +1,7 @@
 import { CHAT_CONSTANTS, TeamRole } from '../../constants'
 import { fileTypes } from '../../data'
 import { useAppDispatch, useAppSelector } from '../../store/hooks'
+import usePlanFeatures from './usePlanFeatures'
 import { hidePermissionModal, showPermissionModal } from '../../store/slices/teamSettingSlice'
 
 type FileTypeKey = keyof typeof fileTypes
@@ -10,6 +11,7 @@ const useTeamPermissions = () => {
   const { isTeamAdmin } = useAppSelector((store) => store.team)
   const { user } = useAppSelector((state) => state.auth)
   const { teamSetting } = useAppSelector((state) => state.teamSetting)
+  const { isFeatureEnabled } = usePlanFeatures()
 
   const hasPermission = (action: string): boolean => {
     if (!teamSetting || !user) return false
@@ -17,6 +19,7 @@ const useTeamPermissions = () => {
 
     switch (action) {
       case 'upload_file':
+        if (!isFeatureEnabled('allows_file_sharing', false)) return false
         const fileAccess = teamSetting.file_sharing_access
         if (fileAccess === TeamRole.Admin && !isTeamAdmin) return false
         const allowedMemberIds = Array.isArray(teamSetting.allowed_file_upload_member_ids) 
@@ -29,6 +32,7 @@ const useTeamPermissions = () => {
           return false
         return true
       case 'upload_file_with_limit':
+        if (!isFeatureEnabled('allows_file_sharing', false)) return false
         const fileAccessLimit = teamSetting.file_sharing_access
         if (fileAccessLimit === TeamRole.Admin && !isTeamAdmin) return false
         const allowedMemberIdsLimit = Array.isArray(teamSetting.allowed_file_upload_member_ids) 
@@ -57,6 +61,7 @@ const useTeamPermissions = () => {
           return false
         return true
       case 'create_private_channel':
+        if (!isFeatureEnabled('allows_private_channels', false)) return false
         const privPerm = teamSetting.private_channel_creation_permission
         if (privPerm === TeamRole.Admin && !isTeamAdmin) return false
         const allowedPrivateCreators = Array.isArray(teamSetting.allowed_private_channel_creator_ids) 
@@ -107,6 +112,7 @@ const useTeamPermissions = () => {
           file,
           reason: `Total file size (${(totalSize / 1024 / 1024).toFixed(2)}MB) exceeds the limit of ${userFileLimit}MB.`,
         })
+
       })
     } else {
       validFiles.push(...files)
@@ -231,3 +237,4 @@ const useTeamPermissions = () => {
 }
 
 export default useTeamPermissions
+

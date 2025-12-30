@@ -1,7 +1,9 @@
 import { memo, useMemo } from 'react'
+import { queries } from '../../../../api'
 import { ChatType } from '../../../../constants'
 import { SvgIcon } from '../../../../shared/icons'
 import ChatAvatar from '../../../../shared/image/ChatAvatar'
+import { messageEncryptionService } from '../../../../services/message-encryption.service'
 import { useAppSelector } from '../../../../store/hooks'
 import { ChatItem } from '../../../../types'
 import { getLastMessagePreview } from '../../utils/custom-functions'
@@ -27,6 +29,32 @@ const ChatListItem = memo(
     const chatKey = `${chat.type}_${chat.id}`
     const hasUnreadMention = hasUnreadMentions[chatKey] || false
     const shouldShowMentionBadge = (chat.unread_count ?? 0) > 0 && hasUnreadMention
+
+    // Get E2E status and sender's public key for decryption
+    const { data: e2eStatus } = queries.useGetE2EStatus()
+    const isE2EEnabled = e2eStatus?.e2e_enabled || false
+    const { data: senderKeyData } = queries.useGetUserPublicKey(
+      chat?.last_message?.sender_id || '',
+      { enabled: isE2EEnabled && !!chat?.last_message?.sender_id }
+    )
+
+    // Decryption function for last message
+    const decryptLastMessage = useMemo(() => {
+      if (!isE2EEnabled || !chat?.last_message?.content) {
+        return (content: string) => content
+      }
+      return (content: string) => {
+        try {
+          return messageEncryptionService.decryptMessage(
+            content,
+            senderKeyData?.public_key || null
+          )
+        } catch (error) {
+          console.error('Error decrypting last message:', error)
+          return content
+        }
+      }
+    }, [isE2EEnabled, senderKeyData?.public_key, chat?.last_message?.content])
     const callHighLightChannel = useMemo(() => {
       if (!currentCallStatus || currentCallStatus === 'idle') {
         return false
@@ -59,7 +87,7 @@ const ChatListItem = memo(
         </div>
         <div className="chat-text">
           <div className="chat-name">{`${chat.name} ${isMe ? '(ME)' : ''}`}</div>
-          <div className="chat-message">{getLastMessagePreview(chat?.last_message)}</div>
+          <div className="chat-message">{getLastMessagePreview(chat?.last_message, decryptLastMessage)}</div>
         </div>
         {chat.is_muted && <SvgIcon className="common-svg-hw unmute" iconId="unmute" />}
         <div className="chat-meta">

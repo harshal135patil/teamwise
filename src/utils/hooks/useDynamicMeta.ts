@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { NotificationService } from '../../services/notification.service'
 
 interface DynamicMetaOptions {
   title?: string
@@ -9,7 +10,8 @@ interface DynamicMetaOptions {
 export const useDynamicMeta = ({ title, description, keywords }: DynamicMetaOptions) => {
   useEffect(() => {
     if (title) {
-      document.title = title
+      // Update title via notification service so it handles tab highlighting state correctly
+      NotificationService.updateOriginalTitle(title)
     }
     if (description) {
       let metaDesc = document.querySelector("meta[name='description']")

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { queries } from '../../../../api'
 import { ChatType } from '../../../../constants'
 import { SvgIcon } from '../../../../shared/icons'
+import { messageEncryptionService } from '../../../../services/message-encryption.service'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setSearchInput } from '../../../../store/slices/shortCutKeySlice'
 import { Message } from '../../../../types/common'
@@ -92,6 +93,24 @@ const Search = () => {
     hasNextPage,
     isFetchingNextPage,
   } = queries.useSearchMessages(searchParams)
+  const { data: e2eStatus } = queries.useGetE2EStatus()
+  const isE2EEnabled = e2eStatus?.e2e_enabled || false
+
+  // Helper function to decrypt message content for search results
+  const decryptMessageContent = (message: Message): string => {
+    if (!isE2EEnabled || !message.content) {
+      return message.content || ''
+    }
+
+    try {
+      // For search results, we'll use a fallback decryption since we don't have sender's key readily available
+      // The message should ideally come with decrypted content from the backend, but we'll handle it here
+      return messageEncryptionService.decryptMessage(message.content)
+    } catch (error) {
+      console.error('Error decrypting search message content:', error)
+      return message.content || ''
+    }
+  }
 
   const highlightSearchTerm = (text: string) => {
     if (!debouncedSearchTerm || !text) return text
@@ -167,7 +186,7 @@ const Search = () => {
                             <span className="message-time">{formatDate(message.created_at)}</span>
                           </div>
                           <div className="message-content">
-                            {highlightSearchTerm(getPlainTextFromMessage(message.content))}
+                            {highlightSearchTerm(getPlainTextFromMessage(decryptMessageContent(message)))}
                           </div>
                         </div>
                       ))

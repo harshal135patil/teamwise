@@ -1,5 +1,7 @@
-import { FC, memo } from 'react'
+import { FC, memo, useEffect, useState } from 'react'
+import { queries } from '../../../../../api'
 import { MessageType } from '../../../../../constants'
+import { messageEncryptionService } from '../../../../../services/message-encryption.service'
 import { MessageRendererProps } from '../../../../../types'
 import { getConsecutiveSystemMessages, isFirstInSystemMessageGroup } from '../../../utils/custom-functions'
 import AudioMessage from './AudioMessage'
@@ -7,6 +9,7 @@ import CallMessage from './CallMessage'
 import FileMessage from './FileMessage'
 import ImageMessage from './ImageMessage'
 import LinkMessage from './LinkMessage'
+import LocationMessage from './LocationMessage'
 import MessageWrapper from './MessageWrapper'
 import ReminderMessage from './ReminderMessage'
 import SystemMessage from './SystemMessage'
@@ -18,6 +21,26 @@ const MessageRenderer: FC<MessageRendererProps> = memo(
   (props) => {
     const { message, allChatMessages, sectionMessages, msgIndex } = props
     const { t } = useTranslation()
+    const { data: e2eStatus } = queries.useGetE2EStatus()
+    const isE2EEnabled = e2eStatus?.e2e_enabled || false
+    const [decryptedContent, setDecryptedContent] = useState<string>(message?.content || '')
+
+    useEffect(() => {
+      if (!message?.content || !isE2EEnabled) {
+        setDecryptedContent(message?.content || '')
+        return
+      }
+
+      try {
+        // For fallback display, use fallback decryption (own key)
+        const decrypted = messageEncryptionService.decryptMessage(message.content)
+        setDecryptedContent(decrypted)
+      } catch (error) {
+        console.error('Error decrypting fallback message content:', error)
+        setDecryptedContent(message.content || '')
+      }
+    }, [message?.content, isE2EEnabled])
+
     if (!message) {
       return (
         <li className="error-message-container">
@@ -103,11 +126,18 @@ const MessageRenderer: FC<MessageRendererProps> = memo(
             </MessageWrapper>
           )
 
+        case MessageType.Location:
+          return (
+            <MessageWrapper {...props}>
+              <LocationMessage {...props} />
+            </MessageWrapper>
+          )
+
         default:
           return (
             <li className="unknown-message-container">
               <div className="message-unknown">
-                <span>{message.content || 'Unsupported message type'}</span>
+                <span>{decryptedContent || 'Unsupported message type'}</span>
               </div>
             </li>
           )
@@ -135,7 +165,8 @@ const MessageRenderer: FC<MessageRendererProps> = memo(
       prevProps.message.sender_id === nextProps.message.sender_id &&
       prevProps.message.recipient_id === nextProps.message.recipient_id &&
       prevProps.allChatMessages === nextProps.allChatMessages &&
-      prevProps.message.metadata === nextProps.message.metadata
+      prevProps.message.metadata === nextProps.message.metadata &&
+      JSON.stringify(prevProps.message.metadata) === JSON.stringify(nextProps.message.metadata)
     )
   },
 )

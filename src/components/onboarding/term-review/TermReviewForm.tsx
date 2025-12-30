@@ -20,9 +20,16 @@ const TermReviewForm = () => {
   const { teamName } = useAppSelector((store) => store.team)
   const { t } = useTranslation()
   const [isTermsOpen, setIsTermsOpen] = useState(false)
-  const toggleTerms = () => setIsTermsOpen(!isTermsOpen)
   const [isPrivacyPolicyOpen, setIsPrivacyPolicyOpen] = useState(false)
-  const togglePrivacyPolicy = () => setIsPrivacyPolicyOpen(!isPrivacyPolicyOpen)
+  const { pages } = useAppSelector((state) => state.publicSetting)
+  const termsData = pages?.find((item) => item.slug === 'terms')
+  const privacyPolicyData = pages?.find((item) => item.slug === 'privacy-policy')
+  const toggleTerms = () => {
+    if (termsData) setIsTermsOpen(!isTermsOpen)
+  }
+  const togglePrivacyPolicy = () => {
+    if (privacyPolicyData) setIsPrivacyPolicyOpen(!isPrivacyPolicyOpen)
+  }
 
   const handleSubmit = () => {
     dispatch(showLoader())

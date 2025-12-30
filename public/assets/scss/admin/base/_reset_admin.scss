@@ -19,7 +19,11 @@
 .form-control {
   border-color: rgba(var(--search-input-color), 1);
   background-color: variables.$page-body-color;
-
+  body.dark & {
+    background-color: rgba(var(--darkest-color-3), 1);
+    border-color: rgba(var(--white), 5%) !important;
+    color: rgba(var(--white), 1);
+  }
   &:focus {
     box-shadow: none;
     outline: none;
@@ -31,6 +35,11 @@
 .form-select {
   border-color: rgba(var(--search-input-color), 1);
   background-color: variables.$page-body-color;
+  body.dark & {
+    background-color: rgba(var(--darkest-color-3), 1);
+    border-color: rgba(var(--white), 5%);
+    color: rgba(var(--white), 1);
+  }
 
   &:focus {
     box-shadow: none;
@@ -88,17 +97,21 @@
 
 /*======= Button-color css ends  ======= */
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $btn-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .btn-#{$btn-name} {
     border-color: $btn-color;
     color: rgba(var(--white), 1);
     background-color: $btn-color;
 
     &.disabled {
-      color: $btn-color;
+      color: rgba(var(--white), 1);
     }
 
     &:hover,
@@ -123,10 +136,14 @@ $btn-color in ((primary, variables.$primary-color),
 /*=======  outline buttons ======= */
 
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $btn-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .btn-outline-#{$btn-name} {
     border-color: $btn-color;
     color: $btn-color;
@@ -151,10 +168,14 @@ $btn-color in ((primary, variables.$primary-color),
 
 /*======= Badge-color css starts  ======= */
 @each $badge-name,
-$badge-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $badge-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .badge-outline-lg-#{$badge-name} {
     color: $badge-color;
     border: 1px solid $badge-color;
@@ -170,10 +191,14 @@ $badge-color in ((primary, variables.$primary-color),
 
 /*======= Badge-color Sm Scss starts  ======= */
 @each $badge-name,
-$badge-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $badge-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .badge-outline-sm-#{$badge-name} {
     color: rgba(var(--white), 1);
     border: 1px solid $badge-color;
@@ -194,10 +219,14 @@ $badge-color in ((primary, variables.$primary-color),
 
 /*======= Badge-color Md Scss starts  ======= */
 @each $badge-name,
-$badge-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $badge-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .btn-outline-md-#{$badge-name} {
     color: $badge-color;
     border: 1px solid $badge-color;
@@ -218,10 +247,14 @@ $badge-color in ((primary, variables.$primary-color),
 
 /*======= Badge-color css starts  ======= */
 @each $badge-name,
-$badge-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $badge-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .badge-#{$badge-name} {
     color: $badge-color;
     background-color: rgba($badge-color, 0.9);
@@ -230,10 +263,14 @@ $badge-color in ((primary, variables.$primary-color),
 
 /*======= Button opacity css ends  ======= */
 @each $btn-name,
-$btn-color in ((primary, variables.$primary-color),
-  (secondary, variables.$secondary-color),
-  (danger, variables.$danger-color),
-  (success, variables.$success-color)) {
+  $btn-color
+    in (
+      (primary, variables.$primary-color),
+      (secondary, variables.$secondary-color),
+      (danger, variables.$danger-color),
+      (success, variables.$success-color)
+    )
+{
   .btn-bg-#{$btn-name} {
     color: $btn-color;
     background-color: rgba($btn-color, 0.07);
@@ -471,7 +508,8 @@ $page-colors: (
 
         th {
           background-color: variables.$input-bg;
-          padding: calc(10px + (18 - 10) * ((100vw - 320px) / (1920 - 320))) calc(10px + (25 - 10) * ((100vw - 320px) / (1920 - 320)));
+          padding: calc(10px + (18 - 10) * ((100vw - 320px) / (1920 - 320)))
+            calc(10px + (25 - 10) * ((100vw - 320px) / (1920 - 320)));
           font-weight: 500;
           font-size: 16px;
           position: relative;
@@ -560,7 +598,8 @@ $page-colors: (
         }
 
         td {
-          padding: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320))) calc(10px + (25 - 10) * ((100vw - 320px) / (1920 - 320)));
+          padding: calc(10px + (16 - 10) * ((100vw - 320px) / (1920 - 320)))
+            calc(10px + (25 - 10) * ((100vw - 320px) / (1920 - 320)));
           vertical-align: middle;
 
           &:first-child {
@@ -574,7 +613,6 @@ $page-colors: (
 
           .user-action {
             .btn-outline-danger {
-
               &:focus,
               &:focus-visible,
               &:active {
@@ -585,7 +623,6 @@ $page-colors: (
             }
 
             .btn-bg-secondary {
-
               &:active,
               &:focus,
               &:focus-visible,
@@ -667,7 +704,8 @@ $page-colors: (
               margin-top: 9px;
 
               button {
-                padding: calc(3px + (6 - 3) * ((100vw - 320px) / (1920 - 320))) calc(6px + (12 - 6) * ((100vw - 320px) / (1920 - 320)));
+                padding: calc(3px + (6 - 3) * ((100vw - 320px) / (1920 - 320)))
+                  calc(6px + (12 - 6) * ((100vw - 320px) / (1920 - 320)));
                 font-size: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
               }
 
@@ -882,7 +920,7 @@ $page-colors: (
 
 .card {
   .card-header {
-    >.d-flex {
+    > .d-flex {
       flex-direction: column !important;
       align-items: start !important;
     }
@@ -921,7 +959,7 @@ $page-colors: (
     height: 0;
 
     &:checked {
-      ~.slider {
+      ~ .slider {
         &::before {
           left: 11px;
         }
@@ -954,7 +992,7 @@ $page-colors: (
     }
   }
 
-  input:checked+.slider {
+  input:checked + .slider {
     background-color: rgba(var(--primary-color), 1);
     border-color: rgba(var(--primary-color), 1);
 
@@ -1226,7 +1264,6 @@ $page-colors: (
   }
 
   .btn-outline-primary {
-
     &:hover,
     &:focus {
       .editor-svg-hw {
@@ -1578,7 +1615,7 @@ li {
     .modal-body {
       padding: calc(14px + (16 - 14) * ((100vw - 320px) / (1920 - 320)));
 
-      >div {
+      > div {
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -1622,7 +1659,8 @@ li {
 
     input {
       width: calc(220px + (336 - 220) * ((100vw - 320px) / (1920 - 320))) !important;
-      padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320))) calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
+      padding: calc(9px + (12 - 9) * ((100vw - 320px) / (1920 - 320)))
+        calc(38px + (44 - 38) * ((100vw - 320px) / (1920 - 320))) !important;
     }
 
     .form-icon {
@@ -1679,7 +1717,6 @@ li {
 }
 
 .login-form {
-
   .login-input,
   .position-relative {
     position: relative;
@@ -2439,7 +2476,6 @@ li {
   }
 
   .react-datepicker__dropdown-container {
-
     .react-datepicker__month-dropdown,
     .react-datepicker__year-dropdown {
       max-height: 150px;
@@ -2490,7 +2526,8 @@ li {
   margin-top: calc(20px + (32 - 20) * ((100vw - 320px) / (1920 - 320)));
 
   button {
-    padding: calc(3px + (6 - 3) * ((100vw - 320px) / (1920 - 320))) calc(12px + (24 - 12) * ((100vw - 320px) / (1920 - 320)));
+    padding: calc(3px + (6 - 3) * ((100vw - 320px) / (1920 - 320)))
+      calc(12px + (24 - 12) * ((100vw - 320px) / (1920 - 320)));
   }
 
   .set-reminder-btn {
@@ -2778,11 +2815,11 @@ li {
 
 .card {
   .card-header {
-    >.d-flex {
+    > .d-flex {
       &.header-info {
         display: flex !important;
         flex-direction: row !important;
-        align-items: center;
+        align-items: center !important;
 
         h4 {
           margin: 0;
@@ -2796,7 +2833,274 @@ li {
     }
   }
 }
+.card {
+  &.plan-card {
+    border: 1px solid #eee;
+    box-shadow: 0 0 10px #dddddd73;
+    position: relative;
+    overflow: hidden;
+    transition: 0.5s;
+    body.dark & {
+      border-color: rgba(var(--darkest-color-3), 20%);
+      box-shadow: 0 0 10px rgba(var(--darkest-color-3), 1);
+      background-color: rgba(var(--darkest-color-3), 1) !important;
+      .plan-card-content{
+        h4{
+          color: rgba(var(--white), 1) !important;   
+        }
+        p{
+          color: rgba(var(--white), 0.7) !important;
+        }
+      }
+      h4{
+        color: rgba(var(--white), 1) !important;   
+      }
+      span{
+        color: rgba(var(--white), 0.6) !important;
+      }
+    }
+    &:hover{
+      transform: translateY(-5px);
+      transition: 0.5s;
+    }
+    &::before {
+      content: '';
+      background-color: rgba(var(--primary-color), 1);
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      position: absolute;
+      right: -213px;
+      z-index: 0;
+      opacity: 0.1;
+    }
+    &::after {
+      content: '';
+      background-color: rgba(var(--primary-color), 1);
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      top: auto;
+      bottom: -130px;
+      right: auto;
+      left: -160px;
+      opacity: 0.1;
+    }
 
+  }
+  &.managechannel {
+    .alert-warning {
+      --bs-alert-bg: #fff3cd61;
+    }
+  }
+}
+.wallet-stat {
+  border: 1px solid #eee;
+  padding: 16px;
+  border-radius: 10px;
+  background: #f8f8f8;
+  body.dark & {
+    background-color: rgba(var(--darkest-color-3), 1);
+    border-color: rgba(var(--white), 12%);
+    p{
+      color: rgba(var(--white), 0.6) !important;
+    }
+  }
+  .label {
+    color: #222;
+    font-weight: 600;
+    body.dark & {
+      color: rgba(var(--white), 1);
+    }
+  }
+  h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: rgba(var(--title-color), 1);
+    margin-top: 10px;
+    body.dark & {
+      color: rgba(var(--white), 1);
+    }
+  }
+}
+.buttons {
+  &.btn-outline-primary {
+    &:focus,
+    &:active,
+    &.active {
+      color: rgba(var(--primary-color), 1);
+      background-color: transparent;
+      border-color: rgba(var(--primary-color), 1);
+      box-shadow: none;
+      outline: none;
+    }
+  }
+}
+.admin-plan-list{
+  padding: 10px 20px;
+  .alert-primary{
+    background-color: rgba(var(--primary-color), 0.1) !important;
+    border-color: rgba(var(--primary-color), 0.5);
+    color: rgba(var(--primary-color), 1);
+  }
+  .text-muted{
+    body.dark & {
+      color: rgba(var(--white), 0.8) !important;
+    }
+  }
+}
+.admin-plan-subscribe{
+  .alert-primary{
+    background-color: rgba(var(--primary-color), 0.1) !important;
+    border-color: rgba(var(--primary-color), 0.5);
+    color: rgba(var(--primary-color), 1);
+  }
+}
+.badge{
+  padding: 6px 10px;
+  font-size: 14px;
+  border-radius: 4px;
+  &.bg-success{
+    background-color: #4ECBB5 !important;
+    color: rgba(var(--white), 1) !important;
+  }
+  &.bg-warning{
+    background-color: #FFC844 !important;
+    color: rgba(var(--white), 1) !important;
+  }
+  &.bg-info{
+    background-color: #447CED !important;
+    color: rgba(var(--white), 1) !important;
+  }
+  &.bg-danger{
+    background-color: #FF7576 !important;
+    color: rgba(var(--white), 1) !important;
+  }
+}
+.plan-card__pricing{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: start;
+  justify-content: start;
+}
+.plan-features {
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 8px;
+  margin-bottom: 16px;
+  .feature-icon {
+    font-size: 16px;
+    line-height: 1.4;
+    min-width: 20px;
+    &.unavailable {
+      opacity: 0.5;
+    }
+  }
+  .feature-label {
+    font-size: 14px;
+    line-height: 1.4;
+    flex: 1;
+  }
+  .feature-value {
+    font-size: 13px;
+  }
+}
+.subscription-management{
+  padding: 10px 20px;
+  .current-subscription-card{
+    body.dark & {
+      border-color: rgba(var(--white), 5%) !important;
+      background-color: rgba(var(--darkest-color-3), 1);
+      color: rgba(var(--white), 1) !important;
+      .text-muted{
+        color: rgba(var(--white), 0.6) !important;
+      }
+    }
+  }
+  .cancel-subscription-btn{
+    body.dark & {
+      border-color: rgba(var(--white), 10%) !important;
+    }
+  }
+}
+.plans-aligns{
+  body.dark & {
+    color: rgba(var(--white), 1) !important;
+  }
+}
+.card-body {
+  label{
+    &.form-label{
+      body.dark & {
+        color: rgba(var(--white), 1) !important;
+      }
+    }
+    &.text-muted{
+      body.dark & {
+        color: rgba(var(--white), 1) !important;
+      }
+    }
+  }
+}
+.payment-gateway-option {
+  flex: 1 1 30%;
+  padding: 15px;
+  border: 2px solid rgba(108, 117, 125, 0.425);
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: center;
+  &.active{
+    border-color: rgba(var(--primary-color), 1) !important;
+  }
+  > div{
+    font-weight: 600;
+    font-size: 16px;
+  }
+  span{
+    font-size: 12px;
+    color: rgb(108, 117, 125);
+  }
+  body.dark & {
+    border-color: rgba(var(--white), 12%) !important;
+    &.active{
+      border-color: rgba(var(--primary-color), 1) !important;
+    }
+    div{
+      color: rgba(var(--white), 1) !important;
+    }
+  }
+}
+.secure-payment-texts{
+  body.dark & {
+    border-color: rgba(var(--white), 10%) !important;
+  }
+}
+.summary-card{
+  body.dark & {
+    border-color: rgba(var(--white), 10%) !important;
+    background-color: rgba(var(--darkest-color), 1) !important;
+    h6{
+      color: rgba(var(--white), 1) !important;
+    }
+    span{
+      &.fw-semibold{
+        color: rgba(var(--white), 1) !important;
+      }
+      &.text-success{
+        color: #198754 !important;
+      }
+    }
+  }
+}
+.modal-footer{
+  body.dark & {
+    border-color: rgba(var(--white), 10%) !important;
+  }
+}
 /* ... rest of the CSS I provided continues here ... */
 
 /**=====================

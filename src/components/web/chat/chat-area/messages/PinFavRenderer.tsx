@@ -1,6 +1,7 @@
-import { FC, memo } from 'react'
-import { useTranslation } from 'react-i18next'
+import { FC, memo, useEffect, useState } from 'react'
+import { queries } from '../../../../../api'
 import { MessageType } from '../../../../../constants'
+import { messageEncryptionService } from '../../../../../services/message-encryption.service'
 import { PinFavRendererProps } from '../../../../../types'
 import AudioMessage from './AudioMessage'
 import CallMessage from './CallMessage'
@@ -10,11 +11,32 @@ import LinkMessage from './LinkMessage'
 import ReminderMessage from './ReminderMessage'
 import TextMessage from './TextMessage'
 import VideoMessage from './VideoMessage'
+import { useTranslation } from 'react-i18next'
 
 const PinFavRenderer: FC<PinFavRendererProps> = memo(
   (props) => {
     const { message, allChatMessages } = props
     const { t } = useTranslation()
+    const { data: e2eStatus } = queries.useGetE2EStatus()
+    const isE2EEnabled = e2eStatus?.e2e_enabled || false
+    const [decryptedContent, setDecryptedContent] = useState<string>(message?.content || '')
+
+    useEffect(() => {
+      if (!message?.content || !isE2EEnabled) {
+        setDecryptedContent(message?.content || '')
+        return
+      }
+
+      try {
+        // For fallback display, use fallback decryption (own key)
+        const decrypted = messageEncryptionService.decryptMessage(message.content)
+        setDecryptedContent(decrypted)
+      } catch (error) {
+        console.error('Error decrypting fallback message content:', error)
+        setDecryptedContent(message.content || '')
+      }
+    }, [message?.content, isE2EEnabled])
+
     if (!message) {
       return (
         <li className="error-message-container">
@@ -53,7 +75,7 @@ const PinFavRenderer: FC<PinFavRendererProps> = memo(
           return (
             <li className="unknown-message-container">
               <div className="message-unknown">
-                <span>{message.content || 'Unsupported message type'}</span>
+                <span>{decryptedContent || 'Unsupported message type'}</span>
               </div>
             </li>
           )

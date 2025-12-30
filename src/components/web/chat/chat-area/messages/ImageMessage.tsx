@@ -1,9 +1,11 @@
 import { format } from 'date-fns'
-import { FC, memo, MouseEvent, SyntheticEvent, useCallback, useMemo, useState } from 'react'
+import { FC, memo, MouseEvent, SyntheticEvent, useCallback, useEffect, useMemo, useState } from 'react'
+import { queries } from '../../../../../api'
 import { ImageBaseUrl, ImagePath, MessageType } from '../../../../../constants'
 import { SvgIcon } from '../../../../../shared/icons'
 import { Image } from '../../../../../shared/image'
 import { ImageGallery } from '../../../../../shared/swiper'
+import { messageEncryptionService } from '../../../../../services/message-encryption.service'
 import { MessageTypeProps } from '../../../../../types/common'
 import { downloadFile } from '../../../utils/custom-functions'
 import Renderer from '../../widgets/Renderer'
@@ -14,6 +16,35 @@ const ImageMessage: FC<MessageTypeProps> = memo((props) => {
   const { message, allChatMessages, hideIcon, findMessageById } = props
   const [showModal, setShowModal] = useState(false)
   const [showDownload, setShowDownload] = useState(false)
+  const { data: e2eStatus } = queries.useGetE2EStatus()
+  const isE2EEnabled = e2eStatus?.e2e_enabled || false
+  const { data: senderKeyData } = queries.useGetUserPublicKey(
+    message.sender.id,
+    { enabled: isE2EEnabled && !!message.sender.id }
+  )
+  const [decryptedContent, setDecryptedContent] = useState<string>(message.content || '')
+
+  useEffect(() => {
+    const decrypt = async () => {
+      if (!isE2EEnabled || !message.content) {
+        setDecryptedContent(message.content || '')
+        return
+      }
+
+      try {
+        const decrypted = messageEncryptionService.decryptMessage(
+          message.content,
+          senderKeyData?.public_key || null
+        )
+        setDecryptedContent(decrypted)
+      } catch (error) {
+        console.error('Error decrypting image message content:', error)
+        setDecryptedContent(message.content || '')
+      }
+    }
+
+    decrypt()
+  }, [message.content, isE2EEnabled, senderKeyData?.public_key])
 
   const fileName = useMemo(() => message.file_name || 'image', [message.file_name])
 
@@ -83,8 +114,8 @@ const ImageMessage: FC<MessageTypeProps> = memo((props) => {
           />
           {showDownload && <SvgIcon iconId="download-icon" onClick={handleDownload} className="image-download-icon" />}
         </div>
-        {message.content ? (
-          <Renderer value={message.content} message={message} hideIcon={hideIcon} findMessageById={findMessageById} />
+        {decryptedContent ? (
+          <Renderer value={decryptedContent} message={message} hideIcon={hideIcon} findMessageById={findMessageById} />
         ) : (
           !hideIcon && (
             <>

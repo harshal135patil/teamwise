@@ -22,7 +22,7 @@ const UserItem = memo(
     const status = userStatusData?.status
     const { user } = useAppSelector((store) => store.auth)
 
-    const isMe = user.id == chat.id
+    const isMe = user.id == chat.id && chat.type !== ChatType.Channel
     return (
       <li className="chat-item" onClick={onSelect}>
         <div className="custom-avatar-img avatar-container">

@@ -20,6 +20,8 @@ const initialState: ChatSliceType = {
   mutedChats: {},
   currentCallStatus: '',
   callParticipants: { participants: [], channelId: null, chatType: '' },
+  isMultiSelectMode: false,
+  selectedMessageIds: [],
 }
 
 const chatSlice = createSlice({
@@ -227,19 +229,31 @@ const chatSlice = createSlice({
     togglePinChat: (state, action) => {
       const { id, type, pinned } = action.payload
 
+      const targetId = String(id)
+      const targetType = String(type)
+      const normalizedPinned = Boolean(
+        typeof pinned === 'string' ? pinned === 'true' || pinned === '1' : pinned,
+      )
+
       const updatedChats = state.allChats.map((chat) =>
-        chat.id === id && chat.type === type ? { ...chat, pinned } : chat,
+        String(chat.id) === targetId && String(chat.type) === targetType
+          ? { ...chat, pinned: normalizedPinned }
+          : chat,
       )
 
       state.allChats = updatedChats.sort((a, b) => {
-        if (a.pinned === b.pinned) {
+        if (a.pinned == b.pinned) {
           return (b.latest_message_at || '').localeCompare(a.latest_message_at || '')
         }
         return a.pinned ? -1 : 1
       })
 
-      if (state.selectedChat?.id === id && state.selectedChat?.type === type) {
-        state.selectedChat.pinned = pinned
+      if (
+        state.selectedChat &&
+        String(state.selectedChat.id) == targetId &&
+        String(state.selectedChat.type) === targetType
+      ) {
+        state.selectedChat.pinned = normalizedPinned
         storage.setItem(STORAGE_KEYS.SELECTED_CHAT, state.selectedChat)
       }
     },
@@ -424,6 +438,17 @@ const chatSlice = createSlice({
     deleteMessage: (state, action) => {
       const { messageId, newPrevMessage, deletedMessage, hasUnreadMentions, wasUnread } = action.payload
 
+      // Remove deleted message ID from selectedMessageIds if it exists
+      const messageIdString = String(messageId)
+      const index = state.selectedMessageIds.indexOf(messageIdString)
+      if (index !== -1) {
+        state.selectedMessageIds.splice(index, 1)
+        // If no messages are selected after deletion, exit multi-select mode
+        if (state.selectedMessageIds.length === 0) {
+          state.isMultiSelectMode = false
+        }
+      }
+
       state.selectedChatMessages = state.selectedChatMessages
         .map((section) => {
           const filteredMessages = section.messages.filter((msg: Message) => String(msg.id) !== String(messageId))
@@ -522,7 +547,7 @@ const chatSlice = createSlice({
       state.selectedChatMessages = state.selectedChatMessages.map((section) => ({
         ...section,
         messages: section.messages.map((msg: Message) => {
-          if (msg.id === messageId) {
+          if (msg.id == messageId) {
             return {
               ...msg,
               isPinned: pinned,
@@ -534,7 +559,7 @@ const chatSlice = createSlice({
       }))
 
       state.allChats = state.allChats.map((chat) => {
-        if (chat.last_message?.id === messageId) {
+        if (chat.last_message?.id == messageId) {
           return {
             ...chat,
             last_message: {
@@ -692,6 +717,40 @@ const chatSlice = createSlice({
     setCallParticipants: (state, action) => {
       state.callParticipants = action.payload
     },
+    setMultiSelectMode: (state, action: PayloadAction<boolean>) => {
+      state.isMultiSelectMode = action.payload
+      if (!action.payload) {
+        state.selectedMessageIds = []
+      }
+    },
+    toggleMessageSelection: (state, action: PayloadAction<string>) => {
+      const messageId = action.payload
+      const index = state.selectedMessageIds.indexOf(messageId)
+      if (index === -1) {
+        state.selectedMessageIds.push(messageId)
+      } else {
+        state.selectedMessageIds.splice(index, 1)
+      }
+    },
+    selectAllMessages: (state) => {
+      const allMessageIds: string[] = []
+      state.selectedChatMessages.forEach((section: any) => {
+        section.messages.forEach((msg: any) => {
+          if (msg.id) {
+            allMessageIds.push(String(msg.id))
+          }
+        })
+      })
+      state.selectedMessageIds = allMessageIds
+    },
+    clearSelectedMessages: (state) => {
+      state.selectedMessageIds = []
+    },
+    filterSelectedMessages: (state, action: PayloadAction<string[]>) => {
+      // Filter selectedMessageIds to only include IDs that exist in validIds
+      const validIds = action.payload
+      state.selectedMessageIds = state.selectedMessageIds.filter((id) => validIds.includes(id))
+    },
   },
 })
 
@@ -726,6 +785,11 @@ export const {
   updateMemberStatusInChats,
   setCurrentCallStatus,
   setCallParticipants,
+  setMultiSelectMode,
+  toggleMessageSelection,
+  selectAllMessages,
+  clearSelectedMessages,
+  filterSelectedMessages,
 } = chatSlice.actions
 
 export default chatSlice.reducer

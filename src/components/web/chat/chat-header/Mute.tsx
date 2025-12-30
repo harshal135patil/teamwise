@@ -1,17 +1,15 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { mutations } from '../../../../api'
-import {  ChatType } from '../../../../constants'
+import { ChatType } from '../../../../constants'
 import { SvgIcon } from '../../../../shared/icons'
-import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
-import { unmuteChat } from '../../../../store/slices/chatSlice'
+import { useAppSelector } from '../../../../store/hooks'
 import MuteChatModal from '../modals/MuteChat'
 
 const Mute = () => {
   const { t } = useTranslation()
   const { selectedChat } = useAppSelector((store) => store.chat)
   const { user } = useAppSelector((store) => store.auth)
-  const dispatch = useAppDispatch()
   const [muteModal, setMuteModal] = useState(false)
   const isMyChat = selectedChat?.id === user?.id && selectedChat?.type !== ChatType.Channel
   const { mutate: unmuteChatMutate } = mutations.useUnmuteChat()
@@ -28,11 +26,11 @@ const Mute = () => {
         target_id: selectedChat.id,
         target_type: selectedChat.type,
       },
-      {
-        onSuccess: () => {
-          dispatch(unmuteChat({ target_id: selectedChat.id, target_type: selectedChat.type }))
-        },
-      },
+      // {
+      //   onSuccess: () => {
+      //     dispatch(unmuteChat({ target_id: selectedChat.id, target_type: selectedChat.type }))
+      //   },
+      // },
     )
   }
 

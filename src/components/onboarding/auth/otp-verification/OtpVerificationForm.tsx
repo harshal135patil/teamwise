@@ -1,5 +1,5 @@
 import { Form, Formik, FormikHelpers } from 'formik'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { mutations } from '../../../../api'
 import { STORAGE_KEYS } from '../../../../constants'
@@ -12,10 +12,19 @@ import { getStorage } from '../../../../utils'
 import { toaster } from '../../../../utils/custom-functions'
 import { otpSchema } from '../../../../utils/validation-schemas'
 
+const isDemoMode = String(import.meta.env.VITE_APP_DEMO_MODE).toLowerCase() === 'true'
+const demoOtpValue = '123456'
+
 const VerifyOtpForm = () => {
   const coolDownSeconds = 60
   const { public_otp_digits } = useAppSelector((state) => state.publicSetting)
-  const [otpValues, setOtpValues] = useState<string[]>(Array(public_otp_digits).fill(''))
+  const otpDigits = Number(public_otp_digits) || 6
+  const initialOtpString = isDemoMode ? demoOtpValue.slice(0, otpDigits) : ''
+  const initialOtpArray = useMemo<string[]>(
+    () => Array.from({ length: otpDigits }, (_, idx) => initialOtpString[idx] ?? ''),
+    [otpDigits, initialOtpString],
+  )
+  const [otpValues, setOtpValues] = useState<string[]>(initialOtpArray)
   const [resendDisabled, setResendDisabled] = useState(false)
   const [coolDown, setCoolDown] = useState(0)
   const dispatch = useAppDispatch()
@@ -25,6 +34,12 @@ const VerifyOtpForm = () => {
   const { mutate: verifyOtp, isPending } = mutations.useVerifyOtp()
   const { mutate: resendOtp, isPending: resendOtpLoading } = mutations.useResendOtp()
   const { t } = useTranslation()
+
+  useEffect(() => {
+    if (isDemoMode) {
+      setOtpValues(initialOtpArray)
+    }
+  }, [initialOtpArray])
 
   const handleSubmit = async (values: OtpPayload, _formikHelpers: FormikHelpers<OtpPayload>) => {
     if (!checkEmail) {
@@ -116,10 +131,11 @@ const VerifyOtpForm = () => {
 
   return (
     <Formik<OtpPayload>
-      initialValues={{ otp: '' }}
+      initialValues={{ otp: initialOtpString }}
       validationSchema={otpSchema}
       onSubmit={handleSubmit}
       validateOnBlur={false}
+      enableReinitialize
     >
       {({ setFieldValue }) => (
         <Form className="otp-form">
@@ -134,16 +150,24 @@ const VerifyOtpForm = () => {
             />
           </div>
 
-          <p>
-            {t('didnt_receive_the_pin')}{' '}
-            <a
-              role="button"
-              className={`resend link-text ${resendDisabled ? 'disabled' : ''}`}
-              onClick={!resendDisabled ? handleResendOtp : undefined}
-            >
-              {resendDisabled && !resendOtpLoading ? `Resend in ${coolDown}s` : 'Resend PIN'}
-            </a>
-          </p>
+          {isDemoMode && (
+            <p className="text-danger small my-3">
+              App is in demo mode. Use <strong>123456</strong> as OTP.
+            </p>
+          )}
+
+          {!isDemoMode && (
+            <p>
+              {t('didnt_receive_the_pin')}{' '}
+              <a
+                role="button"
+                className={`resend link-text ${resendDisabled ? 'disabled' : ''}`}
+                onClick={!resendDisabled ? handleResendOtp : undefined}
+              >
+                {resendDisabled && !resendOtpLoading ? `Resend in ${coolDown}s` : 'Resend PIN'}
+              </a>
+            </p>
+          )}
 
           <SolidButton loading={isPending} title="verify" type="submit" color="primary" className="mb-0 login-btn" />
         </Form>

@@ -52,14 +52,17 @@ const UserProfile = () => {
             </div>
             <a>{t('Account')}</a>
           </li>
+          <li onClick={backToChat}>
+          <div className="profile-icon">
+              <SvgIcon iconId="back-arrow-icon" className="common-svg-md" />
+            </div>
+            <a> {t('Back to Chat')}</a>
+          </li>
           <li onClick={handleLogoutClick}>
             <div className="profile-icon">
               <SvgIcon iconId="login" className="common-svg-md" />
             </div>
             <a> {t('Logout')}</a>
-          </li>
-          <li onClick={backToChat}>
-            <a> {t('Back to Chat')}</a>
           </li>
         </ul>
       </div>

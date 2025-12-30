@@ -4,6 +4,7 @@ import { toaster } from '../utils/custom-functions'
 import { NotificationService } from './notification.service'
 import { socket } from './socket-setup'
 import { stringify } from '../utils'
+import { e2eEncryptionService } from './e2e-encryption.service'
 
 export interface CallParticipant {
   userId: string
@@ -103,10 +104,49 @@ class WebRTCService {
   private callingTimer?: NodeJS.Timeout
   private mediaPromise?: Promise<MediaStream | null>
   private checkConnectionInterval?: NodeJS.Timeout
+  private e2eEnabled: boolean = true // Enable e2e encryption by default
+  private callEncryptionKeyId: string | null = null
+  private keyExchangeCompleted: Map<string, boolean> = new Map()
 
   constructor() {
     this.setupSocketListeners()
     this.checkConnectionInterval = setInterval(() => this.checkPeerConnections(), 5000)
+  }
+
+  /**
+   * Enable or disable e2e encryption
+   */
+  setE2EEnabled(enabled: boolean): void {
+    this.e2eEnabled = enabled && e2eEncryptionService.isSupported()
+    if (!this.e2eEnabled && enabled) {
+      this.e2eEnabled = false
+    }
+  }
+
+  /**
+   * Check if e2e encryption is enabled and supported
+   */
+  isE2EEnabled(): boolean {
+    return this.e2eEnabled && e2eEncryptionService.isSupported()
+  }
+
+  /**
+   * Get detailed e2e encryption status
+   */
+  getE2EStatus(): {
+    enabled: boolean
+    supported: boolean
+    active: boolean
+    keyId: string | null
+    keyExchangeCompleted: number
+  } {
+    return {
+      enabled: this.e2eEnabled,
+      supported: e2eEncryptionService.isSupported(),
+      active: this.isE2EEnabled() && this.callEncryptionKeyId !== null,
+      keyId: this.callEncryptionKeyId,
+      keyExchangeCompleted: this.keyExchangeCompleted.size,
+    }
   }
 
   // Public API
@@ -227,6 +267,12 @@ class WebRTCService {
       this.localStream.getTracks().forEach(track => track.enabled = true)
       }
 
+      // Generate encryption key for the call (initiator only)
+      // Key will be sent to participants when they accept/join
+      if (this.isE2EEnabled()) {
+        await this.generateAndExchangeKey()
+      }
+
       NotificationService.startOutgoingCallRingtone()
 
       if (this.callingTimer) clearTimeout(this.callingTimer)
@@ -304,6 +350,9 @@ class WebRTCService {
         clearTimeout(this.ringingTimer)
         this.ringingTimer = undefined
       }
+
+      // Note: Receiver waits for initiator's key - don't generate own key
+      // Key will be received via socket when initiator sends it
 
       this.saveActiveCall()
       this.notifyStateChange()
@@ -557,6 +606,13 @@ class WebRTCService {
 
   await this.cleanupMediaDevices()
   localStorage.removeItem('activeCall')
+
+  // Clean up encryption keys
+  if (this.isE2EEnabled()) {
+    e2eEncryptionService.clearKeys()
+    this.callEncryptionKeyId = null
+    this.keyExchangeCompleted.clear()
+  }
 
   this.callState = { ...initialCallState }
   this.notifyStateChange()
@@ -873,16 +929,21 @@ class WebRTCService {
     this.peerConnectionStates.set(userId, pc.connectionState)
     this.negotiationLocks.set(userId, false)
 
-    pc.ontrack = (event) => {
-      const [remoteStream] = event.streams
-      const participant = this.callState.participants.get(userId)
-      if (participant) {
-        participant.stream = remoteStream
-        this.callState.participants.set(userId, participant)
-        this.notifyParticipantUpdate()
-        this.notifyStateChange()
+      // Setup ontrack handler
+      pc.ontrack = (event: RTCTrackEvent) => {
+        const [remoteStream] = event.streams
+        const participant = this.callState.participants.get(userId)
+        if (participant) {
+          participant.stream = remoteStream
+          this.callState.participants.set(userId, participant)
+          this.notifyParticipantUpdate()
+          this.notifyStateChange()
+        }
+
+        // Note: Decryption setup is handled in setupEncryptionForPeerConnection
+        // which is called after peer connection is created and when keys are received
+        // This prevents duplicate setup attempts
       }
-    }
 
     pc.onicecandidate = (event) => {
       if (event.candidate && this.callState.callId) {
@@ -1000,10 +1061,159 @@ class WebRTCService {
       console.warn('No local stream available when creating peer connection')
     }
 
+    // Setup e2e encryption if enabled
+    if (this.isE2EEnabled() && this.callEncryptionKeyId) {
+      this.setupEncryptionForPeerConnection(pc, userId)
+    }
+
     this.peerConnections.set(userId, pc)
     this.syncCurrentStateWithNewParticipant(userId)
 
     return pc
+  }
+
+  /**
+   * Setup encryption for a peer connection
+   */
+  private async setupEncryptionForPeerConnection(pc: RTCPeerConnection, userId: string): Promise<void> {
+    if (!this.isE2EEnabled()) {
+      return
+    }
+
+    // Wait a bit for key exchange to complete if we're waiting for a key
+    if (!this.callEncryptionKeyId) {
+      return
+    }
+
+    try {
+      // Setup encryption for all senders (we have the key)
+      const senderPromises = pc.getSenders().map(async (sender) => {
+        if (sender.track) {
+          try {
+            await e2eEncryptionService.setupEncryptionForSender(sender, this.callEncryptionKeyId || undefined)
+          } catch (error) {
+            console.error(`Error setting up encryption for sender ${userId}:`, error)
+          }
+        }
+      })
+      await Promise.all(senderPromises)
+
+      // Setup decryption for all receivers
+      // Note: Decryption will handle missing keys gracefully
+      const receiverPromises = pc.getReceivers().map(async (receiver) => {
+        if (receiver.track) {
+          try {
+            await e2eEncryptionService.setupDecryptionForReceiver(receiver)
+          } catch (error) {
+            console.error(`Error setting up decryption for receiver ${userId}:`, error)
+          }
+        }
+      })
+      await Promise.all(receiverPromises)
+    } catch (error) {
+      console.error(`Error setting up encryption for peer ${userId}:`, error)
+    }
+  }
+
+  /**
+   * Generate and exchange encryption key for a call
+   */
+  private async generateAndExchangeKey(targetUserId?: string): Promise<void> {
+    if (!this.isE2EEnabled()) {
+      return
+    }
+
+    try {
+      const encryptionKey = await e2eEncryptionService.generateKey()
+      this.callEncryptionKeyId = encryptionKey.keyId
+
+      // Export key for exchange
+      const keyMaterial = await e2eEncryptionService.exportKey(encryptionKey.keyId)
+
+      // Convert ArrayBuffer to base64 for transmission
+      const keyBase64 = this.arrayBufferToBase64(keyMaterial)
+
+      if (this.callState.callId) {
+        if (targetUserId) {
+          // Send key to specific participant
+          socket.emit(SOCKET.Emitters.Exchange_Encryption_Key, {
+            callId: this.callState.callId,
+            targetUserId,
+            keyId: encryptionKey.keyId,
+            keyMaterial: keyBase64,
+          })
+        } else {
+          // Broadcast key to all participants (for group calls)
+          socket.emit(SOCKET.Emitters.Exchange_Encryption_Key, {
+            callId: this.callState.callId,
+            keyId: encryptionKey.keyId,
+            keyMaterial: keyBase64,
+          })
+        }
+      }
+    } catch (error) {
+      console.error('Error generating encryption key:', error)
+    }
+  }
+
+  /**
+   * Handle received encryption key
+   */
+  private async handleReceivedKey(keyId: string, keyMaterialBase64: string, fromUserId: string): Promise<void> {
+    if (!this.isE2EEnabled()) {
+      return
+    }
+
+    try {
+      // Convert base64 back to ArrayBuffer
+      const keyMaterial = this.base64ToArrayBuffer(keyMaterialBase64)
+
+      // Import the key
+      await e2eEncryptionService.importKey(keyMaterial, keyId)
+
+      // Set as current key if we don't have one (for non-initiators)
+      if (!this.callEncryptionKeyId) {
+        this.callEncryptionKeyId = keyId
+        e2eEncryptionService.setCurrentKeyId(keyId)
+      }
+
+      // Mark key exchange as completed for this user
+      this.keyExchangeCompleted.set(fromUserId, true)
+
+      // Setup encryption for all existing peer connections now that we have the key
+      for (const [userId, pc] of this.peerConnections.entries()) {
+        // Only set up if connection is still active
+        if (pc.connectionState !== 'closed' && pc.connectionState !== 'failed') {
+          await this.setupEncryptionForPeerConnection(pc, userId)
+        }
+      }
+    } catch (error) {
+      console.error('Error handling received encryption key:', error)
+    }
+  }
+
+  /**
+   * Convert ArrayBuffer to base64
+   */
+  private arrayBufferToBase64(buffer: ArrayBuffer): string {
+    const bytes = new Uint8Array(buffer)
+    let binary = ''
+    for (let i = 0; i < bytes.byteLength; i++) {
+      binary += String.fromCharCode(bytes[i])
+    }
+    return btoa(binary)
+  }
+
+  /**
+   * Convert base64 to ArrayBuffer
+   */
+  private base64ToArrayBuffer(base64: string): ArrayBuffer {
+    const binary = atob(base64)
+    const bytes = new Uint8Array(binary.length)
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i)
+    }
+    return bytes.buffer
   }
 
   private async processPendingIceCandidates(userId: string): Promise<void> {
@@ -1187,6 +1397,11 @@ class WebRTCService {
 
       if (this.callState.isInCall && userId !== currentUserId && this.callState.callId) {
         await this.createPeerConnection(userId)
+        
+        // If we're the initiator and have a key, send it to the new participant
+        if (this.callState.isInitiator && this.isE2EEnabled() && this.callEncryptionKeyId) {
+          await this.generateAndExchangeKey(userId)
+        }
       }
 
       this.notifyStateChange()
@@ -1209,6 +1424,11 @@ class WebRTCService {
 
       if (!this.peerConnections.has(userId) && this.callState.callId) {
         await this.createPeerConnection(userId)
+        
+        // If we're the initiator and have a key, send it to the new participant
+        if (this.callState.isInitiator && this.isE2EEnabled() && this.callEncryptionKeyId) {
+          await this.generateAndExchangeKey(userId)
+        }
       }
 
       this.notifyStateChange()
@@ -1432,6 +1652,26 @@ class WebRTCService {
           participant.isScreenSharing = false
           this.callState.participants.set(userId, participant)
         }
+      }
+    })
+
+    // E2E Encryption Key Exchange Listeners
+    socket.on(SOCKET.Emitters.Exchange_Encryption_Key, async (data) => {
+      const { callId, keyId, keyMaterial, fromUserId } = data
+
+      if (this.callState.callId === callId) {
+        const senderId = fromUserId || socket.id
+        if (senderId && senderId !== socket.id) {
+          // Only process keys from other participants
+          await this.handleReceivedKey(keyId, keyMaterial, senderId)
+        }
+      }
+    })
+
+    socket.on(SOCKET.Emitters.Encryption_Key_Received, (data) => {
+      const { callId, fromUserId } = data
+      if (this.callState.callId === callId) {
+        this.keyExchangeCompleted.set(fromUserId, true)
       }
     })
   }

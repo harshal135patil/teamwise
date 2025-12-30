@@ -8,6 +8,7 @@ import PrivateRoutes from './PrivateRoutes'
 const AdminLayout = lazy(() => import('../layout/admin'))
 const Error403 = lazy(() => import('../pages/ErrorPage403'))
 const Error404 = lazy(() => import('../pages/ErrorPage404'))
+const PayPalStatus = lazy(() => import('../pages/payment/PayPalStatus'))
 
 const storage = getStorage()
 const userRole =
@@ -43,7 +44,22 @@ const Router = createBrowserRouter([
                   </Suspense>
                 ),
               },
-            
+              {
+                path: ROUTES.PAYMENT.SUCCESS,
+                element: (
+                  <Suspense fallback={<LoadingSpinner />}>
+                    <PayPalStatus type="success" />
+                  </Suspense>
+                ),
+              },
+              {
+                path: ROUTES.PAYMENT.CANCEL,
+                element: (
+                  <Suspense fallback={<LoadingSpinner />}>
+                    <PayPalStatus type="cancel" />
+                  </Suspense>
+                ),
+              },
             ],
           },
         ]

@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { mutations } from '../../../../../api'
+import { mutations, queries } from '../../../../../api'
 import { ChannelRole, ChatType, MessageType } from '../../../../../constants'
+import { messageEncryptionService } from '../../../../../services/message-encryption.service'
 import { useAppSelector } from '../../../../../store/hooks'
 import { MessagePayload } from '../../../../../types'
 import { Message } from '../../../../../types/common'
@@ -26,6 +27,14 @@ export const useMessageActions = (message: Message) => {
   const { mutate: addReaction } = mutations.useAddReaction()
   const { mutate: removeReaction } = mutations.useRemoveReaction()
   const { mutate } = mutations.useStartConversation()
+  const { data: e2eStatus } = queries.useGetE2EStatus()
+  const isE2EEnabled = e2eStatus?.e2e_enabled || false
+  const { data: senderKeyData } = queries.useGetUserPublicKey(
+    message.sender.id,
+    { enabled: isE2EEnabled && !!message.sender.id }
+  )
+  const { data: myKeyData } = queries.useGetMyPublicKey()
+  const hasEncryptionKey = isE2EEnabled && myKeyData?.public_key && myKeyData.public_key.length > 0
 
   const isMyMessage = message.sender_id === user.id
   const isMe = user.id === message?.sender_id
@@ -41,6 +50,7 @@ export const useMessageActions = (message: Message) => {
         MessageType.Call,
         MessageType.Audio,
         MessageType.Reminder,
+        MessageType.Location,
       ].includes(message.message_type)
     )
       return false
@@ -63,6 +73,7 @@ export const useMessageActions = (message: Message) => {
         MessageType.Video,
         MessageType.Sticker,
         MessageType.Call,
+        MessageType.Location,
       ].includes(message.message_type)
     )
       return false
@@ -74,7 +85,15 @@ export const useMessageActions = (message: Message) => {
   }, [message.message_type])
 
   const canReact = useCallback(() => {
-    return ![MessageType.Call, MessageType.Reminder].includes(message.message_type)
+    return ![MessageType.Call, MessageType.Reminder, MessageType.Location].includes(message.message_type)
+  }, [message.message_type])
+
+  const canPin = useCallback(() => {
+    return ![MessageType.Location].includes(message.message_type)
+  }, [message.message_type])
+
+  const canFavorite = useCallback(() => {
+    return ![MessageType.Location].includes(message.message_type)
   }, [message.message_type])
 
   const canSeeReadBy = useCallback(() => selectedChat?.type === ChatType.Channel && isMe, [selectedChat?.type, isMe])
@@ -86,15 +105,31 @@ export const useMessageActions = (message: Message) => {
       canCopy: canCopy(),
       canForward: canForward(),
       canReact: canReact(),
+      canPin: canPin(),
+      canFavorite: canFavorite(),
       canSeeReadBy: canSeeReadBy(),
     }),
-    [canEdit, canDelete, canCopy, canForward, canReact, canSeeReadBy],
+    [canEdit, canDelete, canCopy, canForward, canReact, canPin, canFavorite, canSeeReadBy],
   )
 
   const handleCopy = async () => {
     try {
-      const plainText = extractFormattedText(message.content)
-      const htmlContent = extractAsHTML(message.content)
+      // Decrypt message content before copying if E2E is enabled
+      let contentToCopy = message.content
+      if (isE2EEnabled && message.content) {
+        try {
+          contentToCopy = messageEncryptionService.decryptMessage(
+            message.content,
+            senderKeyData?.public_key || null
+          )
+        } catch (error) {
+          console.error('Error decrypting message for copy:', error)
+          contentToCopy = message.content
+        }
+      }
+
+      const plainText = extractFormattedText(contentToCopy)
+      const htmlContent = extractAsHTML(contentToCopy)
 
       if (navigator.clipboard && window.ClipboardItem) {
         await navigator.clipboard.write([
@@ -147,17 +182,51 @@ export const useMessageActions = (message: Message) => {
     if (!selectedMessage || !user?.id) return
 
     try {
+      // Decrypt message content before forwarding if E2E is enabled
+      let decryptedContent = selectedMessage.content?.trim() || ''
+      if (isE2EEnabled && selectedMessage.content) {
+        try {
+          decryptedContent = messageEncryptionService.decryptMessage(
+            selectedMessage.content,
+            senderKeyData?.public_key || null
+          )
+        } catch (error) {
+          console.error('Error decrypting message for forward:', error)
+          // Continue with encrypted content if decryption fails
+          decryptedContent = selectedMessage.content
+        }
+      }
+
       await Promise.all(
         selectedItems.map(async (item) => {
+          // Parse metadata if it's a string
+          let parsedMetadata = selectedMessage.metadata
+          if (typeof parsedMetadata === 'string') {
+            try {
+              parsedMetadata = JSON.parse(parsedMetadata)
+            } catch (e) {
+              console.error('Failed to parse metadata for forwarding:', e)
+              parsedMetadata = {}
+            }
+          }
+          
+          // Ensure metadata is an object
+          if (!parsedMetadata || typeof parsedMetadata !== 'object') {
+            parsedMetadata = {}
+          }
+
+          // Re-encrypt the decrypted content for the new recipient
+          const contentToSend = hasEncryptionKey ? messageEncryptionService.encryptMessage(decryptedContent) : decryptedContent
+
           const payload: MessagePayload = {
             channel_id: item.type === ChatType.Channel ? Number(item.id) : null,
             recipient_id: item.type === ChatType.DM ? Number(item.id) : null,
-            content: selectedMessage.content?.trim() || '',
+            content: contentToSend,
             message_type: selectedMessage.message_type || 'text',
             file_url: selectedMessage.file_url || null,
             file_type: selectedMessage.file_type || null,
             metadata: {
-              ...selectedMessage.metadata,
+              ...parsedMetadata,
               forwarded: true,
               original_sender: selectedMessage.sender,
               original_message_id: selectedMessage.id,

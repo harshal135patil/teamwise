@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { getSectionLabel } from '../../../components/web/utils/custom-functions'
 import { ChatType, MessageType, SOCKET } from '../../../constants'
 import { NotificationService } from '../../../services/notification.service'
+import { messageEncryptionService } from '../../../services/message-encryption.service'
 import { socket } from '../../../services/socket-setup'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import { removeChannelMember } from '../../../store/slices/channelSlice'
@@ -12,9 +13,12 @@ import {
   deleteMessage,
   editMessage,
   markChatAsRead,
+  muteChat,
   removeChannelFromChats,
   selectChat,
   setSelectedChatMessages,
+  togglePinChat,
+  unmuteChat,
   updateChannelMembers,
   updateChatDndState,
   updateChatOnNewMessage,
@@ -33,11 +37,28 @@ import { isChatMuted } from '../../../utils/mute-utils'
 import {
   DeletedMessagePayload,
   FavoriteMessagePayload,
+  getMessagePreviewText,
   getNotificationIcon,
-  getPlainTextFromContent,
   PinMessagePayload,
   UpdatedMessagePayload,
 } from '../utils/notificationUtils'
+
+type ChatPinUpdatePayload = {
+  id: string | number
+  type: ChatType | string
+  pin?: boolean | string | number
+  pinned?: boolean | string | number
+  isPinned?: boolean | string | number
+  is_pinned?: boolean | string | number
+}
+
+type ChatMuteUpdatePayload = {
+  target_id: string | number
+  target_type: ChatType | string
+  muted_until?: string | null
+  duration?: string | null
+  mutedUntil?: string | null
+}
 
 export const useSocketHandlers = () => {
   const dispatch = useAppDispatch()
@@ -213,23 +234,47 @@ export const useSocketHandlers = () => {
 
       if (shouldNotify) {
         const isWindowVisible = document.visibilityState === 'visible'
+        
+        // Calculate total unread count (including the new message that hasn't been counted yet)
+        const totalUnreadCount =
+          Object.values(currentState.unreadCounts || {}).reduce(
+            (sum: number, count: unknown) => sum + (typeof count === 'number' ? count : 0),
+            0,
+          ) + 1 // Add 1 for the new message
+        
+        // Get sender/channel name
+        const senderName = newMessage.sender?.name || 'Someone'
+        const notificationTitle = newMessage.channel_id
+          ? currentState.allChats.find((c) => c.id.toString() === chatId.toString() && c.type === chatType)?.name || 'Channel'
+          : senderName
+        
+        // Get message preview text (handles all message types including those without content)
+        // Decrypt message content for notifications and browser title
+        const decryptContent = (content: string | null | undefined): string => {
+          if (!content) return ''
+          try {
+            return messageEncryptionService.decryptMessage(content)
+          } catch (error) {
+            console.error('Error decrypting message content for notification:', error)
+            return content
+          }
+        }
+        const messagePreview = getMessagePreviewText(newMessage, decryptContent)
+        
         if (!isWindowVisible) {
           NotificationService.playSound()
-          const senderName = newMessage.sender?.name || 'Someone'
           const notificationIcon = getNotificationIcon(newMessage.sender)
-          const notificationTitle = newMessage.channel_id
-            ? `${currentSelectedChat?.name || 'Channel'}`
-            : `${senderName}`
-          const plainPreview = getPlainTextFromContent(newMessage.content).substring(0, 30)
           const chat = currentState.allChats.find((c) => c.id.toString() === chatId.toString() && c.type === chatType)
           NotificationService.showBrowserNotification(notificationTitle, {
-            body: plainPreview,
+            body: messagePreview.substring(0, 30),
             icon: notificationIcon,
             currentSelectedChat: chat,
           })
+          // Also start tab highlight with notification data
+          NotificationService.startTabHighlight(totalUnreadCount, notificationTitle, messagePreview)
         } else {
           if (document.hidden) {
-            NotificationService.startTabHighlight()
+            NotificationService.startTabHighlight(totalUnreadCount, notificationTitle, messagePreview)
           }
         }
       }
@@ -255,6 +300,31 @@ export const useSocketHandlers = () => {
         return
       }
       dispatch(updateUserStatus({ userId, status, lastSeen }))
+    }
+
+    const handleUnmuteChat = ({ target_id, target_type }: { target_id: string | number; target_type: string }) => {
+      if (!target_id || !target_type) return
+      dispatch(
+        unmuteChat({
+          target_id,
+          target_type,
+        }),
+      )
+    }
+
+    const handleMuteChat = (data: ChatMuteUpdatePayload) => {
+      if (!data.target_id || !data.target_type) return
+      const mutedUntil = data.muted_until ?? data.mutedUntil ?? null
+      const duration = data.duration ?? null
+
+      dispatch(
+        muteChat({
+          target_id: data.target_id,
+          target_type: data.target_type,
+          muted_until: mutedUntil ?? '',
+          duration: duration ?? '',
+        }),
+      )
     }
 
     const handleBulkUserStatusUpdate = (users: Array<{ userId: string; status: string; lastSeen?: string }>) => {
@@ -410,7 +480,23 @@ export const useSocketHandlers = () => {
         }),
       )
     }
+    const handlepinUpinChat = (data: ChatPinUpdatePayload) => {
+      const rawPinned = data.pin ?? data.pinned ?? data.isPinned ?? data.is_pinned
+      const normalizedPinned =
+        typeof rawPinned === 'string'
+          ? rawPinned === 'true' || rawPinned === '1'
+          : rawPinned !== undefined
+            ? Boolean(rawPinned)
+            : false
 
+      dispatch(
+        togglePinChat({
+          id: data.id,
+          type: data.type,
+          pinned: normalizedPinned,
+        }),
+      )
+    }
     const handleMessageReactionUpdated = (data: { message_id: string; reactions: Reaction[] }) => {
       dispatch(updateMessageReactions({ messageId: data.message_id, reactions: data.reactions }))
     }
@@ -442,19 +528,22 @@ export const useSocketHandlers = () => {
       role?: string
     }) => {
       if (role && user?.id && String(user.id) === String(user_id)) {
-        dispatch(updateMemberRoleLocal({ userId: user_id, role: role}))
+        dispatch(updateMemberRoleLocal({ userId: user_id, role: role }))
       }
 
       dispatch(
         updateMemberStatusInChats({
           user_id,
-          status: status ,
-          role: role ,
+          status: status,
+          role: role,
         }),
       )
     }
 
     socket.on(SOCKET.Listeners.Message_Status_Updated, handleUpdateMessageUpdate)
+    socket.on(SOCKET.Listeners.Chat_Pin_Updated, handlepinUpinChat)
+    socket.on(SOCKET.Listeners.Chat_Muted, handleMuteChat)
+    socket.on(SOCKET.Listeners.Chat_Unmuted, handleUnmuteChat)
     socket.on(SOCKET.Listeners.User_Status_Update, handleUserStatusUpdate)
     socket.on(SOCKET.Listeners.Bulk_Status_Update, handleBulkUserStatusUpdate)
     socket.on(SOCKET.Listeners.Message_Favorite, handleMessageFavoriteState)
@@ -473,6 +562,9 @@ export const useSocketHandlers = () => {
 
     return () => {
       socket.off(SOCKET.Listeners.Message_Favorite, handleMessageFavoriteState)
+      socket.off(SOCKET.Listeners.Chat_Pin_Updated, handlepinUpinChat)
+      socket.off(SOCKET.Listeners.Chat_Muted, handleMuteChat)
+      socket.off(SOCKET.Listeners.Chat_Unmuted, handleUnmuteChat)
       socket.off(SOCKET.Listeners.Receive_Message, handleReceiveMessage)
       socket.off(SOCKET.Listeners.User_Status_Update, handleUserStatusUpdate)
       socket.off(SOCKET.Listeners.Bulk_Status_Update, handleBulkUserStatusUpdate)

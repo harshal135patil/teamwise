@@ -10,11 +10,20 @@ export const ROUTES = {
     SETTING: '/admin/setting',
     CUSTOM_FIELDS: '/admin/custom-fields',
     CREATE_CUSTOM_FIELD: '/admin/create/custom-fields',
+    CREATE_PLAN: '/admin/create/plan',
     ERROR_404: '/admin/error/404',
     ERROR_403: '/admin/error/403',
     TEAM_PERMISSION: '/admin/team-permission',
+    PLANS: '/admin/plans',
+    PLAN_SUBSCRIBE: '/admin/plans/:slug/subscribe',
+    SUBSCRIPTION: '/admin/subscription',
+    WALLET: '/admin/wallet',
   },
   CHAT: {
     FAQS: '/faqs',
+  },
+  PAYMENT: {
+    SUCCESS: '/admin/payment/success',
+    CANCEL: '/admin/payment/cancel',
   },
 } as const

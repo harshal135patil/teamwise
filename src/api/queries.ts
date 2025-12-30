@@ -14,7 +14,8 @@ import {
   MutedChatsMap,
   PageListResponse,
   Params,
-  Reminder,
+  PlanListResponse,
+  PlanResponse,
   ReminderApiResponse,
   SearchMessagesPageResponse,
   SearchMessagesResponse,
@@ -24,13 +25,66 @@ import {
   TeamListResponse,
   TeamSettingResponse,
   TeamsResponse,
+  WalletBalanceResponse,
+  WalletResponse,
+  WalletTransactionParams,
+  WalletTransactionsResponse,
 } from '../types'
+import {
+  CurrentSubscriptionResponse,
+  SubscriptionHistoryParams,
+  SubscriptionHistoryResponse,
+} from '../types/components/plan'
 import { ChatParams, Message, MessagesResponse } from '../types/common'
+import { Reminder } from '../types'
 import get from './get'
 import { useApiGet } from './hooks'
 import { DashboardResponse } from '../types/components/dashboard'
 
 const queries = {
+  // Wallet
+  useGetWallet: () => useApiGet<WalletResponse>([KEYS.WALLET], () => get(URL_KEYS.Wallet.GetWallet)),
+  useGetWalletBalance: () =>
+    useApiGet<WalletBalanceResponse>([KEYS.WALLET_BALANCE], () => get(URL_KEYS.Wallet.GetWalletBalance)),
+  useGetWalletTransactions: (params: WalletTransactionParams) =>
+    useApiGet<WalletTransactionsResponse, WalletTransactionParams>(
+      [KEYS.WALLET_TRANSACTIONS, params],
+      () => get(URL_KEYS.Wallet.GetWalletTransactions, params),
+    ),
+  useGetPlans: (params?: Params) =>
+    useApiGet<PlanListResponse, Params>(
+      [KEYS.PLANS, params],
+      () => get(URL_KEYS.Plan.GetPlans, params),
+    ),
+  useGetPlanBySlug: (
+    slug: string,
+    options?: Omit<UseQueryOptions<PlanResponse, CombinedErrorResponse, PlanResponse, unknown[]>, 'queryKey' | 'queryFn'>,
+  ) =>
+    useApiGet<PlanResponse>(
+      [KEYS.PLAN_DETAILS, slug],
+      () => get(URL_KEYS.Plan.GetPlanBySlug.replace(':slug', slug)),
+      { enabled: !!slug, ...options },
+    ),
+
+  // Subscription
+  useGetCurrentSubscription: (
+    options?: Omit<
+      UseQueryOptions<CurrentSubscriptionResponse, CombinedErrorResponse, CurrentSubscriptionResponse, unknown[]>,
+      'queryKey' | 'queryFn'
+    >,
+  ) =>
+    useApiGet<CurrentSubscriptionResponse>(
+      [KEYS.CURRENT_SUBSCRIPTION],
+      () => get(URL_KEYS.Subscription.Current),
+      options,
+    ),
+
+  useGetSubscriptionHistory: (params?: SubscriptionHistoryParams) =>
+    useApiGet<SubscriptionHistoryResponse, SubscriptionHistoryParams>(
+      [KEYS.SUBSCRIPTION_HISTORY, params],
+      () => get(URL_KEYS.Subscription.History, params),
+    ),
+
   useGetFaqs: (params: Params) =>
     useApiGet<FAQListResponse>([KEYS.ALL_FAQS, params], () => get(URL_KEYS.FAQ.GetAllFaqs, params)),
   useGetPages: (params: Params) =>
@@ -306,6 +360,39 @@ const queries = {
           file_type: params?.file_type || null,
         }),
       { ...options },
+    ),
+
+  // E2E Encryption
+  useGetE2EStatus: (
+    options?: Omit<UseQueryOptions<{ success: boolean; e2e_enabled: boolean }, CombinedErrorResponse, { success: boolean; e2e_enabled: boolean }, unknown[]>, 'queryKey' | 'queryFn'>,
+  ) =>
+    useApiGet<{ success: boolean; e2e_enabled: boolean }>([KEYS.E2E_STATUS], () => get(URL_KEYS.E2E.GetStatus), options),
+
+  useGetMyPublicKey: (
+    options?: Omit<UseQueryOptions<{ success: boolean; public_key: string | null; has_encryption: boolean; e2e_enabled: boolean }, CombinedErrorResponse, { success: boolean; public_key: string | null; has_encryption: boolean; e2e_enabled: boolean }, unknown[]>, 'queryKey' | 'queryFn'>,
+  ) =>
+    useApiGet<{ success: boolean; public_key: string | null; has_encryption: boolean; e2e_enabled: boolean }>(
+      [KEYS.E2E_MY_KEY],
+      () => get(URL_KEYS.E2E.GetMyKey),
+      options,
+    ),
+
+  useGetUserPublicKey: (
+    userId: string | number,
+    options?: Omit<
+      UseQueryOptions<
+        { success: boolean; user_id: number; name: string; public_key: string | null; has_encryption: boolean; e2e_enabled: boolean },
+        CombinedErrorResponse,
+        { success: boolean; user_id: number; name: string; public_key: string | null; has_encryption: boolean; e2e_enabled: boolean },
+        unknown[]
+      >,
+      'queryKey' | 'queryFn'
+    >,
+  ) =>
+    useApiGet<{ success: boolean; user_id: number; name: string; public_key: string | null; has_encryption: boolean; e2e_enabled: boolean }>(
+      [KEYS.E2E_USER_KEY, userId],
+      () => get(URL_KEYS.E2E.GetUserKey.replace(':user_id', String(userId))),
+      { enabled: !!userId, ...options },
     ),
 }
 

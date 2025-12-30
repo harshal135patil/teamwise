@@ -23,6 +23,11 @@ export class NotificationService {
   private static originalTitle = document.title
   private static originalFavicon = '' 
   private static notificationFavicon = ''
+  private static currentNotificationData: {
+    unreadCount: number
+    senderName: string
+    messageText: string
+  } | null = null
 
   private static captureOriginalFavicon() {
     const existingFavicon = document.querySelector("link[rel*='icon']") as HTMLLinkElement
@@ -485,11 +490,34 @@ export class NotificationService {
     addListeners()
   }
 
-  static startTabHighlight() {
-    if (this.isTabHighlighted) return
+  static startTabHighlight(
+    unreadCount?: number,
+    senderName?: string,
+    messageText?: string,
+  ) {
+    if (this.isTabHighlighted) {
+      // Update the notification data if already highlighted
+      if (unreadCount !== undefined && senderName && messageText) {
+        this.currentNotificationData = {
+          unreadCount,
+          senderName,
+          messageText,
+        }
+      }
+      return
+    }
 
     this.isTabHighlighted = true
     this.originalTitle = document.title
+
+    // Store notification data if provided
+    if (unreadCount !== undefined && senderName && messageText) {
+      this.currentNotificationData = {
+        unreadCount,
+        senderName,
+        messageText,
+      }
+    }
 
     let showNotificationIcon = true
     this.setFavicon(this.notificationFavicon)
@@ -497,7 +525,15 @@ export class NotificationService {
     this.blinkInterval = setInterval(() => {
       if (showNotificationIcon) {
         this.setFavicon(this.notificationFavicon)
-        document.title = `New Message`
+        // Format: "Aaron stone - Heyyy"
+        if (this.currentNotificationData) {
+          const { senderName, messageText } = this.currentNotificationData
+          const displayText = messageText && messageText.trim() ? messageText : '[Message]'
+          const truncatedMessage = displayText.length > 30 ? displayText.substring(0, 30) + '...' : displayText
+          document.title = `${senderName} - ${truncatedMessage}`
+        } else {
+          document.title = `New Message`
+        }
       } else {
         this.setFavicon(this.originalFavicon)
         document.title = this.originalTitle
@@ -510,6 +546,7 @@ export class NotificationService {
     if (!this.isTabHighlighted) return
 
     this.isTabHighlighted = false
+    this.currentNotificationData = null
 
     if (this.blinkInterval) {
       clearInterval(this.blinkInterval)
@@ -527,6 +564,19 @@ export class NotificationService {
     if (!this.isTabHighlighted) {
       this.setFavicon(newFaviconUrl)
     }
+  }
+
+  static updateOriginalTitle(newTitle: string) {
+    // Always update originalTitle so when highlighting stops, it restores the correct title
+    this.originalTitle = newTitle
+    // Only update document.title if tab is not currently highlighted
+    if (!this.isTabHighlighted) {
+      document.title = newTitle
+    }
+  }
+
+  static getIsTabHighlighted(): boolean {
+    return this.isTabHighlighted
   }
 
   private static setFavicon(url: string) {

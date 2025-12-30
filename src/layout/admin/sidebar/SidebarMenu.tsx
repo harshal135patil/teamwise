@@ -1,7 +1,7 @@
 import { FC, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
-import { Href } from "../../../constants";
+import { Href, ROUTES } from "../../../constants";
 import { SvgIcon } from "../../../shared/icons";
 import { MenuItem, MenuListProps } from "../../../types";
 
@@ -61,7 +61,16 @@ const SubMenu: FC<MenuListProps> = ({ menu, setActiveMenu, activeMenu, level }) 
             }}
           >
             {item.icon && <SvgIcon className="sidebar-icon" iconId={item.icon} />}
-            {level === 0 ? <span>{`${t(item.title)}`}</span> : item.title}
+            {level === 0 ? (
+              <span>
+                {`${t(item.title)}`}
+                {item.url === ROUTES.ADMIN.WALLET && (
+                  <span className="ms-1 text-muted small">(extended)</span>
+                )}
+              </span>
+            ) : (
+              item.title
+            )}
             {item.menu && (
               <div className="according-menu">
                 {activeMenu[level]?.title === item.title ? <i className="fa fa-angle-down" /> : <i className="fa fa-angle-right" />}

@@ -10,6 +10,7 @@ import MessageTypeDistribution from './MessageTypeDistribution'
 import PendingRequest from './PendingRequest'
 import RecentJoinedMember from './RecentJoinedMember'
 import StatWidget from './StatWidget'
+import StorageTracker from './StorageTracker'
 
 const Dashboard = () => {
   const { data, refetch } = queries.useGetDashboard()
@@ -43,6 +44,9 @@ const Dashboard = () => {
           </Col>
           <Col xs={12} xl={6}>
             <RecentJoinedMember />
+          </Col>
+          <Col xs={12}>
+            <StorageTracker data={data} />
           </Col>
           <Col xs={12} md={6} xl={4}>
             <MessageTypeDistribution data={data} />

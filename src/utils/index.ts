@@ -10,6 +10,11 @@ export const stringify = (value: unknown): string => {
   }
 }
 
+export const capitalizeFirstLetter = (text: string) => {
+  if (!text) return ''
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
 export const getParam = (key: string): string | null => {
   const href = window.location.href
   const url = new URL(href)

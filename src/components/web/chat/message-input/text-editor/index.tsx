@@ -23,6 +23,7 @@ import FilePreview from './FilePreview'
 import UploadAttachments from './UploadAttachments'
 import AudioRecorder from './AudioRecorder'
 import EmojiWrapper from './EmojiWrapper'
+import ShareLocation from './ShareLocation'
 
 Quill.register({ 'blots/mention': MentionBlot, 'modules/mention': Mention })
 
@@ -73,6 +74,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
     const [isOverLimit, setIsOverLimit] = useState(false)
     const [selectedFiles, setSelectedFiles] = useState<File[]>([])
     const [showAudioRecorder, setShowAudioRecorder] = useState(false)
+    const [selectedLocation, setSelectedLocation] = useState<{ latitude: number; longitude: number; address: string } | null>(null)
     const submitRef = useRef(onSubmit)
     const placeholderRef = useRef(placeholder)
     const quillRef = useRef<Quill | null>(null)
@@ -151,6 +153,28 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       setShowAudioRecorder(true)
     }
 
+    const handleLocationSelected = useCallback(
+      async (location: { latitude: number; longitude: number; address: string }) => {
+        setSelectedLocation(location)
+        // Automatically send the location message
+        setIsSubmitting(true)
+        try {
+          await submitRef.current({
+            body: '',
+            files: undefined,
+            location,
+          })
+          setSelectedLocation(null)
+          clearDraft()
+        } catch (error) {
+          console.error('Failed to send location:', error)
+        } finally {
+          setIsSubmitting(false)
+        }
+      },
+      [clearDraft],
+    )
+
     // Expose methods to parent component
     useImperativeHandle(ref, () => ({
       clearContent: () => {
@@ -159,6 +183,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
           setText('')
           setIsOverLimit(false)
           setSelectedFiles([])
+          setSelectedLocation(null)
           clearDraft()
         }
       },
@@ -319,9 +344,10 @@ const Editor = forwardRef<EditorRef, EditorProps>(
       })
 
       const hasFiles = selectedFiles.length > 0
+      const hasLocation = selectedLocation !== null
 
-      // Allow submit if either content or files exist
-      if (!hasRealContent && !hasFiles) {
+      // Allow submit if either content, files, or location exist
+      if (!hasRealContent && !hasFiles && !hasLocation) {
         return
       }
 
@@ -340,12 +366,14 @@ const Editor = forwardRef<EditorRef, EditorProps>(
         await submitRef.current({
           body,
           files: hasFiles ? selectedFiles : undefined,
+          location: hasLocation ? selectedLocation : undefined,
         })
 
         quillRef.current.setContents([])
         setText('')
         setIsOverLimit(false)
         setSelectedFiles([])
+        setSelectedLocation(null)
         clearDraft()
       } catch (error) {
         console.error('Failed to submit message:', error)
@@ -492,6 +520,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
 
                   const deltaContent = quillRef.current.getContents()
                   const hasFiles = selectedFiles.length > 0
+                  const hasLocation = selectedLocation !== null
 
                   const hasRealContent = deltaContent.ops?.some((op: DeltaOperation) => {
                     if (typeof op.insert === 'string') {
@@ -503,7 +532,7 @@ const Editor = forwardRef<EditorRef, EditorProps>(
                     return false
                   })
 
-                  if (hasRealContent || hasFiles) {
+                  if (hasRealContent || hasFiles || hasLocation) {
                     submitMessage()
                   }
                   return false
@@ -596,10 +625,10 @@ const Editor = forwardRef<EditorRef, EditorProps>(
           clearTimeout(draftSaveTimeoutRef.current)
         }
       }
-    }, [maxLength, enableDraft, debouncedSaveDraft, getMentionUsers, user?.id, selectedFiles, showAudioRecorder])
+    }, [maxLength, enableDraft, debouncedSaveDraft, getMentionUsers, user?.id, selectedFiles, showAudioRecorder, selectedLocation])
 
     const isEmpty = useMemo(() => {
-      if (!quillRef.current) return true
+      if (!quillRef.current) return !selectedLocation && selectedFiles.length === 0
 
       const deltaContent = quillRef.current.getContents()
 
@@ -613,8 +642,8 @@ const Editor = forwardRef<EditorRef, EditorProps>(
         return false
       })
 
-      return !hasContent
-    }, [text])
+      return !hasContent && selectedFiles.length === 0 && !selectedLocation
+    }, [text, selectedFiles, selectedLocation])
 
     useHotkeys(
       'ctrl+e,',
@@ -640,6 +669,9 @@ const Editor = forwardRef<EditorRef, EditorProps>(
               <div className="editor-toolbar-box">
                 {variant !== 'update' && (
                   <UploadAttachments onFilesSelected={handleFilesSelected} disabled={disabled} />
+                )}
+                {variant !== 'update' && (
+                  <ShareLocation onLocationSelected={handleLocationSelected} disabled={disabled || isSubmitting} />
                 )}
                 <Hint label="Toggle Formatting">
                   <Button disabled={disabled} size="iconSm" onClick={toggleEditor}>

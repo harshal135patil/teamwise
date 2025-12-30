@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { mutations, queries } from '../../../../../api'
 import { CHAT_CONSTANTS, ChatType, MessageType, SOCKET } from '../../../../../constants'
 import { socket } from '../../../../../services/socket-setup'
+import { messageEncryptionService } from '../../../../../services/message-encryption.service'
 import { useAppSelector } from '../../../../../store/hooks'
 import { EditorRef, MessageInputProps, MessageMetadata, MessagePayload, User } from '../../../../../types'
 import { extractMentionIds, extractTextWithMentions } from '../../../../../utils'
@@ -9,6 +10,7 @@ import { getRepliedMessagePreview, safeJsonParse } from '../../../utils/custom-f
 import Editor from '../text-editor'
 import RepliedMessagePreview from './RepliedMessagePreview'
 import TypingIndicator from './TypingIndicator'
+import StorageLimitModal from '../../modals/StorageLimitModal'
 
 const NewMessageInput = ({
   replyingTo,
@@ -23,6 +25,12 @@ const NewMessageInput = ({
   const editorRef = useRef<EditorRef>(null)
   const [isTyping, setIsTyping] = useState(false)
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const [showStorageLimitModal, setShowStorageLimitModal] = useState(false)
+  const [storageLimitInfo, setStorageLimitInfo] = useState<{
+    currentUsageMB?: number
+    maxStorageMB?: number
+    message?: string
+  }>({})
   const plainText = replyingTo?.content ? extractTextWithMentions(replyingTo.content) : ''
 
   const messagePreview = getRepliedMessagePreview(replyingTo || null, plainText)
@@ -31,6 +39,11 @@ const NewMessageInput = ({
     { id: selectedChat?.id },
     { enabled: selectedChat?.type === ChatType.Channel && !!selectedChat?.id },
   )
+
+  const { data: e2eStatus } = queries.useGetE2EStatus()
+  const { data: myKeyData } = queries.useGetMyPublicKey()
+  const isE2EEnabled = e2eStatus?.e2e_enabled || false
+  const hasEncryptionKey = isE2EEnabled && myKeyData?.public_key && myKeyData.public_key.length > 0
 
   const draftKey = useMemo(() => {
     if (selectedChat?.id) {
@@ -54,11 +67,20 @@ const NewMessageInput = ({
     }
   }, [dragDropFiles, onDragDropFilesCleared])
 
-  const handleSend = async ({ body, files }: { body: string; files?: File[] }) => {
+  const handleSend = async ({
+    body,
+    files,
+    location,
+  }: {
+    body: string
+    files?: File[]
+    location?: { latitude: number; longitude: number; address: string }
+  }) => {
     const hasTextContent = body && body.trim() && body !== '""' && body !== '{}'
     const hasFiles = files && files.length > 0
+    const hasLocation = location !== null && location !== undefined
 
-    if (!hasTextContent && !hasFiles) return
+    if (!hasTextContent && !hasFiles && !hasLocation) return
 
     if (typingTimeoutRef.current) {
       clearTimeout(typingTimeoutRef.current)
@@ -97,13 +119,22 @@ const NewMessageInput = ({
         const members = channelData?.channel?.members || []
         mentionIds = extractMentionIds(deltaContent, members)
 
-        if (urls && urls.length > 0 && !hasFiles) {
+        if (urls && urls.length > 0 && !hasFiles && !hasLocation) {
           messageType = MessageType.Link
           metadata = { urls }
         }
       }
 
-      if (hasFiles) {
+      if (hasLocation) {
+        messageType = MessageType.Location
+        metadata = {
+          latitude: location.latitude,
+          longitude: location.longitude,
+          address: location.address,
+        }
+      }
+
+      if (hasFiles && !hasLocation) {
         messageType = MessageType.File
         if (files.length === 1) {
           const file = files[0]
@@ -126,10 +157,19 @@ const NewMessageInput = ({
         formData.append('recipient_id', selectedChat?.type !== ChatType.Channel ? selectedChat?.id : '')
 
         if (hasTextContent) {
-          formData.append('content', body)
+          // Encrypt content if E2E is enabled and encryption key is available
+          const contentToSend = hasEncryptionKey ? messageEncryptionService.encryptMessage(body) : body
+          formData.append('content', contentToSend)
+          if (hasEncryptionKey && messageEncryptionService.isEncrypted(contentToSend)) {
+            formData.append('is_encrypted', 'true')
+          }
         }
 
         formData.append('message_type', messageType)
+
+        if (hasLocation && location) {
+          formData.append('metadata', JSON.stringify(metadata))
+        }
 
         if (replyingTo?.id) {
           formData.append('parent_id', replyingTo.id.toString())
@@ -153,15 +193,31 @@ const NewMessageInput = ({
               }, 100)
             }
           },
-          onError: (error) => {
+          onError: (error: any) => {
             console.error('File upload failed:', error)
+            
+            // Check if it's a storage limit error
+            if (error?.response?.data?.error === 'STORAGE_LIMIT_EXCEEDED' || 
+                error?.response?.data?.message?.toLowerCase().includes('storage limit')) {
+              const errorData = error?.response?.data
+              setStorageLimitInfo({
+                currentUsageMB: errorData?.current_usage_mb,
+                maxStorageMB: errorData?.max_storage_mb,
+                message: errorData?.message || 'Storage limit exceeded. Please upgrade your plan or delete some files.',
+              })
+              setShowStorageLimitModal(true)
+            }
           },
         })
       } else {
+        // Encrypt content if E2E is enabled and encryption key is available
+        const contentToSend = hasTextContent && hasEncryptionKey ? messageEncryptionService.encryptMessage(body) : body
+        const isEncrypted = hasEncryptionKey && messageEncryptionService.isEncrypted(contentToSend)
+        
         const payload: MessagePayload = {
           channel_id: selectedChat?.type === ChatType.Channel ? selectedChat?.id : null,
           recipient_id: selectedChat?.type !== ChatType.Channel ? selectedChat?.id : null,
-          content: body,
+          content: contentToSend,
           message_type: messageType,
           file_url: null,
           file_type: null,
@@ -171,6 +227,7 @@ const NewMessageInput = ({
           sender_id: user?.id || '',
           statuses: [],
           mentions: mentionIds,
+          is_encrypted: isEncrypted || undefined,
         }
 
         mutate(payload, {
@@ -275,6 +332,13 @@ const NewMessageInput = ({
 
   return (
     <>
+      <StorageLimitModal
+        isOpen={showStorageLimitModal}
+        onClose={() => setShowStorageLimitModal(false)}
+        currentUsageMB={storageLimitInfo.currentUsageMB}
+        maxStorageMB={storageLimitInfo.maxStorageMB}
+        message={storageLimitInfo.message}
+      />
       <div className="custom-typing-indicator">
         <TypingIndicator />
       </div>

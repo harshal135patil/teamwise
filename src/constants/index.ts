@@ -1,4 +1,5 @@
 import { FALLBACKS } from './fallback'
+import { FEATURES } from './features'
 import { HTTP_STATUS } from './httpStatus'
 import { KEYS } from './keys'
 import { ROUTES } from './routes'
@@ -7,7 +8,7 @@ import { STORAGE_KEYS } from './storageKeys'
 import { URL_KEYS } from './url'
 import { CHAT_CONSTANTS } from './web'
 
-export const Href: string = '#Javascript'
+export const Href: string = '#'
 export const ImagePath: string = '/assets/images'
 export const ImageBaseUrl = import.meta.env.VITE_STORAGE_URL
 
@@ -83,4 +84,4 @@ export enum ColumnType {
   Custom = 'custom',
 }
 
-export { CHAT_CONSTANTS, FALLBACKS, HTTP_STATUS, KEYS, ROUTES, SOCKET, STORAGE_KEYS, URL_KEYS }
+export { CHAT_CONSTANTS, FEATURES, FALLBACKS, HTTP_STATUS, KEYS, ROUTES, SOCKET, STORAGE_KEYS, URL_KEYS }

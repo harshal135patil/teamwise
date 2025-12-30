@@ -17,6 +17,7 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
   const [callDuration, setCallDuration] = useState<string>('00:00')
   const [isMaximized, setIsMaximized] = useState<boolean>(false)
   const [isManuallyMaximized, setIsManuallyMaximized] = useState<boolean>(false);
+  const [e2eStatus, setE2EStatus] = useState(webrtcService.getE2EStatus())
   const { user } = useAppSelector((store) => store.auth)
 
   const localVideoRef = useRef<HTMLVideoElement>(null)
@@ -77,7 +78,10 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
   }, [participants, user?.id, isMinimized, callState.isScreenSharing])
 
   useEffect(() => {
-    const unsubscribeState = webrtcService.onStateChange(setCallState)
+    const unsubscribeState = webrtcService.onStateChange((state) => {
+      setCallState(state)
+      setE2EStatus(webrtcService.getE2EStatus())
+    })
     const unsubscribeParticipants = webrtcService.onParticipantUpdate(setParticipants)
 
     return () => {
@@ -269,6 +273,7 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
   }
 
   const remoteParticipants = Array.from(participants.values()).filter((p) => p.userId !== user?.id)
+  const isEncrypted = e2eStatus.enabled && e2eStatus.supported && e2eStatus.active
 
   if (!isOpen || !callState.callId) return null
 
@@ -330,6 +335,38 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
           <div className="call-header">
             <div className="name-aligns">
               <span className="call-duration">{getCallStatusText()}</span>
+              {isEncrypted && (
+                <span
+                  title="End-to-end encrypted"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    marginLeft: 10,
+                    padding: '3px 10px',
+                    borderRadius: 12,
+                    background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                    color: '#ffffff',
+                    fontSize: 11,
+                    fontWeight: 600,
+                    lineHeight: 1.2,
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.15)',
+                  }}
+                >
+                  <span
+                    style={{
+                      width: 12,
+                      height: 12,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <SvgIcon iconId="lock" />
+                  </span>
+                  <span style={{ whiteSpace: 'nowrap', letterSpacing: 0.3 }}>Encrypted</span>
+                </span>
+              )}
             </div>
             <div className="call-actions">
               {callState.callType === 'video' && (

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { mutations } from '../../../../api'
 import { SvgIcon } from '../../../../shared/icons'
 import { ConfirmModal } from '../../../../shared/modal'
 import { useAppDispatch } from '../../../../store/hooks'
@@ -10,6 +11,7 @@ const SignOut = () => {
   const [showLogoutModal, setShowLogoutModal] = useState(false)
   const dispatch = useAppDispatch()
   const { t } = useTranslation()
+  const { mutate: logoutUser, isPending: isLoggingOut } = mutations.useLogout()
 
   const handleLogoutClick = () => {
     setShowLogoutModal(true)
@@ -17,8 +19,17 @@ const SignOut = () => {
   }
 
   const handleLogoutConfirm = () => {
-    setShowLogoutModal(false)
-    dispatch(logout())
+    logoutUser(undefined, {
+      onSuccess: () => {
+        setShowLogoutModal(false)
+        dispatch(logout())
+      },
+      onError: () => {
+        // Even if API call fails, logout locally
+        setShowLogoutModal(false)
+        dispatch(logout())
+      },
+    })
   }
 
   return (
@@ -29,6 +40,7 @@ const SignOut = () => {
       </li>
 
       <ConfirmModal
+        isLoading={isLoggingOut}
         isOpen={showLogoutModal}
         onClose={() => setShowLogoutModal(false)}
         onConfirm={handleLogoutConfirm}

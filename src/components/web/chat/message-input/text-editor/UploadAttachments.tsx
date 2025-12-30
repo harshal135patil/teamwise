@@ -3,15 +3,28 @@ import { SvgIcon } from '../../../../../shared/icons'
 import { useAppDispatch } from '../../../../../store/hooks'
 import { showPermissionModal } from '../../../../../store/slices/teamSettingSlice'
 import { UploadAttachmentsProps } from '../../../../../types'
-import { useTeamPermissions } from '../../../../../utils/hooks'
+import { useTeamPermissions, usePlanFeatures } from '../../../../../utils/hooks'
 
 const UploadAttachments: FC<UploadAttachmentsProps> = ({ onFilesSelected, disabled = false }) => {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { hasPermission, checkPermission, checkFileSizeLimit, getAcceptAttribute, validateFileType } =
     useTeamPermissions()
+  const { allowsFileSharing } = usePlanFeatures()
   const dispatch = useAppDispatch()
 
   const handleFileSelect = (event: ChangeEvent<HTMLInputElement>) => {
+    // Check if file sharing is enabled in plan
+    if (!allowsFileSharing()) {
+      dispatch(
+        showPermissionModal({
+          title: 'Feature Not Available',
+          content: 'File sharing is not available in your current plan. Please upgrade to enable this feature.',
+          variant: 'warning',
+        }),
+      )
+      return
+    }
+
     if (!hasPermission('upload_file_with_limit')) return
 
     const files = Array.from(event.target.files || [])
@@ -73,6 +86,18 @@ const UploadAttachments: FC<UploadAttachmentsProps> = ({ onFilesSelected, disabl
 
   const handlePlusIconClick = (e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation()
+
+    // Check if file sharing is enabled in plan
+    if (!allowsFileSharing()) {
+      dispatch(
+        showPermissionModal({
+          title: 'Feature Not Available',
+          content: 'File sharing is not available in your current plan. Please upgrade to enable this feature.',
+          variant: 'warning',
+        }),
+      )
+      return
+    }
 
     const canUpload = checkPermission('upload_file_with_limit', {
       title: 'Permission Required',

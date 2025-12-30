@@ -4,19 +4,9 @@ import { mutations, queries } from '../../../../api'
 import { SolidButton } from '../../../../shared/button'
 import { SvgIcon } from '../../../../shared/icons'
 import { ConfirmModal } from '../../../../shared/modal'
-import { Reminder as ApiReminder } from '../../../../types/api'
+import { Reminder } from '../../../../types'
 import CreateReminder from './create-reminder'
 import { useTranslation } from 'react-i18next'
-
-interface Reminder extends ApiReminder {
-  channel?: {
-    name?: string
-  }
-  recipient?: {
-    name?: string
-    username?: string
-  }
-}
 
 const Reminders = () => {
   const [reminderState, setReminderState] = useState('reminder')

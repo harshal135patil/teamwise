@@ -1,4 +1,6 @@
 import { FC, memo, useEffect, useState } from 'react'
+import { queries } from '../../../../../api'
+import { messageEncryptionService } from '../../../../../services/message-encryption.service'
 import { SystemMessageProps } from '../../../../../types'
 
 const systemMessageGroupStates = new Map<string, boolean>()
@@ -6,6 +8,35 @@ const systemMessageGroupStates = new Map<string, boolean>()
 const SystemMessage: FC<SystemMessageProps> = memo(
   ({ message, consecutiveSystemMessages, isGrouped = false, currentMessageIndex = 0 }) => {
     const [showAll, setShowAll] = useState(false)
+    const { data: e2eStatus } = queries.useGetE2EStatus()
+    const isE2EEnabled = e2eStatus?.e2e_enabled || false
+    const { data: senderKeyData } = queries.useGetUserPublicKey(
+      message.sender?.id || message.sender_id,
+      { enabled: isE2EEnabled && !!(message.sender?.id || message.sender_id) }
+    )
+    const [decryptedContent, setDecryptedContent] = useState<string>(message.content || '')
+
+    useEffect(() => {
+      const decrypt = async () => {
+        if (!isE2EEnabled || !message.content) {
+          setDecryptedContent(message.content || '')
+          return
+        }
+
+        try {
+          const decrypted = messageEncryptionService.decryptMessage(
+            message.content,
+            senderKeyData?.public_key || null
+          )
+          setDecryptedContent(decrypted)
+        } catch (error) {
+          console.error('Error decrypting system message content:', error)
+          setDecryptedContent(message.content || '')
+        }
+      }
+
+      decrypt()
+    }, [message.content, isE2EEnabled, senderKeyData?.public_key])
 
     // Generate a group ID based on the first message in the consecutive group
     const groupId =
@@ -53,7 +84,7 @@ const SystemMessage: FC<SystemMessageProps> = memo(
 
       return (
         <div className="system-message-group text-center">
-          {shouldShowMessage && <div className="system-message">{message.content}</div>}
+          {shouldShowMessage && <div className="system-message">{decryptedContent}</div>}
 
           {isLastMessage && (
             <button className="system-message-toggle-btn" onClick={handleToggle}>
@@ -64,7 +95,7 @@ const SystemMessage: FC<SystemMessageProps> = memo(
       )
     }
 
-    return <div className="system-message text-center">{message.content}</div>
+    return <div className="system-message text-center">{decryptedContent}</div>
   },
 )
 

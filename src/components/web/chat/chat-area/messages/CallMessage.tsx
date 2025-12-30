@@ -5,27 +5,10 @@ import { CallState, webrtcService } from '../../../../../services/webrtc.service
 import { SvgIcon } from '../../../../../shared/icons'
 import { useAppSelector } from '../../../../../store/hooks'
 import { MessageTypeProps } from '../../../../../types/common'
+import { CallMetadata, UpdatedMessage } from '../../../../../types'
 import { format } from 'date-fns'
 import MessageReactions from '../message-reactions'
 import { safeJsonParse } from '../../../utils/custom-functions'
-
-interface CallMetadata {
-  call_kind?: 'audio' | 'video'
-  call_id?: string
-  call_accepted_time?: string
-  duration_sec?: number
-  recipient_view?: 'missed' | string
-  participant_count?: number
-  accepted_users?: (string | number)[]
-  call_status?: 'ongoing' | 'ended' | 'calling' | 'ringing' | 'connected' | 'missed' | 'no_answer'
-  [key: string]: unknown
-}
-
-interface UpdatedMessage {
-  id: string | number
-  metadata?: string | CallMetadata
-  [key: string]: unknown
-}
 
 const CallMessage: FC<MessageTypeProps> = (props) => {
   const { message, findMessageById } = props

@@ -4,7 +4,7 @@ import { BaseMessageProps, ID, Message, MessagePin, ReplyMessage, Section } from
 import { EditProfileFormValues, UpdatePasswordFormValues } from './profile'
 import { ChatType, UserTeamStatus } from '../../constants'
 import { OptionType } from '../shared'
-import { AddMembersToChannelPayload, AddMembersToChannelResponse, CombinedErrorResponse, User } from '../api'
+import { AddMembersToChannelPayload, AddMembersToChannelResponse, CombinedErrorResponse, ApiReminder, User } from '../api'
 import { UseMutateFunction } from '@tanstack/react-query'
 
 export interface LastMessage {
@@ -40,7 +40,7 @@ export interface ChatItem {
 }
 
 export interface EditorProps {
-  onSubmit: ({ body, files }: { body: string; files?: File[] }) => void
+  onSubmit: ({ body, files, location }: { body: string; files?: File[]; location?: { latitude: number; longitude: number; address: string } }) => void
   onCancel: () => void
   onChange?: () => void
   placeholder?: string
@@ -225,6 +225,11 @@ export interface FilePreviewProps {
 
 export interface UploadAttachmentsProps {
   onFilesSelected: (files: File[]) => void
+  disabled?: boolean
+}
+
+export interface ShareLocationProps {
+  onLocationSelected: (location: { latitude: number; longitude: number; address: string }) => void
   disabled?: boolean
 }
 
@@ -569,4 +574,55 @@ export interface FavoriteMessageSection {
 export interface PinMessageSection {
   label: string
   messages: Message[]
+}
+
+export interface MessageSelectionActionsProps {
+  selectedCount: number
+  onClear: () => void
+  onDelete: () => void
+  onForward: () => void
+  onStar: () => void
+  selectedMessages: Message[]
+  canDelete?: boolean
+}
+
+export interface StorageLimitModalProps {
+  isOpen: boolean
+  onClose: () => void
+  currentUsageMB?: number
+  maxStorageMB?: number
+  message?: string
+}
+
+export interface BulkActionsToolbarProps {
+  selectedMessageIds: string[]
+  onMessagesUpdated?: () => void
+}
+
+export interface CallMetadata {
+  call_kind?: 'audio' | 'video'
+  call_id?: string
+  call_accepted_time?: string
+  duration_sec?: number
+  recipient_view?: 'missed' | string
+  participant_count?: number
+  accepted_users?: (string | number)[]
+  call_status?: 'ongoing' | 'ended' | 'calling' | 'ringing' | 'connected' | 'missed' | 'no_answer'
+  [key: string]: unknown
+}
+
+export interface UpdatedMessage {
+  id: string | number
+  metadata?: string | CallMetadata
+  [key: string]: unknown
+}
+
+export interface Reminder extends ApiReminder {
+  channel?: {
+    name?: string
+  }
+  recipient?: {
+    name?: string
+    username?: string
+  }
 }

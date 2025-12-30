@@ -160,7 +160,7 @@ const SimpleModal: FC<SimpleModalProps> = ({
 
       {actions.length > 0 && !loading && (
         <ModalFooter className={`${footerClassName} ${justifyClassMap[footerJustify]}`}>
-          <div className="common-flex w-100 gap-2">
+          <div className={`${footerJustify === 'end' ? 'flex-end' : 'common-flex'} w-100 gap-2`}>
             {actions.map((action, index) => {
               const isActionLoading = actionLoadingStates[index] || action.loading
 

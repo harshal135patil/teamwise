@@ -1,15 +1,47 @@
 import { format } from 'date-fns'
-import { FC, MouseEvent } from 'react'
-import { useTranslation } from 'react-i18next'
+import { FC, MouseEvent, useEffect, useState } from 'react'
+import { queries } from '../../../../../api'
 import { SvgIcon } from '../../../../../shared/icons'
+import { messageEncryptionService } from '../../../../../services/message-encryption.service'
 import { MessageTypeProps } from '../../../../../types/common'
 import { downloadFile, formatFileSize, getFileIcon, getMetadata } from '../../../utils/custom-functions'
 import MessageReactions from '../message-reactions'
+import { useTranslation } from 'react-i18next'
 
 const FileMessage: FC<MessageTypeProps> = (props) => {
   const { message, hideIcon, findMessageById } = props
   const { t } = useTranslation()
-  let fileName:any = message?.file_name || message?.content || 'Download file'
+  const { data: e2eStatus } = queries.useGetE2EStatus()
+  const isE2EEnabled = e2eStatus?.e2e_enabled || false
+  const { data: senderKeyData } = queries.useGetUserPublicKey(
+    message.sender.id,
+    { enabled: isE2EEnabled && !!message.sender.id }
+  )
+  const [decryptedContent, setDecryptedContent] = useState<string>(message.content || '')
+
+  useEffect(() => {
+    const decrypt = async () => {
+      if (!isE2EEnabled || !message.content) {
+        setDecryptedContent(message.content || '')
+        return
+      }
+
+      try {
+        const decrypted = messageEncryptionService.decryptMessage(
+          message.content,
+          senderKeyData?.public_key || null
+        )
+        setDecryptedContent(decrypted)
+      } catch (error) {
+        console.error('Error decrypting file message content:', error)
+        setDecryptedContent(message.content || '')
+      }
+    }
+
+    decrypt()
+  }, [message.content, isE2EEnabled, senderKeyData?.public_key])
+
+  let fileName:any = message?.file_name || decryptedContent || 'Download file'
 
   if (message.metadata) {
     try {

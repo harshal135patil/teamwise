@@ -234,6 +234,7 @@ export interface SvgProps {
     marginRight?: number
   }
   onClick?: (e?: any) => void
+  title?:string
 }
 
 // ************ Tabs ***********

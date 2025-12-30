@@ -275,12 +275,16 @@ export const formatFileSize = (bytes: number = 0): string => {
 }
 
 
-export const getLastMessagePreview = (message: Partial<Message> | null | undefined): ReactNode | string => {
+export const getLastMessagePreview = (
+  message: Partial<Message> | null | undefined,
+  decryptContent?: (content: string) => string
+): ReactNode | string => {
   if (!message) return ''
   try {
     switch (message.message_type as MessageType | undefined) {
       case MessageType.System:
-        return `${message.content || ''}`
+        const systemContent = message.content || ''
+        return decryptContent ? decryptContent(systemContent) : systemContent
 
       case MessageType.Image:
         return (
@@ -315,7 +319,9 @@ export const getLastMessagePreview = (message: Partial<Message> | null | undefin
         )
       case MessageType.Document:
         const fileIcon = getFileIcon(message.file_type || undefined, message.file_name || undefined)
-        const fileName = message.file_name || message.content || 'File'
+        const docContent = message.content || ''
+        const decryptedDocContent = decryptContent ? decryptContent(docContent) : docContent
+        const fileName = message.file_name || decryptedDocContent || 'File'
         return `${fileIcon} ${fileName}`
 
       case MessageType.Poll:
@@ -335,12 +341,29 @@ export const getLastMessagePreview = (message: Partial<Message> | null | undefin
         )
 
       case MessageType.Location:
-        return (
-          <>
-            <SvgIcon iconId="location" className="chat-icon" />
-            <span className="chat-message">Location</span>
-          </>
-        )
+        try {
+          const metadata = message.metadata
+            ? typeof message.metadata === 'string'
+              ? JSON.parse(message.metadata)
+              : message.metadata
+            : null
+          const locationContent = message.content || ''
+          const decryptedLocationContent = decryptContent ? decryptContent(locationContent) : locationContent
+          const address = metadata?.address || decryptedLocationContent || 'Location'
+          return (
+            <>
+              <SvgIcon iconId="location" className="chat-icon" />
+              <span className="chat-message">{address}</span>
+            </>
+          )
+        } catch (e) {
+          return (
+            <>
+              <SvgIcon iconId="location" className="chat-icon" />
+              <span className="chat-message">Location</span>
+            </>
+          )
+        }
 
 
       case MessageType.Link:
@@ -378,10 +401,12 @@ export const getLastMessagePreview = (message: Partial<Message> | null | undefin
       case MessageType.Text:
       default:
         if (message.content) {
+          // Decrypt content if decryptContent function is provided
+          const rawContent = decryptContent ? decryptContent(message.content) : message.content
           let textContent = ''
 
           try {
-            const deltaContent = safeJsonParse(message.content) as DeltaContent
+            const deltaContent = safeJsonParse(rawContent) as DeltaContent
             if (deltaContent.ops && Array.isArray(deltaContent.ops)) {
               textContent = deltaContent.ops
                 .map((op: DeltaOp) => {
@@ -395,10 +420,10 @@ export const getLastMessagePreview = (message: Partial<Message> | null | undefin
                 })
                 .join('')
             } else {
-              textContent = parseRichTextContent(message.content)
+              textContent = parseRichTextContent(rawContent)
             }
           } catch {
-            textContent = parseRichTextContent(message.content)
+            textContent = parseRichTextContent(rawContent)
           }
 
           const trimmedContent = textContent.trim()
@@ -420,6 +445,84 @@ export const getLastMessagePreview = (message: Partial<Message> | null | undefin
     }
   } catch (error) {
     console.warn('Error in getMessagePreview:', error, message)
+    return 'Message'
+  }
+}
+
+
+export const getMessagePreviewText = (
+  message: Partial<Message> | null | undefined,
+  decryptContent?: (content: string) => string
+): string => {
+  if (!message) return ''
+  try {
+    const getDecryptedContent = (content: string | null | undefined): string => {
+      if (!content) return ''
+      return decryptContent ? decryptContent(content) : content
+    }
+
+    switch (message.message_type as MessageType | undefined) {
+      case MessageType.System:
+        return message.content ? parseRichTextContent(getDecryptedContent(message.content)) : ''
+
+      case MessageType.Image:
+        return message.content ? parseRichTextContent(getDecryptedContent(message.content)) || 'Image' : 'Image'
+
+      case MessageType.Video:
+        return message.content ? parseRichTextContent(getDecryptedContent(message.content)) || 'Video' : 'Video'
+
+      case MessageType.Audio:
+      case MessageType.Voice:
+        return message.content ? parseRichTextContent(getDecryptedContent(message.content)) || 'Audio' : 'Audio'
+
+      case MessageType.File:
+        const fileText = message.content ? parseRichTextContent(getDecryptedContent(message.content)) : null
+        return fileText || (message.file_name ? `File: ${message.file_name}` : 'File')
+
+      case MessageType.Document:
+        return message.file_name || getDecryptedContent(message.content) || 'File'
+
+      case MessageType.Poll:
+        return 'Chart'
+
+      case MessageType.Form:
+        return 'Form'
+
+      case MessageType.Location:
+        try {
+          const metadata = message.metadata
+            ? typeof message.metadata === 'string'
+              ? JSON.parse(message.metadata)
+              : message.metadata
+            : null
+          return metadata?.address || getDecryptedContent(message.content) || 'Location'
+        } catch {
+          return 'Location'
+        }
+
+      case MessageType.Link:
+        return 'Link'
+
+      case MessageType.Call:
+        const callType = getCallType(message as Message)
+        if (callType === 'audio') {
+          return 'Audio call'
+        } else if (callType === 'video') {
+          return 'Video call'
+        }
+        return 'Call'
+
+      case MessageType.Text:
+      default:
+        if (message.content) {
+          const textContent = parseRichTextContent(getDecryptedContent(message.content))
+          const trimmedContent = textContent.trim()
+          return trimmedContent || 'Message'
+        }
+        return 'Message'
+    }
+  } catch (error) {
+    console.warn('Error in getMessagePreviewText:', error, message)
     return 'Message'
   }
 }
@@ -583,37 +686,46 @@ export const getCallType = (message: Message) => {
   return metadata?.call_kind || null
 }
 
-export const formatMessagesForCopy = (messages: Message[], getUserName: (userId: string) => string): string => {
+export const formatMessagesForCopy = (
+  messages: Message[],
+  getUserName: (userId: string) => string,
+  decryptContent?: (content: string) => string
+): string => {
   return messages
     .map((message) => {
       const senderName = getUserName(message.sender_id)
       const timestamp = format(new Date(message.created_at), 'MMM d, yyyy HH:mm')
       let messageContent = ''
 
+      const getDecryptedContent = (content: string | null | undefined): string => {
+        if (!content) return ''
+        return decryptContent ? decryptContent(content) : content
+      }
+
       switch (message.message_type) {
         case MessageType.Text:
-          messageContent = extractFormattedText(message.content)
+          messageContent = extractFormattedText(getDecryptedContent(message.content))
           break
         case MessageType.Image:
-          messageContent = message.content ? extractFormattedText(message.content) : '[Image]'
+          messageContent = message.content ? extractFormattedText(getDecryptedContent(message.content)) : '[Image]'
           break
         case MessageType.Video:
-          messageContent = message.content ? extractFormattedText(message.content) : '[Video]'
+          messageContent = message.content ? extractFormattedText(getDecryptedContent(message.content)) : '[Video]'
           break
         case MessageType.File:
-          messageContent = message.content ? extractFormattedText(message.content) : '[File]'
+          messageContent = message.content ? extractFormattedText(getDecryptedContent(message.content)) : '[File]'
           break
         case MessageType.Audio:
-          messageContent = message.content ? extractFormattedText(message.content) : '[Audio]'
+          messageContent = message.content ? extractFormattedText(getDecryptedContent(message.content)) : '[Audio]'
           break
         case MessageType.Call:
           messageContent = '[Call]'
           break
         case MessageType.System:
-          messageContent = extractFormattedText(message.content)
+          messageContent = extractFormattedText(getDecryptedContent(message.content))
           break
         default:
-          messageContent = message.content || ''
+          messageContent = getDecryptedContent(message.content) || ''
       }
 
       return `[${timestamp}] ${senderName}: ${messageContent}`
@@ -621,37 +733,46 @@ export const formatMessagesForCopy = (messages: Message[], getUserName: (userId:
     .join('\n')
 }
 
-export const formatMessagesForHTMLCopy = (messages: Message[], getUserName: (userId: string) => string): string => {
+export const formatMessagesForHTMLCopy = (
+  messages: Message[],
+  getUserName: (userId: string) => string,
+  decryptContent?: (content: string) => string
+): string => {
   return messages
     .map((message) => {
       const senderName = getUserName(message.sender_id)
       const timestamp = format(new Date(message.created_at), 'MMM d, yyyy HH:mm')
       let messageContent = ''
 
+      const getDecryptedContent = (content: string | null | undefined): string => {
+        if (!content) return ''
+        return decryptContent ? decryptContent(content) : content
+      }
+
       switch (message.message_type) {
         case MessageType.Text:
-          messageContent = extractAsHTML(message.content)
+          messageContent = extractAsHTML(getDecryptedContent(message.content))
           break
         case MessageType.Image:
-          messageContent = message.content ? extractAsHTML(message.content) : '[Image]'
+          messageContent = message.content ? extractAsHTML(getDecryptedContent(message.content)) : '[Image]'
           break
         case MessageType.Video:
-          messageContent = message.content ? extractAsHTML(message.content) : '[Video]'
+          messageContent = message.content ? extractAsHTML(getDecryptedContent(message.content)) : '[Video]'
           break
         case MessageType.File:
-          messageContent = message.content ? extractAsHTML(message.content) : '[File]'
+          messageContent = message.content ? extractAsHTML(getDecryptedContent(message.content)) : '[File]'
           break
         case MessageType.Audio:
-          messageContent = message.content ? extractAsHTML(message.content) : '[Audio]'
+          messageContent = message.content ? extractAsHTML(getDecryptedContent(message.content)) : '[Audio]'
           break
         case MessageType.Call:
           messageContent = '[Call]'
           break
         case MessageType.System:
-          messageContent = extractAsHTML(message.content)
+          messageContent = extractAsHTML(getDecryptedContent(message.content))
           break
         default:
-          messageContent = message.content || ''
+          messageContent = getDecryptedContent(message.content) || ''
       }
 
       return `<div>[${timestamp}] <strong>${senderName}:</strong> ${messageContent}</div>`

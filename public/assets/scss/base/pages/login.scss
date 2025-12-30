@@ -1086,6 +1086,50 @@
         margin-bottom: 1rem;
       }
 
+      .demo-credentials {
+        margin-top: 12px;
+        margin-bottom: 0;
+
+        .demo-credentials-label {
+          font-size: 12px;
+          font-weight: 500;
+          color: rgba(var(--text-color), 0.7);
+          margin-bottom: 8px;
+          text-align: center;
+        }
+
+        .demo-credential-item {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 6px 0;
+          cursor: pointer;
+          transition: opacity 0.2s ease;
+          border-bottom: 1px solid rgba(var(--input-border), 0.5);
+
+          &:last-child {
+            border-bottom: none;
+          }
+
+          &:hover {
+            opacity: 0.7;
+          }
+
+          .credential-value {
+            font-size: 13px;
+            color: rgba(var(--text-color), 1);
+            font-weight: 400;
+          }
+
+          .copy-icon {
+            width: 14px;
+            height: 14px;
+            stroke: rgba(var(--primary-color), 1);
+            flex-shrink: 0;
+          }
+        }
+      }
+
       h1 {
         font-size: 24px;
         font-weight: 800;

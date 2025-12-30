@@ -19,9 +19,6 @@ const MessageActions: FC<MessageActionsProps> = ({
   dropdownOpen,
   setDropdownOpen,
 }) => {
-  const toggleDropdown = () => {
-    setDropdownOpen((prev: boolean) => !prev)
-  }
   const { t } = useTranslation()
   const { user } = useAppSelector((store) => store.auth)
   const isMyMessage = useMemo(() => message.sender_id === user.id, [message.sender_id, user.id])
@@ -44,14 +41,13 @@ const MessageActions: FC<MessageActionsProps> = ({
     handleForward,
   } = useMessageActions(message)
 
-
   const handleMouseEnter = () => {
-    setDropdownOpen(true);
-  };
+    setDropdownOpen(true)
+  }
 
   const handleMouseLeave = () => {
-    setDropdownOpen(false);
-  };
+    setDropdownOpen(false)
+  }
   return (
     <>
       <ul className="chat-messages-icon">
@@ -103,15 +99,15 @@ const MessageActions: FC<MessageActionsProps> = ({
           </li>
         )}
 
-        
-
         {/* Dropdown for remaining actions */}
         {(message.message_type !== MessageType.Call || isMyMessage) && (
-          <Dropdown isOpen={dropdownOpen} 
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
-           direction="up">
-            <DropdownToggle  tag="li" className="list-unstyled" caret={false}>
+          <Dropdown
+            isOpen={dropdownOpen}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+            direction="up"
+          >
+            <DropdownToggle tag="li" className="list-unstyled" caret={false}>
               <SvgIcon className="common-svg-hw-btn" iconId="more-horizontal" />
             </DropdownToggle>
 
@@ -127,7 +123,7 @@ const MessageActions: FC<MessageActionsProps> = ({
                 </DropdownItem>
               )}
 
-              {permissions.canForward && (
+              {permissions.canPin && (
                 <DropdownItem
                   onClick={() => {
                     handlePinToggle()
@@ -138,7 +134,7 @@ const MessageActions: FC<MessageActionsProps> = ({
                 </DropdownItem>
               )}
 
-              {permissions.canForward && (
+              {permissions.canFavorite && (
                 <DropdownItem
                   onClick={() => {
                     handleFavoriteToggle()

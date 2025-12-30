@@ -222,7 +222,6 @@ const UserChannelSelector: FC<UserChannelSelectorProps> = ({
   )
 
   const formatOptionLabel = useCallback((option: any) => {
-    console.log('🚀 ~ UserChannelSelector ~ option:', option)
     const isChannel = option.data?.type === ChatType.Channel
     return (
       <div className="d-flex align-items-center">
