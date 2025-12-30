@@ -22,7 +22,7 @@ const TextInput = ({
   ...props
 }: TextInputProps) => {
   const formik = useContext(FormikContext)
-  const [field, meta] = formik ? useField(props) : [{}, {} as any]
+  const [field, meta] = formik ? useField(props.name) : [{}, {} as any]
 
   const { t } = useTranslation()
   const inputId = props.id || props.name
