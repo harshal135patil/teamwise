@@ -20,6 +20,7 @@ const CreateChannel: FC<CreateChannelProps> = ({ createChannelModal, setCreateCh
   const authUserId = user?.id
 
   const handleSubmit = async (values: CreateChannelFormValues) => {
+    debugger
     const memberIds = Array.isArray(values.members) ? values.members.map((member: any) => Number(member.value)) : []
 
     mutate(

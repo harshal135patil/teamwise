@@ -2,6 +2,7 @@ import { useInfiniteQuery, UseQueryOptions } from '@tanstack/react-query'
 import { ChatType, KEYS, URL_KEYS } from '../constants'
 import {
   AccountResponse,
+  AvailableUsersResponse,
   ChannelResponse,
   CombinedErrorResponse,
   CustomFieldListResponse,
@@ -10,8 +11,10 @@ import {
   FindTeamParams,
   FindTeamResponse,
   GetConversationsResponse,
+  ImpersonationStatusResponse,
   MessagePageResponse,
   MutedChatsMap,
+  MyTeamsResponse,
   PageListResponse,
   Params,
   PlanListResponse,
@@ -394,6 +397,24 @@ const queries = {
       () => get(URL_KEYS.E2E.GetUserKey.replace(':user_id', String(userId))),
       { enabled: !!userId, ...options },
     ),
+
+  // Impersonation
+  useGetAvailableUsersToImpersonate: (
+    options?: Omit<UseQueryOptions<AvailableUsersResponse, CombinedErrorResponse, AvailableUsersResponse, unknown[]>, 'queryKey' | 'queryFn'>,
+  ) =>
+    useApiGet<AvailableUsersResponse>([KEYS.IMPERSONATION_AVAILABLE_USERS], () => get(URL_KEYS.Impersonation.GetAvailableUsers), options),
+
+  useGetImpersonationStatus: (
+    options?: Omit<
+      UseQueryOptions<ImpersonationStatusResponse, CombinedErrorResponse, ImpersonationStatusResponse, unknown[]>,
+      'queryKey' | 'queryFn'
+    >,
+  ) =>
+    useApiGet<ImpersonationStatusResponse>([KEYS.IMPERSONATION_STATUS], () => get(URL_KEYS.Impersonation.Status), options),
+
+  useGetMyTeams: (
+    options?: Omit<UseQueryOptions<MyTeamsResponse, CombinedErrorResponse, MyTeamsResponse, unknown[]>, 'queryKey' | 'queryFn'>,
+  ) => useApiGet<MyTeamsResponse>([KEYS.IMPERSONATION_MY_TEAMS], () => get(URL_KEYS.Impersonation.GetMyTeams), options),
 }
 
 export default queries

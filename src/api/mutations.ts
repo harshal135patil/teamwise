@@ -19,6 +19,9 @@ import {
   SetReminderPayload,
   SetupProfile,
   SetupProfileResponse,
+  StartImpersonationPayload,
+  StartImpersonationResponse,
+  StopImpersonationResponse,
   SubscribePayload,
   SubscribeResponse,
   SubscriptionQuotePayload,
@@ -334,14 +337,26 @@ const mutations = {
 
   useSavePublicKey: () =>
     useApiPost<{ public_key: string }, { success: boolean; message: string }>(
-      [KEYS.E2E_MY_KEY],
+      ['E2E_SAVE_KEY', KEYS.E2E_MY_KEY],
       (input) => post(URL_KEYS.E2E.SaveKey, input),
     ),
 
   useDeletePublicKey: () =>
     useApiPost<void, { success: boolean; message: string }>(
-      [KEYS.E2E_MY_KEY],
+      ['E2E_DELETE_KEY', KEYS.E2E_MY_KEY],
       () => del(URL_KEYS.E2E.DeleteKey),
+    ),
+
+  // Impersonation
+  useStartImpersonation: () =>
+    useApiPost<StartImpersonationPayload, StartImpersonationResponse>(
+      [KEYS.IMPERSONATION_STATUS, KEYS.USER],
+      (input) => post(URL_KEYS.Impersonation.Start, input),
+    ),
+
+  useStopImpersonation: () =>
+    useApiPost<void, StopImpersonationResponse>([KEYS.IMPERSONATION_STATUS, KEYS.USER], () =>
+      post(URL_KEYS.Impersonation.Stop, undefined),
     ),
 }
 

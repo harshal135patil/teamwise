@@ -5,30 +5,26 @@ import { SolidButton } from '../../../shared/button'
 import { PlanCardProps } from '../../../types'
 import { getAllPlanFeatures, formatPlanPrice, getYearlyPrice, resolveCurrencyCode } from './helpers'
 
-const PlanCard: FC<PlanCardProps> = ({
-  plan,
-  currentSubscription,
-  onSubscribe,
-  onChangePlan,
-  selectedBillingCycle = 'monthly',
-}) => {
+const PlanCard: FC<PlanCardProps> = ({ plan, currentSubscription, onSubscribe, onChangePlan, selectedBillingCycle = 'monthly' }) => {
   const { t } = useTranslation()
   const currency = resolveCurrencyCode(plan)
-  const monthlyPrice = useMemo(() => Number(plan.price_per_user_per_month ?? 0), [plan.price_per_user_per_month])
-  const yearlyPrice = useMemo(() => getYearlyPrice(plan), [plan])
+  
+  // Calculate prices directly
+  const monthlyPrice = Number(plan.price_per_user_per_month ?? 0)
+  const yearlyPrice = getYearlyPrice(plan)
 
   const showMonthly = plan.billing_cycle === 'monthly' || plan.billing_cycle === 'both'
   const showYearly = plan.billing_cycle === 'yearly' || plan.billing_cycle === 'both'
-
-  const displayPrice = useMemo(() => {
-    return selectedBillingCycle === 'yearly' && showYearly ? yearlyPrice : monthlyPrice
-  }, [selectedBillingCycle, showYearly, yearlyPrice, monthlyPrice])
-
-  const displayPeriod = useMemo(() => {
-    return selectedBillingCycle === 'yearly' && showYearly
-      ? t('per_user_year_short', { defaultValue: '/user/year' })
-      : t('per_user_month_short', { defaultValue: '/user/month' })
-  }, [selectedBillingCycle, showYearly, t])
+  
+  // Determine which price to display based on selected billing cycle and plan availability
+  // If yearly is selected but plan doesn't support yearly, fall back to monthly
+  const displayPrice = selectedBillingCycle === 'yearly' && showYearly 
+    ? yearlyPrice 
+    : monthlyPrice
+  
+  const displayPeriod = selectedBillingCycle === 'yearly' && showYearly
+    ? t('per_user_year_short', { defaultValue: '/user/year' })
+    : t('per_user_month_short', { defaultValue: '/user/month' })
 
   const allFeatures = useMemo(() => getAllPlanFeatures(plan), [plan])
 
@@ -61,8 +57,9 @@ const PlanCard: FC<PlanCardProps> = ({
     <Card className={`h-100 plan-card ${plan.is_default ? 'plan-card--recommended' : ''}`}>
       <CardBody className="d-flex flex-column">
         <div className="d-flex justify-content-between align-items-start mb-2">
-          <div className="plan-card-content">
+          <div className='plan-card-content'>
             <h4 className="mb-1">{plan.name}</h4>
+            {/* {plan.description && <p className="text-muted mb-0 small">{plan.description}</p>} */}
           </div>
           {plan.is_default && (
             <Badge color="primary" pill>
@@ -75,15 +72,11 @@ const PlanCard: FC<PlanCardProps> = ({
           <div className="d-flex align-items-baseline gap-2">
             <h4>{formatPlanPrice(displayPrice, currency)}</h4>
             <span className="text-muted">{displayPeriod}</span>
-            {selectedBillingCycle === 'yearly' &&
-              showYearly &&
-              !plan.price_per_user_per_year &&
-              showMonthly &&
-              monthlyPrice > 0 && (
-                <Badge color="light" className="text-primary ms-2">
-                  {t('yearly_discount_badge', { defaultValue: '20% off vs monthly' })}
-                </Badge>
-              )}
+            {selectedBillingCycle === 'yearly' && showYearly && !plan.price_per_user_per_year && showMonthly && monthlyPrice > 0 && (
+              <Badge color="light" className="text-primary ms-2">
+                {t('yearly_discount_badge', { defaultValue: '20% off vs monthly' })}
+              </Badge>
+            )}
           </div>
         </div>
 
@@ -101,7 +94,7 @@ const PlanCard: FC<PlanCardProps> = ({
                   {feature.value && <span className="text-muted ms-1 feature-value">({feature.value})</span>}
                 </span>
               </li>
-            ))}
+            ))} 
           </ul>
         </div>
 
@@ -132,3 +125,4 @@ const PlanCard: FC<PlanCardProps> = ({
 }
 
 export default PlanCard
+

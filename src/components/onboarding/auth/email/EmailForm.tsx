@@ -23,7 +23,8 @@ const EmailForm = () => {
   const keepMail = storage.getItem(STORAGE_KEYS.KEEP_MAIL) 
   const checkEmail = storage.getItem(STORAGE_KEYS.CHECK_EMAIL)
 
-  const demoEmails = ['virat@icc.com', 'rohit@icc.com']
+  const isProduction = import.meta.env.PROD
+  const demoEmails = isProduction ? ['aaron.stone@teamwise.com', 'nicholas.chapman@teamwise.com'] : ['virat@icc.com', 'rohit@icc.com']
 
   const handleCopyEmail = async (email: string, setFieldValue: (field: string, value: any) => void) => {
     try {

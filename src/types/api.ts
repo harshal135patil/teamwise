@@ -732,3 +732,87 @@ export interface MutedChatInfo {
 }
 
 export type MutedChatsMap = Record<string, MutedChatInfo>
+
+// Impersonation Types
+export interface ImpersonationUser {
+  id: number | string
+  name: string
+  email: string
+  role: string
+  teamId?: number
+  teamRole?: string
+  canImpersonate?: boolean
+}
+
+export interface AvailableUsersResponse {
+  success: boolean
+  availableUsers: ImpersonationUser[]
+  total: number
+}
+
+export interface ImpersonationStatusResponse {
+  success: boolean
+  isImpersonating: boolean
+  impersonator?: {
+    id: number | string
+    name: string
+    email: string
+    role: string
+  } | null
+  originalRole?: string
+  message?: string
+}
+
+export interface StartImpersonationPayload {
+  targetUserId: number | string
+}
+
+export interface StartImpersonationResponse {
+  success: boolean
+  message: string
+  token: string
+  targetUser: {
+    id: number | string
+    name: string
+    email: string
+    role: string
+  }
+  impersonator: {
+    id: number | string
+    name: string
+    email: string
+    role: string
+  }
+  teamId?: number
+  targetRole?: string
+  session_id?: number | string
+}
+
+export interface StopImpersonationResponse {
+  success: boolean
+  message: string
+  token: string
+  originalUser: {
+    id: number | string
+    name: string
+    email: string
+    role: string
+  }
+}
+
+export interface TeamMembership {
+  id: number
+  team_id: number
+  user_id: number | string
+  role: string
+  status: string
+  display_name?: string
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface MyTeamsResponse {
+  success: boolean
+  teams: TeamMembership[]
+  total: number
+}

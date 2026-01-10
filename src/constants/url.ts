@@ -127,6 +127,13 @@ const URL = {
     GetUserKey: 'e2e/keys/:user_id',
     DeleteKey: 'e2e/keys',
   },
+  Impersonation: {
+    GetAvailableUsers: 'impersonation/available-users',
+    Start: 'impersonation/start',
+    Stop: 'impersonation/stop',
+    Status: 'impersonation/status',
+    GetMyTeams: 'impersonation/my-teams',
+  },
 } as const
 
 // Construct the URL object

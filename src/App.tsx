@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import Cookies from 'js-cookie'
 import { useEffect, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 import { Provider, useDispatch } from 'react-redux'
@@ -15,18 +16,20 @@ import Router from './routers'
 import { AcknowledgementModal } from './shared/modal'
 import { useAppSelector } from './store/hooks'
 import { setSidebarToggle, setToolSidebarToggle, toggleSidebar } from './store/slices/admin/layoutSlice'
-import { logout, setUserData } from './store/slices/authSlice'
+import { impersonateLogin, loginSuccess, logout, setUserData } from './store/slices/authSlice'
+import { setPublicSetting } from './store/slices/publicSettingSlice'
+import { setScreen } from './store/slices/screenSlice'
 import { setSetting } from './store/slices/settingSlice'
 import { setSearchInput, setSearchModal } from './store/slices/shortCutKeySlice'
+import { clearSubscription, setSubscription } from './store/slices/subscriptionSlice'
 import { hidePermissionModal, setTeamSetting } from './store/slices/teamSettingSlice'
 import { setTeam, setUserTeamData } from './store/slices/teamSlice'
-import { setSubscription, clearSubscription } from './store/slices/subscriptionSlice'
 import Store from './store/store'
 import { getStorage } from './utils'
 import { useAccountSockets } from './utils/hooks'
 import { useDynamicFavicon } from './utils/hooks/useDynamicFavicon'
 import { useDynamicMeta } from './utils/hooks/useDynamicMeta'
-import { setPublicSetting } from './store/slices/publicSettingSlice'
+import { useEnsurePublicKey } from './utils/hooks'
 
 function AppContent() {
   const isAdminRoute = window.location.pathname.startsWith('/admin')
@@ -42,8 +45,11 @@ function AppContent() {
   const { public_favicon_url, public_site_name, public_site_description } = useAppSelector(
     (state) => state.publicSetting,
   )
+  const { token } = useAppSelector((store) => store.auth)
+
+  // const impersonationDispatched = useRef(false)
   const { data: publicSettings } = queries.useGetPublicSettings()
-  const { data } = queries.useGetUserDetails({ enabled: !!team?.id })
+  const { data: currentUserData } = queries.useGetUserDetails({ enabled: !!token })
   const { data: teamData, refetch: refetchCurrentTeam } = queries.useGetTeamDetails({
     enabled: false,
   })
@@ -60,6 +66,20 @@ function AppContent() {
 
   useDynamicFavicon(completeFaviconUrl)
   useDynamicMeta({ title: site_name || public_site_name, description: public_site_description || site_description })
+
+  useEffect(() => {
+    const impersonatedToken = Cookies.get('impersonate-token')
+    if (impersonatedToken) {
+      dispatch(setScreen('webScreen'))
+      dispatch(impersonateLogin(impersonatedToken))
+    }
+  }, [])
+
+  useEffect(() => {
+    if (currentUserData) {
+      dispatch(loginSuccess({ token: token, user: currentUserData }))
+    }
+  }, [currentUserData])
 
   useEffect(() => {
     if (publicSettings) {
@@ -79,9 +99,9 @@ function AppContent() {
   }, [dispatch, team])
 
   useEffect(() => {
-    if (data) {
-      dispatch(setUserTeamData(data?.member))
-      dispatch(setUserData(data?.user))
+    if (currentUserData) {
+      dispatch(setUserTeamData(currentUserData?.member))
+      dispatch(setUserData(currentUserData?.user))
       refetchCurrentTeam()
     }
     if (teamData?.team) {
@@ -94,7 +114,7 @@ function AppContent() {
     if (teamData?.team && teamSettingData) {
       dispatch(setTeamSetting(teamSettingData?.teamSetting))
     }
-  }, [data, teamData, teamSettingData])
+  }, [currentUserData, teamData, teamSettingData])
 
   useEffect(() => {
     if (subscriptionData?.data) {
@@ -122,6 +142,8 @@ function AppContent() {
   }, [mixBackgroundLayout])
 
   useAccountSockets()
+
+  useEnsurePublicKey()
 
   useEffect(() => {
     const handleResize = () => {

@@ -1,6 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit'
 import { STORAGE_KEYS } from '../../constants'
 import { getStorage, getToken } from '../../utils'
+import Cookies from 'js-cookie'
 
 const storage = getStorage()
 const token = getToken()
@@ -9,6 +10,8 @@ const initialState = {
   token: token || null,
   user: storage.getItem(STORAGE_KEYS.USER) || null,
   isAuthenticated: !!token,
+  isImpersonating: false,
+  impersonator: null as { id: number | string; name: string; email: string; role: string } | null,
 }
 
 const authSlice = createSlice({
@@ -22,12 +25,19 @@ const authSlice = createSlice({
       storage.setItem(STORAGE_KEYS.USER, action.payload.user)
       storage.setItem(STORAGE_KEYS.TOKEN, action.payload.token)
     },
+    impersonateLogin: (state, action) => {
+      state.token = action.payload
+      state.isAuthenticated = true
+      storage.setItem(STORAGE_KEYS.TOKEN, action.payload)
+    },
+
     logout: (state) => {
       state.token = null
       state.user = null
       state.isAuthenticated = false
       storage.clear()
       window.location.reload()
+      state.isImpersonating = false
     },
     emailCheckSuccess: (_, action) => {
       storage.setItem(STORAGE_KEYS.CHECK_EMAIL, action.payload)
@@ -52,6 +62,28 @@ const authSlice = createSlice({
       storage.removeItem(STORAGE_KEYS.USER)
       state.user = null
     },
+    startImpersonation: (state, action) => {
+      state.isImpersonating = true
+      state.impersonator = action.payload.impersonator
+      state.token = action.payload.token
+      state.user = action.payload.targetUser
+      storage.setItem(STORAGE_KEYS.TOKEN, action.payload.token)
+      storage.setItem(STORAGE_KEYS.USER, action.payload.targetUser)
+    },
+    stopImpersonation: (state, action) => {
+      state.isImpersonating = false
+      state.impersonator = null
+      state.token = action.payload.token
+      state.user = action.payload.originalUser
+      storage.setItem(STORAGE_KEYS.TOKEN, action.payload.token)
+      storage.setItem(STORAGE_KEYS.USER, action.payload.originalUser)
+     Cookies.remove('impersonate-token')
+      
+    },
+    setImpersonationStatus: (state, action) => {
+      state.isImpersonating = action.payload.isImpersonating
+      state.impersonator = action.payload.impersonator || null
+    },
   },
 })
 
@@ -64,6 +96,10 @@ export const {
   createTeamSuccess,
   setUserData,
   removeUserData,
+  startImpersonation,
+  stopImpersonation,
+  setImpersonationStatus,
+  impersonateLogin
 } = authSlice.actions
 
 export default authSlice.reducer

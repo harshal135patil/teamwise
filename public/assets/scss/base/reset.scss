@@ -10387,3 +10387,15 @@ body {
   }
   }
 }
+body{
+  &:has(.impersonation-banner){
+    .sidebar-active {
+      max-height: calc(100vh - 40px) !important;
+      .messenger-right {
+        .contact-chat{
+          height: calc(100% - 166px - 40px);
+        }
+      }
+    }
+  }
+}

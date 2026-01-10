@@ -420,3 +420,6 @@ export const getRemainingMuteTime = (mutedUntil: string | null): string => {
     return `${diffMinutes}m`
   }
 }
+
+// Export encryption utilities
+export * from './encryption-utils'

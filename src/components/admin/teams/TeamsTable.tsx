@@ -13,6 +13,10 @@ import TableWrapper from '../../../utils/hoc/TableWrapper'
 import { useTableManager } from '../../../utils/hooks'
 import InviteTeamMemberForm from './InviteTeamMemberForm'
 import { ColumnType } from '../../../constants'
+import { useAppDispatch, useAppSelector } from '../../../store/hooks'
+import { startImpersonation as startImpersonationAction } from '../../../store/slices/authSlice'
+import SvgIcon from '../../../shared/icons/SvgIcon'
+import { getStorage } from '../../../utils'
 
 const TeamsTable = () => {
   const { pagination, search, params, sort } = useTableManager()
@@ -29,14 +33,21 @@ const TeamsTable = () => {
   const [loadingStates, setLoadingStates] = useState<Record<string, boolean>>({})
   const [isInviteModalOpen, setInviteModalOpen] = useState(false)
   const { t } = useTranslation()
+  const dispatch = useAppDispatch()
+  const { user } = useAppSelector((store) => store.auth)
+  const { data: userDetails } = queries.useGetUserDetails()
   const { data, refetch, isRefetching } = queries.useGetTeamMembersList({ ...params, ...tabFilters })
   const { mutateAsync: updateStatus } = mutations.useTeamStatusUpdate()
   const { mutate: deleteTeamMember } = mutations.useDeleteTeamMember()
+  const { mutate: startImpersonation, isPending: isImpersonating } = mutations.useStartImpersonation()
+
+  // Check if current user is team admin or super_admin
+  const isTeamAdmin = userDetails?.member?.role === TeamRole.Admin || user?.role === 'super_admin'
 
   const [confirmModal, setConfirmModal] = useState({
     isOpen: false,
     isLoading: false,
-    onConfirm: () => { },
+    onConfirm: () => {},
     title: '',
     subtitle: '',
     confirmText: 'confirm',
@@ -192,14 +203,44 @@ const TeamsTable = () => {
             ),
           },
         ]
-      : ['make_admin', 'delete']
+      : [
+          'make_admin',
+          {
+            label: 'Impersonate',
+            actionToPerform: 'impersonate',
+            renderer: (row: SingleTeam) => {
+              // Team admins can only impersonate members, not other admins
+              if (user?.role !== 'super_admin' && row.team_role === TeamRole.Admin) return null
+              // Don't show for self
+              if (row.id === user?.id) return null
+              return (
+                <SolidButton
+                  className="btn-outline-warning"
+                  onClick={() =>
+                    handleActionPerform({
+                      actionToPerform: 'impersonate',
+                      data: row,
+                    })
+                  }
+                  disabled={isImpersonating}
+                  title="Impersonate User"
+                >
+                  <SvgIcon className="common-svg-hw" iconId="user" />
+                </SolidButton>
+              )
+            },
+          } as Action<SingleTeam>,
+
+          ,
+          'delete',
+        ]
 
   const handleActionPerform = async ({
     actionToPerform,
     data,
   }: {
     actionToPerform: string
-    data: (SingleTeam & { action: string; user_id?: string }) | { action: string; user_id?: string }
+    data: SingleTeam | (SingleTeam & { action: string; user_id?: string }) | { action: string; user_id?: string }
   }) => {
     const rowId = (data as SingleTeam)?.id
     const loadingKey = `${actionToPerform}-${rowId}`
@@ -344,6 +385,77 @@ const TeamsTable = () => {
             },
           },
         )
+      }
+
+      if (actionToPerform === 'impersonate') {
+        const member = data as SingleTeam
+        // Check permissions
+        if (!isTeamAdmin) {
+          toaster('error', 'You do not have permission to impersonate users')
+          return
+        }
+
+        if (user?.role !== 'super_admin' && member.team_role === TeamRole.Admin) {
+          toaster('error', 'Team admins can only impersonate team members, not other admins')
+          return
+        }
+
+        // Don't allow impersonating yourself
+        if (member.id === user?.id) {
+          toaster('error', 'You cannot impersonate yourself')
+          return
+        }
+
+        showConfirmModal({
+          variant: 'warning',
+          iconId: 'user',
+          title: 'Impersonate User',
+          subtitle: `Are you sure you want to impersonate ${member.name} (${member.email})? You will be logged in as this user.`,
+          confirmText: 'Impersonate',
+          onConfirm: async () => {
+            setConfirmModal((prev) => ({ ...prev, isLoading: true }))
+            startImpersonation(
+              { targetUserId: member.id },
+              {
+                onSuccess: (response) => {
+                  if (response.success) {
+                    const storage = getStorage()
+                    dispatch(
+                      startImpersonationAction({
+                        token: response.token,
+                        targetUser: response.targetUser,
+                        impersonator: response.impersonator,
+                        targetRole: response.targetRole, // Pass the target role
+                      }),
+                    )
+                    toaster('success', 'Impersonation started successfully')
+                    hideConfirmModal()
+
+                    // If impersonating a member, navigate to chat page instead of admin route
+                    // The router will automatically show the correct interface based on the updated role in storage
+                    if (response.targetRole === 'member' || response.targetRole === TeamRole.Member) {
+                      // Set the screen to webScreen so the chat interface is shown
+                      storage.setItem('currentScreen', 'webScreen')
+                      // Update team member role in storage to reflect the impersonated user's role
+                      storage.setItem('teamMemberRole', response.targetRole)
+                      // Navigate to root path which will show the chat interface for non-admin users
+                      window.location.href = '/'
+                    } else {
+                      // For admins, reload to stay on admin route
+                      window.location.reload()
+                    }
+                  }
+                },
+                onError: (error: any) => {
+                  console.error('Impersonation error:', error)
+                  toaster('error', error?.message || 'Failed to start impersonation')
+                  setConfirmModal((prev) => ({ ...prev, isLoading: false }))
+                },
+              },
+            )
+          },
+        })
+        return
       }
     } finally {
       setLoadingStates((prev) => ({ ...prev, [loadingKey]: false }))

@@ -61,7 +61,7 @@ const ImageMessage: FC<MessageTypeProps> = memo((props) => {
             src: imageSrc,
             alt: msg.file_name || 'image',
             messageId: msg.id,
-            fileName: msg.file_name,  // Now accepts null
+            fileName: msg.file_name, 
             type: 'image',
           })
         }

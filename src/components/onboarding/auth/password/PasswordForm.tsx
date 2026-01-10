@@ -14,6 +14,7 @@ import { LoginPayload, LoginResponse } from '../../../../types'
 import { getStorage } from '../../../../utils'
 import { errorMessage, toaster } from '../../../../utils/custom-functions'
 import { emailSchema } from '../../../../utils/validation-schemas'
+import { initializeUserEncryptionKeysWithApi } from '../../../../utils/encryption-utils'
 
 const DEMO_PASSWORD = '123456789'
 
@@ -40,6 +41,13 @@ const PasswordForm = () => {
       dispatch(showLoader())
       const result: LoginResponse = await post(URL_KEYS.Auth.Login, values)
       dispatch(loginSuccess(result))
+
+      // Initialize E2E encryption keys for logged-in user
+      try {
+        await initializeUserEncryptionKeysWithApi()
+      } catch (error) {
+        // Continue with the flow even if key generation fails
+      }
 
       if (result.showTeamsScreen) {
         const { data: updatedTeamList } = await fetchTeams()

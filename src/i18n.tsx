@@ -495,6 +495,7 @@ i18n
           add_funds:'Add Funds',
           refresh:'Refresh',
           reset_filters:'Reset Filters',
+          edit_plan:'Edit Plan',
         },
       },
       cn: {

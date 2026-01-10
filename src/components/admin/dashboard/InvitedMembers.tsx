@@ -7,7 +7,6 @@ import { DashboardProps, InviteMember } from '../../../types/components/dashboar
 import { ColumnType } from '../../../constants'
 
 const InvitedMembers = ({ data }: DashboardProps) => {
-  console.log('🚀 ~ InvitedMembers ~ data:', data)
   const { pagination } = useTableManager()
   const newData: InviteMember[] =
     data?.data?.insights?.latestInvites?.map((member) => ({
@@ -31,7 +30,7 @@ const InvitedMembers = ({ data }: DashboardProps) => {
         {
           field: 'name',
           renderer: (data) => (
-            <div className="d-flex align-items-center gap-2">
+            <div className="d-flex align-items-center gap-2"> 
               <Avatar data={data} name={data} customClass="user-img img-40" />
               <div className="text-start">
                 <h6 className="mb-0">{data?.name}</h6>

@@ -464,7 +464,7 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
 
                 {/* Remote Videos */}
                 {remoteParticipants.map((participant) => (
-                  <div
+                  <div  
                     key={participant.userId}
                     className={`video-container remote-video-${participant.userId} ${
                       participant.isScreenSharing ? 'shared-screen' : 'no-screen-shared'

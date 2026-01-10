@@ -92,4 +92,8 @@ export const KEYS = {
   E2E_TOGGLE: 'e2e-toggle',
   E2E_MY_KEY: 'e2e-my-key',
   E2E_USER_KEY: 'e2e-user-key',
+  // Impersonation
+  IMPERSONATION_AVAILABLE_USERS: 'impersonation-available-users',
+  IMPERSONATION_STATUS: 'impersonation-status',
+  IMPERSONATION_MY_TEAMS: 'impersonation-my-teams',
 } as const

@@ -9,7 +9,7 @@ import { toaster } from '../../../utils/custom-functions'
 
 const PlanChangeModal: React.FC<PlanChangeModalProps> = ({ isOpen, onClose, plan, currentSubscription, onSuccess }) => {
   const { t } = useTranslation()
-const { mutate: previewMutate, data: previewData, isPending: isPreviewing } = mutations.usePreviewPlanChange()
+  const { mutate: previewMutate, data: previewData, isPending: isPreviewing } = mutations.usePreviewPlanChange()
   const { mutate: changeMutate, isPending: isChanging } = mutations.useChangePlan()
 
   const currency = useMemo(() => (plan ? resolveCurrencyCode(plan) : 'USD'), [plan])

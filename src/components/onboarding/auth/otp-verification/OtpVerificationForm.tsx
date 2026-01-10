@@ -11,6 +11,7 @@ import { OtpPayload } from '../../../../types'
 import { getStorage } from '../../../../utils'
 import { toaster } from '../../../../utils/custom-functions'
 import { otpSchema } from '../../../../utils/validation-schemas'
+import { initializeUserEncryptionKeysWithApi } from '../../../../utils/encryption-utils'
 
 const isDemoMode = String(import.meta.env.VITE_APP_DEMO_MODE).toLowerCase() === 'true'
 const demoOtpValue = '123456'
@@ -53,11 +54,20 @@ const VerifyOtpForm = () => {
         otp: values.otp,
       },
       {
-        onSuccess: (response) => {
+        onSuccess: async (response) => {
           const isFromForgotPassword = !!forgotPasswordEmail
           storage.setItem(STORAGE_KEYS.OTP, values.otp)
           if (!isFromForgotPassword && checkEmail) {
             storage.setItem(STORAGE_KEYS.SHOW_PROFILE_SCREEN, response.showProfileScreen)
+          }
+
+          // Initialize E2E encryption keys for new user
+          if (!isFromForgotPassword) {
+            try {
+              await initializeUserEncryptionKeysWithApi()
+            } catch (error) {
+              // Continue with the flow even if key generation fails
+            }
           }
 
           if (isFromForgotPassword) {
