@@ -230,8 +230,6 @@ const TeamsTable = () => {
               )
             },
           } as Action<SingleTeam>,
-
-          ,
           'delete',
         ]
 

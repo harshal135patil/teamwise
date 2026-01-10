@@ -108,7 +108,10 @@ class UserKeyManagerService {
 
   /**
    * Convert Base64 string to ArrayBuffer
+   * @param base64 - Base64 encoded string
+   * @returns ArrayBuffer representation of the string
    */
+  // @ts-ignore - Utility method for future use
   private base64ToArrayBuffer(base64: string): ArrayBuffer {
     const binary = atob(base64)
     const bytes = new Uint8Array(binary.length)
