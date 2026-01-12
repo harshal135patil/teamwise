@@ -337,6 +337,7 @@ const CallModal: FC<CallModalProps> = ({ isOpen, onClose, isMinimized, onMinimiz
               <span className="call-duration">{getCallStatusText()}</span>
               {isEncrypted && (
                 <span
+                className="encrypted-msg"
                   title="End-to-end encrypted"
                   style={{
                     display: 'inline-flex',

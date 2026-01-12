@@ -9,9 +9,12 @@ import CommonTable from '../../../shared/table'
 import { Column, SubscriptionStatus, TableConfig, TeamSubscription } from '../../../types'
 import { toaster } from '../../../utils/custom-functions'
 import { capitalizeFirstLetter } from '../../../utils'
+import { useAppDispatch } from '../../../store/hooks'
+import { setSubscription } from '../../../store/slices/subscriptionSlice'
 
 const SubscriptionManagement = () => {
   const { t } = useTranslation()
+  const dispatch = useAppDispatch()
   const [historyPage, setHistoryPage] = useState(1)
   const [statusFilter, setStatusFilter] = useState<SubscriptionStatus | undefined>(undefined)
   const [showCancelModal, setShowCancelModal] = useState(false)
@@ -49,6 +52,14 @@ const SubscriptionManagement = () => {
         onSuccess: (response) => {
           toaster('success', response.message || 'Subscription cancelled successfully')
           setShowCancelModal(false)
+          // Update Redux store with cancelled subscription state
+          dispatch(
+            setSubscription({
+              subscription: response.data,
+              days_remaining: 0,
+              is_active: false,
+            }),
+          )
           refetchCurrent()
         },
         onError: (error) => {
