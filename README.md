@@ -1,54 +1,64 @@
-# React + TypeScript + Vite
+# Teamwise
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend for Teamwise, a team chat and admin app. It covers messaging, channels, team administration, plans, and billing.
 
-Currently, two official plugins are available:
+Built with React, TypeScript, and Vite.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Features
 
-## Expanding the ESLint configuration
+- Team chat with files, audio, reactions, reminders, and calls
+- Channels, members, and team settings
+- Admin dashboard, custom fields, and user profiles
+- Plans, subscriptions, and wallet (wallet requires the extended version)
+- Real-time updates over Socket.IO
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Requirements
 
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+- Node.js 18 or newer
+- npm
+
+## Setup
+
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+The dev server runs at [http://localhost:5173](http://localhost:5173).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Create a `.env` file in the project root before starting the app. Do not commit it. Use your own values:
 
-export default tseslint.config({
-  plugins: {
-    // Add the react-x and react-dom plugins
-    'react-x': reactX,
-    'react-dom': reactDom,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended typescript rules
-    ...reactX.configs['recommended-typescript'].rules,
-    ...reactDom.configs.recommended.rules,
-  },
-})
+```env
+VITE_APP_DEMO_MODE=false
+VITE_EXTENDED_VERSION=false
+VITE_API_BASE_URL=https://your-api.example.com/api/
+VITE_STORAGE_URL=https://your-api.example.com
+VITE_SOCKET_URL=https://your-api.example.com
+VITE_ADMIN_APP_URL=https://your-admin.example.com
+VITE_STRIPE_PUBLISHABLE_KEY=
+VITE_STORAGE_SECRET_KEY=
 ```
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_API_BASE_URL` | REST API base URL |
+| `VITE_STORAGE_URL` | Base URL for uploaded files and images |
+| `VITE_SOCKET_URL` | Socket.IO server URL |
+| `VITE_ADMIN_APP_URL` | Admin app URL used when leaving impersonation |
+| `VITE_STRIPE_PUBLISHABLE_KEY` | Stripe publishable key for adding funds |
+| `VITE_STORAGE_SECRET_KEY` | Key used to encrypt values stored in the browser |
+| `VITE_EXTENDED_VERSION` | Set to `true` to enable extended features such as the wallet |
+| `VITE_APP_DEMO_MODE` | Set to `true` to enable demo OTP behavior |
+
+## Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Vite dev server |
+| `npm run build` | Type-check and build for production |
+| `npm run preview` | Preview the production build |
+| `npm run lint` | Run ESLint |
+
+## Stack
+
+React 19, TypeScript, Vite, React Router, Redux Toolkit, TanStack Query, Socket.IO, Bootstrap, Formik, and Stripe.
